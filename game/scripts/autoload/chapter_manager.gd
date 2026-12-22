@@ -30,7 +30,6 @@ var dawn_tint_intensity: float = 0.0:
 var _shell: GameShell
 var _standalone_act: Acts.Id = Acts.Id.NONE
 var _checkpoint_marker: NodePath
-var _checkpoint_lantern_open: bool = true
 
 
 ## Оболочка готова: ставим первый акт. После запуска акта через F6 титул пропускаем.
@@ -103,17 +102,16 @@ func change_act(act: Acts.Id) -> void:
 	act_changed.emit(act)
 
 
-## Запомнить точку возрождения в текущем акте и состояние фонаря.
+## Запомнить точку возрождения в текущем акте.
 func save_checkpoint(marker: Marker3D) -> void:
 	_checkpoint_marker = _shell.act_level.get_path_to(marker)
-	_checkpoint_lantern_open = _shell.player.lantern_open
 	checkpoint_saved.emit(current_act, _checkpoint_marker)
 
 
 func respawn() -> void:
 	var marker := _shell.act_level.get_node(_checkpoint_marker) as Marker3D
 	_shell.act_level.reset_to_checkpoint()
-	_shell.player.respawn_at(marker.global_transform, _checkpoint_lantern_open)
+	_shell.player.respawn_at(marker.global_transform)
 	respawned.emit()
 
 

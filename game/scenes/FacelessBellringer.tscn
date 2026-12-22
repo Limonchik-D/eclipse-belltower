@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://c5qe620bg8jck" path="res://assets/audio/bellringer_chime.wav" id="3"]
 [ext_resource type="AudioStream" uid="uid://c3d02mm5fu0c2" path="res://assets/audio/bellringer_alert.wav" id="4"]
 [ext_resource type="AudioStream" uid="uid://by4xg32mgihji" path="res://assets/audio/heartbeat_pulse.wav" id="5"]
+[ext_resource type="Script" path="res://scripts/bellringer_perception.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bellringer"]
 radius = 0.34
@@ -12,6 +13,7 @@ height = 2.55
 
 [node name="FacelessBellringer" type="CharacterBody3D" unique_id=508419869 groups=["pf_entity"]]
 collision_layer = 8
+collision_mask = 17
 wall_min_slide_angle = 0.0
 floor_max_angle = 0.85
 script = ExtResource("1")
@@ -23,6 +25,34 @@ shape = SubResource("CapsuleShape3D_bellringer")
 [node name="ModelRoot" type="Node3D" parent="." unique_id=1811343515]
 
 [node name="BellringerModel" parent="ModelRoot" unique_id=1180248864 instance=ExtResource("2")]
+
+[node name="HoodScanPivot" type="Node3D" parent="ModelRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, -0.009)
+
+[node name="HoodOuterFollow" type="RemoteTransform3D" parent="ModelRoot/HoodScanPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
+remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodOuter")
+
+[node name="HoodVoidFollow" type="RemoteTransform3D" parent="ModelRoot/HoodScanPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
+remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodVoid")
+
+[node name="Perception" type="Node3D" parent="ModelRoot/HoodScanPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.009)
+script = ExtResource("6")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.3
+target_desired_distance = 0.7
+radius = 0.34
+height = 2.55
+
+[node name="KillSequenceLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 2.75, -1.35)
+visible = false
+light_energy = 0.62
+omni_range = 4.8
+omni_attenuation = 1.4
 
 [node name="FootstepPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=138412085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

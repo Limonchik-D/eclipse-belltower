@@ -5,7 +5,8 @@ extends Node
 ## Удар пришёлся в камеру: пора показать экран смерти.
 signal struck
 
-const STRIKE_DISTANCE: float = 1.40
+## На каком расстоянии от игрока встаёт Звонарь.
+@export var strike_distance: float = 1.40
 
 var _tween: Tween
 
@@ -26,7 +27,7 @@ func play(player: PlayerController, killer: FacelessBellringer) -> void:
 	to_killer = to_killer.normalized()
 	var player_yaw := _nearest_yaw(player.rotation.y, atan2(-to_killer.x, -to_killer.z))
 	var killer_yaw := _nearest_yaw(killer.rotation.y, atan2(to_killer.x, to_killer.z))
-	killer.start_kill_strike_animation(player.global_position + to_killer * STRIKE_DISTANCE, killer_yaw)
+	killer.start_kill_strike_animation(player.global_position + to_killer * strike_distance, killer_yaw)
 
 	stop()
 	_tween = create_tween()

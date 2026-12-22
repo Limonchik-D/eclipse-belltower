@@ -6,89 +6,61 @@ signal state_changed(new_state: int)
 
 enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 
-@export var patrol_speed: float = 1.65
-@export var investigate_speed: float = 2.90
-@export var chase_speed: float = 3.12
+@export_group("Скорости")
+@export var patrol_speed: float = 1.9
+@export var investigate_speed: float = 2.5
+@export var chase_speed: float = 3.6
 @export var turn_speed: float = 5.4
-@export var lantern_detect_range: float = 19.5
-@export var dark_proximity_range: float = 2.05
+@export var gravity: float = 16.0
+@export_group("Поимка")
 @export var catch_distance: float = 1.35
+## Насколько игрок может быть выше или ниже, чтобы его можно было схватить.
+@export var catch_height: float = 2.2
+@export_group("Поиск")
+## Через сколько секунд Звонарь бросает идти на шум и осматривается там, где стоит.
+@export var investigate_timeout: float = 18.0
 @export var search_duration: float = 3.5
-@export var nave_max_z: float = -24.2
-@export var nave_min_z: float = -58.5
-@export var nave_half_width: float = 10.6
+## На сколько градусов в каждую сторону поворачиваются голова и корпус при осмотре.
+@export var head_scan_angle_deg: float = 35.0
+@export var body_scan_angle_deg: float = 26.0
+@export_group("Звук")
+## Тревожный удар колокола звучит не чаще одного раза за это время.
+@export var alert_cooldown: float = 2.4
+## Пауза между звонками колокольчика, от и до.
+@export var chime_interval_calm: Vector2 = Vector2(3.4, 5.2)
+@export var chime_interval_alert: Vector2 = Vector2(2.1, 3.1)
+@export_group("")
+## Маршрут патруля по порядку. Одну точку можно указать несколько раз.
+@export var patrol_points: Array[Marker3D] = []
 
 @onready var model_root: Node3D = $ModelRoot
 @onready var footstep_3d: AudioStreamPlayer3D = $FootstepPlayer3D
 @onready var chime_3d: AudioStreamPlayer3D = $ChimePlayer3D
 @onready var alert_3d: AudioStreamPlayer3D = $AlertPlayer3D
 @onready var heartbeat_player: AudioStreamPlayer = $HeartbeatPlayer
+@onready var perception: BellringerPerception = $ModelRoot/HoodScanPivot/Perception
+@onready var _agent: NavigationAgent3D = $NavigationAgent3D
+@onready var _hood_pivot: Node3D = $ModelRoot/HoodScanPivot
+@onready var _kill_light: OmniLight3D = $KillSequenceLight
 
 var ai_state: AIState = AIState.INACTIVE
-var last_known_pos: Vector3 = Vector3(7.2, 2.55, -48.2)
+var last_known_pos: Vector3
 
-var _player: Node3D = null
+var _player: PlayerController
 var _rng := RandomNumberGenerator.new()
 
 var _step_streams: Array[AudioStream] = []
 var _bell_pivot: Node3D = null
-var _hood_pivot: Node3D = null
 var _left_arm_pivot: Node3D = null
 var _right_arm_pivot: Node3D = null
 var _kill_tween: Tween = null
-var _kill_light: OmniLight3D = null
 var _model_base_y: float = 0.0
 var _left_arm_base_pos: Vector3 = Vector3.ZERO
-var _lightning_expose_timer: float = 0.0
-
-# Cathedral Nave aisle intersection graph (verified clear of pillars, buttresses, altar)
-var _graph_nodes: Array[Vector3] = [
-	Vector3(-7.2, 2.55, -25.8), # 0: SW
-	Vector3(0.0, 2.55, -25.8),  # 1: S Center
-	Vector3(7.2, 2.55, -25.8),  # 2: SE
-	Vector3(-7.2, 2.55, -33.6), # 3: W1
-	Vector3(0.0, 2.55, -33.6),  # 4: C1
-	Vector3(7.2, 2.55, -33.6),  # 5: E1
-	Vector3(-7.2, 2.55, -40.0), # 6: W2
-	Vector3(0.0, 2.55, -40.0),  # 7: C2
-	Vector3(7.2, 2.55, -40.0),  # 8: E2
-	Vector3(-7.2, 2.55, -48.2), # 9: W3
-	Vector3(0.0, 2.55, -48.2),  # 10: C3
-	Vector3(7.2, 2.55, -48.2),  # 11: E3
-	Vector3(-7.2, 2.55, -56.5), # 12: NW
-	Vector3(0.0, 2.55, -56.5),  # 13: N Center
-	Vector3(7.2, 2.55, -56.5),  # 14: NE
-	Vector3(-9.1, 2.55, -40.0), # 15: Left Seal alcove
-	Vector3(9.1, 2.55, -40.0),  # 16: Right Seal alcove
-	Vector3(0.0, 2.55, -49.4),  # 17: Altar Seal front
-]
-
-var _graph_edges: Dictionary = {
-	0: [1, 3],
-	1: [0, 2, 4],
-	2: [1, 5],
-	3: [0, 4, 6],
-	4: [1, 3, 5, 7],
-	5: [2, 4, 8],
-	6: [3, 7, 9, 15],
-	7: [4, 6, 8, 10],
-	8: [5, 7, 11, 16],
-	9: [6, 10, 12],
-	10: [7, 9, 11, 17],
-	11: [8, 10, 14],
-	12: [9, 13],
-	13: [12, 14],
-	14: [11, 13],
-	15: [6],
-	16: [8],
-	17: [10],
-}
-
-# Patrol loop weaving cleanly between the cathedral columns
-var _patrol_loop: Array[int] = [11, 8, 7, 6, 3, 4, 1, 2, 5, 8, 11, 14, 13, 12, 9, 6, 7, 10]
+# Яркость света на пике сцены убийства задана на узле KillSequenceLight
+var _kill_light_energy: float = 0.0
+var _start_transform: Transform3D
 var _patrol_idx: int = 0
-var _path_points: Array[Vector3] = []
-var _start_pos: Vector3 = Vector3(7.2, 2.55, -48.2)
+var _is_nav_ready: bool = false
 
 var _search_timer: float = 0.0
 var _search_base_yaw: float = 0.0
@@ -98,26 +70,15 @@ var _step_phase: float = 0.0
 var _last_step_sin: float = 0.0
 var _bell_swing_phase: float = 0.0
 var _bell_alert_shake: float = 0.0
-var _repath_timer: float = 0.0
-var _sight_grace: float = 0.0
-var _alert_cooldown: float = 0.0
+var _alert_cooldown_left: float = 0.0
 var _caught_emitted: bool = false
-
-# Smooth anti-stuck & obstacle-avoidance hysteresis state
-var _prev_pos: Vector3 = Vector3.ZERO
-var _blocked_timer: float = 0.0
-var _severe_stuck_timer: float = 0.0
-var _stuck_steer_timer: float = 0.0
-var _stuck_steer_side: float = 1.0
-var _stuck_steer_blend: float = 0.0
-var _avoid_side: float = 1.0
-var _avoid_lock_timer: float = 0.0
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_start_pos = global_position
-	_prev_pos = global_position
+	_start_transform = global_transform
+	_kill_light_energy = _kill_light.light_energy
+	perception.noise_heard.connect(_on_noise_heard)
 	_model_base_y = model_root.position.y
 	_step_streams = [
 		load("res://assets/audio/bellringer_step_1.wav"),
@@ -128,8 +89,6 @@ func _ready() -> void:
 	_right_arm_pivot = model_root.find_child("RightArmPivot", true, false) as Node3D
 	if _left_arm_pivot != null:
 		_left_arm_base_pos = _left_arm_pivot.position
-	_setup_hood_pivot()
-	_setup_kill_light()
 
 	if heartbeat_player != null:
 		if heartbeat_player.stream is AudioStreamWAV:
@@ -148,44 +107,9 @@ func _ready() -> void:
 	set_active(false)
 
 
-func _setup_kill_light() -> void:
-	_kill_light = OmniLight3D.new()
-	_kill_light.name = "KillSequenceLight"
-	_kill_light.position = Vector3(0.35, 2.75, -1.35)
-	_kill_light.light_color = Color(1.0, 1.0, 1.0, 1.0)
-	_kill_light.light_energy = 0.0
-	_kill_light.omni_range = 4.8
-	_kill_light.omni_attenuation = 1.4
-	_kill_light.shadow_enabled = false
-	_kill_light.visible = false
-	add_child(_kill_light)
-
-
-func _setup_hood_pivot() -> void:
-	var hood_outer := model_root.find_child("HoodOuter", true, false) as Node3D
-	var hood_void := model_root.find_child("HoodVoid", true, false) as Node3D
-	if hood_outer == null:
-		return
-	var parent_node := hood_outer.get_parent()
-	if parent_node == null:
-		return
-	var pivot := Node3D.new()
-	pivot.name = "HoodScanPivot"
-	var pivot_pos := Vector3(0.0, 2.05, 0.0)
-	if hood_outer is MeshInstance3D:
-		var aabb := (hood_outer as MeshInstance3D).get_aabb()
-		var center := aabb.get_center()
-		pivot_pos = Vector3(center.x, aabb.position.y, center.z)
-	pivot.position = pivot_pos
-	parent_node.add_child(pivot)
-	hood_outer.reparent(pivot, true)
-	if hood_void != null and hood_void.get_parent() == parent_node:
-		hood_void.reparent(pivot, true)
-	_hood_pivot = pivot
-
-
-func set_player(p: Node3D) -> void:
-	_player = p
+func set_player(player: PlayerController) -> void:
+	_player = player
+	perception.set_player(player)
 
 
 func set_active(enabled: bool) -> void:
@@ -211,26 +135,21 @@ func _reset_kill_pose() -> void:
 		_right_arm_pivot.rotation = Vector3.ZERO
 	if _bell_pivot != null:
 		_bell_pivot.rotation = Vector3.ZERO
-	if _hood_pivot != null:
-		_hood_pivot.rotation = Vector3.ZERO
+	_hood_pivot.rotation = Vector3.ZERO
 	if model_root != null:
 		model_root.position.y = _model_base_y
 		model_root.rotation = Vector3.ZERO
-	if _kill_light != null:
-		_kill_light.light_energy = 0.0
-		_kill_light.visible = false
+	_kill_light.visible = false
 
 
 func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void:
 	_reset_kill_pose()
-	target_pos = _clamp_to_nave(target_pos)
 	if heartbeat_player != null and heartbeat_player.playing:
 		heartbeat_player.stop()
 
 	# Illuminate Bellringer dramatically during the close-up kill sequence even if lantern was closed
-	if _kill_light != null:
-		_kill_light.visible = true
-		_kill_light.light_energy = 0.0
+	_kill_light.visible = true
+	_kill_light.light_energy = 0.0
 
 	_kill_tween = create_tween()
 
@@ -239,8 +158,7 @@ func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void
 	_kill_tween.tween_property(self, "global_position", target_pos, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(self, "rotation:y", target_yaw, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(model_root, "rotation:x", 0.08, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	if _kill_light != null:
-		_kill_tween.tween_property(_kill_light, "light_energy", 0.62, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_kill_tween.tween_property(_kill_light, "light_energy", _kill_light_energy, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if _left_arm_pivot != null:
 		var grab_pos := _left_arm_base_pos + Vector3(0.11, -0.07, -0.17)
 		_kill_tween.tween_property(_left_arm_pivot, "position", grab_pos, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -277,447 +195,160 @@ func play_bell_raise_sfx() -> void:
 
 func reset_patrol() -> void:
 	_reset_kill_pose()
-	global_position = _start_pos
-	_prev_pos = _start_pos
-	rotation.y = 0.0
+	global_transform = _start_transform
 	velocity = Vector3.ZERO
+	perception.reset()
+	last_known_pos = global_position
 	_caught_emitted = false
-	_patrol_idx = 0
-	_search_timer = 0.0
-	_investigate_timer = 0.0
-	_sight_grace = 0.0
-	_alert_cooldown = 0.0
-	_lightning_expose_timer = 0.0
+	_alert_cooldown_left = 0.0
 	_chime_timer = 2.0
-	_blocked_timer = 0.0
-	_severe_stuck_timer = 0.0
-	_stuck_steer_timer = 0.0
-	_stuck_steer_blend = 0.0
-	_avoid_lock_timer = 0.0
-	last_known_pos = _start_pos
-	if _hood_pivot != null:
-		_hood_pivot.rotation.y = 0.0
 	_set_state(AIState.PATROL)
-	_build_path_to(_graph_nodes[_patrol_loop[_patrol_idx]])
+	_go_to_patrol_point(0)
 	if heartbeat_player != null and is_inside_tree():
 		heartbeat_player.volume_db = -42.0
 		if not heartbeat_player.playing:
 			heartbeat_player.play()
 
 
-func alert_to_noise(noise_pos: Vector3) -> void:
-	if ai_state == AIState.INACTIVE or _caught_emitted:
+func _physics_process(delta: float) -> void:
+	if _caught_emitted or not _is_navigation_ready():
 		return
-	var clamped_pos := _clamp_to_nave(noise_pos)
-	last_known_pos = clamped_pos
-	_investigate_timer = 0.0
-	if ai_state != AIState.CHASE:
-		_set_state(AIState.INVESTIGATE)
-		_play_alert_toll()
-	_build_path_to(last_known_pos)
+	_alert_cooldown_left = maxf(0.0, _alert_cooldown_left - delta)
+	_bell_alert_shake = maxf(0.0, _bell_alert_shake - delta * 1.4)
 
-
-func on_lightning_flash() -> void:
-	# Instant vision check during a lightning flash: even if the player's lantern is CLOSED,
-	# the Bellringer spots them if there is unobstructed line of sight (not hidden behind pillars/walls/cover).
-	if ai_state == AIState.INACTIVE or _caught_emitted or not is_inside_tree():
-		return
-	if not is_instance_valid(_player) or not _player.is_inside_tree():
-		return
-	var p_pos := _player.global_position
-	if not _is_player_controllable():
-		return
-	if not _has_line_of_sight(p_pos):
+	var to_player := _player.global_position - global_position
+	var dist_to_player := Vector2(to_player.x, to_player.z).length()
+	if _player.controls_enabled and dist_to_player <= catch_distance and absf(to_player.y) < catch_height:
+		_trigger_catch()
 		return
 
-	_lightning_expose_timer = 0.35
-	last_known_pos = _clamp_to_nave(p_pos)
-	_investigate_timer = 0.0
-	var was_chasing := (ai_state == AIState.CHASE)
-	if not was_chasing:
-		var should_toll := (ai_state == AIState.PATROL or ai_state == AIState.SEARCH)
-		_set_state(AIState.CHASE)
-		if should_toll:
-			_play_alert_toll()
-	_build_path_to(last_known_pos)
-	_repath_timer = 0.28
+	perception.update(delta)
+	if perception.is_player_detected:
+		last_known_pos = perception.last_seen_position
+		_start_chase()
+	elif ai_state == AIState.CHASE:
+		_start_investigation(last_known_pos)
+
+	var speed := 0.0
+	match ai_state:
+		AIState.PATROL:
+			if _agent.is_navigation_finished():
+				_go_to_patrol_point((_patrol_idx + 1) % patrol_points.size())
+			speed = patrol_speed
+		AIState.CHASE:
+			_agent.target_position = last_known_pos
+			speed = chase_speed
+		AIState.INVESTIGATE:
+			_investigate_timer += delta
+			if _agent.is_navigation_finished() or _investigate_timer > investigate_timeout:
+				_enter_search()
+			else:
+				speed = investigate_speed
+		AIState.SEARCH:
+			_look_around(delta)
+
+	if ai_state != AIState.SEARCH:
+		_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
+	_move_along_path(delta, speed)
+
+	var real_velocity := get_real_velocity()
+	_update_visual_animation(delta, Vector2(real_velocity.x, real_velocity.z).length())
+	_update_spatial_audio(delta, dist_to_player)
+
+
+## Карта навигации собирается не сразу: до этого путь запрашивать нельзя.
+func _is_navigation_ready() -> bool:
+	if not _is_nav_ready:
+		var map := _agent.get_navigation_map()
+		_is_nav_ready = (
+			NavigationServer3D.map_get_iteration_id(map) > 0
+			and NavigationServer3D.map_get_closest_point_owner(map, global_position).is_valid()
+		)
+	return _is_nav_ready
+
+
+func _move_along_path(delta: float, speed: float) -> void:
+	var direction := Vector3.ZERO
+	if speed > 0.0 and not _agent.is_navigation_finished():
+		direction = _agent.get_next_path_position() - global_position
+		direction.y = 0.0
+		direction = direction.normalized()
+	if not direction.is_zero_approx():
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-turn_speed * delta))
+
+	var damp := 1.0 - exp(-6.8 * delta)
+	velocity.x = lerpf(velocity.x, direction.x * speed, damp)
+	velocity.z = lerpf(velocity.z, direction.z * speed, damp)
+	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
+	move_and_slide()
 
 
 func _set_state(new_state: AIState) -> void:
 	if ai_state == new_state:
 		return
 	ai_state = new_state
+	state_changed.emit(ai_state)
+
+
+func _start_chase() -> void:
+	if ai_state == AIState.CHASE:
+		return
 	if ai_state != AIState.INVESTIGATE:
-		_investigate_timer = 0.0
-	emit_signal("state_changed", ai_state)
+		_play_alert_toll()
+	_set_state(AIState.CHASE)
 
 
-func _physics_process(delta: float) -> void:
-	if ai_state == AIState.INACTIVE or _caught_emitted:
+func _start_investigation(point: Vector3) -> void:
+	last_known_pos = point
+	_investigate_timer = 0.0
+	_agent.target_position = point
+	_set_state(AIState.INVESTIGATE)
+
+
+func _on_noise_heard(noise_position: Vector3) -> void:
+	# В погоне Звонарь верит глазам, а не слуху
+	if ai_state == AIState.INACTIVE or ai_state == AIState.CHASE or _caught_emitted:
 		return
-
-	_alert_cooldown = maxf(0.0, _alert_cooldown - delta)
-	_repath_timer = maxf(0.0, _repath_timer - delta)
-	_bell_alert_shake = maxf(0.0, _bell_alert_shake - delta * 1.4)
-	_lightning_expose_timer = maxf(0.0, _lightning_expose_timer - delta)
-	_avoid_lock_timer = maxf(0.0, _avoid_lock_timer - delta)
-
-	var player_active := false
-	var can_see_player := false
-	var dist_to_player := 999.0
-
-	if is_instance_valid(_player) and _player.is_inside_tree():
-		var p_pos := _player.global_position
-		player_active = _is_player_controllable()
-		var flat_delta := Vector2(p_pos.x - global_position.x, p_pos.z - global_position.z)
-		dist_to_player = flat_delta.length()
-
-		if player_active:
-			# Check catch radius first
-			if dist_to_player <= catch_distance and absf(p_pos.y - global_position.y) < 2.2:
-				_trigger_catch()
-				return
-
-			can_see_player = _check_detection(p_pos, dist_to_player)
-
-	# --- Strict State Machine Detection Transitions ---
-	if can_see_player:
-		# Continuously save player's position into last_known_pos whenever spotted
-		last_known_pos = _clamp_to_nave(_player.global_position)
-		_sight_grace += delta
-		var immediate := (dist_to_player < 7.0 or ai_state != AIState.PATROL or _lightning_expose_timer > 0.0)
-		var required_grace := 0.0 if immediate else 0.14
-		if _sight_grace >= required_grace:
-			var was_chasing := (ai_state == AIState.CHASE)
-			if not was_chasing:
-				var should_toll := (ai_state == AIState.PATROL or ai_state == AIState.SEARCH)
-				_set_state(AIState.CHASE)
-				if should_toll:
-					_play_alert_toll()
-				_build_path_to(last_known_pos)
-				_repath_timer = 0.30
-			elif _repath_timer <= 0.0:
-				_repath_timer = 0.30
-				_build_path_to(last_known_pos)
-	else:
-		_sight_grace = maxf(0.0, _sight_grace - delta * 2.5)
-		# CRITICAL STEALTH RULE: losing sight or lantern closing during CHASE
-		# switches to INVESTIGATE and keeps moving briskly all the way to last_known_pos.
-		if ai_state == AIState.CHASE:
-			_set_state(AIState.INVESTIGATE)
-			_investigate_timer = 0.0
-			_build_path_to(last_known_pos)
-
-	# --- State Behavior Execution ---
-	var move_speed := 0.0
-	var wants_to_move := false
-
-	match ai_state:
-		AIState.PATROL:
-			move_speed = patrol_speed
-			wants_to_move = true
-			if _path_points.is_empty():
-				_patrol_idx = (_patrol_idx + 1) % _patrol_loop.size()
-				_build_path_to(_graph_nodes[_patrol_loop[_patrol_idx]])
-			_follow_path(delta, move_speed)
-
-		AIState.CHASE:
-			move_speed = chase_speed
-			wants_to_move = true
-			if _has_direct_floor_clearance(last_known_pos):
-				_steer_toward(last_known_pos, delta, move_speed)
-			elif not _path_points.is_empty():
-				_follow_path(delta, move_speed)
-			else:
-				_build_path_to(last_known_pos)
-				_steer_toward(last_known_pos, delta, move_speed)
-
-		AIState.INVESTIGATE:
-			move_speed = investigate_speed
-			wants_to_move = true
-			_investigate_timer += delta
-			var dist_to_lkp := Vector2(last_known_pos.x - global_position.x, last_known_pos.z - global_position.z).length()
-			if dist_to_lkp <= 0.95 or _investigate_timer > 18.0:
-				_enter_search()
-				wants_to_move = false
-			elif _path_points.is_empty():
-				if _has_direct_floor_clearance(last_known_pos):
-					_steer_toward(last_known_pos, delta, move_speed)
-				else:
-					_build_path_to(last_known_pos)
-					if not _path_points.is_empty():
-						_follow_path(delta, move_speed)
-					else:
-						_steer_toward(last_known_pos, delta, move_speed)
-			else:
-				_follow_path(delta, move_speed)
-
-		AIState.SEARCH:
-			move_speed = 0.0
-			wants_to_move = false
-			velocity.x = lerpf(velocity.x, 0.0, 1.0 - exp(-8.0 * delta))
-			velocity.z = lerpf(velocity.z, 0.0, 1.0 - exp(-8.0 * delta))
-			_search_timer -= delta
-			var elapsed := search_duration - _search_timer
-			# Slow menacing left-right scan with hooded head + subtle body turn
-			var head_scan := sin(elapsed * 1.85) * 0.62
-			var body_scan := sin(elapsed * 1.15) * 0.45
-			rotation.y = lerp_angle(rotation.y, _search_base_yaw + body_scan, 1.0 - exp(-3.2 * delta))
-			if _hood_pivot != null:
-				_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, head_scan, 1.0 - exp(-5.0 * delta))
-			if _search_timer <= 0.0:
-				_set_state(AIState.PATROL)
-				_patrol_idx = _find_nearest_patrol_index(global_position)
-				_build_path_to(_graph_nodes[_patrol_loop[_patrol_idx]])
-
-	# Smoothly return hooded head to forward facing outside SEARCH
-	if ai_state != AIState.SEARCH and _hood_pivot != null:
-		_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
-
-	# Apply gravity & slide
-	if not is_on_floor():
-		velocity.y -= 16.0 * delta
-	else:
-		velocity.y = 0.0
-
-	var pos_before := global_position
-	move_and_slide()
-
-	# Strictly enforce Cathedral Nave bounds (never enters staircase or crypt)
-	if global_position.z > nave_max_z:
-		global_position.z = nave_max_z
-		if velocity.z > 0.0:
-			velocity.z = 0.0
-	global_position.x = clampf(global_position.x, -nave_half_width, nave_half_width)
-	global_position.z = maxf(global_position.z, nave_min_z)
-
-	# --- Anti-stuck sideways steering fallback ---
-	var actual_horiz_disp := Vector2(global_position.x - pos_before.x, global_position.z - pos_before.z).length()
-	var actual_horiz_speed := actual_horiz_disp / maxf(delta, 0.0001)
-	_update_anti_stuck(delta, wants_to_move, move_speed, actual_horiz_speed)
-	_prev_pos = global_position
-
-	var anim_speed := minf(Vector2(velocity.x, velocity.z).length(), maxf(actual_horiz_speed, 0.25))
-	_update_visual_animation(delta, anim_speed)
-	_update_spatial_audio(delta, anim_speed, dist_to_player, player_active)
-
-
-func _update_anti_stuck(delta: float, wants_to_move: bool, desired_speed: float, actual_speed: float) -> void:
-	if not wants_to_move or desired_speed < 0.4:
-		_blocked_timer = 0.0
-		_severe_stuck_timer = 0.0
-		_stuck_steer_timer = maxf(0.0, _stuck_steer_timer - delta * 2.0)
-		_stuck_steer_blend = lerpf(_stuck_steer_blend, 0.0, 1.0 - exp(-6.0 * delta))
-		return
-
-	if actual_speed < desired_speed * 0.22:
-		_blocked_timer += delta
-		_severe_stuck_timer += delta
-		if _blocked_timer >= 0.45 and _stuck_steer_timer <= 0.0:
-			_stuck_steer_side = _choose_clear_slide_side()
-			_stuck_steer_timer = 0.85
-			_blocked_timer = 0.0
-		if _severe_stuck_timer >= 1.5:
-			# Re-route via nearest clear aisle node if wedged in a tight corner
-			var nearest_id := _find_nearest_graph_node(global_position)
-			var goal_pt := last_known_pos if (ai_state == AIState.INVESTIGATE or ai_state == AIState.CHASE) else _graph_nodes[_patrol_loop[_patrol_idx]]
-			_build_path_to(goal_pt)
-			if _path_points.is_empty() or _path_points[0].distance_to(_graph_nodes[nearest_id]) > 0.5:
-				_path_points.insert(0, _graph_nodes[nearest_id])
-			_stuck_steer_side = -_stuck_steer_side
-			_stuck_steer_timer = 0.9
-			_severe_stuck_timer = 0.0
-	else:
-		_blocked_timer = maxf(0.0, _blocked_timer - delta * 2.0)
-		_severe_stuck_timer = maxf(0.0, _severe_stuck_timer - delta * 1.5)
-
-	if _stuck_steer_timer > 0.0:
-		_stuck_steer_timer = maxf(0.0, _stuck_steer_timer - delta)
-		_stuck_steer_blend = lerpf(_stuck_steer_blend, 1.0, 1.0 - exp(-8.0 * delta))
-	else:
-		_stuck_steer_blend = lerpf(_stuck_steer_blend, 0.0, 1.0 - exp(-5.0 * delta))
-
-
-func _choose_clear_slide_side() -> float:
-	var space_state := get_world_3d().direct_space_state
-	if space_state == null:
-		return -_stuck_steer_side
-	var forward := -global_transform.basis.z
-	forward.y = 0.0
-	if forward.length_squared() < 0.001:
-		forward = Vector3(0.0, 0.0, -1.0)
-	else:
-		forward = forward.normalized()
-	var right := Vector3(-forward.z, 0.0, forward.x)
-	var origin := global_position + Vector3(0.0, 0.85, 0.0)
-
-	var q_r := PhysicsRayQueryParameters3D.create(origin, origin + right * 2.2, 1)
-	q_r.exclude = [get_rid()]
-	var q_l := PhysicsRayQueryParameters3D.create(origin, origin - right * 2.2, 1)
-	q_l.exclude = [get_rid()]
-
-	var hit_r := space_state.intersect_ray(q_r)
-	var hit_l := space_state.intersect_ray(q_l)
-	var dist_r := 2.2 if hit_r.is_empty() else origin.distance_to(hit_r["position"] as Vector3)
-	var dist_l := 2.2 if hit_l.is_empty() else origin.distance_to(hit_l["position"] as Vector3)
-
-	if absf(dist_r - dist_l) > 0.25:
-		return 1.0 if dist_r > dist_l else -1.0
-	return -_stuck_steer_side
-
-
-func _is_player_controllable() -> bool:
-	if _player == null:
-		return false
-	if "controls_enabled" in _player:
-		return bool(_player.get("controls_enabled"))
-	return true
-
-
-func _is_player_lantern_open() -> bool:
-	if _player == null:
-		return false
-	if "lantern_open" in _player:
-		return bool(_player.get("lantern_open"))
-	return true
-
-
-func _check_detection(p_pos: Vector3, flat_dist: float) -> bool:
-	# Lightning flash briefly exposes the player across the entire nave even if lantern is closed
-	if _lightning_expose_timer > 0.0:
-		return _has_line_of_sight(p_pos)
-	var lantern_is_open := _is_player_lantern_open()
-	if lantern_is_open:
-		if flat_dist > lantern_detect_range:
-			return false
-		return _has_line_of_sight(p_pos)
-	else:
-		# Nearly blind in total darkness unless the player walks directly into it
-		if flat_dist > dark_proximity_range:
-			return false
-		return _has_line_of_sight(p_pos)
-
-
-func _has_line_of_sight(p_pos: Vector3) -> bool:
-	var space_state := get_world_3d().direct_space_state
-	if space_state == null:
-		return false
-	var from_pt := global_position + Vector3(0.0, 2.15, 0.0)
-	var to_pt := p_pos + Vector3(0.0, 1.38, 0.0)
-	var query := PhysicsRayQueryParameters3D.create(from_pt, to_pt, 1)
-	query.exclude = [get_rid()]
-	var hit := space_state.intersect_ray(query)
-	return hit.is_empty()
-
-
-func _has_direct_floor_clearance(target: Vector3) -> bool:
-	var space_state := get_world_3d().direct_space_state
-	if space_state == null:
-		return false
-	var flat := Vector3(target.x - global_position.x, 0.0, target.z - global_position.z)
-	if flat.length_squared() < 0.01:
-		return true
-	var dir := flat.normalized()
-	var right := Vector3(-dir.z, 0.0, dir.x)
-	var base_from := global_position + Vector3(0.0, 0.85, 0.0)
-	var base_to := Vector3(target.x, global_position.y + 0.85, target.z)
-	# Cast center + shoulder-width parallel rays on Layer 1 so pillars/altar corners trigger A* routing cleanly
-	for offset: float in [0.0, -0.44, 0.44]:
-		var shift: Vector3 = right * offset
-		var query := PhysicsRayQueryParameters3D.create(base_from + shift, base_to + shift, 1)
-		query.exclude = [get_rid()]
-		if not space_state.intersect_ray(query).is_empty():
-			return false
-	return true
-
-
-func _follow_path(delta: float, speed: float) -> void:
-	while not _path_points.is_empty():
-		var next_pt := _path_points[0]
-		var flat_dist := Vector2(next_pt.x - global_position.x, next_pt.z - global_position.z).length()
-		var arrive_radius := 0.82 if _path_points.size() == 1 else 0.72
-		if flat_dist < arrive_radius:
-			_path_points.remove_at(0)
-		else:
-			break
-
-	if _path_points.is_empty():
-		return
-	_steer_toward(_path_points[0], delta, speed)
-
-
-func _steer_toward(target: Vector3, delta: float, speed: float) -> void:
-	var to_target := Vector3(target.x - global_position.x, 0.0, target.z - global_position.z)
-	if to_target.length_squared() < 0.001:
-		return
-	var desired_dir := to_target.normalized()
-
-	# Multi-whisker obstacle avoidance with side-commitment hysteresis on Layer 1 (pillars/walls/altar/pedestals)
-	var space_state := get_world_3d().direct_space_state
-	if space_state != null:
-		var origin := global_position + Vector3(0.0, 0.85, 0.0)
-		var left_dir := desired_dir.rotated(Vector3.UP, 0.54)
-		var right_dir := desired_dir.rotated(Vector3.UP, -0.54)
-		var wide_l := desired_dir.rotated(Vector3.UP, 1.08)
-		var wide_r := desired_dir.rotated(Vector3.UP, -1.08)
-
-		var q_c := PhysicsRayQueryParameters3D.create(origin, origin + desired_dir * 1.35, 1)
-		q_c.exclude = [get_rid()]
-		var q_l := PhysicsRayQueryParameters3D.create(origin, origin + left_dir * 1.45, 1)
-		q_l.exclude = [get_rid()]
-		var q_r := PhysicsRayQueryParameters3D.create(origin, origin + right_dir * 1.45, 1)
-		q_r.exclude = [get_rid()]
-
-		var hit_c := space_state.intersect_ray(q_c)
-		var hit_l := space_state.intersect_ray(q_l)
-		var hit_r := space_state.intersect_ray(q_r)
-		var has_c := not hit_c.is_empty()
-		var has_l := not hit_l.is_empty()
-		var has_r := not hit_r.is_empty()
-
-		if has_c or has_l or has_r:
-			if has_l and not has_r and not has_c:
-				_avoid_side = 1.0
-				_avoid_lock_timer = 0.32
-			elif has_r and not has_l and not has_c:
-				_avoid_side = -1.0
-				_avoid_lock_timer = 0.32
-			elif _avoid_lock_timer <= 0.0:
-				# Approaching obstacle head-on or both whiskers hit: commit to wider-open side
-				var q_wl := PhysicsRayQueryParameters3D.create(origin, origin + wide_l * 1.9, 1)
-				q_wl.exclude = [get_rid()]
-				var q_wr := PhysicsRayQueryParameters3D.create(origin, origin + wide_r * 1.9, 1)
-				q_wr.exclude = [get_rid()]
-				var h_wl := space_state.intersect_ray(q_wl)
-				var h_wr := space_state.intersect_ray(q_wr)
-				var d_l := 1.9 if h_wl.is_empty() else origin.distance_to(h_wl["position"] as Vector3)
-				var d_r := 1.9 if h_wr.is_empty() else origin.distance_to(h_wr["position"] as Vector3)
-				_avoid_side = 1.0 if d_r >= d_l else -1.0
-				_avoid_lock_timer = 0.48
-			var side_vec := Vector3(-desired_dir.z, 0.0, desired_dir.x) * _avoid_side
-			var steer_weight := 1.15 if has_c else 0.72
-			desired_dir = (desired_dir + side_vec * steer_weight).normalized()
-
-	# Smooth sideways slide offset when anti-stuck fallback is active
-	if _stuck_steer_blend > 0.01:
-		var side_vec := Vector3(-desired_dir.z, 0.0, desired_dir.x) * _stuck_steer_side
-		desired_dir = (desired_dir * (1.0 - 0.55 * _stuck_steer_blend) + side_vec * (0.95 * _stuck_steer_blend)).normalized()
-
-	var damp := 1.0 - exp(-6.8 * delta)
-	velocity.x = lerpf(velocity.x, desired_dir.x * speed, damp)
-	velocity.z = lerpf(velocity.z, desired_dir.z * speed, damp)
-
-	# Face travel direction (-Z is forward in Godot)
-	var target_yaw := atan2(-desired_dir.x, -desired_dir.z)
-	rotation.y = lerp_angle(rotation.y, target_yaw, 1.0 - exp(-turn_speed * delta))
+	if ai_state != AIState.INVESTIGATE:
+		_play_alert_toll()
+	_start_investigation(noise_position)
 
 
 func _enter_search() -> void:
 	_set_state(AIState.SEARCH)
 	_search_timer = search_duration
 	_search_base_yaw = rotation.y
-	_path_points.clear()
 	_play_chime()
+
+
+## Осмотр на месте. Вместе с капюшоном поворачивается и конус обзора.
+func _look_around(delta: float) -> void:
+	_search_timer -= delta
+	if _search_timer <= 0.0:
+		_set_state(AIState.PATROL)
+		_go_to_patrol_point(_find_nearest_patrol_index())
+		return
+	var elapsed := search_duration - _search_timer
+	var head_yaw := sin(elapsed * 1.85) * deg_to_rad(head_scan_angle_deg)
+	var body_yaw := sin(elapsed * 1.15) * deg_to_rad(body_scan_angle_deg)
+	rotation.y = lerp_angle(rotation.y, _search_base_yaw + body_yaw, 1.0 - exp(-3.2 * delta))
+	_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, head_yaw, 1.0 - exp(-5.0 * delta))
+
+
+func _go_to_patrol_point(index: int) -> void:
+	_patrol_idx = index
+	_agent.target_position = patrol_points[index].global_position
+
+
+func _find_nearest_patrol_index() -> int:
+	var nearest := 0
+	for i in range(patrol_points.size()):
+		if (
+			global_position.distance_squared_to(patrol_points[i].global_position)
+			< global_position.distance_squared_to(patrol_points[nearest].global_position)
+		):
+			nearest = i
+	return nearest
 
 
 func _trigger_catch() -> void:
@@ -727,14 +358,14 @@ func _trigger_catch() -> void:
 	velocity = Vector3.ZERO
 	if heartbeat_player != null and heartbeat_player.playing:
 		heartbeat_player.stop()
-	emit_signal("player_caught")
+	player_caught.emit()
 
 
 func _play_alert_toll() -> void:
 	_bell_alert_shake = 1.0
-	if _alert_cooldown > 0.0:
+	if _alert_cooldown_left > 0.0:
 		return
-	_alert_cooldown = 2.4
+	_alert_cooldown_left = alert_cooldown
 	if alert_3d != null and is_inside_tree():
 		alert_3d.pitch_scale = _rng.randf_range(0.92, 1.04)
 		alert_3d.play()
@@ -786,19 +417,18 @@ func _update_visual_animation(delta: float, horiz_speed: float) -> void:
 		_bell_pivot.rotation.x = cos(_bell_swing_phase * 0.7) * amp * 0.55
 
 
-func _update_spatial_audio(delta: float, _horiz_speed: float, dist_to_player: float, player_active: bool) -> void:
+func _update_spatial_audio(delta: float, dist_to_player: float) -> void:
 	# Periodic muffled metallic bell chime / chain rattle so player can track it in darkness
 	_chime_timer -= delta
 	if _chime_timer <= 0.0:
 		_play_chime()
-		if ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE:
-			_chime_timer = _rng.randf_range(2.1, 3.1)
-		else:
-			_chime_timer = _rng.randf_range(3.4, 5.2)
+		var is_alerted := ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE
+		var interval := chime_interval_alert if is_alerted else chime_interval_calm
+		_chime_timer = _rng.randf_range(interval.x, interval.y)
 
 	# Low pulsing tension / heartbeat sound scaling with proximity and chase/investigate state
 	if heartbeat_player != null and is_inside_tree():
-		if not player_active:
+		if not _player.controls_enabled:
 			heartbeat_player.volume_db = lerpf(heartbeat_player.volume_db, -55.0, 1.0 - exp(-4.0 * delta))
 			return
 		if not heartbeat_player.playing:
@@ -810,93 +440,3 @@ func _update_spatial_audio(delta: float, _horiz_speed: float, dist_to_player: fl
 		var target_pitch := lerpf(0.92, 1.42, tension)
 		heartbeat_player.volume_db = lerpf(heartbeat_player.volume_db, target_db, 1.0 - exp(-4.5 * delta))
 		heartbeat_player.pitch_scale = lerpf(heartbeat_player.pitch_scale, target_pitch, 1.0 - exp(-4.0 * delta))
-
-
-func _clamp_to_nave(pos: Vector3) -> Vector3:
-	return Vector3(
-		clampf(pos.x, -nave_half_width, nave_half_width),
-		2.55,
-		clampf(pos.z, nave_min_z, nave_max_z)
-	)
-
-
-func _find_nearest_graph_node(pos: Vector3) -> int:
-	var best_idx := 0
-	var best_d2 := INF
-	for i in range(_graph_nodes.size()):
-		var d2 := Vector2(_graph_nodes[i].x - pos.x, _graph_nodes[i].z - pos.z).length_squared()
-		if d2 < best_d2:
-			best_d2 = d2
-			best_idx = i
-	return best_idx
-
-
-func _find_nearest_patrol_index(pos: Vector3) -> int:
-	var best_i := 0
-	var best_d2 := INF
-	for i in range(_patrol_loop.size()):
-		var pt := _graph_nodes[_patrol_loop[i]]
-		var d2 := Vector2(pt.x - pos.x, pt.z - pos.z).length_squared()
-		if d2 < best_d2:
-			best_d2 = d2
-			best_i = i
-	return best_i
-
-
-func _build_path_to(goal: Vector3) -> void:
-	var clamped_goal := _clamp_to_nave(goal)
-	_path_points.clear()
-
-	# If short & unobstructed, go straight
-	if global_position.distance_to(clamped_goal) < 7.5 and _has_direct_floor_clearance(clamped_goal):
-		_path_points.append(clamped_goal)
-		return
-
-	var start_id := _find_nearest_graph_node(global_position)
-	var goal_id := _find_nearest_graph_node(clamped_goal)
-
-	# A* on the Cathedral Nave aisle graph
-	var open_set: Array[int] = [start_id]
-	var came_from: Dictionary = {}
-	var g_score: Dictionary = {start_id: 0.0}
-	var f_score: Dictionary = {start_id: _graph_nodes[start_id].distance_to(_graph_nodes[goal_id])}
-	var closed: Dictionary = {}
-
-	while not open_set.is_empty():
-		var current := open_set[0]
-		var best_f: float = f_score.get(current, INF)
-		for cand in open_set:
-			var cf: float = f_score.get(cand, INF)
-			if cf < best_f:
-				best_f = cf
-				current = cand
-
-		if current == goal_id:
-			var rev_ids: Array[int] = [current]
-			while came_from.has(current):
-				current = int(came_from[current])
-				rev_ids.append(current)
-			rev_ids.reverse()
-			for nid in rev_ids:
-				_path_points.append(_graph_nodes[nid])
-			if _path_points.is_empty() or _path_points[-1].distance_to(clamped_goal) > 0.65:
-				_path_points.append(clamped_goal)
-			return
-
-		open_set.erase(current)
-		closed[current] = true
-
-		var neighbors: Array = _graph_edges.get(current, [])
-		for nb_var in neighbors:
-			var nb := int(nb_var)
-			if closed.has(nb):
-				continue
-			var tent_g: float = float(g_score.get(current, INF)) + _graph_nodes[current].distance_to(_graph_nodes[nb])
-			if tent_g < float(g_score.get(nb, INF)):
-				came_from[nb] = current
-				g_score[nb] = tent_g
-				f_score[nb] = tent_g + _graph_nodes[nb].distance_to(_graph_nodes[goal_id])
-				if not open_set.has(nb):
-					open_set.append(nb)
-
-	_path_points.append(clamped_goal)

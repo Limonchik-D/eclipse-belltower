@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/CathedralCorridor.tscn" id="corridor"]
 [ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="rig"]
 [ext_resource type="PackedScene" uid="uid://pxe71j8qktlp" path="res://assets/models/portcullis_gate.glb" id="gate"]
+[ext_resource type="NavigationMesh" path="res://scenes/acts/act2_nave_navmesh.tres" id="navmesh"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -155,7 +156,7 @@ footstep_reverb_wet = 0.52
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1380252114]
 environment = SubResource("Env_crypt")
 
-[node name="Interactables" type="Node3D" parent="." unique_id=157058054]
+[node name="Interactables" type="Node3D" parent="." unique_id=157058054 groups=["navmesh_source"]]
 
 [node name="IronSealLeft" parent="Interactables" unique_id=30300011 instance=ExtResource("21")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 2.55, -40)
@@ -172,7 +173,7 @@ seal_index = 3
 [node name="BelltowerDoor" parent="Interactables" unique_id=1514277404 instance=ExtResource("22")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -59.7)
 
-[node name="CathedralNave" type="Node3D" parent="." unique_id=1388375949]
+[node name="CathedralNave" type="Node3D" parent="." unique_id=1388375949 groups=["navmesh_source"]]
 
 [node name="NaveFloor" type="StaticBody3D" parent="CathedralNave" unique_id=1315904860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -41)
@@ -891,8 +892,9 @@ draw_pass_1 = SubResource("QuadMesh_ash")
 stream = ExtResource("20")
 volume_db = -1.5
 
-[node name="FacelessBellringer" parent="." unique_id=263252299 instance=ExtResource("24")]
+[node name="FacelessBellringer" parent="." unique_id=263252299 node_paths=PackedStringArray("patrol_points") instance=ExtResource("24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -48.2)
+patrol_points = [NodePath("../PatrolRoute/Row3East"), NodePath("../PatrolRoute/Row2East"), NodePath("../PatrolRoute/Row2Center"), NodePath("../PatrolRoute/Row2West"), NodePath("../PatrolRoute/Row1West"), NodePath("../PatrolRoute/Row1Center"), NodePath("../PatrolRoute/SouthCenter"), NodePath("../PatrolRoute/SouthEast"), NodePath("../PatrolRoute/Row1East"), NodePath("../PatrolRoute/Row2East"), NodePath("../PatrolRoute/Row3East"), NodePath("../PatrolRoute/NorthEast"), NodePath("../PatrolRoute/NorthCenter"), NodePath("../PatrolRoute/NorthWest"), NodePath("../PatrolRoute/Row3West"), NodePath("../PatrolRoute/Row2West"), NodePath("../PatrolRoute/Row2Center"), NodePath("../PatrolRoute/Row3Center")]
 
 [node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
@@ -919,3 +921,64 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -23.4)
 
 [node name="CheckpointNaveEntrance" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -23.4)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("navmesh")
+
+[node name="PatrolRoute" type="Node3D" parent="."]
+
+[node name="SouthCenter" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -25.8)
+gizmo_extents = 0.6
+
+[node name="SouthEast" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -25.8)
+gizmo_extents = 0.6
+
+[node name="Row1West" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.55, -33.6)
+gizmo_extents = 0.6
+
+[node name="Row1Center" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -33.6)
+gizmo_extents = 0.6
+
+[node name="Row1East" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -33.6)
+gizmo_extents = 0.6
+
+[node name="Row2West" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.55, -40)
+gizmo_extents = 0.6
+
+[node name="Row2Center" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -40)
+gizmo_extents = 0.6
+
+[node name="Row2East" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -40)
+gizmo_extents = 0.6
+
+[node name="Row3West" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.55, -48.2)
+gizmo_extents = 0.6
+
+[node name="Row3Center" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -48.2)
+gizmo_extents = 0.6
+
+[node name="Row3East" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -48.2)
+gizmo_extents = 0.6
+
+[node name="NorthWest" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.55, -56.5)
+gizmo_extents = 0.6
+
+[node name="NorthCenter" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -56.5)
+gizmo_extents = 0.6
+
+[node name="NorthEast" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -56.5)
+gizmo_extents = 0.6

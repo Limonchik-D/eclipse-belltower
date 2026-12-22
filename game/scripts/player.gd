@@ -33,6 +33,8 @@ signal noise_made(world_position: Vector3, radius: float)
 @export var lantern_bob_damping: float = 8.0
 ## Материал железа фонаря в руке: по нему видно, открыта ли шторка.
 @export var viewmodel_material: ShaderMaterial
+## Куда смотрят враги, проверяя видимость игрока: голова и корпус.
+@export var sight_points: Array[Marker3D] = []
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -175,13 +177,13 @@ func set_kill_light_dimmed(dimmed: bool) -> void:
 		omni_light.light_energy = 0.0
 
 
-## Возрождение: новое место, полный запас сил и фонарь в заданном состоянии.
-func respawn_at(point: Transform3D, open_lantern: bool) -> void:
+## Возрождение после смерти: новое место, полный запас сил, фонарь всегда открыт.
+func respawn_at(point: Transform3D) -> void:
 	place_at(point)
 	_recovery_delay_left = 0.0
 	_is_exhausted = false
 	_set_stamina(1.0)
-	set_lantern_open(open_lantern)
+	set_lantern_open(true)
 
 
 ## Перенос в другую точку. Фонарь и запас сил не меняются.
@@ -344,7 +346,7 @@ func _physics_process(delta: float) -> void:
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
 			_play_footstep()
 			if is_sprinting:
-				_make_noise(sprint_noise_radius)
+				noise_made.emit(global_position, sprint_noise_radius)
 		_last_step_sin = sin_bob
 
 	var cam_damp := 1.0 - exp(-9.0 * delta)
@@ -460,11 +462,6 @@ func _set_stamina(value: float) -> void:
 		return
 	stamina = new_stamina
 	stamina_changed.emit(stamina)
-
-
-func _make_noise(radius: float) -> void:
-	noise_made.emit(global_position, radius)
-	print_verbose("Шум игрока: %s, радиус %.1f м" % [global_position, radius])
 
 
 func _play_footstep() -> void:

@@ -313,6 +313,11 @@ pause_game={
 )]
 }
 
+[navigation]
+
+3d/default_cell_size=0.1
+3d/default_cell_height=0.1
+
 [pillowfort]
 
 godot_version="4.5.2-stable"

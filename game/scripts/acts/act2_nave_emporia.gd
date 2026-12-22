@@ -5,6 +5,8 @@ const TOTAL_SEALS: int = 3
 
 ## Пауза перед вспышкой при входе в неф: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 0.9
+## Как далеко слышен срыв печати. Больше диагонали нефа: Звонарь слышит его отовсюду.
+@export var seal_noise_radius: float = 60.0
 
 var _seals_broken: int = 0
 var _unlock_tween: Tween
@@ -35,6 +37,7 @@ func start() -> void:
 	hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
 	_bellringer.set_player(player)
 	_bellringer.set_active(true)
+	player.noise_made.connect(_bellringer.perception.hear_noise)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
 	tween.tween_callback(_strike_entrance_flash)
@@ -58,14 +61,14 @@ func _strike_entrance_flash() -> void:
 
 
 func _on_entrance_flashed() -> void:
-	lightning.flashed.connect(_bellringer.on_lightning_flash)
+	lightning.flashed.connect(_bellringer.perception.on_lightning_flash)
 
 
 func _on_seal_broken(_seal_index: int) -> void:
 	_seals_broken = mini(_seals_broken + 1, TOTAL_SEALS)
 	hud.update_seal_counter(_seals_broken, TOTAL_SEALS)
 	player.add_camera_shake(0.52)
-	_bellringer.alert_to_noise(player.global_position)
+	_bellringer.perception.hear_noise(player.global_position, seal_noise_radius)
 	_belltower_door.call(&"release_chain", _seals_broken)
 
 	# Далёкий удар погребального колокола сразу после лязга цепи
