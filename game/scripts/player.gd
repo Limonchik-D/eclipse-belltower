@@ -10,12 +10,12 @@ signal first_input_received
 @export var gravity: float = 16.0
 @export var bob_frequency: float = 7.8
 @export var bob_amplitude: float = 0.048
-@export var lantern_spot_energy: float = 5.4
-@export var lantern_omni_energy: float = 1.15
 @export var lantern_max_sway_deg: float = 6.5
 @export var lantern_max_tilt_deg: float = 4.5
 @export var lantern_sway_damping: float = 7.0
 @export var lantern_bob_damping: float = 8.0
+## Материал железа фонаря в руке: по нему видно, открыта ли шторка.
+@export var viewmodel_material: ShaderMaterial
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -42,6 +42,9 @@ var _head_base_y: float = 1.58
 var _kill_tremble: float = 0.0
 var _kill_light_dimmed: bool = false
 var _shake_trauma: float = 0.0
+# Яркость открытого фонаря задаётся на узлах LanternSpot и LanternOmni в Player.tscn
+var _lantern_spot_energy: float = 0.0
+var _lantern_omni_energy: float = 0.0
 var _rig_base_pos: Vector3
 var _rig_base_rot: Vector3
 var _shutter_pivot: Node3D = null
@@ -60,8 +63,6 @@ var _current_bob_offset := Vector3.ZERO
 var _footstep_streams: Array[AudioStream] = []
 var _sfx_lantern_open: AudioStream
 var _sfx_lantern_close: AudioStream
-var _mat_vm_iron: ShaderMaterial
-var _mat_vm_flame: ShaderMaterial
 var _vm_open_factor: float = 1.0
 
 var _footstep_reverb: AudioEffectReverb = null
@@ -70,6 +71,8 @@ var _footstep_reverb: AudioEffectReverb = null
 func _ready() -> void:
 	_rng.randomize()
 	_head_base_y = head.position.y
+	_lantern_spot_energy = spot_light.light_energy
+	_lantern_omni_energy = omni_light.light_energy
 	_rig_base_pos = lantern_rig.position
 	_rig_base_rot = lantern_rig.rotation
 	_footstep_streams = [
@@ -79,13 +82,9 @@ func _ready() -> void:
 	]
 	_sfx_lantern_open = load("res://assets/audio/lantern_open.wav")
 	_sfx_lantern_close = load("res://assets/audio/lantern_close.wav")
-	_mat_vm_iron = (load("res://assets/shaders/mat_viewmodel_iron.tres") as ShaderMaterial).duplicate() as ShaderMaterial
-	_mat_vm_flame = (load("res://assets/shaders/mat_viewmodel_flame.tres") as ShaderMaterial).duplicate() as ShaderMaterial
 
 	_setup_footstep_reverb()
 
-	_apply_viewmodel_materials(lantern_model)
-	_disable_shadows_recursive(lantern_rig)
 	_shutter_pivot = lantern_model.find_child("ShutterPivot", true, false) as Node3D
 	_lantern_core = lantern_model.find_child("LanternCore", true, false) as MeshInstance3D
 
@@ -127,25 +126,6 @@ func set_footstep_reverb(room_size: float, wet: float) -> void:
 	if _footstep_reverb != null:
 		_footstep_reverb.room_size = clampf(room_size, 0.1, 1.0)
 		_footstep_reverb.wet = clampf(wet, 0.0, 0.85)
-
-
-func _apply_viewmodel_materials(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		var lname := mi.name.to_lower()
-		if lname.contains("core"):
-			mi.material_override = _mat_vm_flame
-		else:
-			mi.material_override = _mat_vm_iron
-	for child in node.get_children():
-		_apply_viewmodel_materials(child)
-
-
-func _disable_shadows_recursive(node: Node) -> void:
-	if node is GeometryInstance3D:
-		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for child in node.get_children():
-		_disable_shadows_recursive(child)
 
 
 func set_controls_enabled(enabled: bool) -> void:
@@ -230,8 +210,8 @@ func _apply_lantern_visuals(instant: bool) -> void:
 
 
 func _update_viewmodel_open_factor(factor: float) -> void:
-	if _mat_vm_iron != null:
-		_mat_vm_iron.set_shader_parameter("lantern_open_factor", factor)
+	if viewmodel_material != null:
+		viewmodel_material.set_shader_parameter("lantern_open_factor", factor)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -411,8 +391,8 @@ func _process(delta: float) -> void:
 		var f2 := sin(_flicker_time * 27.3 + 1.3) * 0.04
 		var f3 := sin(_flicker_time * 5.1) * 0.05
 		var flicker := 1.0 + f1 + f2 + f3
-		spot_light.light_energy = lerpf(spot_light.light_energy, lantern_spot_energy * flicker, 1.0 - exp(-18.0 * delta))
-		omni_light.light_energy = lerpf(omni_light.light_energy, lantern_omni_energy * flicker, 1.0 - exp(-18.0 * delta))
+		spot_light.light_energy = lerpf(spot_light.light_energy, _lantern_spot_energy * flicker, 1.0 - exp(-18.0 * delta))
+		omni_light.light_energy = lerpf(omni_light.light_energy, _lantern_omni_energy * flicker, 1.0 - exp(-18.0 * delta))
 		_vm_open_factor = lerpf(_vm_open_factor, clampf(0.95 + (flicker - 1.0) * 1.1, 0.82, 1.18), 1.0 - exp(-16.0 * delta))
 	else:
 		spot_light.light_energy = lerpf(spot_light.light_energy, 0.0, 1.0 - exp(-20.0 * delta))

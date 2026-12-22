@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dg5jgjvka5n14" path="res://scripts/player.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://dsh40v4q1t78k" path="res://assets/models/gothic_lantern.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/MangaPostProcess.tscn" id="3"]
+[ext_resource type="Material" uid="uid://derheqdmpqwfi" path="res://assets/shaders/mat_viewmodel_iron.tres" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.56
@@ -13,6 +15,7 @@ collision_mask = 17
 floor_max_angle = 0.95
 floor_snap_length = 0.28
 script = ExtResource("1")
+viewmodel_material = ExtResource("4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1485061931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
@@ -35,7 +38,7 @@ collide_with_areas = true
 
 [node name="LanternSpot" type="SpotLight3D" parent="Head/Camera3D" unique_id=2030563632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.04, -0.06)
-light_energy = 5.4
+light_energy = 4.6
 shadow_enabled = true
 shadow_bias = 0.05
 spot_range = 22.0
@@ -45,7 +48,7 @@ spot_angle_attenuation = 0.72
 
 [node name="LanternOmni" type="OmniLight3D" parent="Head/Camera3D" unique_id=1188391049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, -0.06, -0.1)
-light_energy = 1.15
+light_energy = 1.0
 omni_range = 6.5
 omni_attenuation = 1.35
 
@@ -54,6 +57,8 @@ transform = Transform3D(0.985, 0, -0.174, 0, 1, 0, 0.174, 0, 0.985, 0.3, 0.26, -
 
 [node name="LanternModel" parent="Head/Camera3D/LanternRig" unique_id=1772995347 instance=ExtResource("2")]
 transform = Transform3D(0.76, 0, 0, 0, 0.76, 0, 0, 0, 0.76, 0, -0.2, 0)
+
+[node name="MangaPostProcess" parent="Head/Camera3D" instance=ExtResource("3")]
 
 [node name="FootstepPlayer" type="AudioStreamPlayer" parent="." unique_id=1407804459]
 volume_db = -3.5

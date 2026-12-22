@@ -6,7 +6,6 @@ signal door_opened
 @export var open_angle_deg: float = 104.0
 @export var open_duration: float = 3.6
 
-@onready var frame_root: Node3D = $DoorFrame
 @onready var left_pivot: Node3D = $LeftDoorPivot
 @onready var right_pivot: Node3D = $RightDoorPivot
 @onready var left_body: StaticBody3D = $LeftDoorPivot/LeftDoorBody
@@ -24,10 +23,6 @@ var _chain_tweens: Array[Tween] = []
 
 
 func _ready() -> void:
-	MangaStyle.apply_smart_manga_materials(frame_root)
-	MangaStyle.apply_smart_manga_materials(left_pivot)
-	MangaStyle.apply_smart_manga_materials(right_pivot)
-	MangaStyle.apply_smart_manga_materials(chains_container)
 	if chains_container != null:
 		for child in chains_container.get_children():
 			if child is Node3D:

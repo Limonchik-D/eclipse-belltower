@@ -13,7 +13,6 @@ var _lever_pivot: Node3D = null
 
 
 func _ready() -> void:
-	MangaStyle.apply_smart_manga_materials(model_root)
 	_lever_pivot = model_root.find_child("LeverPivot", true, false) as Node3D
 	if _lever_pivot != null:
 		_lever_pivot.rotation.x = deg_to_rad(-32.0)

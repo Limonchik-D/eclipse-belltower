@@ -5,7 +5,6 @@ signal seal_broken(seal_index: int)
 @export var seal_index: int = 0
 @export var prompt_intact: String = "E — сорвать печать"
 
-@onready var pedestal_root: Node3D = $PedestalVisuals
 @onready var chains_root: Node3D = $ChainsVisuals
 @onready var rune_root: Node3D = $RuneVisuals
 @onready var rune_light: OmniLight3D = $RuneLight
@@ -13,7 +12,6 @@ signal seal_broken(seal_index: int)
 @onready var shatter_particles: GPUParticles3D = $ShatterParticles
 
 var is_broken: bool = false
-var _mat_basalt: Material
 var _mat_iron: Material
 var _mat_emissive: Material
 var _pulse_time: float = 0.0
@@ -25,12 +23,8 @@ var _chains_tween: Tween = null
 
 
 func _ready() -> void:
-	_mat_basalt = load("res://assets/shaders/mat_dark_basalt.tres")
 	_mat_iron = load("res://assets/shaders/mat_iron.tres")
 	_mat_emissive = load("res://assets/shaders/mat_emissive_white.tres")
-	MangaStyle.apply_material_recursive(pedestal_root, _mat_basalt)
-	MangaStyle.apply_material_recursive(chains_root, _mat_iron)
-	MangaStyle.apply_material_recursive(rune_root, _mat_emissive)
 	if chains_root != null:
 		_chains_base_pos = chains_root.position
 		_chains_base_scale = chains_root.scale

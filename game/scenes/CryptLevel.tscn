@@ -15,7 +15,7 @@
 [ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]
 [ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="14"]
 [ext_resource type="Material" path="res://assets/shaders/mat_carved_stone.tres" id="15"]
-[ext_resource type="Material" path="res://assets/shaders/mat_manga_post.tres" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/NarrativeOverlay.tscn" id="16"]
 [ext_resource type="AudioStream" uid="uid://nayag1x1q2my" path="res://assets/audio/crypt_ambience.mp3" id="18"]
 [ext_resource type="AudioStream" uid="uid://dmvc71oe3a42j" path="res://assets/audio/water_drip.wav" id="19"]
 [ext_resource type="AudioStream" uid="uid://c6w5hfc65ixcg" path="res://assets/audio/funeral_bell.wav" id="20"]
@@ -32,7 +32,6 @@ background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.0
-tonemap_mode = 3
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(11, 0.4, 21)
@@ -258,7 +257,7 @@ fov = 68.0
 
 [node name="TitleKeyLight" type="SpotLight3D" parent="TitleCamera" unique_id=967389681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.4, -0.2)
-light_energy = 2.8
+light_energy = 2.4
 spot_range = 18.0
 spot_attenuation = 1.2
 spot_angle = 46.0
@@ -1492,16 +1491,12 @@ volume_db = -1.0
 [node name="FacelessBellringer" parent="." unique_id=263252299 instance=ExtResource("24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -48.2)
 
-[node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=883059040]
-layer = 5
+[node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
+visible = false
+light_energy = 0.9
+editor_only = true
 
-[node name="MangaPostRect" type="ColorRect" parent="PostProcessLayer" unique_id=1645228453]
-material = ExtResource("16")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="NarrativeOverlay" parent="." instance=ExtResource("16")]
 
 [node name="HUD" parent="." unique_id=1752876942 instance=ExtResource("5")]

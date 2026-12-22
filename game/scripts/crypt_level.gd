@@ -16,7 +16,7 @@ const ACT_TWO_SPAWN_POS := Vector3(0.0, 2.60, -23.4)
 @onready var iron_seal_right: StaticBody3D = $Interactables/IronSealRight
 @onready var iron_seal_altar: StaticBody3D = $Interactables/IronSealAltar
 @onready var hud: CanvasLayer = $HUD
-@onready var post_rect: ColorRect = $PostProcessLayer/MangaPostRect
+@onready var manga_post: MangaPostProcess = $Player/Head/Camera3D/MangaPostProcess
 
 @onready var lightning_light_left: SpotLight3D = $Lighting/LightningLeft
 @onready var lightning_light_right: SpotLight3D = $Lighting/LightningRight
@@ -45,7 +45,6 @@ var _audio_started: bool = false
 var _audio_unlocked_by_gesture: bool = false
 var _mat_window_dark: Material
 var _mat_window_flash: Material
-var _post_mat: ShaderMaterial = null
 var _lightning_intensity: float = 0.0
 var _title_cam_time: float = 0.0
 var _title_cam_base_pos: Vector3
@@ -67,13 +66,6 @@ func _ready() -> void:
 	dark_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
 	_mat_window_dark = dark_mat
 	_mat_window_flash = load("res://assets/shaders/mat_emissive_white.tres")
-	_post_mat = post_rect.material as ShaderMaterial
-
-	# Apply monochrome ink manga shaders to all imported GLB props & static geometry
-	MangaStyle.apply_smart_manga_materials($CryptGeometry)
-	MangaStyle.apply_smart_manga_materials($Props)
-	MangaStyle.apply_smart_manga_materials($CathedralCorridor)
-	MangaStyle.apply_smart_manga_materials($CathedralNave)
 
 	_set_window_flash(0.0)
 
@@ -295,8 +287,7 @@ func _set_window_flash(intensity: float) -> void:
 		nave_lightning_right.light_energy = intensity * 8.5
 	if nave_lightning_far != null:
 		nave_lightning_far.light_energy = intensity * 9.0
-	if _post_mat != null:
-		_post_mat.set_shader_parameter("lightning_flash", intensity)
+	manga_post.lightning_flash = intensity
 	var pane_mat: Material = _mat_window_flash if intensity > 0.18 else _mat_window_dark
 	_apply_window_pane_material(window_panes, pane_mat)
 	if nave_window_panes != null:

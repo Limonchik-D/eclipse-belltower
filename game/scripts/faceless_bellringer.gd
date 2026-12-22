@@ -122,7 +122,6 @@ func _ready() -> void:
 		load("res://assets/audio/bellringer_step_1.wav"),
 		load("res://assets/audio/bellringer_step_2.wav"),
 	]
-	_apply_bellringer_materials()
 	_bell_pivot = model_root.find_child("HandBellPivot", true, false) as Node3D
 	_left_arm_pivot = model_root.find_child("LeftArmPivot", true, false) as Node3D
 	_right_arm_pivot = model_root.find_child("RightArmPivot", true, false) as Node3D
@@ -182,29 +181,6 @@ func _setup_hood_pivot() -> void:
 	if hood_void != null and hood_void.get_parent() == parent_node:
 		hood_void.reparent(pivot, true)
 	_hood_pivot = pivot
-
-
-func _apply_bellringer_materials() -> void:
-	var mat_robe: Material = load("res://assets/shaders/mat_bellringer_robe.tres")
-	var mat_iron: Material = load("res://assets/shaders/mat_bellringer_iron.tres")
-	var mat_void := StandardMaterial3D.new()
-	mat_void.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat_void.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
-	_walk_materials(model_root, mat_robe, mat_iron, mat_void)
-
-
-func _walk_materials(node: Node, mat_robe: Material, mat_iron: Material, mat_void: Material) -> void:
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		var lname := mi.name.to_lower()
-		if lname.contains("void"):
-			mi.material_override = mat_void
-		elif lname.contains("bell") or lname.contains("chain"):
-			mi.material_override = mat_iron
-		else:
-			mi.material_override = mat_robe
-	for child in node.get_children():
-		_walk_materials(child, mat_robe, mat_iron, mat_void)
 
 
 func set_player(p: Node3D) -> void:

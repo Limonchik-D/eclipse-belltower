@@ -8,6 +8,8 @@ uniform float iron_grain : hint_range(0.0, 1.0) = 0.0;
 uniform float hatch_density : hint_range(0.4, 3.0) = 1.15;
 uniform float rim_strength : hint_range(0.0, 2.0) = 0.95;
 uniform float emissive_white : hint_range(0.0, 2.0) = 0.0;
+// White for everything except blood: MangaPostProcess is what decides whether red reaches the screen.
+uniform vec3 ink_tint : source_color = vec3(1.0);
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -71,7 +73,7 @@ void fragment() {
 		float scratch = noise2d(v_world_pos.xy * 18.0 + v_world_pos.z * 11.0);
 		tone *= mix(1.0, 0.78 + 0.25 * scratch, iron_grain);
 	}
-	ALBEDO = vec3(tone);
+	ALBEDO = tone * ink_tint;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	if (emissive_white > 0.01) {
@@ -131,5 +133,6 @@ void light() {
 	}
 
 	// Output stark monochrome luminance
-	DIFFUSE_LIGHT += vec3(ink);
+	// Ink does not add up: several lights must not wash out seams and hatching
+	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, vec3(ink));
 }

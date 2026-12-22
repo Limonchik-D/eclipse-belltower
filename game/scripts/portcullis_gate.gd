@@ -6,7 +6,6 @@ signal gate_opened
 @export var open_height: float = 3.55
 @export var open_duration: float = 3.6
 
-@onready var model_root: Node3D = $GateModel
 @onready var gate_collider: CollisionShape3D = $CollisionShape3D
 @onready var grind_sfx: AudioStreamPlayer3D = $GrindSfx
 
@@ -16,7 +15,6 @@ var _start_y: float = 0.0
 
 func _ready() -> void:
 	_start_y = position.y
-	MangaStyle.apply_smart_manga_materials(model_root)
 
 
 func open_gate() -> void:

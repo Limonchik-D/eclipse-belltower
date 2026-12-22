@@ -1,9 +1,39 @@
-shader_type canvas_item;
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled, fog_disabled;
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+// Full-screen manga ink pass (Forward+). Lives on MangaPostProcess.tscn under the player camera.
+// The quad is stretched in clip space, so it covers whichever camera is current, the editor view included.
+// Expects linear tonemapping in the WorldEnvironment: this pass already outputs final paper/ink values.
+
+uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform sampler2D normal_tex : hint_normal_roughness_texture, repeat_disable, filter_nearest;
+
+group_uniforms ink;
+uniform float ink_black_point : hint_range(0.0, 1.0) = 0.14;
+uniform float ink_white_point : hint_range(0.0, 1.0) = 0.56;
 uniform float edge_threshold : hint_range(0.05, 0.6) = 0.30;
+
+group_uniforms contours;
+uniform float contour_width : hint_range(0.5, 3.0) = 1.0;
+uniform float depth_edge_threshold : hint_range(0.001, 0.3) = 0.05;
+uniform float normal_edge_threshold : hint_range(0.02, 1.0) = 0.22;
+// Pale scratched contours where there is no light: only nearby obstacles, never the whole hall.
+uniform float dark_contour_tone : hint_range(0.0, 1.0) = 0.30;
+uniform float dark_contour_near = 0.9;
+uniform float dark_contour_far = 6.5;
+
+group_uniforms paper;
 uniform float paper_grain_strength : hint_range(0.0, 0.25) = 0.042;
 uniform float ink_fleck_strength : hint_range(0.0, 0.2) = 0.014;
+
+group_uniforms accents;
+uniform float red_accent_intensity : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 blood_color : source_color = vec3(0.55, 0.03, 0.04);
+uniform float dawn_tint_intensity : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 dawn_color : source_color = vec3(1.0, 0.95, 0.86);
+
+group_uniforms runtime;
 uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
 
 float hash12(vec2 p) {
@@ -12,67 +42,133 @@ float hash12(vec2 p) {
 	return fract((p3.x + p3.y) * p3.z);
 }
 
+vec3 to_srgb(vec3 c) {
+	c = clamp(c, vec3(0.0), vec3(1.0));
+	return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+
+vec3 to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+// Film-like response the prototype got from ACES: crushes weak light into solid ink.
+float ink_response(vec3 linear_color) {
+	return smoothstep(0.0, 0.85, luma(linear_color));
+}
+
+float screen_luma(vec2 uv) {
+	return ink_response(textureLod(screen_tex, uv, 0.0).rgb);
+}
+
+vec3 view_normal(vec2 uv) {
+	return normalize(textureLod(normal_tex, uv, 0.0).xyz * 2.0 - 1.0);
+}
+
+float view_distance(vec2 uv, float raw_depth, mat4 inv_projection) {
+	vec4 v = inv_projection * vec4(uv * 2.0 - 1.0, raw_depth, 1.0);
+	return -v.z / v.w;
+}
+
+void vertex() {
+	// UV-based so the quad itself can stay tiny and not get in the way of clicks in the editor.
+	POSITION = vec4(UV * 2.0 - 1.0, 1.0, 1.0);
+}
+
 void fragment() {
-	vec2 px = SCREEN_PIXEL_SIZE;
 	vec2 uv = SCREEN_UV;
+	vec2 px = 1.0 / VIEWPORT_SIZE;
 
-	// Subtle hand-drawn nib wobble for clean thin Sobel contour sampling
-	float wobble_x = (hash12(floor(FRAGCOORD.xy * 0.65)) - 0.5) * 0.25;
-	float wobble_y = (hash12(floor(FRAGCOORD.xy * 0.65) + 17.3) - 0.5) * 0.25;
-	vec2 step_uv = px * 0.85;
-	vec2 s_uv = uv + vec2(wobble_x, wobble_y) * px * 0.45;
+	// Subtle hand-drawn nib wobble for the thin luminance contours
+	vec2 cell = floor(FRAGCOORD.xy * 0.65);
+	vec2 wobble = (vec2(hash12(cell), hash12(cell + 17.3)) - 0.5) * 0.25;
+	vec2 s_uv = uv + wobble * px * 0.45;
+	vec2 st = px * 0.85;
 
-	// 3x3 Sobel luminance edge detection
-	float tl = luma(texture(screen_tex, s_uv + vec2(-step_uv.x, -step_uv.y)).rgb);
-	float tc = luma(texture(screen_tex, s_uv + vec2(0.0,        -step_uv.y)).rgb);
-	float tr = luma(texture(screen_tex, s_uv + vec2( step_uv.x, -step_uv.y)).rgb);
-	float ml = luma(texture(screen_tex, s_uv + vec2(-step_uv.x,  0.0)).rgb);
-	float mc = luma(texture(screen_tex, uv).rgb);
-	float mr = luma(texture(screen_tex, s_uv + vec2( step_uv.x,  0.0)).rgb);
-	float bl = luma(texture(screen_tex, s_uv + vec2(-step_uv.x,  step_uv.y)).rgb);
-	float bc = luma(texture(screen_tex, s_uv + vec2(0.0,         step_uv.y)).rgb);
-	float br = luma(texture(screen_tex, s_uv + vec2( step_uv.x,  step_uv.y)).rgb);
-
+	// --- Luminance Sobel: shadow borders and mortar seams ---
+	float tl = screen_luma(s_uv + vec2(-st.x, -st.y));
+	float tc = screen_luma(s_uv + vec2(0.0, -st.y));
+	float tr = screen_luma(s_uv + vec2(st.x, -st.y));
+	float ml = screen_luma(s_uv + vec2(-st.x, 0.0));
+	float mr = screen_luma(s_uv + vec2(st.x, 0.0));
+	float bl = screen_luma(s_uv + vec2(-st.x, st.y));
+	float bc = screen_luma(s_uv + vec2(0.0, st.y));
+	float br = screen_luma(s_uv + vec2(st.x, st.y));
 	float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
 	float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
-	float edge = sqrt(gx * gx + gy * gy);
+	float luma_edge = smoothstep(edge_threshold, edge_threshold + 0.26, sqrt(gx * gx + gy * gy));
 
-	// High-contrast monochrome manga paper/ink quantization preserving dark charcoal detail
-	float mono = smoothstep(0.14, 0.56, mc);
+	vec3 scene_linear = textureLod(screen_tex, uv, 0.0).rgb;
+	vec3 scene = to_srgb(scene_linear);
+	float mc = ink_response(scene_linear);
 
-	// Clean thin black ink Sobel outlines on lit edges
-	float outline = smoothstep(edge_threshold, edge_threshold + 0.26, edge);
+	// --- Geometry contours: silhouettes from depth, creases from normals ---
+	vec2 g = px * contour_width * max(1.0, VIEWPORT_SIZE.y / 720.0);
+	vec2 u_l = uv - vec2(g.x, 0.0);
+	vec2 u_r = uv + vec2(g.x, 0.0);
+	vec2 u_u = uv - vec2(0.0, g.y);
+	vec2 u_d = uv + vec2(0.0, g.y);
+	float d_c = textureLod(depth_tex, uv, 0.0).r;
+	float d_l = textureLod(depth_tex, u_l, 0.0).r;
+	float d_r = textureLod(depth_tex, u_r, 0.0).r;
+	float d_u = textureLod(depth_tex, u_u, 0.0).r;
+	float d_d = textureLod(depth_tex, u_d, 0.0).r;
+	// Raw depth is linear across any flat surface, so this is zero on floors even at grazing angles.
+	float d_ref = max(d_c, 1e-6);
+	float depth_bend = max(abs(d_l + d_r - 2.0 * d_c), abs(d_u + d_d - 2.0 * d_c)) / d_ref;
+	float depth_edge = smoothstep(depth_edge_threshold, depth_edge_threshold * 2.0, depth_bend);
+	float n_diff = max(1.0 - dot(view_normal(u_l), view_normal(u_r)), 1.0 - dot(view_normal(u_u), view_normal(u_d)));
+	float normal_edge = smoothstep(normal_edge_threshold, normal_edge_threshold * 1.8, n_diff);
+	float geo_edge = max(depth_edge, normal_edge);
+
+	// --- Blood: the only colour the scene may contain ---
+	float redness = scene.r - max(scene.g, scene.b);
+	float blood_mask = smoothstep(0.15, 0.35, redness);
+
+	// --- Ink / paper quantization ---
+	float mono = smoothstep(ink_black_point, ink_white_point, mc);
 	if (mc > 0.34) {
-		mono = mix(mono, 0.0, outline * 0.88);
+		mono = mix(mono, 0.0, luma_edge * 0.88);
 	}
+	mono = mix(mono, 0.0, geo_edge * 0.92);
+	// Without the accent blood reads as plain black ink
+	mono *= 1.0 - 0.9 * blood_mask;
 
-	// Fine aged manga paper fiber texture (gentle on bright highlights, zero lift in pure black shadows)
+	// Pale contours in the dark, fading out with distance
+	float light_around = luma(to_srgb(textureLod(screen_tex, uv, 3.0).rgb));
+	float darkness = 1.0 - smoothstep(0.03, 0.16, light_around);
+	float nearest = max(d_c, max(max(d_l, d_r), max(d_u, d_d)));
+	float dist = view_distance(uv, nearest, INV_PROJECTION_MATRIX);
+	float reach = smoothstep(dark_contour_near * 0.8, dark_contour_near, dist) * (1.0 - smoothstep(dark_contour_far * 0.35, dark_contour_far, dist));
+	float scratch = 0.65 + 0.35 * step(0.25, hash12(floor(FRAGCOORD.xy * 0.5)));
+	mono = max(mono, geo_edge * darkness * reach * scratch * dark_contour_tone);
+
+	// --- Paper ---
 	float grain = hash12(FRAGCOORD.xy) - 0.5;
 	float fiber = sin(FRAGCOORD.y * 0.55 + hash12(vec2(floor(FRAGCOORD.x * 0.25), 3.1)) * 6.28) * 0.5;
 	float paper_tex = (grain * 0.6 + fiber * 0.4) * paper_grain_strength * smoothstep(0.04, 0.35, mono);
-
-	// Ultra-fine, sparse paper dust instead of coarse black blotches on bright stone
-	float grit_rand = hash12(FRAGCOORD.xy + 91.7);
-	if (mono > 0.80 && grit_rand < ink_fleck_strength * 0.06) {
+	float grit = hash12(FRAGCOORD.xy + 91.7);
+	if (mono > 0.80 && grit < ink_fleck_strength * 0.06) {
 		mono = 0.72;
-	} else if (mono < 0.05 && grit_rand > 1.0 - ink_fleck_strength * 0.012) {
+	} else if (mono < 0.05 && grit > 1.0 - ink_fleck_strength * 0.012) {
 		mono = 0.42;
 	}
 
-	// Apply paper tint (pure stark white #FFFFFF to deep pure black ink #000000)
-	float out_val = clamp(mono + paper_tex, 0.0, 1.0);
+	// Dark ink vignette
+	vec2 centered = (uv * 2.0 - 1.0) * vec2(0.55, 0.65);
+	float vignette = clamp(1.0 - dot(centered, centered) * 0.42, 0.28, 1.0);
 
-	// Subtle dark ink vignette
-	vec2 centered = uv * 2.0 - 1.0;
-	float vig = 1.0 - dot(centered * vec2(0.55, 0.65), centered * vec2(0.55, 0.65)) * 0.42;
-	out_val *= clamp(vig, 0.28, 1.0);
+	float ink = clamp(mono + paper_tex, 0.0, 1.0) * vignette;
+	ink = clamp(ink + lightning_flash * 0.12 * ink, 0.0, 1.0);
 
-	// Brief stark flash pulse on intense lightning
-	out_val = clamp(out_val + lightning_flash * 0.12 * out_val, 0.0, 1.0);
+	// --- Colour accents. At 0.0 both leave the frame strictly grey ---
+	vec3 dawn = mix(vec3(1.0), to_srgb(dawn_color), dawn_tint_intensity * smoothstep(0.3, 1.0, ink));
+	vec3 color = vec3(ink) * dawn;
+	vec3 blood = to_srgb(blood_color) * (0.65 + 0.35 * scene.r) * (1.0 + paper_tex) * vignette;
+	color = mix(color, blood, blood_mask * red_accent_intensity * (1.0 - geo_edge * 0.8));
 
-	COLOR = vec4(vec3(out_val), 1.0);
+	ALBEDO = to_linear(color);
 }

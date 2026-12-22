@@ -3,8 +3,5 @@
 [ext_resource type="Shader" uid="uid://o0fg2pw4facj" path="res://assets/shaders/manga_post.gdshader" id="1"]
 
 [resource]
+render_priority = -128
 shader = ExtResource("1")
-shader_parameter/edge_threshold = 0.3
-shader_parameter/paper_grain_strength = 0.042
-shader_parameter/ink_fleck_strength = 0.014
-shader_parameter/lightning_flash = 0.0

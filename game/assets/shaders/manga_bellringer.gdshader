@@ -59,5 +59,6 @@ void light() {
 		ink = max(ink, rim_break);
 	}
 
-	DIFFUSE_LIGHT += vec3(ink);
+	// Ink does not add up: several lights must not wash out seams and hatching
+	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, vec3(ink));
 }
