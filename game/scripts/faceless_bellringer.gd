@@ -1,3 +1,4 @@
+class_name FacelessBellringer
 extends CharacterBody3D
 
 signal player_caught
@@ -222,6 +223,7 @@ func _reset_kill_pose() -> void:
 
 func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void:
 	_reset_kill_pose()
+	target_pos = _clamp_to_nave(target_pos)
 	if heartbeat_player != null and heartbeat_player.playing:
 		heartbeat_player.stop()
 
@@ -271,15 +273,6 @@ func play_bell_raise_sfx() -> void:
 	if chime_3d != null and is_inside_tree():
 		chime_3d.pitch_scale = 0.78
 		chime_3d.play()
-
-
-func ensure_audio_unlocked() -> void:
-	if ai_state == AIState.INACTIVE or _caught_emitted or not is_inside_tree():
-		return
-	if heartbeat_player != null:
-		var pos := heartbeat_player.get_playback_position() if heartbeat_player.playing else 0.0
-		heartbeat_player.stop()
-		heartbeat_player.play(pos)
 
 
 func reset_patrol() -> void:
@@ -332,8 +325,7 @@ func on_lightning_flash() -> void:
 	if not is_instance_valid(_player) or not _player.is_inside_tree():
 		return
 	var p_pos := _player.global_position
-	var player_in_nave := p_pos.z < -22.2 and _is_player_controllable()
-	if not player_in_nave:
+	if not _is_player_controllable():
 		return
 	if not _has_line_of_sight(p_pos):
 		return
@@ -370,17 +362,17 @@ func _physics_process(delta: float) -> void:
 	_lightning_expose_timer = maxf(0.0, _lightning_expose_timer - delta)
 	_avoid_lock_timer = maxf(0.0, _avoid_lock_timer - delta)
 
-	var player_in_nave := false
+	var player_active := false
 	var can_see_player := false
 	var dist_to_player := 999.0
 
 	if is_instance_valid(_player) and _player.is_inside_tree():
 		var p_pos := _player.global_position
-		player_in_nave = p_pos.z < -22.2 and _is_player_controllable()
+		player_active = _is_player_controllable()
 		var flat_delta := Vector2(p_pos.x - global_position.x, p_pos.z - global_position.z)
 		dist_to_player = flat_delta.length()
 
-		if player_in_nave:
+		if player_active:
 			# Check catch radius first
 			if dist_to_player <= catch_distance and absf(p_pos.y - global_position.y) < 2.2:
 				_trigger_catch()
@@ -507,7 +499,7 @@ func _physics_process(delta: float) -> void:
 
 	var anim_speed := minf(Vector2(velocity.x, velocity.z).length(), maxf(actual_horiz_speed, 0.25))
 	_update_visual_animation(delta, anim_speed)
-	_update_spatial_audio(delta, anim_speed, dist_to_player, player_in_nave)
+	_update_spatial_audio(delta, anim_speed, dist_to_player, player_active)
 
 
 func _update_anti_stuck(delta: float, wants_to_move: bool, desired_speed: float, actual_speed: float) -> void:
@@ -794,7 +786,7 @@ func _update_visual_animation(delta: float, horiz_speed: float) -> void:
 		_bell_pivot.rotation.x = cos(_bell_swing_phase * 0.7) * amp * 0.55
 
 
-func _update_spatial_audio(delta: float, _horiz_speed: float, dist_to_player: float, player_in_nave: bool) -> void:
+func _update_spatial_audio(delta: float, _horiz_speed: float, dist_to_player: float, player_active: bool) -> void:
 	# Periodic muffled metallic bell chime / chain rattle so player can track it in darkness
 	_chime_timer -= delta
 	if _chime_timer <= 0.0:
@@ -806,7 +798,7 @@ func _update_spatial_audio(delta: float, _horiz_speed: float, dist_to_player: fl
 
 	# Low pulsing tension / heartbeat sound scaling with proximity and chase/investigate state
 	if heartbeat_player != null and is_inside_tree():
-		if not player_in_nave:
+		if not player_active:
 			heartbeat_player.volume_db = lerpf(heartbeat_player.volume_db, -55.0, 1.0 - exp(-4.0 * delta))
 			return
 		if not heartbeat_player.playing:

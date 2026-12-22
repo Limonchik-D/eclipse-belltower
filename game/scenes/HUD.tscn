@@ -193,7 +193,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 0.95, 0.92)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 14
-text = "WASD — шаг   |   ЛКМ / F — фонарь   |   E — действие   |   ESC — пауза"
+text = "WASD — шаг   |   Shift — бег   |   ЛКМ / F — фонарь   |   E — действие   |   ESC — пауза"
 horizontal_alignment = 2
 
 [node name="BottomLeft" type="Control" parent="HudRoot" unique_id=2081528740]
@@ -281,6 +281,32 @@ horizontal_alignment = 1
 [node name="BottomCenter" type="Control" parent="HudRoot" unique_id=2087938383]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="StaminaLine" type="ColorRect" parent="HudRoot/BottomCenter"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -91.0
+offset_top = -27.0
+offset_right = 91.0
+offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Fill" type="ColorRect" parent="HudRoot/BottomCenter/StaminaLine"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 181.0
+offset_bottom = 3.0
+pivot_offset = Vector2(90, 1)
+mouse_filter = 2
+color = Color(1, 1, 1, 0.6)
 
 [node name="SubtitlePanel" type="PanelContainer" parent="HudRoot/BottomCenter" unique_id=753897452]
 visible = false
@@ -386,7 +412,7 @@ theme_override_constants/outline_size = 3
 theme_override_constants/shadow_outline_size = 2
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 15
-text = "WASD / Стрелки — движение   •   Мышь — обзор
+text = "WASD / Стрелки — движение   •   Shift — бег   •   Мышь — обзор
 ЛКМ / F — открыть или закрыть фонарь   •   E — взаимодействовать"
 horizontal_alignment = 1
 autowrap_mode = 3

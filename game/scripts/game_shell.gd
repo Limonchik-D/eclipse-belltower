@@ -1,0 +1,160 @@
+class_name GameShell
+extends Node
+## Игровая оболочка: игрок, HUD, постобработка, гроза и общий звук. Сцены актов сменяются внутри ActSlot.
+## Порядком актов управляет ChapterManager, оболочка выполняет его команды.
+
+enum State { TITLE, PLAYING, PAUSED, TRANSITION, CAUGHT }
+
+@export var fade_out_duration: float = 0.7
+@export var fade_in_duration: float = 0.9
+
+var state: State = State.TITLE
+var act_level: ActLevel
+
+var _fade_tween: Tween
+
+@onready var player: PlayerController = $Player
+@onready var hud: GameHud = $HUD
+@onready var lightning: LightningController = $LightningController
+@onready var _thunder_player: ThunderPlayer = $LightningController/ThunderPlayer
+@onready var _manga_post: MangaPostProcess = $Player/Head/Camera3D/MangaPostProcess
+@onready var _act_slot: Node3D = $ActSlot
+@onready var _kill_sequence: KillSequence = $KillSequence
+@onready var _catch_sfx_player: AudioStreamPlayer = $Audio/CatchSfxPlayer
+@onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
+
+
+func _ready() -> void:
+	hud.start_requested.connect(_on_start_requested)
+	hud.resume_requested.connect(_resume)
+	hud.restart_requested.connect(ChapterManager.start_new_game)
+	hud.retry_requested.connect(_on_retry_requested)
+	player.lantern_toggled.connect(hud.set_lantern_open)
+	player.interact_prompt_changed.connect(hud.set_interact_prompt)
+	player.stamina_changed.connect(hud.set_stamina)
+	lightning.intensity_changed.connect(_manga_post.set_lightning_flash)
+	lightning.flashed.connect(_thunder_player.play_after_flash)
+	_kill_sequence.struck.connect(_on_kill_struck)
+	hud.set_lantern_open(player.lantern_open)
+	ChapterManager.begin(self)
+
+
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("pause_game"):
+		return
+	if state == State.PLAYING:
+		_pause()
+		get_viewport().set_input_as_handled()
+	elif state == State.PAUSED:
+		_resume()
+		get_viewport().set_input_as_handled()
+
+
+func mount_act(level: ActLevel) -> void:
+	act_level = level
+	_act_slot.add_child(level)
+	level.setup(player, hud, lightning)
+	level.player_caught.connect(_on_player_caught)
+	player.place_at(level.entry_point.global_transform)
+
+
+func unmount_act() -> void:
+	act_level.queue_free()
+	act_level = null
+	await get_tree().process_frame
+
+
+func show_title() -> void:
+	state = State.TITLE
+	player.set_controls_enabled(false)
+	player.set_lantern_viewmodel_visible(false)
+	act_level.title_camera.activate()
+	hud.show_title_screen()
+
+
+## Начало игры с текущего акта: с титула или после запуска акта через F6.
+func start_play() -> void:
+	player.set_lantern_viewmodel_visible(true)
+	player.camera.make_current()
+	player.activate_audio_listener()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	start_act()
+
+
+func start_act() -> void:
+	resume_after_cover()
+	act_level.start()
+
+
+func resume_after_cover() -> void:
+	state = State.PLAYING
+	hud.show_gameplay_hud()
+	player.set_controls_enabled(true)
+
+
+## Затемнение. Игрок идёт дальше, пока экран не станет чёрным: переход без рывка.
+func cover() -> void:
+	state = State.TRANSITION
+	_fade_rect.visible = true
+	await _fade_to(1.0, fade_out_duration)
+	player.set_controls_enabled(false)
+
+
+func uncover() -> void:
+	await _fade_to(0.0, fade_in_duration)
+	_fade_rect.visible = false
+
+
+func _fade_to(alpha: float, duration: float) -> void:
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade_rect, "modulate:a", alpha, duration)
+	await _fade_tween.finished
+
+
+func _on_start_requested() -> void:
+	if state != State.TITLE:
+		return
+	act_level.title_camera.deactivate()
+	start_play()
+
+
+func _pause() -> void:
+	state = State.PAUSED
+	player.set_controls_enabled(false)
+	get_tree().paused = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	hud.show_pause_menu()
+
+
+func _resume() -> void:
+	if state != State.PAUSED:
+		return
+	get_tree().paused = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	resume_after_cover()
+
+
+func _on_player_caught(killer: FacelessBellringer) -> void:
+	if state != State.PLAYING:
+		return
+	state = State.CAUGHT
+	hud.hide_for_kill_sequence()
+	_kill_sequence.play(player, killer)
+
+
+func _on_kill_struck() -> void:
+	_catch_sfx_player.play()
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	hud.show_caught_overlay()
+
+
+func _on_retry_requested() -> void:
+	if state != State.CAUGHT:
+		return
+	_kill_sequence.stop()
+	ChapterManager.respawn()
+	player.activate_audio_listener()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	resume_after_cover()

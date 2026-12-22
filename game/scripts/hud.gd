@@ -1,9 +1,10 @@
+class_name GameHud
 extends CanvasLayer
 
 signal start_requested
 signal resume_requested
 signal restart_requested
-signal retry_act_two_requested
+signal retry_requested
 
 @onready var hud_root: MarginContainer = $HudRoot
 @onready var seal_counter_panel: PanelContainer = $HudRoot/TopLeft/SealCounterPanel
@@ -14,6 +15,8 @@ signal retry_act_two_requested
 @onready var reticle_dot: ColorRect = $HudRoot/CenterGroup/ReticleCenter/ReticleDot
 @onready var prompt_panel: PanelContainer = $HudRoot/CenterGroup/PromptPanel
 @onready var prompt_label: Label = $HudRoot/CenterGroup/PromptPanel/PromptLabel
+@onready var stamina_line: ColorRect = $HudRoot/BottomCenter/StaminaLine
+@onready var stamina_fill: ColorRect = $HudRoot/BottomCenter/StaminaLine/Fill
 @onready var subtitle_panel: PanelContainer = $HudRoot/BottomCenter/SubtitlePanel
 @onready var subtitle_label: Label = $HudRoot/BottomCenter/SubtitlePanel/SubtitleLabel
 
@@ -36,6 +39,7 @@ signal retry_act_two_requested
 @onready var end_panel: PanelContainer = $EndOverlay/CenterBox/EndPanel
 @onready var replay_button: Button = $EndOverlay/CenterBox/EndPanel/VBox/ReplayButton
 
+var _stamina_tween: Tween = null
 var _subtitle_tween: Tween = null
 var _act_title_tween: Tween = null
 var _caught_tween: Tween = null
@@ -47,11 +51,12 @@ func _ready() -> void:
 	resume_button.pressed.connect(func(): emit_signal("resume_requested"))
 	pause_restart_button.pressed.connect(func(): emit_signal("restart_requested"))
 	replay_button.pressed.connect(func(): emit_signal("restart_requested"))
-	retry_act_two_button.pressed.connect(func(): emit_signal("retry_act_two_requested"))
+	retry_act_two_button.pressed.connect(func(): emit_signal("retry_requested"))
 
 	seal_counter_panel.visible = false
 	prompt_panel.visible = false
 	reticle_dot.visible = false
+	stamina_line.visible = false
 	subtitle_label.text = ""
 	subtitle_panel.visible = false
 	subtitle_panel.modulate.a = 0.0
@@ -67,7 +72,7 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey:
 			var ke := event as InputEventKey
 			if ke.pressed and not ke.echo and (ke.keycode == KEY_R or ke.physical_keycode == KEY_R or ke.keycode == KEY_SPACE or ke.physical_keycode == KEY_SPACE):
-				emit_signal("retry_act_two_requested")
+				emit_signal("retry_requested")
 				get_viewport().set_input_as_handled()
 
 
@@ -183,6 +188,23 @@ func set_lantern_open(is_open: bool) -> void:
 	else:
 		lantern_label.text = "Фонарь: ЗАКРЫТ"
 		lantern_label.modulate = Color(0.75, 0.75, 0.75, 0.9)
+
+
+## Тонкая линия видна, только пока запас сил неполный.
+func set_stamina(ratio: float) -> void:
+	stamina_fill.scale.x = ratio
+	var should_show := ratio < 1.0
+	if should_show == stamina_line.visible and (_stamina_tween == null or not _stamina_tween.is_valid()):
+		return
+	if _stamina_tween != null and _stamina_tween.is_valid():
+		_stamina_tween.kill()
+	if should_show:
+		stamina_line.visible = true
+		stamina_line.modulate.a = 1.0
+	else:
+		_stamina_tween = create_tween()
+		_stamina_tween.tween_property(stamina_line, "modulate:a", 0.0, 0.35)
+		_stamina_tween.tween_callback(stamina_line.hide)
 
 
 func set_interact_prompt(text: String) -> void:

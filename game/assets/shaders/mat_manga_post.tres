@@ -5,3 +5,5 @@
 [resource]
 render_priority = -128
 shader = ExtResource("1")
+shader_parameter/dark_contour_tone = 0.24
+shader_parameter/dark_contour_far = 3.3

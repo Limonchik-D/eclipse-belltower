@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c14tx0a11s8ef" path="res://assets/models/hanging_chain.glb" id="10"]
+[ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]
+[ext_resource type="Material" path="res://assets/shaders/mat_carved_stone.tres" id="15"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_corr_floor"]
+size = Vector3(4.8, 0.4, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_corr_floor"]
+size = Vector3(4.8, 0.4, 6.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corr_wall"]
+size = Vector3(0.6, 8.8, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape_corr_wall"]
+size = Vector3(0.6, 8.8, 13)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corr_ceil"]
+size = Vector3(5, 0.4, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape_stair_ramp"]
+size = Vector3(4.2, 0.4, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step"]
+size = Vector3(4.2, 0.28, 0.65)
+
+[node name="CathedralCorridor" type="Node3D"]
+
+[node name="CorridorFloor" type="StaticBody3D" parent="." unique_id=1375015090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -13.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="CorridorFloor" unique_id=41292410]
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_corr_floor")
+
+[node name="Col" type="CollisionShape3D" parent="CorridorFloor" unique_id=1427452355]
+shape = SubResource("BoxShape_corr_floor")
+
+[node name="CorridorWallL" type="StaticBody3D" parent="." unique_id=1556822810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 4.4, -16.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="CorridorWallL" unique_id=1238912203]
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_corr_wall")
+
+[node name="Col" type="CollisionShape3D" parent="CorridorWallL" unique_id=2130482226]
+shape = SubResource("BoxShape_corr_wall")
+
+[node name="CorridorWallR" type="StaticBody3D" parent="." unique_id=1240209149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 4.4, -16.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="CorridorWallR" unique_id=922795319]
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_corr_wall")
+
+[node name="Col" type="CollisionShape3D" parent="CorridorWallR" unique_id=1699266076]
+shape = SubResource("BoxShape_corr_wall")
+
+[node name="CorridorCeiling" type="MeshInstance3D" parent="." unique_id=116034895]
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.34, 0, 0.34, 0.94, 0, 6.8, -16.5)
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_corr_ceil")
+
+[node name="CorridorChain1" parent="." unique_id=577928976 instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1.16, 0, 0, 0, 1, -1.25, 5.42, -12.6)
+
+[node name="CorridorChain2" parent="." unique_id=580900458 instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1.34, 0, 0, 0, 1, 1.35, 6.28, -15)
+
+[node name="Stairs" type="Node3D" parent="." unique_id=1697178861]
+
+[node name="StairRampCollider" type="StaticBody3D" parent="Stairs" unique_id=2013960136]
+transform = Transform3D(1, 0, 0, 0, 0.9203, -0.3911, 0, 0.3911, 0.9203, 0, 1.091, -19.078)
+
+[node name="Col" type="CollisionShape3D" parent="Stairs/StairRampCollider" unique_id=1134348471]
+shape = SubResource("BoxShape_stair_ramp")
+
+[node name="Step1" type="MeshInstance3D" parent="Stairs" unique_id=1151273456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -16.4)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step2" type="MeshInstance3D" parent="Stairs" unique_id=295416965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, -17)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step3" type="MeshInstance3D" parent="Stairs" unique_id=1107071782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -17.6)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step4" type="MeshInstance3D" parent="Stairs" unique_id=294939441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, -18.2)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step5" type="MeshInstance3D" parent="Stairs" unique_id=1276128852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, -18.8)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step6" type="MeshInstance3D" parent="Stairs" unique_id=1980504810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.39, -19.4)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step7" type="MeshInstance3D" parent="Stairs" unique_id=179980644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.64, -20)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step8" type="MeshInstance3D" parent="Stairs" unique_id=77760887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.89, -20.6)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step9" type="MeshInstance3D" parent="Stairs" unique_id=1073277040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.14, -21.2)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")
+
+[node name="Step10" type="MeshInstance3D" parent="Stairs" unique_id=701852367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.39, -21.8)
+material_override = ExtResource("15")
+mesh = SubResource("BoxMesh_step")

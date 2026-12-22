@@ -1,10 +1,27 @@
+class_name PlayerController
 extends CharacterBody3D
 
 signal lantern_toggled(is_open: bool)
 signal interact_prompt_changed(prompt_text: String)
-signal first_input_received
+## Запас сил от 0 до 1.
+signal stamina_changed(ratio: float)
+## Шум, который могут услышать враги. Радиус в метрах.
+signal noise_made(world_position: Vector3, radius: float)
 
-@export var walk_speed: float = 3.4
+@export var walk_speed: float = 2.7
+@export_group("Спринт")
+@export var sprint_speed: float = 4.3
+## На сколько секунд непрерывного бега хватает полного запаса сил.
+@export var stamina_duration: float = 3.5
+## За сколько секунд пустой запас восстанавливается полностью.
+@export var stamina_recovery_duration: float = 5.0
+## Пауза после бега, прежде чем силы начнут возвращаться.
+@export var stamina_recovery_delay: float = 0.6
+## После полного истощения бежать снова можно только с этой доли запаса.
+@export_range(0.0, 1.0) var sprint_restart_ratio: float = 0.25
+## Как далеко слышен один шаг на бегу.
+@export var sprint_noise_radius: float = 14.0
+@export_group("")
 @export var mouse_sensitivity: float = 0.0024
 @export var gamepad_look_speed: float = 2.2
 @export var gravity: float = 16.0
@@ -30,7 +47,12 @@ signal first_input_received
 
 var controls_enabled: bool = false
 var lantern_open: bool = true
+## Запас сил от 0 до 1.
+var stamina: float = 1.0
+var is_sprinting: bool = false
 
+var _recovery_delay_left: float = 0.0
+var _is_exhausted: bool = false
 var _pitch: float = 0.0
 var _bob_phase: float = 0.0
 var _last_step_sin: float = 0.0
@@ -132,6 +154,7 @@ func set_controls_enabled(enabled: bool) -> void:
 	controls_enabled = enabled
 	if not enabled:
 		velocity = Vector3.ZERO
+		is_sprinting = false
 		_turn_lag_target = Vector2.ZERO
 		_set_prompt("")
 
@@ -152,9 +175,19 @@ func set_kill_light_dimmed(dimmed: bool) -> void:
 		omni_light.light_energy = 0.0
 
 
-func respawn_at(pos: Vector3, yaw: float = 0.0, open_lantern: bool = true) -> void:
-	global_position = pos
-	rotation.y = yaw
+## Возрождение: новое место, полный запас сил и фонарь в заданном состоянии.
+func respawn_at(point: Transform3D, open_lantern: bool) -> void:
+	place_at(point)
+	_recovery_delay_left = 0.0
+	_is_exhausted = false
+	_set_stamina(1.0)
+	set_lantern_open(open_lantern)
+
+
+## Перенос в другую точку. Фонарь и запас сил не меняются.
+func place_at(point: Transform3D) -> void:
+	global_position = point.origin
+	rotation = Vector3(0.0, point.basis.get_euler().y, 0.0)
 	_pitch = 0.0
 	head.position.y = _head_base_y
 	head.rotation = Vector3.ZERO
@@ -172,12 +205,17 @@ func respawn_at(pos: Vector3, yaw: float = 0.0, open_lantern: bool = true) -> vo
 	lantern_rig.visible = true
 	lantern_rig.position = _rig_base_pos
 	lantern_rig.rotation = _rig_base_rot
-	if lantern_open != open_lantern:
-		lantern_open = open_lantern
-		_shutter_angle_target = -1.85 if lantern_open else 0.0
-		_apply_lantern_visuals(true)
-		emit_signal("lantern_toggled", lantern_open)
 	_set_prompt("")
+
+
+## Мгновенно и без звука, в отличие от toggle_lantern().
+func set_lantern_open(is_open: bool) -> void:
+	if lantern_open == is_open:
+		return
+	lantern_open = is_open
+	_shutter_angle_target = -1.85 if lantern_open else 0.0
+	_apply_lantern_visuals(true)
+	lantern_toggled.emit(lantern_open)
 
 
 func add_camera_shake(amount: float) -> void:
@@ -236,19 +274,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			emit_signal("first_input_received")
 			if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 			toggle_lantern()
 			return
 
 	if event.is_action_pressed("toggle_lantern"):
-		emit_signal("first_input_received")
 		toggle_lantern()
 		return
 
 	if event.is_action_pressed("interact"):
-		emit_signal("first_input_received")
 		_try_interact()
 		return
 
@@ -278,14 +313,14 @@ func _physics_process(delta: float) -> void:
 
 	# Horizontal movement
 	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if input_vec.length_squared() > 0.01:
-		emit_signal("first_input_received")
+	_update_sprint(delta, input_vec.length_squared() > 0.01)
+	var move_speed := sprint_speed if is_sprinting else walk_speed
 	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 	var move_damp := 1.0 - exp(-10.0 * delta)
 	var stop_damp := 1.0 - exp(-12.0 * delta)
 	if move_dir.length_squared() > 0.001:
-		velocity.x = lerpf(velocity.x, move_dir.x * walk_speed, move_damp)
-		velocity.z = lerpf(velocity.z, move_dir.z * walk_speed, move_damp)
+		velocity.x = lerpf(velocity.x, move_dir.x * move_speed, move_damp)
+		velocity.z = lerpf(velocity.z, move_dir.z * move_speed, move_damp)
 	else:
 		velocity.x = lerpf(velocity.x, 0.0, stop_damp)
 		velocity.z = lerpf(velocity.z, 0.0, stop_damp)
@@ -296,7 +331,7 @@ func _physics_process(delta: float) -> void:
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var cam_target_pos := Vector3.ZERO
 	if is_on_floor() and horiz_speed > 0.35:
-		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, 1.15)
+		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, sprint_speed / walk_speed)
 		_bob_phase += delta * bob_frequency * speed_ratio
 		var sin_bob := sin(_bob_phase)
 		var cos_half := cos(_bob_phase * 0.5)
@@ -308,6 +343,8 @@ func _physics_process(delta: float) -> void:
 		# Trigger footstep at bottom of stride
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
 			_play_footstep()
+			if is_sprinting:
+				_make_noise(sprint_noise_radius)
 		_last_step_sin = sin_bob
 
 	var cam_damp := 1.0 - exp(-9.0 * delta)
@@ -401,13 +438,42 @@ func _process(delta: float) -> void:
 	_update_viewmodel_open_factor(_vm_open_factor)
 
 
+func _update_sprint(delta: float, wants_to_move: bool) -> void:
+	is_sprinting = wants_to_move and not _is_exhausted and Input.is_action_pressed("sprint")
+	if is_sprinting:
+		_recovery_delay_left = stamina_recovery_delay
+		_set_stamina(stamina - delta / stamina_duration)
+		if stamina <= 0.0:
+			_is_exhausted = true
+			is_sprinting = false
+		return
+	_recovery_delay_left = maxf(0.0, _recovery_delay_left - delta)
+	if _recovery_delay_left <= 0.0:
+		_set_stamina(stamina + delta / stamina_recovery_duration)
+	if stamina >= sprint_restart_ratio:
+		_is_exhausted = false
+
+
+func _set_stamina(value: float) -> void:
+	var new_stamina := clampf(value, 0.0, 1.0)
+	if new_stamina == stamina:
+		return
+	stamina = new_stamina
+	stamina_changed.emit(stamina)
+
+
+func _make_noise(radius: float) -> void:
+	noise_made.emit(global_position, radius)
+	print_verbose("Шум игрока: %s, радиус %.1f м" % [global_position, radius])
+
+
 func _play_footstep() -> void:
 	if _footstep_streams.is_empty() or not is_inside_tree():
 		return
 	var idx := _rng.randi_range(0, _footstep_streams.size() - 1)
 	footstep_player.stream = _footstep_streams[idx]
 	footstep_player.pitch_scale = _rng.randf_range(0.86, 1.12)
-	footstep_player.volume_db = _rng.randf_range(-4.5, -2.5)
+	footstep_player.volume_db = _rng.randf_range(-4.5, -2.5) + (4.0 if is_sprinting else 0.0)
 	footstep_player.play()
 
 
