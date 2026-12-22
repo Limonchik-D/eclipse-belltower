@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://bm7witsupg1px"]
+
+[ext_resource type="FontFile" uid="uid://pp5ngva5d1yd" path="res://assets/fonts/NotoSans-Bold.ttf" id="1"]
+[ext_resource type="FontFile" uid="uid://oiswnie0tqa7" path="res://assets/fonts/NotoSansSymbols2-Regular.ttf" id="2"]
+[ext_resource type="FontFile" uid="uid://d16pux82hpmfs" path="res://assets/fonts/NotoEmoji-Regular.ttf" id="3"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2"), ExtResource("3")])
+base_font = ExtResource("1")

@@ -1,0 +1,465 @@
+extends CharacterBody3D
+
+signal lantern_toggled(is_open: bool)
+signal interact_prompt_changed(prompt_text: String)
+signal first_input_received
+
+@export var walk_speed: float = 3.4
+@export var mouse_sensitivity: float = 0.0024
+@export var gamepad_look_speed: float = 2.2
+@export var gravity: float = 16.0
+@export var bob_frequency: float = 7.8
+@export var bob_amplitude: float = 0.048
+@export var lantern_spot_energy: float = 5.4
+@export var lantern_omni_energy: float = 1.15
+@export var lantern_max_sway_deg: float = 6.5
+@export var lantern_max_tilt_deg: float = 4.5
+@export var lantern_sway_damping: float = 7.0
+@export var lantern_bob_damping: float = 8.0
+
+@onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
+@onready var audio_listener: AudioListener3D = $Head/Camera3D/AudioListener3D
+@onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
+@onready var lantern_rig: Node3D = $Head/Camera3D/LanternRig
+@onready var lantern_model: Node3D = $Head/Camera3D/LanternRig/LanternModel
+@onready var spot_light: SpotLight3D = $Head/Camera3D/LanternSpot
+@onready var omni_light: OmniLight3D = $Head/Camera3D/LanternOmni
+@onready var footstep_player: AudioStreamPlayer = $FootstepPlayer
+@onready var lantern_sfx_player: AudioStreamPlayer = $LanternSfxPlayer
+
+var controls_enabled: bool = false
+var lantern_open: bool = true
+
+var _pitch: float = 0.0
+var _bob_phase: float = 0.0
+var _last_step_sin: float = 0.0
+var _flicker_time: float = 0.0
+var _breath_time: float = 0.0
+var _lantern_bob_phase: float = 0.0
+var _move_blend: float = 0.0
+var _head_base_y: float = 1.58
+var _kill_tremble: float = 0.0
+var _kill_light_dimmed: bool = false
+var _shake_trauma: float = 0.0
+var _rig_base_pos: Vector3
+var _rig_base_rot: Vector3
+var _shutter_pivot: Node3D = null
+var _lantern_core: MeshInstance3D = null
+var _shutter_angle_current: float = -1.85
+var _shutter_angle_target: float = -1.85
+var _current_prompt: String = ""
+var _rng := RandomNumberGenerator.new()
+
+# Smooth heavily damped mouse-turn lag (processed in _process for zero tick jitter)
+var _turn_lag_target := Vector2.ZERO
+var _turn_lag_current := Vector2.ZERO
+var _current_sway := Vector2.ZERO
+var _current_bob_offset := Vector3.ZERO
+
+var _footstep_streams: Array[AudioStream] = []
+var _sfx_lantern_open: AudioStream
+var _sfx_lantern_close: AudioStream
+var _mat_vm_iron: ShaderMaterial
+var _mat_vm_flame: ShaderMaterial
+var _vm_open_factor: float = 1.0
+
+var _footstep_reverb: AudioEffectReverb = null
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_head_base_y = head.position.y
+	_rig_base_pos = lantern_rig.position
+	_rig_base_rot = lantern_rig.rotation
+	_footstep_streams = [
+		load("res://assets/audio/footstep_1.wav"),
+		load("res://assets/audio/footstep_2.wav"),
+		load("res://assets/audio/footstep_3.wav"),
+	]
+	_sfx_lantern_open = load("res://assets/audio/lantern_open.wav")
+	_sfx_lantern_close = load("res://assets/audio/lantern_close.wav")
+	_mat_vm_iron = (load("res://assets/shaders/mat_viewmodel_iron.tres") as ShaderMaterial).duplicate() as ShaderMaterial
+	_mat_vm_flame = (load("res://assets/shaders/mat_viewmodel_flame.tres") as ShaderMaterial).duplicate() as ShaderMaterial
+
+	_setup_footstep_reverb()
+
+	_apply_viewmodel_materials(lantern_model)
+	_disable_shadows_recursive(lantern_rig)
+	_shutter_pivot = lantern_model.find_child("ShutterPivot", true, false) as Node3D
+	_lantern_core = lantern_model.find_child("LanternCore", true, false) as MeshInstance3D
+
+	_apply_lantern_visuals(true)
+	emit_signal("lantern_toggled", lantern_open)
+
+
+func activate_audio_listener() -> void:
+	if audio_listener != null and is_inside_tree():
+		audio_listener.make_current()
+
+
+func _setup_footstep_reverb() -> void:
+	AudioServer.set_bus_mute(0, false)
+	var bus_idx := AudioServer.get_bus_index("Footsteps")
+	if bus_idx == -1:
+		bus_idx = AudioServer.bus_count
+		AudioServer.add_bus(bus_idx)
+		AudioServer.set_bus_name(bus_idx, "Footsteps")
+		AudioServer.set_bus_send(bus_idx, "Master")
+		var rev := AudioEffectReverb.new()
+		rev.room_size = 0.62
+		rev.damping = 0.42
+		rev.spread = 0.85
+		rev.wet = 0.34
+		rev.dry = 0.88
+		AudioServer.add_bus_effect(bus_idx, rev)
+		_footstep_reverb = rev
+	else:
+		AudioServer.set_bus_mute(bus_idx, false)
+		AudioServer.set_bus_send(bus_idx, "Master")
+		if AudioServer.get_bus_effect_count(bus_idx) > 0:
+			_footstep_reverb = AudioServer.get_bus_effect(bus_idx, 0) as AudioEffectReverb
+	if footstep_player != null:
+		footstep_player.bus = &"Footsteps"
+
+
+func set_footstep_reverb(room_size: float, wet: float) -> void:
+	if _footstep_reverb != null:
+		_footstep_reverb.room_size = clampf(room_size, 0.1, 1.0)
+		_footstep_reverb.wet = clampf(wet, 0.0, 0.85)
+
+
+func _apply_viewmodel_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var lname := mi.name.to_lower()
+		if lname.contains("core"):
+			mi.material_override = _mat_vm_flame
+		else:
+			mi.material_override = _mat_vm_iron
+	for child in node.get_children():
+		_apply_viewmodel_materials(child)
+
+
+func _disable_shadows_recursive(node: Node) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.get_children():
+		_disable_shadows_recursive(child)
+
+
+func set_controls_enabled(enabled: bool) -> void:
+	controls_enabled = enabled
+	if not enabled:
+		velocity = Vector3.ZERO
+		_turn_lag_target = Vector2.ZERO
+		_set_prompt("")
+
+
+func set_lantern_viewmodel_visible(is_visible: bool) -> void:
+	if lantern_rig != null:
+		lantern_rig.visible = is_visible
+
+
+func set_kill_tremble(amount: float) -> void:
+	_kill_tremble = maxf(0.0, amount)
+
+
+func set_kill_light_dimmed(dimmed: bool) -> void:
+	_kill_light_dimmed = dimmed
+	if dimmed:
+		spot_light.light_energy = 0.0
+		omni_light.light_energy = 0.0
+
+
+func respawn_at(pos: Vector3, yaw: float = 0.0, open_lantern: bool = true) -> void:
+	global_position = pos
+	rotation.y = yaw
+	_pitch = 0.0
+	head.position.y = _head_base_y
+	head.rotation = Vector3.ZERO
+	camera.position = Vector3.ZERO
+	camera.rotation = Vector3.ZERO
+	velocity = Vector3.ZERO
+	_move_blend = 0.0
+	_turn_lag_target = Vector2.ZERO
+	_turn_lag_current = Vector2.ZERO
+	_current_sway = Vector2.ZERO
+	_current_bob_offset = Vector3.ZERO
+	_shake_trauma = 0.0
+	_kill_tremble = 0.0
+	_kill_light_dimmed = false
+	lantern_rig.visible = true
+	lantern_rig.position = _rig_base_pos
+	lantern_rig.rotation = _rig_base_rot
+	if lantern_open != open_lantern:
+		lantern_open = open_lantern
+		_shutter_angle_target = -1.85 if lantern_open else 0.0
+		_apply_lantern_visuals(true)
+		emit_signal("lantern_toggled", lantern_open)
+	_set_prompt("")
+
+
+func add_camera_shake(amount: float) -> void:
+	_shake_trauma = clampf(_shake_trauma + amount, 0.0, 1.0)
+
+
+func toggle_lantern() -> void:
+	lantern_open = not lantern_open
+	_shutter_angle_target = -1.85 if lantern_open else 0.0
+	_apply_lantern_visuals(false)
+	if lantern_sfx_player != null and is_inside_tree():
+		lantern_sfx_player.stream = _sfx_lantern_open if lantern_open else _sfx_lantern_close
+		lantern_sfx_player.pitch_scale = _rng.randf_range(0.95, 1.06)
+		lantern_sfx_player.play()
+	emit_signal("lantern_toggled", lantern_open)
+
+
+func _apply_lantern_visuals(instant: bool) -> void:
+	if instant:
+		_shutter_angle_current = -1.85 if lantern_open else 0.0
+		_vm_open_factor = 1.0 if lantern_open else 0.0
+		if _shutter_pivot != null:
+			_shutter_pivot.rotation.y = _shutter_angle_current
+		_update_viewmodel_open_factor(_vm_open_factor)
+	if _lantern_core != null:
+		_lantern_core.visible = lantern_open
+	if not lantern_open:
+		spot_light.light_energy = 0.0
+		omni_light.light_energy = 0.0
+
+
+func _update_viewmodel_open_factor(factor: float) -> void:
+	if _mat_vm_iron != null:
+		_mat_vm_iron.set_shader_parameter("lantern_open_factor", factor)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not controls_enabled:
+		return
+
+	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+		var mm := event as InputEventMouseMotion
+		var yaw_delta := -mm.relative.x * mouse_sensitivity
+		var pitch_delta := -mm.relative.y * mouse_sensitivity
+		rotate_y(yaw_delta)
+		var prev_pitch := _pitch
+		_pitch = clampf(_pitch + pitch_delta, deg_to_rad(-78.0), deg_to_rad(78.0))
+		head.rotation.x = _pitch
+
+		var max_sway_z := deg_to_rad(lantern_max_sway_deg)
+		var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
+		_turn_lag_target.x = clampf(_turn_lag_target.x - clampf(yaw_delta, -0.10, 0.10) * 0.42, -max_sway_z, max_sway_z)
+		_turn_lag_target.y = clampf(_turn_lag_target.y + clampf(_pitch - prev_pitch, -0.08, 0.08) * 0.30, -max_tilt_x, max_tilt_x)
+		return
+
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			emit_signal("first_input_received")
+			if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+			toggle_lantern()
+			return
+
+	if event.is_action_pressed("toggle_lantern"):
+		emit_signal("first_input_received")
+		toggle_lantern()
+		return
+
+	if event.is_action_pressed("interact"):
+		emit_signal("first_input_received")
+		_try_interact()
+		return
+
+
+func _physics_process(delta: float) -> void:
+	if not controls_enabled:
+		return
+
+	# Optional gamepad right-stick look
+	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
+	var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
+	if absf(look_x) > 0.18:
+		var joy_yaw := -look_x * gamepad_look_speed * delta
+		rotate_y(joy_yaw)
+		_turn_lag_target.x = clampf(_turn_lag_target.x - joy_yaw * 0.42, -max_sway_z, max_sway_z)
+	if absf(look_y) > 0.18:
+		var prev_pitch := _pitch
+		_pitch = clampf(_pitch - look_y * gamepad_look_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
+		head.rotation.x = _pitch
+		_turn_lag_target.y = clampf(_turn_lag_target.y + (_pitch - prev_pitch) * 0.30, -max_tilt_x, max_tilt_x)
+
+	# Gravity
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+
+	# Horizontal movement
+	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input_vec.length_squared() > 0.01:
+		emit_signal("first_input_received")
+	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
+	var move_damp := 1.0 - exp(-10.0 * delta)
+	var stop_damp := 1.0 - exp(-12.0 * delta)
+	if move_dir.length_squared() > 0.001:
+		velocity.x = lerpf(velocity.x, move_dir.x * walk_speed, move_damp)
+		velocity.z = lerpf(velocity.z, move_dir.z * walk_speed, move_damp)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, stop_damp)
+		velocity.z = lerpf(velocity.z, 0.0, stop_damp)
+
+	move_and_slide()
+
+	# Smooth head bob and heavy leather boot footsteps
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var cam_target_pos := Vector3.ZERO
+	if is_on_floor() and horiz_speed > 0.35:
+		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, 1.15)
+		_bob_phase += delta * bob_frequency * speed_ratio
+		var sin_bob := sin(_bob_phase)
+		var cos_half := cos(_bob_phase * 0.5)
+		cam_target_pos = Vector3(
+			cos_half * bob_amplitude * 0.55,
+			sin_bob * bob_amplitude,
+			0.0
+		)
+		# Trigger footstep at bottom of stride
+		if _last_step_sin >= -0.75 and sin_bob < -0.75:
+			_play_footstep()
+		_last_step_sin = sin_bob
+
+	var cam_damp := 1.0 - exp(-9.0 * delta)
+	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
+
+	_update_interaction_ray()
+
+
+func _process(delta: float) -> void:
+	_flicker_time += delta
+	_breath_time += delta
+
+	# Camera trauma shake & kill-sequence throat-grab trembling (active even when controls are locked)
+	if not controls_enabled:
+		var offset := Vector3.ZERO
+		if _kill_tremble > 0.0005:
+			offset.x += _rng.randf_range(-_kill_tremble, _kill_tremble)
+			offset.y += _rng.randf_range(-_kill_tremble, _kill_tremble)
+		if _shake_trauma > 0.001:
+			var s := _shake_trauma * _shake_trauma * 0.075
+			offset.x += _rng.randf_range(-s, s)
+			offset.y += _rng.randf_range(-s, s)
+			_shake_trauma = maxf(0.0, _shake_trauma - delta * 1.1)
+		camera.position = offset
+	elif _shake_trauma > 0.001:
+		var s := _shake_trauma * _shake_trauma * 0.055
+		camera.position.x += _rng.randf_range(-s, s)
+		camera.position.y += _rng.randf_range(-s, s)
+		_shake_trauma = maxf(0.0, _shake_trauma - delta * 0.9)
+
+	# --- Clean, steady hanging lantern motion (updated per render frame for zero jitter) ---
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var target_move_blend := 0.0
+	if controls_enabled and is_on_floor() and horiz_speed > 0.2:
+		target_move_blend = clampf((horiz_speed - 0.2) / maxf(walk_speed - 0.2, 0.1), 0.0, 1.0)
+	_move_blend = lerpf(_move_blend, target_move_blend, 1.0 - exp(-7.5 * delta))
+
+	# Single clean, low-frequency pendulum bob ONLY while moving
+	var bob_pos := Vector3.ZERO
+	var bob_roll_z := 0.0
+	if _move_blend > 0.005:
+		_lantern_bob_phase += delta * (bob_frequency * 0.5) * (0.45 + 0.55 * _move_blend)
+		var s := sin(_lantern_bob_phase)
+		var c2 := cos(_lantern_bob_phase * 2.0)
+		bob_pos.x = s * 0.0085 * _move_blend
+		bob_pos.y = -c2 * 0.0065 * _move_blend
+		bob_roll_z = s * deg_to_rad(2.3) * _move_blend
+
+	# Barely perceptible gentle vertical breathing sway when standing still (zero rotational wobble)
+	var idle_weight := 1.0 - _move_blend
+	var breath_y := sin(_breath_time * 1.05) * 0.0018 * idle_weight
+	var target_pos_offset := Vector3(bob_pos.x, bob_pos.y + breath_y, 0.0)
+
+	# Smooth heavily damped lag when turning the mouse
+	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
+	var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
+	_turn_lag_target = _turn_lag_target.lerp(Vector2.ZERO, 1.0 - exp(-5.8 * delta))
+	_turn_lag_current = _turn_lag_current.lerp(_turn_lag_target, 1.0 - exp(-9.0 * delta))
+
+	var target_sway := Vector2(
+		clampf(bob_roll_z + _turn_lag_current.x, -max_sway_z, max_sway_z),
+		clampf(_turn_lag_current.y, -max_tilt_x, max_tilt_x)
+	)
+	_current_sway = _current_sway.lerp(target_sway, 1.0 - exp(-lantern_sway_damping * delta))
+	_current_bob_offset = _current_bob_offset.lerp(target_pos_offset, 1.0 - exp(-lantern_bob_damping * delta))
+
+	lantern_rig.position = _rig_base_pos + _current_bob_offset
+	lantern_rig.rotation = Vector3(
+		_rig_base_rot.x + _current_sway.y,
+		_rig_base_rot.y,
+		_rig_base_rot.z + _current_sway.x
+	)
+
+	# Lantern shutter rotation & realistic flame flicker
+	_shutter_angle_current = lerpf(_shutter_angle_current, _shutter_angle_target, 1.0 - exp(-14.0 * delta))
+	if _shutter_pivot != null:
+		_shutter_pivot.rotation.y = _shutter_angle_current
+
+	if lantern_open and not _kill_light_dimmed:
+		var f1 := sin(_flicker_time * 13.7) * 0.06
+		var f2 := sin(_flicker_time * 27.3 + 1.3) * 0.04
+		var f3 := sin(_flicker_time * 5.1) * 0.05
+		var flicker := 1.0 + f1 + f2 + f3
+		spot_light.light_energy = lerpf(spot_light.light_energy, lantern_spot_energy * flicker, 1.0 - exp(-18.0 * delta))
+		omni_light.light_energy = lerpf(omni_light.light_energy, lantern_omni_energy * flicker, 1.0 - exp(-18.0 * delta))
+		_vm_open_factor = lerpf(_vm_open_factor, clampf(0.95 + (flicker - 1.0) * 1.1, 0.82, 1.18), 1.0 - exp(-16.0 * delta))
+	else:
+		spot_light.light_energy = lerpf(spot_light.light_energy, 0.0, 1.0 - exp(-20.0 * delta))
+		omni_light.light_energy = lerpf(omni_light.light_energy, 0.0, 1.0 - exp(-20.0 * delta))
+		_vm_open_factor = lerpf(_vm_open_factor, 0.0, 1.0 - exp(-16.0 * delta))
+	_update_viewmodel_open_factor(_vm_open_factor)
+
+
+func _play_footstep() -> void:
+	if _footstep_streams.is_empty() or not is_inside_tree():
+		return
+	var idx := _rng.randi_range(0, _footstep_streams.size() - 1)
+	footstep_player.stream = _footstep_streams[idx]
+	footstep_player.pitch_scale = _rng.randf_range(0.86, 1.12)
+	footstep_player.volume_db = _rng.randf_range(-4.5, -2.5)
+	footstep_player.play()
+
+
+func _update_interaction_ray() -> void:
+	var target := _find_interactable()
+	if target != null and target.has_method("get_interact_prompt"):
+		var prompt: String = target.call("get_interact_prompt")
+		_set_prompt(prompt)
+	else:
+		_set_prompt("")
+
+
+func _try_interact() -> void:
+	var target := _find_interactable()
+	if target != null and target.has_method("interact"):
+		target.call("interact")
+		_update_interaction_ray()
+
+
+func _find_interactable() -> Node:
+	if not interact_ray.is_colliding():
+		return null
+	var col := interact_ray.get_collider()
+	var node: Node = col as Node
+	while node != null:
+		if node.has_method("interact"):
+			return node
+		node = node.get_parent()
+	return null
+
+
+func _set_prompt(text: String) -> void:
+	if text != _current_prompt:
+		_current_prompt = text
+		emit_signal("interact_prompt_changed", text)

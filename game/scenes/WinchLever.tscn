@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://fk5x0becqgdh"]
+
+[ext_resource type="Script" uid="uid://d11a802xyk5x1" path="res://scripts/winch_lever.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://opd7ath26lvy" path="res://assets/models/winch_lever.glb" id="2"]
+[ext_resource type="AudioStream" uid="uid://c6xeiskg1bom2" path="res://assets/audio/lever_pull.wav" id="3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_winch"]
+size = Vector3(1.15, 2, 1.15)
+
+[node name="WinchLever" type="StaticBody3D" unique_id=1137691445 groups=["pf_entity"]]
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=864265759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_winch")
+
+[node name="WinchModel" parent="." unique_id=264827400 instance=ExtResource("2")]
+
+[node name="LeverSfx" type="AudioStreamPlayer3D" parent="." unique_id=761632212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+stream = ExtResource("3")
+volume_db = -1.0
+unit_size = 6.5
+max_distance = 22.0
+attenuation_filter_cutoff_hz = 20500.0

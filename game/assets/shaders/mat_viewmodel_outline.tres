@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c1yeewus68m4l"]
+
+[ext_resource type="Shader" uid="uid://f8ls1dhodcup" path="res://assets/shaders/manga_viewmodel_outline.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/outline_width = 0.0038

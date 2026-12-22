@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://derheqdmpqwfi"]
+
+[ext_resource type="Shader" uid="uid://8s3w1l0gatdo" path="res://assets/shaders/manga_viewmodel.gdshader" id="1"]
+[ext_resource type="Material" path="res://assets/shaders/mat_viewmodel_outline.tres" id="2"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("2")
+shader = ExtResource("1")
+shader_parameter/base_darkness = 0.03
+shader_parameter/bevel_tone = 0.25
+shader_parameter/rim_strength = 1.25
+shader_parameter/rim_power = 2.15
+shader_parameter/rim_threshold = 0.36
+shader_parameter/hatch_density = 1.4
+shader_parameter/lantern_open_factor = 1.0
