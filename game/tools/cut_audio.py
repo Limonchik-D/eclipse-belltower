@@ -32,18 +32,18 @@ EQ = {
 ONE_SHOTS = [
     ("thunder_1", THUNDER, 2, 5.86, 12.80, 4, 2200, -11.0),
     ("thunder_2", THUNDER, 2, 237.96, 243.40, 4, 1800, -11.0),
-    ("thunder_3", THUNDER, 2, 297.46, 302.20, 4, 1600, -11.0),
+    ("thunder_3", THUNDER, 2, 298.10, 302.90, 4, 1600, -11.0),
     ("thunder_4", THUNDER, 2, 122.56, 130.00, 4, 2600, -11.0),
     ("stair_door_open", "Открытие двери.mp3", 1, 0.00, 2.70, 8, 250, -14.0),
     # Строго с 00:02, как указано в имени исходника
     ("stair_door_close", "Закрытие двери с 02сек.mp3", 1, 2.00, 3.00, 8, 120, -14.0),
     ("funeral_bell", "Далекий глубокий резонанс церковного колокола.mp3", 1, 0.08, 4.43, 5, 500, -11.5),
-    ("player_step_1", STEPS, 1, 49.064, 49.485, 3, 70, -19.0),
-    ("player_step_2", STEPS, 1, 7.604, 8.010, 3, 70, -19.0),
-    ("player_step_3", STEPS, 1, 31.319, 31.740, 3, 70, -19.0),
-    ("player_step_4", STEPS, 1, 17.679, 18.100, 3, 70, -19.0),
-    ("player_step_5", STEPS, 1, 5.074, 5.485, 3, 70, -19.0),
-    ("player_step_6", STEPS, 1, 25.334, 25.765, 3, 70, -19.0),
+    ("player_step_1", STEPS, 1, 15.092, 15.499, 3, 70, -19.0),
+    ("player_step_2", STEPS, 1, 59.199, 59.626, 3, 70, -19.0),
+    ("player_step_3", STEPS, 1, 5.072, 5.458, 3, 70, -19.0),
+    ("player_step_4", STEPS, 1, 26.149, 26.562, 3, 70, -19.0),
+    ("player_step_5", STEPS, 1, 2.556, 2.939, 3, 70, -19.0),
+    ("player_step_6", STEPS, 1, 43.104, 43.497, 3, 70, -19.0),
     ("bellringer_step_1", HEAVY_STEPS, 1, 0.105, 1.060, 5, 300, -8.0),
     ("bellringer_step_2", HEAVY_STEPS, 1, 1.100, 2.060, 5, 300, -8.0),
     ("bellringer_step_3", HEAVY_STEPS, 1, 2.100, 3.060, 5, 300, -8.0),
@@ -88,10 +88,20 @@ def save(name: str, x: np.ndarray, quality: int = 5) -> None:
     print(f"{name}.ogg  {len(x) / SR:.2f} с")
 
 
+def check_single_hit(name: str, x: np.ndarray) -> None:
+    """Шаг — один удар в самом начале. Удар во второй половине значит, что в вырезку попал соседний шаг."""
+    if "step" not in name:
+        return
+    split = len(x) // 2
+    if np.abs(x[split:]).max() > np.abs(x[:split]).max() * 0.35:
+        raise ValueError(f"{name}: в хвосте второй удар, проверьте точки реза")
+
+
 def cut_one_shot(name, source, channels, start, end, fade_in_ms, fade_out_ms, target_db) -> None:
     x = load(source, channels)[int(start * SR):int(end * SR)]
     x = x - x.mean(0)
     n_in, n_out = int(SR * fade_in_ms / 1000), int(SR * fade_out_ms / 1000)
+    check_single_hit(name, x)
     x[:n_in] *= np.linspace(0, 1, n_in)[:, None]
     x[-n_out:] *= (np.cos(np.linspace(0, np.pi, n_out)) * 0.5 + 0.5)[:, None]
     save(name, gain_to(x, target_db, loudest_db(x)))
