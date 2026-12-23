@@ -32,20 +32,21 @@ var dawn_tint_intensity: float = 0.0:
 		accents_changed.emit(red_accent_intensity, dawn_tint_intensity)
 
 var _shell: GameShell
-var _standalone_act: Acts.Id = Acts.Id.NONE
+## Акт, с которого оболочка начнёт сразу, без титула.
+var _direct_act: Acts.Id = Acts.Id.NONE
 var _checkpoint_marker: NodePath
 
 
-## Оболочка готова: ставим первый акт. После запуска акта через F6 титул пропускаем.
+## Оболочка готова: ставим первый акт. После «Начать заново» и запуска акта через F6 титул пропускаем.
 func begin(shell: GameShell) -> void:
 	_shell = shell
 	is_changing_act = false
-	var standalone := _standalone_act != Acts.Id.NONE
-	var first_act: Acts.Id = _standalone_act if standalone else Acts.FIRST
-	_standalone_act = Acts.Id.NONE
+	var skip_title := _direct_act != Acts.Id.NONE
+	var first_act: Acts.Id = _direct_act if skip_title else Acts.FIRST
+	_direct_act = Acts.Id.NONE
 	_mount(first_act, load(Acts.SCENES[first_act]) as PackedScene)
-	if standalone:
-		_shell.start_play()
+	if skip_title:
+		_shell.start_play_from_black()
 	else:
 		_shell.show_title()
 
@@ -55,11 +56,21 @@ func launch_standalone(act: Acts.Id) -> void:
 	if not Acts.SCENES.has(act):
 		push_error("ChapterManager: у акта %d нет сцены в Acts.SCENES" % act)
 		return
-	_standalone_act = act
+	_direct_act = act
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
+## Начать заново: сразу Акт I, без главного меню.
 func start_new_game() -> void:
+	_direct_act = Acts.FIRST
+	_reload_shell()
+
+
+func return_to_title() -> void:
+	_reload_shell()
+
+
+func _reload_shell() -> void:
 	get_tree().paused = false
 	AudioManager.reset()
 	get_tree().change_scene_to_file(SHELL_SCENE)

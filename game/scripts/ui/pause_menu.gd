@@ -3,6 +3,7 @@ extends Control
 
 signal resume_requested
 signal restart_requested
+signal main_menu_requested
 signal quit_requested
 
 @onready var _panel: Control = $CenterBox
@@ -15,6 +16,7 @@ func _ready() -> void:
 	_resume_button.pressed.connect(resume_requested.emit)
 	_settings_button.pressed.connect(_open_settings)
 	(%RestartButton as Button).pressed.connect(restart_requested.emit)
+	(%MainMenuButton as Button).pressed.connect(main_menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 	_settings.closed.connect(_on_settings_closed)
 

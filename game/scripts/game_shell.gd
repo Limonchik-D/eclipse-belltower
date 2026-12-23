@@ -29,6 +29,7 @@ func _ready() -> void:
 	_main_menu.quit_requested.connect(get_tree().quit)
 	_pause_menu.resume_requested.connect(_resume)
 	_pause_menu.restart_requested.connect(ChapterManager.start_new_game)
+	_pause_menu.main_menu_requested.connect(ChapterManager.return_to_title)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	hud.retry_requested.connect(_on_retry_requested)
 	player.lantern_toggled.connect(AudioManager.set_lantern_open)
@@ -123,8 +124,14 @@ func _on_start_requested() -> void:
 	if state != State.TITLE:
 		return
 	await cover()
+	start_play_from_black()
+
+
+## Начало игры с чёрного экрана. Акт рисует первые кадры, пока он ещё чёрный.
+func start_play_from_black() -> void:
+	_fade_rect.modulate.a = 1.0
+	_fade_rect.visible = true
 	start_play()
-	# Крипта рисует первые кадры, пока экран ещё чёрный
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await uncover()

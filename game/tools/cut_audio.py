@@ -27,12 +27,19 @@ BELL_PATROL_2 = BELL + "для патруля Звонаря/Single_heavy_rusted
 BELL_PATROL_3 = BELL + "для патруля Звонаря/Single_heavy_rusted__#3-1798042044464.wav"
 BELL_SOFT = BELL + "Тихий приглушённый звонлязг при ходьбе/Soft_muffled_metalli_#2-1798042187322.wav"
 BELL_ALERT = BELL + "Loud_harsh_aggressiv_#4-1798042325291.wav"
+PORTCULLIS = "portcullis_raise.wav"
+KILL_STRIKE = "kill_bell_strike.wav"
+CHAIN_STRAIN = "seal_chain_strain.wav"
 
-# Обе записи — почти чистый саб-бас ниже 150 Гц: на обычных колонках их не слышно, а фильтру «за камнем»
-# нечего срезать. Поднимаем живые средние частоты самой записи, которые лежат высоко над её шумом.
-EQ = {
+# Шаги Звонаря и ветер — почти чистый саб-бас ниже 150 Гц: на обычных колонках их не слышно, а фильтру
+# «за камнем» нечего срезать. Поднимаем живые средние частоты самой записи, которые лежат высоко над её шумом.
+FILTERS = {
     HEAVY_STEPS: "bass=f=120:g=-34:t=q:w=0.6,treble=f=350:g=28:t=q:w=0.5",
     WIND: "bass=f=90:g=-8,treble=f=400:g=16:t=q:w=0.6",
+    # Острые щелчки удара не давали поднять его до громкости прежнего звука смерти
+    KILL_STRIKE: "alimiter=level_in=11dB:limit=0.88:attack=1:release=60:level=disabled",
+    # Первые звенья тише рывка на 20–30 дБ: компрессор делает их слышными с начала удержания
+    CHAIN_STRAIN: "acompressor=threshold=-42dB:ratio=2.2:attack=5:release=150",
 }
 
 # имя, исходник, каналы, начало, конец, вход мс, выход мс, громкость дБ
@@ -64,6 +71,17 @@ ONE_SHOTS = [
     ("bellringer_bell_soft", BELL_SOFT, 1, 1.640, 2.870, 5, 350, -18.0),
     # В исходнике два удара. Взят второй, громкий: тревога должна звучать одним ударом
     ("bellringer_bell_alert", BELL_ALERT, 1, 1.895, 2.870, 2, 250, -8.0),
+    # Сцена смерти: до 0.94 с в исходнике только гул, удар обязан прийтись в кадр удара
+    ("kill_bell_strike", KILL_STRIKE, 2, 0.940, 2.880, 2, 600, -4.0),
+]
+
+# Звуки под длину действия в игре, склеенные из кусков одной записи.
+# имя, исходник, куски (начало, конец), кроссфейд с, вход мс, выход мс, громкость дБ
+JOINED = [
+    # Решётка идёт вверх 3.6 с, исходник короче. Громкий лязг с 2.64 с приходится на упор решётки
+    ("portcullis_raise", PORTCULLIS, [(0.00, 2.30), (1.04, 2.88)], 0.30, 40, 220, -12.5),
+    # Печать держат 2.2 с. Первым звякает хвост записи, рывок с 1.77 с приходится на срыв печати
+    ("seal_chain_strain", CHAIN_STRAIN, [(2.26, 2.72), (0.00, 2.00)], 0.06, 5, 120, -14.0),
 ]
 
 # имя, исходник, каналы, начало, длина петли, кроссфейд с, громкость дБ, "mean" или "peak"
@@ -77,22 +95,10 @@ LOOPS = [
 DOOR_WIND_CUTOFF_HZ = 320
 DOOR_WIND_DB = -20.0
 
-# Натяжение цепей на печати: скрип двери, замедленный в STRAIN_SLOWDOWN раз, и звяканье звеньев из возни
-# с колоколом. Звенья: исходник, начало, конец. К концу удержания они звякают чаще и громче
-STRAIN_LENGTH = 2.6
-STRAIN_SLOWDOWN = 1.45
-STRAIN_DB = -17.0
-LINKS = [
-    (BELL_PATROL_1, 0.955, 1.200),
-    (BELL_ALERT, 0.925, 1.200),
-    (BELL_SOFT, 1.095, 1.400),
-]
-LINK_TIMES = [0.00, 0.52, 0.95, 1.32, 1.62, 1.88, 2.08, 2.24, 2.38]
-
 
 def load(name: str, channels: int) -> np.ndarray:
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(RAW / name), "-af", EQ.get(name, "anull"), "-f", "f32le", "-ac", str(channels), "-ar", str(SR), "-"],
+        ["ffmpeg", "-v", "error", "-i", str(RAW / name), "-af", FILTERS.get(name, "anull"), "-f", "f32le", "-ac", str(channels), "-ar", str(SR), "-"],
         capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, channels).astype(np.float64)
 
@@ -128,13 +134,33 @@ def check_single_hit(name: str, x: np.ndarray) -> None:
         raise ValueError(f"{name}: в хвосте второй удар, проверьте точки реза")
 
 
+def shape_ends(x: np.ndarray, fade_in_ms: float, fade_out_ms: float) -> None:
+    n_in, n_out = int(SR * fade_in_ms / 1000), int(SR * fade_out_ms / 1000)
+    x[:n_in] *= np.linspace(0, 1, n_in)[:, None]
+    x[-n_out:] *= (np.cos(np.linspace(0, np.pi, n_out)) * 0.5 + 0.5)[:, None]
+
+
 def cut_one_shot(name, source, channels, start, end, fade_in_ms, fade_out_ms, target_db) -> None:
     x = load(source, channels)[int(start * SR):int(end * SR)]
     x = x - x.mean(0)
-    n_in, n_out = int(SR * fade_in_ms / 1000), int(SR * fade_out_ms / 1000)
     check_single_hit(name, x)
-    x[:n_in] *= np.linspace(0, 1, n_in)[:, None]
-    x[-n_out:] *= (np.cos(np.linspace(0, np.pi, n_out)) * 0.5 + 0.5)[:, None]
+    shape_ends(x, fade_in_ms, fade_out_ms)
+    save(name, gain_to(x, target_db, loudest_db(x)))
+
+
+def cut_joined(name, source, pieces, fade, fade_in_ms, fade_out_ms, target_db) -> None:
+    source_x = load(source, 1)
+    k = int(fade * SR)
+    t = np.linspace(0, np.pi / 2, k)[:, None]
+    x = np.zeros((0, 1))
+    for start, end in pieces:
+        piece = source_x[int(start * SR):int(end * SR)].copy()
+        if len(x) > 0:
+            piece[:k] = x[-k:] * np.cos(t) + piece[:k] * np.sin(t)
+            x = x[:-k]
+        x = np.concatenate([x, piece])
+    x = x - x.mean(0)
+    shape_ends(x, fade_in_ms, fade_out_ms)
     save(name, gain_to(x, target_db, loudest_db(x)))
 
 
@@ -162,29 +188,11 @@ def cut_door_wind() -> None:
     save("stair_door_wind", gain_to(loop, DOOR_WIND_DB, 10 * np.log10((loop ** 2).mean())), 8)
 
 
-def build_chain_strain() -> None:
-    n = int(STRAIN_LENGTH * SR)
-    creak = load(DOOR_OPEN, 1)[:, 0]
-    creak = np.interp(np.arange(n) / STRAIN_SLOWDOWN, np.arange(len(creak)), creak)
-    creak *= 10 ** (-loudest_db(creak[:, None]) / 20)
-    mix = creak * np.linspace(0.5, 1.0, n)
-    for i, time in enumerate(LINK_TIMES):
-        source, start, end = LINKS[i % len(LINKS)]
-        link = load(source, 1)[int(start * SR):int(end * SR), 0]
-        link = link * 10 ** (-loudest_db(link[:, None], 0.02) / 20) * np.linspace(1, 0, len(link))
-        at = int(time * SR)
-        link = link[:n - at]
-        mix[at:at + len(link)] += link * (0.45 + 0.55 * time / STRAIN_LENGTH)
-    fade = int(SR * 0.15)
-    mix[-fade:] *= np.linspace(1, 0, fade)
-    x = mix[:, None]
-    save("seal_chain_strain", gain_to(x, STRAIN_DB, loudest_db(x)))
-
-
 if __name__ == "__main__":
     for item in ONE_SHOTS:
         cut_one_shot(*item)
     for item in LOOPS:
         cut_loop(*item)
+    for item in JOINED:
+        cut_joined(*item)
     cut_door_wind()
-    build_chain_strain()

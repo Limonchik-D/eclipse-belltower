@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://cxpto10satb71" path="res://assets/shaders/manga_surface.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_tone = 0.35
+shader_parameter/stone_blocks = 0.0
+shader_parameter/block_scale = 1.5
+shader_parameter/iron_grain = 0.0
+shader_parameter/hatch_density = 1.35
+shader_parameter/rim_strength = 0.9
+shader_parameter/emissive_white = 0.0

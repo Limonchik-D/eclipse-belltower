@@ -44,23 +44,48 @@ _subresources={
 "materials": {
 "Iron": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_iron.tres",
-"use_external/path": "uid://dgcyrpwd1gipm"
+"use_external/fallback_path": "res://assets/shaders/mat_door_iron.tres",
+"use_external/path": "res://assets/shaders/mat_door_iron.tres"
+},
+"Moulding": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
+"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
 },
 "Oak": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_oak.tres",
 "use_external/path": "res://assets/shaders/mat_oak.tres"
 },
+"Recess": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_void.tres",
+"use_external/path": "res://assets/shaders/mat_void.tres"
+},
 "Scratches": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_door_scratches.tres",
 "use_external/path": "res://assets/shaders/mat_door_scratches.tres"
 },
+"Steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_door_steel.tres",
+"use_external/path": "res://assets/shaders/mat_door_steel.tres"
+},
 "Stone": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
-"use_external/path": "uid://x1mjug2g0vbj"
+"use_external/fallback_path": "res://assets/shaders/mat_stone.tres",
+"use_external/path": "uid://cwhxcr4pjoj3x"
+},
+"StoneShade": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_door_stone_shade.tres",
+"use_external/path": "res://assets/shaders/mat_door_stone_shade.tres"
+},
+"Tracery": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_door_tracery.tres",
+"use_external/path": "res://assets/shaders/mat_door_tracery.tres"
 }
 }
 }

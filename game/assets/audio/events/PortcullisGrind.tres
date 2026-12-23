@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/gate_grind.wav" id="1_nt80y"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/portcullis_raise.ogg" id="1_nt80y"]
 
 [resource]
 streams_count = 1

@@ -9,13 +9,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "textures" / "stair_door_scratches.png"
-LEAF = (1024, 512)
+LEAF = (704, 512)
 LINES = [["ЗАКРОЙ", "ОГОНЬ."], ["ОН ИДЁТ", "НА СВЕТ"]]
 LETTER_HEIGHT = 168
-LETTER_WIDTH = 92
-LETTER_STEP = 134
+# Буквы узкие: надпись должна уместиться слева от фонаря игрока
+LETTER_WIDTH = 66
+LETTER_STEP = 94
 # Пробел и точка уже буквы
-NARROW_STEP = 70
+NARROW_STEP = 50
 LINE_TOPS = (66, 292)
 SUPERSAMPLE = 2
 
@@ -77,10 +78,10 @@ for leaf, lines in enumerate(LINES):
                 points = [((left + dx + (x + slant * (1 - y)) * LETTER_WIDTH) * SUPERSAMPLE,
                            (top + dy + y * LETTER_HEIGHT * scale) * SUPERSAMPLE) for x, y in stroke]
                 # Глубокая борозда и два лёгких прохода рядом
-                scratch(draw, points, 15 * SUPERSAMPLE)
+                scratch(draw, points, 21 * SUPERSAMPLE)
                 for _ in range(2):
                     ox, oy = random.uniform(-9, 9) * SUPERSAMPLE, random.uniform(-7, 7) * SUPERSAMPLE
-                    scratch(draw, [(x + ox, y + oy) for x, y in points], 4 * SUPERSAMPLE)
+                    scratch(draw, [(x + ox, y + oy) for x, y in points], 5 * SUPERSAMPLE)
 image = image.filter(ImageFilter.GaussianBlur(1.0)).resize((LEAF[0] * 2, LEAF[1]), Image.LANCZOS)
 OUT.parent.mkdir(parents=True, exist_ok=True)
 image.save(OUT, optimize=True)

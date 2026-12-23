@@ -32,6 +32,7 @@ func _run() -> void:
 	await _check_seals()
 	await _open_game()
 	await _check_door(false, 6.0)
+	await _check_pause_exits()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -153,6 +154,27 @@ func _check_pause() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings.PATH))
 	await _key(KEY_ESCAPE)
 	_check("Esc из паузы: игра идёт", not paused and not pause.visible and _player.controls_enabled)
+
+
+## «Начать заново» из Акта II — сразу крипта, без меню. «В главное меню» — титул.
+func _check_pause_exits() -> void:
+	var old_shell := _shell
+	await _key(KEY_ESCAPE)
+	_shell.get_node("MenuLayer/PauseMenu/%RestartButton").pressed.emit()
+	await _frames(4)
+	_shell = current_scene
+	_hud = _shell.hud
+	_player = _shell.player
+	_check("Начать заново: сразу Акт I, меню нет", _shell != old_shell and not paused and _chapters.current_act == 1 and _shell.state == 1
+		and not _shell.get_node("MenuLayer/InteractiveMenu").visible and not root.disable_3d)
+	await _wait(_shell.fade_in_duration + 0.5)
+	_check("Начать заново: экран открылся, титр акта, игрок идёт", not _shell._fade_rect.visible and _hud.act_title.visible and _player.controls_enabled and _player.lantern_open)
+	old_shell = _shell
+	await _key(KEY_ESCAPE)
+	_shell.get_node("MenuLayer/PauseMenu/%MainMenuButton").pressed.emit()
+	await _wait(0.5)
+	_shell = current_scene
+	_check("В главное меню: титул", _shell != old_shell and not paused and _shell.state == 0 and _shell.get_node("MenuLayer/InteractiveMenu").visible)
 
 
 ## Дверь на лестнице: реплика, скрип, затемнение, неф, захлопывание, вспышка и только потом титр.

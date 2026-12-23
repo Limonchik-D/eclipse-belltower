@@ -84,7 +84,7 @@ def make_water_drip():
     save_wav("water_drip.wav", reverbed)
 
 
-def make_lever_and_gate():
+def make_lever():
     rng = np.random.default_rng(77)
     # Lever pull: heavy iron ratchet clanks
     dur_l = 0.85
@@ -100,29 +100,9 @@ def make_lever_and_gate():
         ) * np.exp(-dt * 28.0) * mask
     save_wav("lever_pull.wav", add_cavern_reverb(sig_l))
 
-    # Heavy iron portcullis gate grinding open (3.6 seconds)
-    dur_g = 3.6
-    tg = np.linspace(0, dur_g, int(SR * dur_g), endpoint=False)
-    raw_n = rng.standard_normal(len(tg))
-    low_rumble = np.convolve(raw_n, np.ones(28) / 28.0, mode="same")
-    # Metallic scrape resonance
-    scrape = (
-        np.sin(2 * np.pi * (88.0 + 18.0 * np.sin(2 * np.pi * 1.9 * tg)) * tg) * 0.45
-        + np.sin(2 * np.pi * (215.0 + 45.0 * np.sin(2 * np.pi * 3.1 * tg)) * tg) * 0.25
-        + np.convolve(raw_n, np.ones(6) / 6.0, mode="same") * 0.5
-    )
-    # Rhythmic chain rattle pulses
-    chain_pulse = 0.55 + 0.45 * np.sin(2 * np.pi * 5.2 * tg)
-    env_g = np.minimum(1.0, tg / 0.25) * np.minimum(1.0, (dur_g - tg) / 0.45)
-    sig_g = (low_rumble * 1.8 + scrape * chain_pulse * 0.75) * env_g
-    # Final heavy thud when gate locks at top
-    dt_end = np.maximum(0.0, tg - 3.15)
-    thud = (np.sin(2 * np.pi * 65.0 * dt_end) + 0.5 * raw_n) * np.exp(-dt_end * 12.0) * (tg >= 3.15) * 1.2
-    save_wav("gate_grind.wav", add_cavern_reverb(sig_g + thud))
-
 
 if __name__ == "__main__":
     make_lantern_sfx()
     make_water_drip()
-    make_lever_and_gate()
+    make_lever()
     print("All SFX generated successfully.")
