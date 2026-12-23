@@ -4,6 +4,8 @@ extends Node
 
 signal act_change_started(from_act: Acts.Id, to_act: Acts.Id)
 signal act_changed(act: Acts.Id)
+## Сцена акта не загрузилась: игрок остался в прежнем акте.
+signal act_change_failed(act: Acts.Id)
 signal checkpoint_saved(act: Acts.Id, marker_path: NodePath)
 signal respawned
 signal accents_changed(red_accent: float, dawn_tint: float)
@@ -12,6 +14,8 @@ const SHELL_SCENE: String = "res://scenes/Game.tscn"
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
+## Искусственная задержка загрузки акта, с. Только для проверок: так виден переход на медленном диске.
+var debug_load_delay: float = 0.0
 
 ## Алый канал крови. До Акта IV всегда 0.0, что бы ни запросил вызывающий код.
 var red_accent_intensity: float = 0.0:
@@ -86,8 +90,9 @@ func change_act(act: Acts.Id) -> void:
 	if scene == null:
 		push_error("ChapterManager: не удалось загрузить %s" % Acts.SCENES[act])
 		_shell.resume_after_cover()
-		await _shell.uncover()
 		is_changing_act = false
+		act_change_failed.emit(act)
+		await _shell.uncover()
 		return
 
 	var lantern_open := _shell.player.lantern_open
@@ -130,6 +135,7 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 	var path := Acts.SCENES[act]
 	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
-	if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED:
-		return null
+	if debug_load_delay > 0.0:
+		await get_tree().create_timer(debug_load_delay).timeout
+	# После неудачи вернёт null и забудет запрос: следующая попытка загрузит сцену заново
 	return ResourceLoader.load_threaded_get(path) as PackedScene

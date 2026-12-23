@@ -1,8 +1,12 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/bellringer_chime.wav" id="1_ojddu"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/bellringer_bell_1.ogg" id="1_bell1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/bellringer_bell_2.ogg" id="2_bell2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/bellringer_bell_3.ogg" id="3_bell3"]
 
 [resource]
-random_pitch = 1.1
-streams_count = 1
-stream_0/stream = ExtResource("1_ojddu")
+random_pitch = 1.05
+streams_count = 3
+stream_0/stream = ExtResource("1_bell1")
+stream_1/stream = ExtResource("2_bell2")
+stream_2/stream = ExtResource("3_bell3")

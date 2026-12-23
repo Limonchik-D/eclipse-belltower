@@ -1,10 +1,12 @@
 extends ActLevel
-## Акт II: неф, три железные печати, врата Колокольни и Звонарь.
+## Акт II: неф, три железные печати, Врата Средокрестия и Звонарь.
 
 const TOTAL_SEALS: int = 3
 
 ## Пауза перед вспышкой при входе в неф: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 0.9
+## Пауза между первой вспышкой и титром акта: титр не должен закрывать её.
+@export var act_title_delay: float = 0.9
 ## Как далеко слышен срыв печати. Больше диагонали нефа: Звонарь слышит его отовсюду.
 @export var seal_noise_radius: float = 60.0
 
@@ -13,8 +15,9 @@ var _unlock_tween: Tween
 
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
 @onready var _bell: SwingingBell = $CathedralNave/EclipseBell
-@onready var _belltower_door: Node3D = $Interactables/BelltowerDoor
-@onready var _seals: Array[StaticBody3D] = [
+@onready var _stair_door: StairDoor = $CathedralNave/StairDoor
+@onready var _crossing_gates: CrossingGates = $Interactables/CrossingGates
+@onready var _seals: Array[IronSeal] = [
 	$Interactables/IronSealLeft,
 	$Interactables/IronSealRight,
 	$Interactables/IronSealAltar,
@@ -23,19 +26,18 @@ var _unlock_tween: Tween
 
 func _ready() -> void:
 	super()
-	for seal: StaticBody3D in _seals:
-		seal.connect(&"seal_broken", _on_seal_broken)
-	_belltower_door.connect(&"door_opening", _on_belltower_door_opening)
-	_belltower_door.connect(&"door_opened", _on_belltower_door_opened)
+	for seal: IronSeal in _seals:
+		seal.seal_broken.connect(_on_seal_broken)
+	_crossing_gates.gates_opening.connect(_on_crossing_gates_opening)
 	_bellringer.player_caught.connect(_on_player_caught)
 
 
 func start() -> void:
-	super()
-	hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
+	_stair_door.close()
 	_bellringer.set_player(player)
 	_bellringer.set_active(true)
 	player.noise_made.connect(_bellringer.perception.hear_noise)
+	player.look_target_changed.connect(_on_look_target_changed)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
 	tween.tween_callback(_strike_entrance_flash)
@@ -44,12 +46,10 @@ func start() -> void:
 func reset_to_checkpoint() -> void:
 	_kill_unlock_tween()
 	_seals_broken = 0
-	for seal: StaticBody3D in _seals:
-		seal.call(&"reset_seal")
-	_belltower_door.call(&"reset_door")
+	for seal: IronSeal in _seals:
+		seal.reset_seal()
+	_crossing_gates.reset_gates()
 	_bellringer.set_active(true)
-	hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
-	hud.show_ephemeral_notice("Акт II начат заново — сорвите 3 железные печати, избегая Звонаря", 3.6)
 
 
 ## Первая вспышка только показывает зал. Со следующей молния выдаёт игрока Звонарю.
@@ -60,14 +60,23 @@ func _strike_entrance_flash() -> void:
 
 func _on_entrance_flashed() -> void:
 	lightning.flashed.connect(_bellringer.perception.on_lightning_flash)
+	var tween := create_tween()
+	tween.tween_interval(act_title_delay)
+	tween.tween_callback(show_act_title)
+
+
+## У Врат Средокрестия игрок видит, сколько цепей ещё держится.
+func _on_look_target_changed(target: Node) -> void:
+	if target == _crossing_gates and not _crossing_gates.is_open:
+		hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
 
 
 func _on_seal_broken(_seal_index: int) -> void:
 	_seals_broken = mini(_seals_broken + 1, TOTAL_SEALS)
-	hud.update_seal_counter(_seals_broken, TOTAL_SEALS)
+	hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
 	player.add_camera_shake(0.52)
 	_bellringer.perception.hear_noise(player.global_position, seal_noise_radius)
-	_belltower_door.call(&"release_chain", _seals_broken)
+	_crossing_gates.release_chain(_seals_broken)
 
 	# Колокол под сводом раскачивается: звук FuneralBell дадут удары языка о юбку
 	_bell.ring()
@@ -76,11 +85,7 @@ func _on_seal_broken(_seal_index: int) -> void:
 		_kill_unlock_tween()
 		_unlock_tween = create_tween()
 		_unlock_tween.tween_interval(1.15)
-		_unlock_tween.tween_callback(Callable(_belltower_door, &"unlock_and_open"))
-	else:
-		var remaining := TOTAL_SEALS - _seals_broken
-		var word := "печать" if remaining == 1 else "печати"
-		hud.show_ephemeral_notice("Железная печать сорвана... Осталось: %d %s" % [remaining, word], 3.2)
+		_unlock_tween.tween_callback(_crossing_gates.unlock_and_open)
 
 
 func _on_player_caught() -> void:
@@ -88,14 +93,9 @@ func _on_player_caught() -> void:
 	player_caught.emit(_bellringer)
 
 
-func _on_belltower_door_opening() -> void:
+func _on_crossing_gates_opening() -> void:
 	player.add_camera_shake(0.75)
 	lightning.strike()
-	hud.show_ephemeral_notice("Все печати сорваны — массивные врата Колокольни открываются...", 4.2)
-
-
-func _on_belltower_door_opened() -> void:
-	hud.show_ephemeral_notice("Тёмный проход к Колокольне открыт", 3.6)
 
 
 func _kill_unlock_tween() -> void:

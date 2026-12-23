@@ -6,14 +6,12 @@ extends Node3D
 signal player_caught(killer: FacelessBellringer)
 
 @export var act: Acts.Id = Acts.Id.NONE
-## Титр при входе в акт. Пустая строка — без титра.
+## Титр акта. Когда его показать, решает сам акт.
 @export var act_title: String = ""
 ## Куда игрок попадает при входе в акт.
 @export var entry_point: Marker3D
 ## Где игрок возрождается после смерти.
 @export var checkpoint_point: Marker3D
-## Камера титульного экрана. Нужна только первому акту.
-@export var title_camera: TitleCamera
 @export_group("Звук")
 ## Фоновая петля акта: имя узла в AudioManager.tscn.
 @export var ambience: StringName = &"CryptAmbience"
@@ -44,8 +42,11 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 
 ## Игрок получил управление. Акты дополняют этот метод своей логикой.
 func start() -> void:
-	if not act_title.is_empty():
-		hud.show_act_title(act_title)
+	show_act_title()
+
+
+func show_act_title() -> void:
+	hud.show_act_title(act_title)
 
 
 ## Возврат акта в состояние контрольной точки после смерти игрока.

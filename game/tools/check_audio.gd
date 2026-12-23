@@ -4,7 +4,7 @@ extends SceneTree
 ## Проходит игру от Акта II до смерти, возрождения и новой игры. Код выхода 1, если есть провал.
 
 const EVENTS_DIR: String = "res://assets/audio/events/"
-const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat"]
+const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind"]
 
 var _failed: int = 0
 var _audio: Node
@@ -127,13 +127,21 @@ func _check_game() -> void:
 	bellringer._play_footstep()
 	_check("Линия открыта: шаг чёткий", is_equal_approx(_steps_filter.cutoff_hz, 20500.0))
 
-	# Сайдчейн: колокольчик рядом приглушает ветер. Шаги и остальное молчат
+	# Сайдчейн: колокольчик рядом приглушает окружение. Вместо ветра ровный тон: ветер сам гуляет по громкости.
+	var wind := _audio.find_child("NaveWind", true, false) as AudioStreamPlayer
+	wind.stop()
+	var tone := _play_tone(&"Ambience")
 	await _wait(1.2)
-	var quiet := await _ambience_level(1.0)
-	bellringer._play_chime()
-	await _wait(0.1)
-	var ducked := await _ambience_level(0.5)
-	_check("Колокольчик приглушает ветер, но не выключает", ducked < quiet - 2.0 and ducked > quiet - 18.0, "%.1f → %.1f дБ" % [quiet, ducked])
+	var quiet := AudioServer.get_bus_peak_volume_left_db(1, 0)
+	for i: int in 3:
+		bellringer.chime_3d.stream = (load(EVENTS_DIR + "BellringerChime.tres") as AudioStreamRandomizer).get_stream(i)
+		bellringer._play_chime()
+		var ducked := await _lowest_ambience(0.5)
+		_check("Колокольчик %d приглушает окружение, но не выключает" % (i + 1), ducked < quiet - 3.0 and ducked > quiet - 18.0, "на %.1f дБ" % (quiet - ducked))
+		bellringer.chime_3d.stop()
+		await _wait(1.2)
+	tone.queue_free()
+	wind.play()
 
 	# Смерть с закрытым фонарём
 	player.toggle_lantern()
@@ -171,7 +179,7 @@ func _check_bell(act: Node) -> void:
 	var strikes: Array[Dictionary] = []
 	var on_struck := func(strength: float) -> void:
 		strikes.append({
-			"time": Time.get_ticks_msec(), "strength": strength, "playing": funeral.playing,
+			"frame": Engine.get_physics_frames(), "strength": strength, "playing": funeral.playing,
 			"gap": absf(bell.clapper_angle - bell.bell_angle),
 		})
 	bell.struck.connect(on_struck)
@@ -182,14 +190,14 @@ func _check_bell(act: Node) -> void:
 		calm_peak = maxf(calm_peak, absf(bell.bell_angle))
 	_check("Колокол в покое: еле качается, не звонит", strikes.is_empty() and calm_peak > deg_to_rad(0.1) and calm_peak < deg_to_rad(1.5), "%.2f°" % rad_to_deg(calm_peak))
 
-	var ring_time := Time.get_ticks_msec()
+	var ring_frame := Engine.get_physics_frames()
 	act._on_seal_broken(0)
 	var swing_peak := 0.0
 	var peak_gap := 0.0
 	for i: int in 300:
 		await physics_frame
 		swing_peak = maxf(swing_peak, absf(bell.bell_angle))
-	var first_delay: float = (strikes[0].time - ring_time) / 1000.0 if not strikes.is_empty() else -1.0
+	var first_delay: float = (strikes[0].frame - ring_frame) / float(Engine.physics_ticks_per_second) if not strikes.is_empty() else -1.0
 	_check("Печать: колокол раскачался", swing_peak > deg_to_rad(20.0), "%.1f°" % rad_to_deg(swing_peak))
 	_check("Первый удар языка через 0.2–0.6 с", first_delay > 0.2 and first_delay < 0.6, "%.2f с" % first_delay)
 	var synced := not strikes.is_empty()
@@ -223,16 +231,34 @@ func _bus_db(bus: StringName) -> float:
 	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 
 
-## Средний уровень шины Ambience за время, дБ.
-func _ambience_level(duration: float) -> float:
-	var sum := 0.0
-	var count := 0
+## Самый тихий уровень шины Ambience за время, дБ.
+func _lowest_ambience(duration: float) -> float:
+	var lowest := 0.0
 	var until := Time.get_ticks_msec() + int(duration * 1000.0)
 	while Time.get_ticks_msec() < until:
 		await process_frame
-		sum += AudioServer.get_bus_peak_volume_left_db(1, 0)
-		count += 1
-	return sum / count
+		lowest = minf(lowest, AudioServer.get_bus_peak_volume_left_db(1, 0))
+	return lowest
+
+
+## Ровный тон 200 Гц на шине.
+func _play_tone(bus: StringName) -> AudioStreamPlayer:
+	var data := PackedByteArray()
+	data.resize(44100 * 2)
+	for i: int in 44100:
+		data.encode_s16(i * 2, roundi(sin(TAU * 200.0 * i / 44100.0) * 3000.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 44100
+	stream.data = data
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = 44100
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = bus
+	root.add_child(player)
+	player.play()
+	return player
 
 
 func _wait(seconds: float) -> void:

@@ -1,7 +1,10 @@
+class_name CrossingGates
 extends Node3D
+## Врата Средокрестия в конце нефа. Скованы тремя цепями, открываются сами, когда сорваны все печати.
 
-signal door_opening
-signal door_opened
+signal gates_opening
+
+@export var prompt_locked: String = "Врата скованы цепями"
 
 @export var open_angle_deg: float = 104.0
 @export var open_duration: float = 3.6
@@ -14,9 +17,7 @@ signal door_opened
 @onready var grind_sfx: AudioStreamPlayer3D = $DoorGrindSfx
 @onready var door_dust: GPUParticles3D = $DoorDustParticles
 
-var is_unlocked: bool = false
 var is_open: bool = false
-var seals_remaining: int = 3
 var _chain_initial_transforms: Dictionary = {}
 var _door_tween: Tween = null
 var _chain_tweens: Array[Tween] = []
@@ -30,18 +31,15 @@ func _ready() -> void:
 
 
 func get_interact_prompt() -> String:
-	if is_open or is_unlocked:
-		return ""
-	return "Врата запечатаны — осталось печатей: %d" % seals_remaining
+	return "" if is_open else prompt_locked
 
 
 func interact() -> void:
-	# Door only opens once all 3 Iron Seals are broken
+	# Руками не открыть: сначала нужно сорвать все печати
 	pass
 
 
 func release_chain(broken_count: int) -> void:
-	seals_remaining = maxi(0, 3 - broken_count)
 	var chain_node := chains_container.get_node_or_null("SealChain%d" % broken_count) as Node3D
 	if chain_node != null and chain_node.visible:
 		var tw := create_tween()
@@ -59,16 +57,14 @@ func release_chain(broken_count: int) -> void:
 func unlock_and_open() -> void:
 	if is_open:
 		return
-	is_unlocked = true
 	is_open = true
-	seals_remaining = 0
 
 	# Ensure any remaining chains drop away
 	for child in chains_container.get_children():
 		if child is Node3D:
 			(child as Node3D).visible = false
 
-	emit_signal("door_opening")
+	gates_opening.emit()
 
 	if grind_sfx != null and is_inside_tree():
 		grind_sfx.play()
@@ -84,10 +80,9 @@ func unlock_and_open() -> void:
 	# Swing both heavy iron leaves inward (into -Z passage)
 	_door_tween.tween_property(left_pivot, "rotation:y", -rad, open_duration)
 	_door_tween.tween_property(right_pivot, "rotation:y", rad, open_duration)
-	_door_tween.chain().tween_callback(_on_door_finished)
 
 
-func reset_door() -> void:
+func reset_gates() -> void:
 	if _door_tween != null and _door_tween.is_valid():
 		_door_tween.kill()
 	for tw in _chain_tweens:
@@ -95,9 +90,7 @@ func reset_door() -> void:
 			tw.kill()
 	_chain_tweens.clear()
 
-	is_unlocked = false
 	is_open = false
-	seals_remaining = 3
 
 	if left_pivot != null:
 		left_pivot.rotation.y = 0.0
@@ -115,9 +108,3 @@ func reset_door() -> void:
 				if _chain_initial_transforms.has(n.name):
 					n.transform = _chain_initial_transforms[n.name]
 				n.visible = true
-
-
-func _on_door_finished() -> void:
-	if not is_inside_tree():
-		return
-	emit_signal("door_opened")

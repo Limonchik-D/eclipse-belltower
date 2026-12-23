@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/manga_scratches.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/stair_door_scratches.png" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/mask_tex = ExtResource("2")
+shader_parameter/mask_threshold = 0.35
+shader_parameter/light_threshold = 0.045

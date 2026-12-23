@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stair_door.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_door.glb" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorClose.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorWind.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_door"]
+size = Vector3(4.4, 5.2, 0.6)
+
+[node name="StairDoor" type="StaticBody3D"]
+collision_layer = 5
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+shape = SubResource("BoxShape_door")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="CloseSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+stream = ExtResource("3")
+unit_size = 8.0
+max_distance = 30.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="WindSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+stream = ExtResource("4")
+volume_db = -2.0
+unit_size = 3.0
+max_distance = 14.0
+bus = &"Ambience"
+attenuation_filter_cutoff_hz = 20500.0

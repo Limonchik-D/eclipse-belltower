@@ -1,0 +1,82 @@
+class_name InteractiveMenu
+extends Control
+## Главное меню. Фон — заранее снятый поворот головы: положение курсора или стика по X выбирает кадр.
+## Замена заглушки на Veo — замена ресурса frames.
+
+signal start_requested
+signal quit_requested
+
+## Кадры поворота слева направо, на равных углах.
+@export var frames: SpriteFrames
+@export var animation: StringName = &"default"
+## Чем больше, тем быстрее взгляд догоняет курсор.
+@export var follow_response: float = 4.0
+@export_range(0.0, 1.0) var stick_deadzone: float = 0.15
+
+## Куда смотрит герой: 0 — левый край, 1 — правый.
+var look_position: float = 0.5
+var frame_index: int = -1
+
+var _look_target: float = 0.5
+
+@onready var _picture: TextureRect = $Picture
+@onready var _menu: Control = $Menu
+@onready var _start_button: Button = %StartButton
+@onready var _settings_button: Button = %SettingsButton
+@onready var _settings: SettingsPanel = $SettingsPanel
+
+
+func _ready() -> void:
+	_start_button.pressed.connect(start_requested.emit)
+	_settings_button.pressed.connect(_open_settings)
+	(%QuitButton as Button).pressed.connect(quit_requested.emit)
+	_settings.closed.connect(_on_settings_closed)
+	set_process(false)
+	_show_frame()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event is InputEventMouseMotion:
+		_look_target = clampf((event as InputEventMouseMotion).position.x / size.x, 0.0, 1.0)
+	elif event is InputEventJoypadMotion:
+		var motion := event as InputEventJoypadMotion
+		if motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_RIGHT_X:
+			var value := motion.axis_value if absf(motion.axis_value) > stick_deadzone else 0.0
+			_look_target = (value + 1.0) * 0.5
+
+
+func _process(delta: float) -> void:
+	look_position = lerpf(look_position, _look_target, 1.0 - exp(-follow_response * delta))
+	_show_frame()
+
+
+func open() -> void:
+	show()
+	set_process(true)
+	_menu.show()
+	_start_button.grab_focus()
+
+
+func close() -> void:
+	hide()
+	set_process(false)
+
+
+func _show_frame() -> void:
+	var index := roundi(look_position * (frames.get_frame_count(animation) - 1))
+	if index == frame_index:
+		return
+	frame_index = index
+	_picture.texture = frames.get_frame_texture(animation, index)
+
+
+func _open_settings() -> void:
+	_menu.hide()
+	_settings.open()
+
+
+func _on_settings_closed() -> void:
+	_menu.show()
+	_settings_button.grab_focus()

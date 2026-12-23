@@ -1,0 +1,125 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_bold.tres" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_regular.tres" id="regular"]
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.28)
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="ink"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="modal"]
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 30.0
+bg_color = Color(0, 0, 0, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="track"]
+content_margin_left = 0.0
+content_margin_top = 1.5
+content_margin_right = 0.0
+content_margin_bottom = 1.5
+bg_color = Color(1, 1, 1, 0.25)
+
+[sub_resource type="StyleBoxFlat" id="track_fill"]
+content_margin_left = 0.0
+content_margin_top = 1.5
+content_margin_right = 0.0
+content_margin_bottom = 1.5
+bg_color = Color(1, 1, 1, 0.75)
+
+[sub_resource type="StyleBoxFlat" id="track_fill_hot"]
+content_margin_left = 0.0
+content_margin_top = 1.5
+content_margin_right = 0.0
+content_margin_bottom = 1.5
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="grab_gradient"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.72, 0.72, 0.72, 1)
+
+[sub_resource type="GradientTexture2D" id="grab"]
+gradient = SubResource("grab_gradient")
+width = 8
+height = 22
+
+[sub_resource type="Gradient" id="grab_hot_gradient"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="grab_hot"]
+gradient = SubResource("grab_hot_gradient")
+width = 12
+height = 22
+
+[resource]
+default_font = ExtResource("regular")
+default_font_size = 17
+Button/colors/font_color = Color(0.86, 0.86, 0.86, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(0.8, 0.8, 0.8, 1)
+Button/colors/font_pressed_color = Color(0.8, 0.8, 0.8, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 1)
+Button/constants/outline_size = 5
+Button/font_sizes/font_size = 23
+Button/fonts/font = ExtResource("bold")
+Button/styles/focus = SubResource("btn_hover")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/pressed = SubResource("btn_pressed")
+HSlider/icons/grabber = SubResource("grab")
+HSlider/icons/grabber_highlight = SubResource("grab_hot")
+HSlider/styles/grabber_area = SubResource("track_fill")
+HSlider/styles/grabber_area_highlight = SubResource("track_fill_hot")
+HSlider/styles/slider = SubResource("track")
+Heading/base_type = &"Label"
+Heading/colors/font_outline_color = Color(0, 0, 0, 1)
+Heading/constants/outline_size = 6
+Heading/font_sizes/font_size = 30
+Heading/fonts/font = ExtResource("bold")
+Label/colors/font_color = Color(1, 1, 1, 1)
+ModalPanel/base_type = &"PanelContainer"
+ModalPanel/styles/panel = SubResource("modal")
+PanelContainer/styles/panel = SubResource("ink")

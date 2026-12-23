@@ -7,6 +7,10 @@ signal interact_prompt_changed(prompt_text: String)
 signal stamina_changed(ratio: float)
 ## Шум, который могут услышать враги. Радиус в метрах.
 signal noise_made(world_position: Vector3, radius: float)
+## Под прицелом другой предмет. null — ничего.
+signal look_target_changed(target: Node)
+## Удержание E от 0 до 1. 0 — отпущено или сорвалось.
+signal hold_progress_changed(ratio: float)
 
 @export var walk_speed: float = 2.7
 @export_group("Спринт")
@@ -26,6 +30,9 @@ signal noise_made(world_position: Vector3, radius: float)
 @export_group("Фонарь")
 ## Как далеко слышен щелчок шторки фонаря.
 @export var lantern_toggle_noise_radius: float = 5.5
+@export_group("Удержание E")
+## На сколько метров можно сдвинуться, пока держишь E. Дальше удержание срывается.
+@export var hold_move_tolerance: float = 0.5
 @export_group("")
 @export var mouse_sensitivity: float = 0.0024
 @export var gamepad_look_speed: float = 2.2
@@ -79,6 +86,10 @@ var _lantern_core: MeshInstance3D = null
 var _shutter_angle_current: float = -1.85
 var _shutter_angle_target: float = -1.85
 var _current_prompt: String = ""
+var _look_target: Node
+var _hold_target: Node
+var _hold_time: float = 0.0
+var _hold_start: Vector3
 var _rng := RandomNumberGenerator.new()
 
 # Smooth heavily damped mouse-turn lag (processed in _process for zero tick jitter)
@@ -115,7 +126,8 @@ func set_controls_enabled(enabled: bool) -> void:
 		velocity = Vector3.ZERO
 		is_sprinting = false
 		_turn_lag_target = Vector2.ZERO
-		_set_prompt("")
+		_cancel_hold()
+		_set_look_target(null)
 
 
 func set_lantern_viewmodel_visible(is_visible: bool) -> void:
@@ -215,8 +227,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		var yaw_delta := -mm.relative.x * mouse_sensitivity
-		var pitch_delta := -mm.relative.y * mouse_sensitivity
+		var yaw_delta := -mm.relative.x * mouse_sensitivity * GameSettings.mouse_look
+		var pitch_delta := -mm.relative.y * mouse_sensitivity * GameSettings.mouse_look
 		rotate_y(yaw_delta)
 		var prev_pitch := _pitch
 		_pitch = clampf(_pitch + pitch_delta, deg_to_rad(-78.0), deg_to_rad(78.0))
@@ -250,17 +262,18 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Optional gamepad right-stick look
+	var stick_speed := gamepad_look_speed * GameSettings.stick_look
 	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
 	var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
 	if absf(look_x) > 0.18:
-		var joy_yaw := -look_x * gamepad_look_speed * delta
+		var joy_yaw := -look_x * stick_speed * delta
 		rotate_y(joy_yaw)
 		_turn_lag_target.x = clampf(_turn_lag_target.x - joy_yaw * 0.42, -max_sway_z, max_sway_z)
 	if absf(look_y) > 0.18:
 		var prev_pitch := _pitch
-		_pitch = clampf(_pitch - look_y * gamepad_look_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
+		_pitch = clampf(_pitch - look_y * stick_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
 		head.rotation.x = _pitch
 		_turn_lag_target.y = clampf(_turn_lag_target.y + (_pitch - prev_pitch) * 0.30, -max_tilt_x, max_tilt_x)
 
@@ -307,7 +320,8 @@ func _physics_process(delta: float) -> void:
 	var cam_damp := 1.0 - exp(-9.0 * delta)
 	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
 
-	_update_interaction_ray()
+	_set_look_target(_find_interactable())
+	_update_hold(delta)
 
 
 func _process(delta: float) -> void:
@@ -419,20 +433,58 @@ func _set_stamina(value: float) -> void:
 	stamina_changed.emit(stamina)
 
 
-func _update_interaction_ray() -> void:
-	var target := _find_interactable()
-	if target != null and target.has_method("get_interact_prompt"):
-		var prompt: String = target.call("get_interact_prompt")
-		_set_prompt(prompt)
-	else:
-		_set_prompt("")
+func _set_look_target(target: Node) -> void:
+	_set_prompt(target.call("get_interact_prompt") if target != null else "")
+	if target != _look_target:
+		_look_target = target
+		look_target_changed.emit(target)
 
 
+## Обычный предмет срабатывает сразу, печать — после удержания.
 func _try_interact() -> void:
 	var target := _find_interactable()
-	if target != null and target.has_method("interact"):
+	if target == null:
+		return
+	if not target.has_method("begin_hold"):
 		target.call("interact")
-		_update_interaction_ray()
+		_set_look_target(target)
+	elif target.call("can_hold") and not is_sprinting:
+		_hold_target = target
+		_hold_time = 0.0
+		_hold_start = global_position
+		_hold_target.call("begin_hold")
+
+
+## Удержание срывается, если отпустить E, отвести взгляд, отойти или побежать.
+func _update_hold(delta: float) -> void:
+	if _hold_target == null:
+		return
+	var is_holding := (
+		Input.is_action_pressed("interact")
+		and _look_target == _hold_target
+		and not is_sprinting
+		and global_position.distance_to(_hold_start) <= hold_move_tolerance
+	)
+	if not is_holding:
+		_cancel_hold()
+		return
+	_hold_time += delta
+	var duration: float = _hold_target.get("hold_duration")
+	if _hold_time < duration:
+		hold_progress_changed.emit(_hold_time / duration)
+		return
+	var target := _hold_target
+	_hold_target = null
+	hold_progress_changed.emit(0.0)
+	target.call("interact")
+
+
+func _cancel_hold() -> void:
+	if _hold_target == null:
+		return
+	_hold_target.call("cancel_hold")
+	_hold_target = null
+	hold_progress_changed.emit(0.0)
 
 
 func _find_interactable() -> Node:

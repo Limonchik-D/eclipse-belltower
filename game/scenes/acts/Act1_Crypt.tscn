@@ -16,7 +16,8 @@
 [ext_resource type="Script" path="res://scripts/acts/act1_crypt.gd" id="act"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/CathedralCorridor.tscn" id="corridor"]
 [ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="rig"]
-[ext_resource type="Script" path="res://scripts/title_camera.gd" id="titlecam"]
+[ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
+[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/intermittent_sfx.gd" id="drip_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/WaterDrip.tres" id="drip"]
 
@@ -116,8 +117,14 @@ gravity = Vector3(0, -1.8, 0)
 scale_min = 0.7
 scale_max = 1.6
 
-[sub_resource type="BoxShape3D" id="BoxShape_act_exit"]
-size = Vector3(4.6, 3.8, 1.6)
+[sub_resource type="BoxShape3D" id="BoxShape_landing_area"]
+size = Vector3(4.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_sprint_hint"]
+size = Vector3(4.2, 3, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_above_door"]
+size = Vector3(4.6, 1.9, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_threshold_floor"]
 size = Vector3(4.8, 0.4, 1.4)
@@ -131,30 +138,18 @@ size = Vector3(4.8, 9.6, 0.2)
 [sub_resource type="BoxShape3D" id="BoxShape_threshold_dark"]
 size = Vector3(4.8, 9.6, 0.2)
 
-[node name="Act1_Crypt" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point", "title_camera") groups=["pf_scene"]]
+[node name="Act1_Crypt" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
 act = 1
+act_title = "АКТ I — ПОДЗЕМНАЯ КРИПТА"
+landing_line = "Если здесь кто-то и отвечает на молитвы — он давно оглох."
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/EntryPoint")
-title_camera = NodePath("TitleCamera")
 footstep_reverb_room_size = 0.62
 footstep_reverb_wet = 0.34
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1380252114]
 environment = SubResource("Env_crypt")
-
-[node name="TitleCamera" type="Camera3D" parent="." unique_id=2124922763]
-transform = Transform3D(1, 0, 0, 0, 0.992, 0.125, 0, -0.125, 0.992, 0, 2.55, 8.6)
-fov = 68.0
-script = ExtResource("titlecam")
-
-[node name="TitleKeyLight" type="SpotLight3D" parent="TitleCamera" unique_id=967389681]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.4, -0.2)
-visible = false
-light_energy = 2.4
-spot_range = 18.0
-spot_attenuation = 1.2
-spot_angle = 46.0
 
 [node name="CryptGeometry" type="Node3D" parent="." unique_id=255263815]
 
@@ -427,7 +422,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -1.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, -1.4)
 
 [node name="CandleStand5" parent="Props" unique_id=705309494 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -8.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0, -9.05)
 
 [node name="HangingChain1" parent="Props" unique_id=987397227 instance=ExtResource("10")]
 transform = Transform3D(1, 0, 0, 0, 1.12, 0, 0, 0, 1, -1.9, 6.48, 4.2)
@@ -559,9 +554,6 @@ mesh = SubResource("BoxMesh_threshold_floor")
 [node name="Col" type="CollisionShape3D" parent="NaveThreshold/Landing"]
 shape = SubResource("BoxShape_threshold_floor")
 
-[node name="NaveEntranceArch" parent="NaveThreshold" instance=ExtResource("7")]
-transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.2, 0, 2.55, -22.8)
-
 [node name="Darkness" type="StaticBody3D" parent="NaveThreshold"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -23.1)
 
@@ -572,13 +564,46 @@ mesh = SubResource("BoxMesh_threshold_dark")
 [node name="Col" type="CollisionShape3D" parent="NaveThreshold/Darkness"]
 shape = SubResource("BoxShape_threshold_dark")
 
-[node name="ExitTrigger" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -21.5)
+[node name="WallAboveDoor" type="MeshInstance3D" parent="NaveThreshold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, -22.3)
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_wall_above_door")
+
+[node name="StairDoor" parent="NaveThreshold" instance=ExtResource("stair_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -22.3)
+
+[node name="LandingArea" type="Area3D" parent="NaveThreshold"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -20.1)
 collision_layer = 0
 collision_mask = 2
 
-[node name="Col" type="CollisionShape3D" parent="Interactables/ExitTrigger"]
-shape = SubResource("BoxShape_act_exit")
+[node name="Col" type="CollisionShape3D" parent="NaveThreshold/LandingArea"]
+shape = SubResource("BoxShape_landing_area")
+
+[node name="Hints" type="Node3D" parent="."]
+
+[node name="MoveHint" type="Node" parent="Hints"]
+script = ExtResource("hint")
+text = "WASD — идти"
+delay = 4.0
+
+[node name="LanternHint" type="Node" parent="Hints"]
+script = ExtResource("hint")
+text = "F — закрыть фонарь"
+duration = 8.0
+
+[node name="SprintHint" type="Node" parent="Hints"]
+script = ExtResource("hint")
+text = "Shift — бежать (шумно)"
+duration = 6.0
+
+[node name="SprintHintArea" type="Area3D" parent="Hints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11.8)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Col" type="CollisionShape3D" parent="Hints/SprintHintArea"]
+shape = SubResource("BoxShape_sprint_hint")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

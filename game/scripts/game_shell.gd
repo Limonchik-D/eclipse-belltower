@@ -19,22 +19,25 @@ var _fade_tween: Tween
 @onready var _manga_post: MangaPostProcess = $Player/Head/Camera3D/MangaPostProcess
 @onready var _act_slot: Node3D = $ActSlot
 @onready var _kill_sequence: KillSequence = $KillSequence
+@onready var _main_menu: InteractiveMenu = $MenuLayer/InteractiveMenu
+@onready var _pause_menu: PauseMenu = $MenuLayer/PauseMenu
 @onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
 
 
 func _ready() -> void:
-	hud.start_requested.connect(_on_start_requested)
-	hud.resume_requested.connect(_resume)
-	hud.restart_requested.connect(ChapterManager.start_new_game)
+	_main_menu.start_requested.connect(_on_start_requested)
+	_main_menu.quit_requested.connect(get_tree().quit)
+	_pause_menu.resume_requested.connect(_resume)
+	_pause_menu.restart_requested.connect(ChapterManager.start_new_game)
+	_pause_menu.quit_requested.connect(get_tree().quit)
 	hud.retry_requested.connect(_on_retry_requested)
-	player.lantern_toggled.connect(hud.set_lantern_open)
 	player.lantern_toggled.connect(AudioManager.set_lantern_open)
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
+	player.hold_progress_changed.connect(hud.set_hold_progress)
 	player.stamina_changed.connect(hud.set_stamina)
 	lightning.intensity_changed.connect(_manga_post.set_lightning_flash)
 	lightning.flashed.connect(AudioManager.thunder.play_after_flash)
 	_kill_sequence.struck.connect(_on_kill_struck)
-	hud.set_lantern_open(player.lantern_open)
 	ChapterManager.begin(self)
 
 
@@ -58,6 +61,7 @@ func mount_act(level: ActLevel) -> void:
 
 
 func unmount_act() -> void:
+	hud.clear()
 	act_level.queue_free()
 	act_level = null
 	await get_tree().process_frame
@@ -67,12 +71,15 @@ func show_title() -> void:
 	state = State.TITLE
 	player.set_controls_enabled(false)
 	player.set_lantern_viewmodel_visible(false)
-	act_level.title_camera.activate()
-	hud.show_title_screen()
+	# Под меню готовый кадр: рисовать под ним крипту незачем
+	get_viewport().disable_3d = true
+	_main_menu.open()
 
 
 ## Начало игры с текущего акта: с титула или после запуска акта через F6.
 func start_play() -> void:
+	_main_menu.close()
+	get_viewport().disable_3d = false
 	player.set_lantern_viewmodel_visible(true)
 	player.camera.make_current()
 	player.activate_audio_listener()
@@ -115,8 +122,12 @@ func _fade_to(alpha: float, duration: float) -> void:
 func _on_start_requested() -> void:
 	if state != State.TITLE:
 		return
-	act_level.title_camera.deactivate()
+	await cover()
 	start_play()
+	# Крипта рисует первые кадры, пока экран ещё чёрный
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await uncover()
 
 
 func _pause() -> void:
@@ -124,12 +135,13 @@ func _pause() -> void:
 	player.set_controls_enabled(false)
 	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	hud.show_pause_menu()
+	_pause_menu.open()
 
 
 func _resume() -> void:
 	if state != State.PAUSED:
 		return
+	_pause_menu.close()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	resume_after_cover()

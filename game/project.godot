@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 [autoload]
 
 AudioManager="*res://scenes/AudioManager.tscn"
+GameSettings="*res://scripts/autoload/game_settings.gd"
 ChapterManager="*res://scripts/autoload/chapter_manager.gd"
 PillowfortGamepad="*res://pillowfort/gamepad.gd"
 PillowfortStorage="*res://pillowfort/storage.gd"

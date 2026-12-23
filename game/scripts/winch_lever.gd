@@ -2,7 +2,7 @@ extends StaticBody3D
 
 signal lever_pulled
 
-@export var prompt_idle: String = "[E] Потянуть рычаг ворот"
+@export var prompt_idle: String = "E — потянуть рычаг"
 @export var prompt_pulled: String = ""
 
 @onready var model_root: Node3D = $WinchModel

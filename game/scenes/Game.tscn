@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/kill_sequence.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/NarrativeOverlay.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ui/InteractiveMenu.tscn" id="15"]
 
 [node name="Game" type="Node"]
 process_mode = 3
@@ -28,6 +30,15 @@ script = ExtResource("7")
 [node name="NarrativeOverlay" parent="." instance=ExtResource("12")]
 
 [node name="HUD" parent="." instance=ExtResource("13")]
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 25
+
+[node name="PauseMenu" parent="MenuLayer" instance=ExtResource("14")]
+visible = false
+
+[node name="InteractiveMenu" parent="MenuLayer" instance=ExtResource("15")]
+visible = false
 
 [node name="TransitionLayer" type="CanvasLayer" parent="."]
 layer = 30

@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/interactive_menu.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsPanel.tscn" id="3"]
+[ext_resource type="SpriteFrames" path="res://assets/ui/menu/crypt_placeholder.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/crypt_placeholder_06.png" id="5"]
+
+[sub_resource type="Gradient" id="Gradient_scrim"]
+offsets = PackedFloat32Array(0, 0.3, 0.62)
+colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.7, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
+gradient = SubResource("Gradient_scrim")
+width = 256
+height = 4
+
+[node name="InteractiveMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+script = ExtResource("1")
+frames = ExtResource("4")
+
+[node name="Picture" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scrim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_scrim")
+expand_mode = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 84.0
+offset_top = -170.0
+offset_right = 464.0
+offset_bottom = 170.0
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="Menu"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 54
+text = "Колокольня
+Затмения"
+
+[node name="Spacer" type="Control" parent="Menu"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StartButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(250, 0)
+text = "Начать путь"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(250, 0)
+text = "Настройки"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="Menu"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(250, 0)
+text = "Покинуть собор"
+alignment = 0
+
+[node name="SettingsPanel" parent="." instance=ExtResource("3")]
+visible = false
+layout_mode = 1

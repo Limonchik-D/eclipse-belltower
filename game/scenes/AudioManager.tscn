@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/PlayerBreath.tres" id="PlayerBreath"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/Heartbeat.tres" id="Heartbeat"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorOpen.tres" id="StairDoorOpen"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -76,4 +77,9 @@ bus = &"SFX"
 [node name="BellringerCatch" type="AudioStreamPlayer" parent="Events"]
 stream = ExtResource("BellringerCatch")
 volume_db = -1.0
+bus = &"SFX"
+
+[node name="StairDoorOpen" type="AudioStreamPlayer" parent="Events"]
+stream = ExtResource("StairDoorOpen")
+volume_db = -2.0
 bus = &"SFX"

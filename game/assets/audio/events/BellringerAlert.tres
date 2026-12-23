@@ -1,8 +1,8 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/bellringer_alert.wav" id="1_xibe7"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/bellringer_bell_alert.ogg" id="1_bellringer_bell_alert"]
 
 [resource]
-random_pitch = 1.06
+random_pitch = 1.04
 streams_count = 1
-stream_0/stream = ExtResource("1_xibe7")
+stream_0/stream = ExtResource("1_bellringer_bell_alert")

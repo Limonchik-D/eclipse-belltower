@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://drxhr2qjyuqht" path="res://scripts/iron_seal.gd" id="1"]
 [ext_resource type="Material" path="res://assets/shaders/mat_dark_basalt.tres" id="2"]
 [ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="3"]
-[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="4"]
+[ext_resource type="Material" path="res://assets/shaders/mat_rune.tres" id="4"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/SealChainSnap.tres" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/SealChainStrain.tres" id="6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_seal"]
 size = Vector3(0.74, 2.2, 0.74)
@@ -64,6 +65,8 @@ size = Vector2(0.048, 0.048)
 [node name="IronSeal" type="StaticBody3D" unique_id=2071429415 groups=["pf_entity"]]
 collision_mask = 0
 script = ExtResource("1")
+intact_rune_material = ExtResource("4")
+broken_rune_material = ExtResource("3")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1935254328]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
@@ -164,18 +167,20 @@ transform = Transform3D(0.707, 0.707, 0, -0.707, 0.707, 0, 0, 0, 1, 0, 0.05, 0.0
 material_override = ExtResource("4")
 mesh = SubResource("BoxMesh_rune_diag")
 
-[node name="RuneLight" type="OmniLight3D" parent="." unique_id=1717209657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.65)
-light_energy = 0.3
-omni_range = 2.4
-omni_attenuation = 1.8
-
 [node name="SnapSfx" type="AudioStreamPlayer3D" parent="." unique_id=957041094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 stream = ExtResource("5")
 volume_db = 2.0
 unit_size = 8.0
 max_distance = 38.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="StrainSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+stream = ExtResource("6")
+unit_size = 6.0
+max_distance = 24.0
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
