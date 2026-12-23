@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d11a802xyk5x1" path="res://scripts/winch_lever.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://opd7ath26lvy" path="res://assets/models/winch_lever.glb" id="2"]
-[ext_resource type="AudioStream" uid="uid://c6xeiskg1bom2" path="res://assets/audio/lever_pull.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/WinchLever.tres" id="3"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_winch"]
 size = Vector3(1.15, 2, 1.15)
@@ -24,4 +24,5 @@ stream = ExtResource("3")
 volume_db = -1.0
 unit_size = 6.5
 max_distance = 22.0
+bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0

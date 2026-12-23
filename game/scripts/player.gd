@@ -21,6 +21,8 @@ signal noise_made(world_position: Vector3, radius: float)
 @export_range(0.0, 1.0) var sprint_restart_ratio: float = 0.25
 ## Как далеко слышен один шаг на бегу.
 @export var sprint_noise_radius: float = 14.0
+## Насколько шаг на бегу громче обычного.
+@export var sprint_step_boost_db: float = 4.0
 @export_group("")
 @export var mouse_sensitivity: float = 0.0024
 @export var gamepad_look_speed: float = 2.2
@@ -44,8 +46,6 @@ signal noise_made(world_position: Vector3, radius: float)
 @onready var lantern_model: Node3D = $Head/Camera3D/LanternRig/LanternModel
 @onready var spot_light: SpotLight3D = $Head/Camera3D/LanternSpot
 @onready var omni_light: OmniLight3D = $Head/Camera3D/LanternOmni
-@onready var footstep_player: AudioStreamPlayer = $FootstepPlayer
-@onready var lantern_sfx_player: AudioStreamPlayer = $LanternSfxPlayer
 
 var controls_enabled: bool = false
 var lantern_open: bool = true
@@ -84,12 +84,7 @@ var _turn_lag_current := Vector2.ZERO
 var _current_sway := Vector2.ZERO
 var _current_bob_offset := Vector3.ZERO
 
-var _footstep_streams: Array[AudioStream] = []
-var _sfx_lantern_open: AudioStream
-var _sfx_lantern_close: AudioStream
 var _vm_open_factor: float = 1.0
-
-var _footstep_reverb: AudioEffectReverb = null
 
 
 func _ready() -> void:
@@ -99,16 +94,6 @@ func _ready() -> void:
 	_lantern_omni_energy = omni_light.light_energy
 	_rig_base_pos = lantern_rig.position
 	_rig_base_rot = lantern_rig.rotation
-	_footstep_streams = [
-		load("res://assets/audio/footstep_1.wav"),
-		load("res://assets/audio/footstep_2.wav"),
-		load("res://assets/audio/footstep_3.wav"),
-	]
-	_sfx_lantern_open = load("res://assets/audio/lantern_open.wav")
-	_sfx_lantern_close = load("res://assets/audio/lantern_close.wav")
-
-	_setup_footstep_reverb()
-
 	_shutter_pivot = lantern_model.find_child("ShutterPivot", true, false) as Node3D
 	_lantern_core = lantern_model.find_child("LanternCore", true, false) as MeshInstance3D
 
@@ -119,37 +104,6 @@ func _ready() -> void:
 func activate_audio_listener() -> void:
 	if audio_listener != null and is_inside_tree():
 		audio_listener.make_current()
-
-
-func _setup_footstep_reverb() -> void:
-	AudioServer.set_bus_mute(0, false)
-	var bus_idx := AudioServer.get_bus_index("Footsteps")
-	if bus_idx == -1:
-		bus_idx = AudioServer.bus_count
-		AudioServer.add_bus(bus_idx)
-		AudioServer.set_bus_name(bus_idx, "Footsteps")
-		AudioServer.set_bus_send(bus_idx, "Master")
-		var rev := AudioEffectReverb.new()
-		rev.room_size = 0.62
-		rev.damping = 0.42
-		rev.spread = 0.85
-		rev.wet = 0.34
-		rev.dry = 0.88
-		AudioServer.add_bus_effect(bus_idx, rev)
-		_footstep_reverb = rev
-	else:
-		AudioServer.set_bus_mute(bus_idx, false)
-		AudioServer.set_bus_send(bus_idx, "Master")
-		if AudioServer.get_bus_effect_count(bus_idx) > 0:
-			_footstep_reverb = AudioServer.get_bus_effect(bus_idx, 0) as AudioEffectReverb
-	if footstep_player != null:
-		footstep_player.bus = &"Footsteps"
-
-
-func set_footstep_reverb(room_size: float, wet: float) -> void:
-	if _footstep_reverb != null:
-		_footstep_reverb.room_size = clampf(room_size, 0.1, 1.0)
-		_footstep_reverb.wet = clampf(wet, 0.0, 0.85)
 
 
 func set_controls_enabled(enabled: bool) -> void:
@@ -228,10 +182,7 @@ func toggle_lantern() -> void:
 	lantern_open = not lantern_open
 	_shutter_angle_target = -1.85 if lantern_open else 0.0
 	_apply_lantern_visuals(false)
-	if lantern_sfx_player != null and is_inside_tree():
-		lantern_sfx_player.stream = _sfx_lantern_open if lantern_open else _sfx_lantern_close
-		lantern_sfx_player.pitch_scale = _rng.randf_range(0.95, 1.06)
-		lantern_sfx_player.play()
+	AudioManager.play(&"LanternOpen" if lantern_open else &"LanternClose")
 	emit_signal("lantern_toggled", lantern_open)
 
 
@@ -344,7 +295,7 @@ func _physics_process(delta: float) -> void:
 		)
 		# Trigger footstep at bottom of stride
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
-			_play_footstep()
+			AudioManager.play(&"PlayerFootsteps", sprint_step_boost_db if is_sprinting else 0.0)
 			if is_sprinting:
 				noise_made.emit(global_position, sprint_noise_radius)
 		_last_step_sin = sin_bob
@@ -462,16 +413,6 @@ func _set_stamina(value: float) -> void:
 		return
 	stamina = new_stamina
 	stamina_changed.emit(stamina)
-
-
-func _play_footstep() -> void:
-	if _footstep_streams.is_empty() or not is_inside_tree():
-		return
-	var idx := _rng.randi_range(0, _footstep_streams.size() - 1)
-	footstep_player.stream = _footstep_streams[idx]
-	footstep_player.pitch_scale = _rng.randf_range(0.86, 1.12)
-	footstep_player.volume_db = _rng.randf_range(-4.5, -2.5) + (4.0 if is_sprinting else 0.0)
-	footstep_player.play()
 
 
 func _update_interaction_ray() -> void:

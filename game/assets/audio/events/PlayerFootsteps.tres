@@ -1,0 +1,19 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_1.ogg" id="1_iah8f"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_2.ogg" id="2_vi1ve"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_3.ogg" id="3_karkv"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_4.ogg" id="4_wbd1f"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_5.ogg" id="5_r4tmf"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/player_step_6.ogg" id="6_doryk"]
+
+[resource]
+random_pitch = 1.06
+random_volume_offset_db = 1.0
+streams_count = 6
+stream_0/stream = ExtResource("1_iah8f")
+stream_1/stream = ExtResource("2_vi1ve")
+stream_2/stream = ExtResource("3_karkv")
+stream_3/stream = ExtResource("4_wbd1f")
+stream_4/stream = ExtResource("5_r4tmf")
+stream_5/stream = ExtResource("6_doryk")

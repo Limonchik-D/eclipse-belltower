@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://c12gf7f5wp7ks" path="res://scripts/belltower_door.gd" id="1"]
 [ext_resource type="Material" path="res://assets/shaders/mat_carved_stone.tres" id="2"]
 [ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="3"]
-[ext_resource type="AudioStream" uid="uid://f20ncrwd0257" path="res://assets/audio/belltower_door_open.wav" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/CrossingGatesOpen.tres" id="4"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_frame_post"]
 size = Vector3(0.75, 6.8, 1.05)
@@ -205,6 +205,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.5)
 stream = ExtResource("4")
 volume_db = 2.5
 max_distance = 56.0
+bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="DoorDustParticles" type="GPUParticles3D" parent="." unique_id=1753231692]

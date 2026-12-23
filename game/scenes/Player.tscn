@@ -61,12 +61,6 @@ transform = Transform3D(0.76, 0, 0, 0, 0.76, 0, 0, 0, 0.76, 0, -0.2, 0)
 
 [node name="MangaPostProcess" parent="Head/Camera3D" instance=ExtResource("3")]
 
-[node name="FootstepPlayer" type="AudioStreamPlayer" parent="." unique_id=1407804459]
-volume_db = -3.5
-
-[node name="LanternSfxPlayer" type="AudioStreamPlayer" parent="." unique_id=573468884]
-volume_db = -2.0
-
 [node name="HeadSightPoint" type="Marker3D" parent="Head"]
 
 [node name="TorsoSightPoint" type="Marker3D" parent="."]

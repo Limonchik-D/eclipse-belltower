@@ -57,6 +57,7 @@ func launch_standalone(act: Acts.Id) -> void:
 
 func start_new_game() -> void:
 	get_tree().paused = false
+	AudioManager.reset()
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 

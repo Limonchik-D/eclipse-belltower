@@ -10,11 +10,9 @@ const TOTAL_SEALS: int = 3
 
 var _seals_broken: int = 0
 var _unlock_tween: Tween
-var _rng := RandomNumberGenerator.new()
 
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
 @onready var _belltower_door: Node3D = $Interactables/BelltowerDoor
-@onready var _bell_player: AudioStreamPlayer = $Audio/FuneralBellPlayer
 @onready var _seals: Array[StaticBody3D] = [
 	$Interactables/IronSealLeft,
 	$Interactables/IronSealRight,
@@ -24,7 +22,6 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super()
-	_rng.randomize()
 	for seal: StaticBody3D in _seals:
 		seal.connect(&"seal_broken", _on_seal_broken)
 	_belltower_door.connect(&"door_opening", _on_belltower_door_opening)
@@ -74,7 +71,7 @@ func _on_seal_broken(_seal_index: int) -> void:
 	# Далёкий удар погребального колокола сразу после лязга цепи
 	var bell_tween := create_tween()
 	bell_tween.tween_interval(0.38)
-	bell_tween.tween_callback(_play_distant_bell)
+	bell_tween.tween_callback(AudioManager.play.bind(&"FuneralBell"))
 
 	if _seals_broken >= TOTAL_SEALS:
 		_kill_unlock_tween()
@@ -100,12 +97,6 @@ func _on_belltower_door_opening() -> void:
 
 func _on_belltower_door_opened() -> void:
 	hud.show_ephemeral_notice("Тёмный проход к Колокольне открыт", 3.6)
-
-
-func _play_distant_bell() -> void:
-	_bell_player.pitch_scale = _rng.randf_range(0.92, 1.02)
-	_bell_player.volume_db = -2.5
-	_bell_player.play()
 
 
 func _kill_unlock_tween() -> void:

@@ -1,0 +1,7 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/crypt_ambience.mp3" id="1_lxigx"]
+
+[resource]
+streams_count = 1
+stream_0/stream = ExtResource("1_lxigx")

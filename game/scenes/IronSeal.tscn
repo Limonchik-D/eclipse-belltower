@@ -4,7 +4,7 @@
 [ext_resource type="Material" path="res://assets/shaders/mat_dark_basalt.tres" id="2"]
 [ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="3"]
 [ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="4"]
-[ext_resource type="AudioStream" uid="uid://dmmck8u8xgeac" path="res://assets/audio/chain_snap.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/SealChainSnap.tres" id="5"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_seal"]
 size = Vector3(0.74, 2.2, 0.74)
@@ -176,6 +176,7 @@ stream = ExtResource("5")
 volume_db = 2.0
 unit_size = 8.0
 max_distance = 38.0
+bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="ShatterParticles" type="GPUParticles3D" parent="." unique_id=1203713170]

@@ -50,7 +50,6 @@ func interact() -> void:
 	is_broken = true
 
 	if snap_sfx != null and is_inside_tree():
-		snap_sfx.pitch_scale = randf_range(0.94, 1.06)
 		snap_sfx.play()
 
 	if shatter_particles != null:

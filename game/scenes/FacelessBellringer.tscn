@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://bmg1tk5wb0exq" path="res://scripts/faceless_bellringer.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://b11v6osfxa1ei" path="res://assets/models/faceless_bellringer.glb" id="2"]
-[ext_resource type="AudioStream" uid="uid://c5qe620bg8jck" path="res://assets/audio/bellringer_chime.wav" id="3"]
-[ext_resource type="AudioStream" uid="uid://c3d02mm5fu0c2" path="res://assets/audio/bellringer_alert.wav" id="4"]
-[ext_resource type="AudioStream" uid="uid://by4xg32mgihji" path="res://assets/audio/heartbeat_pulse.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerChime.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerAlert.tres" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerSteps.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/bellringer_perception.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bellringer"]
@@ -56,6 +56,8 @@ omni_attenuation = 1.4
 
 [node name="FootstepPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=138412085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+stream = ExtResource("5")
+bus = &"BellringerSteps"
 unit_size = 7.5
 max_distance = 42.0
 attenuation_filter_cutoff_hz = 20500.0
@@ -66,6 +68,7 @@ stream = ExtResource("3")
 volume_db = 0.5
 unit_size = 8.5
 max_distance = 46.0
+bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="AlertPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1893607676]
@@ -74,8 +77,5 @@ stream = ExtResource("4")
 volume_db = 3.0
 unit_size = 12.0
 max_distance = 55.0
+bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0
-
-[node name="HeartbeatPlayer" type="AudioStreamPlayer" parent="." unique_id=1452657774]
-stream = ExtResource("5")
-volume_db = -50.0

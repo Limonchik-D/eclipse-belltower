@@ -14,7 +14,9 @@ signal player_caught(killer: FacelessBellringer)
 @export var checkpoint_point: Marker3D
 ## Камера титульного экрана. Нужна только первому акту.
 @export var title_camera: TitleCamera
-@export_group("Реверб шагов")
+@export_group("Звук")
+## Фоновая петля акта: имя узла в AudioManager.tscn.
+@export var ambience: StringName = &"CryptAmbience"
 @export_range(0.1, 1.0) var footstep_reverb_room_size: float = 0.62
 @export_range(0.0, 0.85) var footstep_reverb_wet: float = 0.34
 
@@ -33,7 +35,8 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 	player = p_player
 	hud = p_hud
 	lightning = p_lightning
-	player.set_footstep_reverb(footstep_reverb_room_size, footstep_reverb_wet)
+	AudioManager.set_footstep_reverb(footstep_reverb_room_size, footstep_reverb_wet)
+	AudioManager.play_ambience(ambience)
 	for receiver: Node in get_tree().get_nodes_in_group(&"lightning_receiver"):
 		if is_ancestor_of(receiver):
 			lightning.intensity_changed.connect(Callable(receiver, &"set_lightning_intensity"))

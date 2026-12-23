@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/thunder_1.ogg" id="1_0ifmx"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/thunder_2.ogg" id="2_5u5ix"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/thunder_3.ogg" id="3_86rab"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/thunder_4.ogg" id="4_jhlhx"]
+
+[resource]
+random_pitch = 1.08
+random_volume_offset_db = 2.0
+streams_count = 4
+stream_0/stream = ExtResource("1_0ifmx")
+stream_1/stream = ExtResource("2_5u5ix")
+stream_2/stream = ExtResource("3_86rab")
+stream_3/stream = ExtResource("4_jhlhx")

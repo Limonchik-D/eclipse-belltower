@@ -29,6 +29,18 @@ enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 ## Пауза между звонками колокольчика, от и до.
 @export var chime_interval_calm: Vector2 = Vector2(3.4, 5.2)
 @export var chime_interval_alert: Vector2 = Vector2(2.1, 3.1)
+## Высота колокольчика при замахе в сцене смерти.
+@export var bell_raise_pitch: float = 0.78
+@export var step_volume_calm_db: float = 0.5
+@export var step_volume_alert_db: float = 3.5
+@export_group("Напряжение игрока")
+## Ближе этого расстояния напряжение полное.
+@export var tension_near_distance: float = 2.5
+## На сколько метров дальше напряжение падает до нуля.
+@export var tension_falloff: float = 18.0
+@export var tension_chase_bonus: float = 0.35
+@export var tension_investigate_bonus: float = 0.20
+@export var tension_search_bonus: float = 0.10
 @export_group("")
 ## Маршрут патруля по порядку. Одну точку можно указать несколько раз.
 @export var patrol_points: Array[Marker3D] = []
@@ -37,7 +49,6 @@ enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 @onready var footstep_3d: AudioStreamPlayer3D = $FootstepPlayer3D
 @onready var chime_3d: AudioStreamPlayer3D = $ChimePlayer3D
 @onready var alert_3d: AudioStreamPlayer3D = $AlertPlayer3D
-@onready var heartbeat_player: AudioStreamPlayer = $HeartbeatPlayer
 @onready var perception: BellringerPerception = $ModelRoot/HoodScanPivot/Perception
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _hood_pivot: Node3D = $ModelRoot/HoodScanPivot
@@ -49,7 +60,6 @@ var last_known_pos: Vector3
 var _player: PlayerController
 var _rng := RandomNumberGenerator.new()
 
-var _step_streams: Array[AudioStream] = []
 var _bell_pivot: Node3D = null
 var _left_arm_pivot: Node3D = null
 var _right_arm_pivot: Node3D = null
@@ -80,31 +90,17 @@ func _ready() -> void:
 	_kill_light_energy = _kill_light.light_energy
 	perception.noise_heard.connect(_on_noise_heard)
 	_model_base_y = model_root.position.y
-	_step_streams = [
-		load("res://assets/audio/bellringer_step_1.wav"),
-		load("res://assets/audio/bellringer_step_2.wav"),
-	]
 	_bell_pivot = model_root.find_child("HandBellPivot", true, false) as Node3D
 	_left_arm_pivot = model_root.find_child("LeftArmPivot", true, false) as Node3D
 	_right_arm_pivot = model_root.find_child("RightArmPivot", true, false) as Node3D
 	if _left_arm_pivot != null:
 		_left_arm_base_pos = _left_arm_pivot.position
 
-	if heartbeat_player != null:
-		if heartbeat_player.stream is AudioStreamWAV:
-			var wav := (heartbeat_player.stream as AudioStreamWAV).duplicate() as AudioStreamWAV
-			if wav.format == AudioStreamWAV.FORMAT_16_BITS and wav.data.size() > 0:
-				var bytes_per_frame := 4 if wav.stereo else 2
-				wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				wav.loop_begin = 0
-				wav.loop_end = int(wav.data.size() / bytes_per_frame)
-				heartbeat_player.stream = wav
-		heartbeat_player.finished.connect(func():
-			if is_inside_tree() and ai_state != AIState.INACTIVE and not _caught_emitted:
-				heartbeat_player.play()
-		)
-
 	set_active(false)
+
+
+func _exit_tree() -> void:
+	AudioManager.clear_threat()
 
 
 func set_player(player: PlayerController) -> void:
@@ -119,8 +115,7 @@ func set_active(enabled: bool) -> void:
 		ai_state = AIState.INACTIVE
 		velocity = Vector3.ZERO
 		_reset_kill_pose()
-		if heartbeat_player != null and heartbeat_player.playing:
-			heartbeat_player.stop()
+		AudioManager.clear_threat()
 		return
 	reset_patrol()
 
@@ -144,8 +139,6 @@ func _reset_kill_pose() -> void:
 
 func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void:
 	_reset_kill_pose()
-	if heartbeat_player != null and heartbeat_player.playing:
-		heartbeat_player.stop()
 
 	# Illuminate Bellringer dramatically during the close-up kill sequence even if lantern was closed
 	_kill_light.visible = true
@@ -188,9 +181,8 @@ func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void
 
 
 func play_bell_raise_sfx() -> void:
-	if chime_3d != null and is_inside_tree():
-		chime_3d.pitch_scale = 0.78
-		chime_3d.play()
+	chime_3d.pitch_scale = bell_raise_pitch
+	chime_3d.play()
 
 
 func reset_patrol() -> void:
@@ -204,10 +196,6 @@ func reset_patrol() -> void:
 	_chime_timer = 2.0
 	_set_state(AIState.PATROL)
 	_go_to_patrol_point(0)
-	if heartbeat_player != null and is_inside_tree():
-		heartbeat_player.volume_db = -42.0
-		if not heartbeat_player.playing:
-			heartbeat_player.play()
 
 
 func _physics_process(delta: float) -> void:
@@ -356,8 +344,6 @@ func _trigger_catch() -> void:
 		return
 	_caught_emitted = true
 	velocity = Vector3.ZERO
-	if heartbeat_player != null and heartbeat_player.playing:
-		heartbeat_player.stop()
 	player_caught.emit()
 
 
@@ -366,23 +352,18 @@ func _play_alert_toll() -> void:
 	if _alert_cooldown_left > 0.0:
 		return
 	_alert_cooldown_left = alert_cooldown
-	if alert_3d != null and is_inside_tree():
-		alert_3d.pitch_scale = _rng.randf_range(0.92, 1.04)
-		alert_3d.play()
+	alert_3d.play()
 
 
 func _play_chime() -> void:
-	if chime_3d != null and is_inside_tree():
-		chime_3d.pitch_scale = _rng.randf_range(0.88, 1.08)
-		chime_3d.play()
+	chime_3d.pitch_scale = 1.0
+	chime_3d.play()
 
 
 func _play_footstep() -> void:
-	if _step_streams.is_empty() or footstep_3d == null or not is_inside_tree():
-		return
-	footstep_3d.stream = _step_streams[_rng.randi_range(0, _step_streams.size() - 1)]
-	footstep_3d.pitch_scale = _rng.randf_range(0.84, 1.02)
-	footstep_3d.volume_db = 1.5 if (ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE) else -1.5
+	# Глухой шаг значит, что игрока закрывает камень: вспышка отсюда его не выдаст
+	AudioManager.set_bellringer_behind_stone(not perception.has_line_of_sight())
+	footstep_3d.volume_db = step_volume_alert_db if (ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE) else step_volume_calm_db
 	footstep_3d.play()
 
 
@@ -426,17 +407,21 @@ func _update_spatial_audio(delta: float, dist_to_player: float) -> void:
 		var interval := chime_interval_alert if is_alerted else chime_interval_calm
 		_chime_timer = _rng.randf_range(interval.x, interval.y)
 
-	# Low pulsing tension / heartbeat sound scaling with proximity and chase/investigate state
-	if heartbeat_player != null and is_inside_tree():
-		if not _player.controls_enabled:
-			heartbeat_player.volume_db = lerpf(heartbeat_player.volume_db, -55.0, 1.0 - exp(-4.0 * delta))
-			return
-		if not heartbeat_player.playing:
-			heartbeat_player.play()
-		var prox := clampf(1.0 - (dist_to_player - 2.5) / 18.0, 0.0, 1.0)
-		var state_boost := 0.35 if ai_state == AIState.CHASE else (0.20 if ai_state == AIState.INVESTIGATE else (0.10 if ai_state == AIState.SEARCH else 0.0))
-		var tension := clampf(prox + state_boost, 0.0, 1.0)
-		var target_db := lerpf(-40.0, -3.0, pow(tension, 1.2))
-		var target_pitch := lerpf(0.92, 1.42, tension)
-		heartbeat_player.volume_db = lerpf(heartbeat_player.volume_db, target_db, 1.0 - exp(-4.5 * delta))
-		heartbeat_player.pitch_scale = lerpf(heartbeat_player.pitch_scale, target_pitch, 1.0 - exp(-4.0 * delta))
+	if _player.controls_enabled:
+		AudioManager.set_threat(dist_to_player, _get_tension(dist_to_player))
+	else:
+		AudioManager.clear_threat()
+
+
+## Насколько страшно игроку, от 0 до 1. От этого зависит пульс.
+func _get_tension(distance: float) -> float:
+	var bonus := 0.0
+	match ai_state:
+		AIState.CHASE:
+			bonus = tension_chase_bonus
+		AIState.INVESTIGATE:
+			bonus = tension_investigate_bonus
+		AIState.SEARCH:
+			bonus = tension_search_bonus
+	var proximity := clampf(1.0 - (distance - tension_near_distance) / tension_falloff, 0.0, 1.0)
+	return clampf(proximity + bonus, 0.0, 1.0)

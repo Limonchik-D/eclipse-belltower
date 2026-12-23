@@ -1,6 +1,6 @@
 class_name GameShell
 extends Node
-## Игровая оболочка: игрок, HUD, постобработка, гроза и общий звук. Сцены актов сменяются внутри ActSlot.
+## Игровая оболочка: игрок, HUD, постобработка, гроза. Общий звук — в AudioManager. Сцены актов сменяются внутри ActSlot.
 ## Порядком актов управляет ChapterManager, оболочка выполняет его команды.
 
 enum State { TITLE, PLAYING, PAUSED, TRANSITION, CAUGHT }
@@ -16,11 +16,9 @@ var _fade_tween: Tween
 @onready var player: PlayerController = $Player
 @onready var hud: GameHud = $HUD
 @onready var lightning: LightningController = $LightningController
-@onready var _thunder_player: ThunderPlayer = $LightningController/ThunderPlayer
 @onready var _manga_post: MangaPostProcess = $Player/Head/Camera3D/MangaPostProcess
 @onready var _act_slot: Node3D = $ActSlot
 @onready var _kill_sequence: KillSequence = $KillSequence
-@onready var _catch_sfx_player: AudioStreamPlayer = $Audio/CatchSfxPlayer
 @onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
 
 
@@ -30,10 +28,11 @@ func _ready() -> void:
 	hud.restart_requested.connect(ChapterManager.start_new_game)
 	hud.retry_requested.connect(_on_retry_requested)
 	player.lantern_toggled.connect(hud.set_lantern_open)
+	player.lantern_toggled.connect(AudioManager.set_lantern_open)
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
 	player.stamina_changed.connect(hud.set_stamina)
 	lightning.intensity_changed.connect(_manga_post.set_lightning_flash)
-	lightning.flashed.connect(_thunder_player.play_after_flash)
+	lightning.flashed.connect(AudioManager.thunder.play_after_flash)
 	_kill_sequence.struck.connect(_on_kill_struck)
 	hud.set_lantern_open(player.lantern_open)
 	ChapterManager.begin(self)
@@ -140,12 +139,13 @@ func _on_player_caught(killer: FacelessBellringer) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.CAUGHT
+	AudioManager.reset_effects()
 	hud.hide_for_kill_sequence()
 	_kill_sequence.play(player, killer)
 
 
 func _on_kill_struck() -> void:
-	_catch_sfx_player.play()
+	AudioManager.play(&"BellringerCatch")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	hud.show_caught_overlay()
 

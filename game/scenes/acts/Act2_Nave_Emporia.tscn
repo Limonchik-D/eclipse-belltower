@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://dxbf7on6kxs0k" path="res://assets/models/cathedral_bell.glb" id="12"]
 [ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]
 [ext_resource type="Material" path="res://assets/shaders/mat_carved_stone.tres" id="15"]
-[ext_resource type="AudioStream" uid="uid://c6w5hfc65ixcg" path="res://assets/audio/funeral_bell.wav" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/IronSeal.tscn" id="21"]
 [ext_resource type="PackedScene" uid="uid://n51nqrw1ckee" path="res://scenes/BelltowerDoor.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/GothicWindow.tscn" id="23"]
@@ -148,6 +147,7 @@ size = Vector3(4.4, 5.2, 0.4)
 script = ExtResource("act")
 act = 2
 act_title = "АКТ II — НЕФ СОБОРА"
+ambience = &"NaveWind"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/CheckpointNaveEntrance")
 footstep_reverb_room_size = 0.86
@@ -885,12 +885,6 @@ lifetime = 9.0
 preprocess = 3.5
 process_material = SubResource("PPM_nave_ash")
 draw_pass_1 = SubResource("QuadMesh_ash")
-
-[node name="Audio" type="Node" parent="." unique_id=98832562]
-
-[node name="FuneralBellPlayer" type="AudioStreamPlayer" parent="Audio" unique_id=342391083]
-stream = ExtResource("20")
-volume_db = -1.5
 
 [node name="FacelessBellringer" parent="." unique_id=263252299 node_paths=PackedStringArray("patrol_points") instance=ExtResource("24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.55, -48.2)

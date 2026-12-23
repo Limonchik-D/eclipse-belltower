@@ -57,7 +57,7 @@ func update(delta: float) -> void:
 
 ## Вспышка освещает весь неф: фонарь и дальность не важны, спасает только укрытие или спина Звонаря.
 func on_lightning_flash() -> void:
-	if _player.controls_enabled and _is_in_view_cone() and _has_line_of_sight():
+	if _player.controls_enabled and _is_in_view_cone() and has_line_of_sight():
 		last_seen_position = _player.global_position
 		_lost_time = 0.0
 		is_player_detected = true
@@ -73,9 +73,9 @@ func _sees_player() -> bool:
 		return false
 	var distance := _flat_offset(_player.global_position).length()
 	if distance <= contact_range:
-		return _has_line_of_sight()
+		return has_line_of_sight()
 	var sight_range := lantern_sight_range if _player.lantern_open else dark_sight_range
-	return distance <= sight_range and _is_in_view_cone() and _has_line_of_sight()
+	return distance <= sight_range and _is_in_view_cone() and has_line_of_sight()
 
 
 func _is_in_view_cone() -> bool:
@@ -85,7 +85,7 @@ func _is_in_view_cone() -> bool:
 
 
 ## Достаточно одного открытого луча: к голове или к корпусу.
-func _has_line_of_sight() -> bool:
+func has_line_of_sight() -> bool:
 	var space := get_world_3d().direct_space_state
 	for point: Marker3D in _player.sight_points:
 		var query := PhysicsRayQueryParameters3D.create(global_position, point.global_position, sight_blockers)
