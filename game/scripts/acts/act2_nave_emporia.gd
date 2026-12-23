@@ -12,6 +12,7 @@ var _seals_broken: int = 0
 var _unlock_tween: Tween
 
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
+@onready var _bell: SwingingBell = $CathedralNave/EclipseBell
 @onready var _belltower_door: Node3D = $Interactables/BelltowerDoor
 @onready var _seals: Array[StaticBody3D] = [
 	$Interactables/IronSealLeft,
@@ -68,10 +69,8 @@ func _on_seal_broken(_seal_index: int) -> void:
 	_bellringer.perception.hear_noise(player.global_position, seal_noise_radius)
 	_belltower_door.call(&"release_chain", _seals_broken)
 
-	# Далёкий удар погребального колокола сразу после лязга цепи
-	var bell_tween := create_tween()
-	bell_tween.tween_interval(0.38)
-	bell_tween.tween_callback(AudioManager.play.bind(&"FuneralBell"))
+	# Колокол под сводом раскачивается: звук FuneralBell дадут удары языка о юбку
+	_bell.ring()
 
 	if _seals_broken >= TOTAL_SEALS:
 		_kill_unlock_tween()

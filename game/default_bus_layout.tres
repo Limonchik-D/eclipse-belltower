@@ -7,7 +7,7 @@ cutoff_hz = 20500.0
 [sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_g28q7"]
 resource_name = "DuckUnderBellringer"
 threshold = -20.0
-ratio = 1.5
+ratio = 1.3
 attack_us = 2000.0
 release_ms = 400.0
 sidechain = &"Bellringer"
@@ -24,7 +24,14 @@ wet = 0.34
 resource_name = "BehindStone"
 cutoff_hz = 20500.0
 
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_m4s7r"]
+resource_name = "MasterLimiter"
+ceiling_db = -0.3
+
 [resource]
+bus/0/volume_db = 0.0
+bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_m4s7r")
+bus/0/effect/0/enabled = true
 bus/1/name = &"Ambience"
 bus/1/solo = false
 bus/1/mute = false

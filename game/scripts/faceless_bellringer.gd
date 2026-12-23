@@ -27,12 +27,12 @@ enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 ## Тревожный удар колокола звучит не чаще одного раза за это время.
 @export var alert_cooldown: float = 2.4
 ## Пауза между звонками колокольчика, от и до.
-@export var chime_interval_calm: Vector2 = Vector2(3.4, 5.2)
-@export var chime_interval_alert: Vector2 = Vector2(2.1, 3.1)
+@export var chime_interval_calm: Vector2 = Vector2(5.5, 8.5)
+@export var chime_interval_alert: Vector2 = Vector2(3.4, 4.8)
 ## Высота колокольчика при замахе в сцене смерти.
 @export var bell_raise_pitch: float = 0.78
-@export var step_volume_calm_db: float = 0.5
-@export var step_volume_alert_db: float = 3.5
+@export var step_volume_calm_db: float = -5.5
+@export var step_volume_alert_db: float = -2.5
 @export_group("Напряжение игрока")
 ## Ближе этого расстояния напряжение полное.
 @export var tension_near_distance: float = 2.5
@@ -88,7 +88,8 @@ func _ready() -> void:
 	_rng.randomize()
 	_start_transform = global_transform
 	_kill_light_energy = _kill_light.light_energy
-	perception.noise_heard.connect(_on_noise_heard)
+	perception.noise_heard.connect(_on_disturbance)
+	perception.glow_noticed.connect(_on_disturbance)
 	_model_base_y = model_root.position.y
 	_bell_pivot = model_root.find_child("HandBellPivot", true, false) as Node3D
 	_left_arm_pivot = model_root.find_child("LeftArmPivot", true, false) as Node3D
@@ -293,13 +294,14 @@ func _start_investigation(point: Vector3) -> void:
 	_set_state(AIState.INVESTIGATE)
 
 
-func _on_noise_heard(noise_position: Vector3) -> void:
+## Шум или свет фонаря рядом: Звонарь идёт к этой точке и по пути разворачивается к ней.
+func _on_disturbance(point: Vector3) -> void:
 	# В погоне Звонарь верит глазам, а не слуху
 	if ai_state == AIState.INACTIVE or ai_state == AIState.CHASE or _caught_emitted:
 		return
 	if ai_state != AIState.INVESTIGATE:
 		_play_alert_toll()
-	_start_investigation(noise_position)
+	_start_investigation(point)
 
 
 func _enter_search() -> void:

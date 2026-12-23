@@ -5,6 +5,8 @@ extends Node3D
 
 ## Услышан шум. Точка — где он прозвучал.
 signal noise_heard(noise_position: Vector3)
+## Вне конуса обзора, но рядом, замечен свет открытого фонаря. Точка — где стоит игрок.
+signal glow_noticed(glow_position: Vector3)
 
 ## Полный угол обзора. За его пределами игрок не виден ни с каким фонарём.
 @export_range(10.0, 360.0) var view_angle_deg: float = 120.0
@@ -14,6 +16,11 @@ signal noise_heard(noise_position: Vector3)
 @export var dark_sight_range: float = 2.05
 ## Вплотную Звонарь чувствует игрока с любой стороны, даже спиной.
 @export var contact_range: float = 1.6
+## Ближе этого расстояния Звонарь замечает свет открытого фонаря вокруг себя с любой стороны,
+## если между ними нет колонны или стены. Не обнаружение: он идёт проверить.
+@export var lantern_glow_range: float = 4.5
+## Сколько секунд подряд свет должен падать рядом, чтобы его заметить. Потом проверка повторяется с тем же шагом.
+@export var glow_notice_delay: float = 0.25
 ## Сколько секунд подряд надо видеть игрока, чтобы его заметить.
 @export var notice_delay: float = 0.14
 ## Сколько секунд после потери взгляда игрок ещё считается обнаруженным.
@@ -28,6 +35,7 @@ var last_seen_position: Vector3
 var _player: PlayerController
 var _seen_time: float = 0.0
 var _lost_time: float = 0.0
+var _glow_time: float = 0.0
 
 
 func set_player(player: PlayerController) -> void:
@@ -38,6 +46,7 @@ func reset() -> void:
 	is_player_detected = false
 	_seen_time = 0.0
 	_lost_time = 0.0
+	_glow_time = 0.0
 
 
 ## Вызывает Звонарь каждый физический кадр.
@@ -53,6 +62,7 @@ func update(delta: float) -> void:
 		_lost_time += delta
 		if _lost_time > sight_memory:
 			is_player_detected = false
+	_update_glow(delta)
 
 
 ## Вспышка освещает весь неф: фонарь и дальность не важны, спасает только укрытие или спина Звонаря.
@@ -66,6 +76,25 @@ func on_lightning_flash() -> void:
 func hear_noise(noise_position: Vector3, radius: float) -> void:
 	if _flat_offset(noise_position).length() <= radius:
 		noise_heard.emit(noise_position)
+
+
+## Свет за спиной проверяется, только пока игрок не обнаружен: увиденного Звонарь и так преследует.
+func _update_glow(delta: float) -> void:
+	if is_player_detected or not _is_glow_near():
+		_glow_time = 0.0
+		return
+	_glow_time += delta
+	if _glow_time >= glow_notice_delay:
+		_glow_time = 0.0
+		glow_noticed.emit(_player.global_position)
+
+
+func _is_glow_near() -> bool:
+	return (
+		_player.controls_enabled and _player.lantern_open
+		and _flat_offset(_player.global_position).length() <= lantern_glow_range
+		and has_line_of_sight()
+	)
 
 
 func _sees_player() -> bool:

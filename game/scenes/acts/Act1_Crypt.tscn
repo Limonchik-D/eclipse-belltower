@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/CathedralCorridor.tscn" id="corridor"]
 [ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="rig"]
 [ext_resource type="Script" path="res://scripts/title_camera.gd" id="titlecam"]
+[ext_resource type="Script" path="res://scripts/intermittent_sfx.gd" id="drip_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/WaterDrip.tres" id="drip"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -530,6 +532,12 @@ one_shot = true
 explosiveness = 0.35
 process_material = SubResource("PPM_gate_dust")
 draw_pass_1 = SubResource("QuadMesh_ash")
+
+[node name="WaterDrip" type="AudioStreamPlayer" parent="Atmosphere"]
+stream = ExtResource("drip")
+volume_db = -14.0
+bus = &"Ambience"
+script = ExtResource("drip_script")
 
 [node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)

@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" uid="uid://csnxf38phn3fm" path="res://assets/models/cobweb_corner.glb" id="26"]
 [ext_resource type="PackedScene" uid="uid://ygl1ib8at827" path="res://assets/models/slumped_skeleton.glb" id="27"]
 [ext_resource type="Script" path="res://scripts/acts/act2_nave_emporia.gd" id="act"]
+[ext_resource type="Script" path="res://scripts/swinging_bell.gd" id="bell_script"]
+[ext_resource type="PackedScene" uid="uid://cc56tst4m32yy" path="res://assets/models/cathedral_bell_clapper.glb" id="bell_clapper"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/CathedralCorridor.tscn" id="corridor"]
 [ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="rig"]
 [ext_resource type="PackedScene" uid="uid://pxe71j8qktlp" path="res://assets/models/portcullis_gate.glb" id="gate"]
@@ -290,8 +292,18 @@ transform = Transform3D(2.3, 0, 0, 0, 2.35, 0, 0, 0, 1.8, 0, 2.55, -53)
 [node name="NaveEntranceArch" parent="CathedralNave" unique_id=913645502 instance=ExtResource("7")]
 transform = Transform3D(1.15, 0, 0, 0, 1.35, 0, 0, 0, 1.2, 0, 2.55, -22.8)
 
-[node name="EclipseBell" parent="CathedralNave" unique_id=149874720 instance=ExtResource("12")]
-transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 12.6, -41)
+[node name="EclipseBell" type="Node3D" parent="CathedralNave" unique_id=149874720]
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 16.95, -41)
+script = ExtResource("bell_script")
+
+[node name="BellPivot" type="Node3D" parent="CathedralNave/EclipseBell"]
+
+[node name="Body" parent="CathedralNave/EclipseBell/BellPivot" instance=ExtResource("12")]
+
+[node name="ClapperPivot" type="Node3D" parent="CathedralNave/EclipseBell/BellPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Clapper" parent="CathedralNave/EclipseBell/BellPivot/ClapperPivot" instance=ExtResource("bell_clapper")]
 
 [node name="Pillars" type="Node3D" parent="CathedralNave" unique_id=504641321]
 

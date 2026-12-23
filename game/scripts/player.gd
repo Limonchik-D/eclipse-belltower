@@ -23,6 +23,9 @@ signal noise_made(world_position: Vector3, radius: float)
 @export var sprint_noise_radius: float = 14.0
 ## Насколько шаг на бегу громче обычного.
 @export var sprint_step_boost_db: float = 4.0
+@export_group("Фонарь")
+## Как далеко слышен щелчок шторки фонаря.
+@export var lantern_toggle_noise_radius: float = 5.5
 @export_group("")
 @export var mouse_sensitivity: float = 0.0024
 @export var gamepad_look_speed: float = 2.2
@@ -183,6 +186,7 @@ func toggle_lantern() -> void:
 	_shutter_angle_target = -1.85 if lantern_open else 0.0
 	_apply_lantern_visuals(false)
 	AudioManager.play(&"LanternOpen" if lantern_open else &"LanternClose")
+	noise_made.emit(global_position, lantern_toggle_noise_radius)
 	emit_signal("lantern_toggled", lantern_open)
 
 

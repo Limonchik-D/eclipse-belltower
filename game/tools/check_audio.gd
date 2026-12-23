@@ -1,5 +1,5 @@
 extends SceneTree
-## Автопроверка звука Фазы 2А. Запуск из корня репозитория:
+## Автопроверка звука Фаз 2А и 2А.1. Запуск из корня репозитория:
 ## godot --headless --path game -s res://tools/check_audio.gd
 ## Проходит игру от Акта II до смерти, возрождения и новой игры. Код выхода 1, если есть провал.
 
@@ -45,6 +45,7 @@ func _check_buses() -> void:
 	var compressor := AudioServer.get_bus_effect(1, 1) as AudioEffectCompressor
 	_check("Сайдчейн Ambience от Bellringer", compressor != null and compressor.sidechain == &"Bellringer")
 	_check("BellringerSteps идёт в Bellringer", AudioServer.get_bus_send(5) == &"Bellringer")
+	_check("Лимитер на Master", AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
 
 
 func _check_slots() -> void:
@@ -78,10 +79,13 @@ func _check_game() -> void:
 	change_scene_to_file("res://scenes/Game.tscn")
 	await _wait(0.5)
 	_check("Акт I: звучит эмбиент крипты", _playing("CryptAmbience") and not _playing("NaveWind"))
+	var drip := current_scene.act_level.find_child("WaterDrip", true, false) as AudioStreamPlayer
+	_check("Акт I: капли в сцене крипты", drip != null and drip.bus == &"Ambience")
 	current_scene.start_play()
 	await _chapters.change_act(2)
 	await _wait(_audio.ambience_fade_duration + 0.2)
 	_check("Акт II: ветер вместо крипты", _playing("NaveWind") and not _playing("CryptAmbience"))
+	_check("Акт II: капель нет", root.find_child("WaterDrip", true, false) == null)
 
 	var shell: Node = current_scene
 	var player: CharacterBody3D = shell.player
@@ -90,8 +94,11 @@ func _check_game() -> void:
 	var reverb := AudioServer.get_bus_effect(2, 0) as AudioEffectReverb
 	_check("Реверб шагов задан актом", is_equal_approx(reverb.wet, shell.act_level.footstep_reverb_wet))
 
-	# Акцент 1: закрытый фонарь
+	# Звонарь замирает: иначе срыв печати в проверке колокола приведёт его к игроку
 	bellringer.set_physics_process(false)
+	await _check_bell(shell.act_level)
+
+	# Акцент 1: закрытый фонарь
 	_audio.clear_threat()
 	player.toggle_lantern()
 	await _wait(_audio.muffle_duration * 0.5)
@@ -153,6 +160,51 @@ func _check_game() -> void:
 	await _wait(0.6)
 	_check("Новая игра: всё сброшено", _is_clean() and current_scene != shell)
 	_check("Новая игра: крипта вместо ветра", _playing("CryptAmbience") and not _playing("NaveWind"))
+
+
+## Колокол под сводом: в покое качается от ветра без звона, срыв печати раскачивает его,
+## и FuneralBell звучит в те кадры, когда язык бьёт о юбку.
+func _check_bell(act: Node) -> void:
+	var bell: Node3D = act.get_node("CathedralNave/EclipseBell")
+	var funeral := _audio.find_child("FuneralBell", true, false) as AudioStreamPlayer
+	_check("FuneralBell без 3D-затухания, не на глушимой шине", funeral is AudioStreamPlayer and funeral.bus == &"SFX")
+	var strikes: Array[Dictionary] = []
+	var on_struck := func(strength: float) -> void:
+		strikes.append({
+			"time": Time.get_ticks_msec(), "strength": strength, "playing": funeral.playing,
+			"gap": absf(bell.clapper_angle - bell.bell_angle),
+		})
+	bell.struck.connect(on_struck)
+
+	var calm_peak := 0.0
+	for i: int in 240:
+		await physics_frame
+		calm_peak = maxf(calm_peak, absf(bell.bell_angle))
+	_check("Колокол в покое: еле качается, не звонит", strikes.is_empty() and calm_peak > deg_to_rad(0.1) and calm_peak < deg_to_rad(1.5), "%.2f°" % rad_to_deg(calm_peak))
+
+	var ring_time := Time.get_ticks_msec()
+	act._on_seal_broken(0)
+	var swing_peak := 0.0
+	var peak_gap := 0.0
+	for i: int in 300:
+		await physics_frame
+		swing_peak = maxf(swing_peak, absf(bell.bell_angle))
+	var first_delay: float = (strikes[0].time - ring_time) / 1000.0 if not strikes.is_empty() else -1.0
+	_check("Печать: колокол раскачался", swing_peak > deg_to_rad(20.0), "%.1f°" % rad_to_deg(swing_peak))
+	_check("Первый удар языка через 0.2–0.6 с", first_delay > 0.2 and first_delay < 0.6, "%.2f с" % first_delay)
+	var synced := not strikes.is_empty()
+	for strike: Dictionary in strikes:
+		synced = synced and strike.playing and absf(strike.gap - deg_to_rad(bell.contact_angle_deg)) < 0.001
+		peak_gap = maxf(peak_gap, strike.gap)
+	_check("Звук в кадре удара, язык у юбки", synced, "%d удар(а), угол %.1f°" % [strikes.size(), rad_to_deg(peak_gap)])
+	_check("Удары затухают: 2–4 звучащих", strikes.size() >= 2 and strikes.size() <= 4 and strikes[-1].strength < 1.0)
+	var late := strikes.size()
+	var late_peak := 0.0
+	for i: int in 180:
+		await physics_frame
+		late_peak = maxf(late_peak, absf(bell.bell_angle))
+	_check("Качание затухает, новых звонов нет", strikes.size() == late and late_peak < swing_peak * 0.85, "%.1f° → %.1f°" % [rad_to_deg(swing_peak), rad_to_deg(late_peak)])
+	bell.struck.disconnect(on_struck)
 
 
 func _is_clean() -> bool:

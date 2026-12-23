@@ -2,10 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/autoload/audio_manager.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/thunder_player.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/intermittent_sfx.gd" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/CryptAmbience.tres" id="CryptAmbience"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NaveWind.tres" id="NaveWind"]
-[ext_resource type="AudioStream" path="res://assets/audio/events/WaterDrip.tres" id="WaterDrip"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/Thunder.tres" id="Thunder"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="FuneralBell"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PlayerFootsteps.tres" id="PlayerFootsteps"]
@@ -31,26 +29,20 @@ stream = ExtResource("NaveWind")
 volume_db = -10.0
 bus = &"Ambience"
 
-[node name="WaterDrip" type="AudioStreamPlayer" parent="Ambience"]
-stream = ExtResource("WaterDrip")
-volume_db = -14.0
-bus = &"Ambience"
-script = ExtResource("3")
-
 [node name="Events" type="Node" parent="."]
 process_mode = 1
 
 [node name="Thunder" type="AudioStreamPlayer" parent="Events"]
 stream = ExtResource("Thunder")
-volume_db = -5.5
+volume_db = 0.0
 max_polyphony = 2
 bus = &"SFX"
 script = ExtResource("2")
 
 [node name="FuneralBell" type="AudioStreamPlayer" parent="Events"]
 stream = ExtResource("FuneralBell")
-volume_db = -2.5
-max_polyphony = 2
+volume_db = 1.0
+max_polyphony = 3
 bus = &"SFX"
 
 [node name="PlayerFootsteps" type="AudioStreamPlayer" parent="Events"]
