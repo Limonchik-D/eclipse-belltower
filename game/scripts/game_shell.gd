@@ -142,6 +142,8 @@ func _pause() -> void:
 	player.set_controls_enabled(false)
 	get_tree().paused = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	# Титры и подсказки не должны просвечивать сквозь подложку меню
+	hud.hide()
 	_pause_menu.open()
 
 
@@ -149,6 +151,7 @@ func _resume() -> void:
 	if state != State.PAUSED:
 		return
 	_pause_menu.close()
+	hud.show()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	resume_after_cover()

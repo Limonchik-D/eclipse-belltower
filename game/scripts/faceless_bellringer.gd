@@ -6,6 +6,15 @@ signal state_changed(new_state: int)
 
 enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 
+## Какую позу показывает модель. На шум Звонарь идёт походкой патруля, только быстрее.
+const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
+	AIState.INACTIVE: BellringerVisual.State.IDLE,
+	AIState.PATROL: BellringerVisual.State.PATROL,
+	AIState.CHASE: BellringerVisual.State.CHASE,
+	AIState.INVESTIGATE: BellringerVisual.State.PATROL,
+	AIState.SEARCH: BellringerVisual.State.SEARCH,
+}
+
 @export_group("Скорости")
 @export var patrol_speed: float = 1.9
 @export var investigate_speed: float = 2.5
@@ -45,13 +54,15 @@ enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 ## Маршрут патруля по порядку. Одну точку можно указать несколько раз.
 @export var patrol_points: Array[Marker3D] = []
 
-@onready var model_root: Node3D = $ModelRoot
+## Слот модели. Меняется целиком, ИИ этого не заметит.
+@onready var visual: BellringerVisual = $VisualRoot
 @onready var footstep_3d: AudioStreamPlayer3D = $FootstepPlayer3D
 @onready var chime_3d: AudioStreamPlayer3D = $ChimePlayer3D
 @onready var alert_3d: AudioStreamPlayer3D = $AlertPlayer3D
-@onready var perception: BellringerPerception = $ModelRoot/HoodScanPivot/Perception
+@onready var perception: BellringerPerception = $HeadPivot/Perception
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
-@onready var _hood_pivot: Node3D = $ModelRoot/HoodScanPivot
+## Куда смотрит ИИ. Модель поворачивает голову вслед.
+@onready var _head_pivot: Node3D = $HeadPivot
 @onready var _kill_light: OmniLight3D = $KillSequenceLight
 
 var ai_state: AIState = AIState.INACTIVE
@@ -60,12 +71,7 @@ var last_known_pos: Vector3
 var _player: PlayerController
 var _rng := RandomNumberGenerator.new()
 
-var _bell_pivot: Node3D = null
-var _left_arm_pivot: Node3D = null
-var _right_arm_pivot: Node3D = null
 var _kill_tween: Tween = null
-var _model_base_y: float = 0.0
-var _left_arm_base_pos: Vector3 = Vector3.ZERO
 # Яркость света на пике сцены убийства задана на узле KillSequenceLight
 var _kill_light_energy: float = 0.0
 var _start_transform: Transform3D
@@ -76,10 +82,6 @@ var _search_timer: float = 0.0
 var _search_base_yaw: float = 0.0
 var _investigate_timer: float = 0.0
 var _chime_timer: float = 2.4
-var _step_phase: float = 0.0
-var _last_step_sin: float = 0.0
-var _bell_swing_phase: float = 0.0
-var _bell_alert_shake: float = 0.0
 var _alert_cooldown_left: float = 0.0
 var _caught_emitted: bool = false
 
@@ -90,13 +92,7 @@ func _ready() -> void:
 	_kill_light_energy = _kill_light.light_energy
 	perception.noise_heard.connect(_on_disturbance)
 	perception.glow_noticed.connect(_on_disturbance)
-	_model_base_y = model_root.position.y
-	_bell_pivot = model_root.find_child("HandBellPivot", true, false) as Node3D
-	_left_arm_pivot = model_root.find_child("LeftArmPivot", true, false) as Node3D
-	_right_arm_pivot = model_root.find_child("RightArmPivot", true, false) as Node3D
-	if _left_arm_pivot != null:
-		_left_arm_base_pos = _left_arm_pivot.position
-
+	visual.footstep.connect(_play_footstep)
 	set_active(false)
 
 
@@ -122,63 +118,25 @@ func set_active(enabled: bool) -> void:
 
 
 func _reset_kill_pose() -> void:
-	if _kill_tween != null and _kill_tween.is_valid():
+	if _kill_tween != null:
 		_kill_tween.kill()
-	if _left_arm_pivot != null:
-		_left_arm_pivot.position = _left_arm_base_pos
-		_left_arm_pivot.rotation = Vector3.ZERO
-	if _right_arm_pivot != null:
-		_right_arm_pivot.rotation = Vector3.ZERO
-	if _bell_pivot != null:
-		_bell_pivot.rotation = Vector3.ZERO
-	_hood_pivot.rotation = Vector3.ZERO
-	if model_root != null:
-		model_root.position.y = _model_base_y
-		model_root.rotation = Vector3.ZERO
+	_head_pivot.rotation = Vector3.ZERO
+	visual.reset_pose()
 	_kill_light.visible = false
 
 
+## Звонарь встаёт вплотную к игроку, модель играет удар.
 func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void:
 	_reset_kill_pose()
+	visual.play_kill_strike()
 
-	# Illuminate Bellringer dramatically during the close-up kill sequence even if lantern was closed
+	# Свет сцены смерти: Звонаря видно, даже если фонарь закрыт
 	_kill_light.visible = true
 	_kill_light.light_energy = 0.0
-
-	_kill_tween = create_tween()
-
-	# --- Step 1 (0.00s - 0.45s): Step close, face player, lunge LEFT arm directly into camera/throat ---
-	_kill_tween.set_parallel(true)
+	_kill_tween = create_tween().set_parallel()
 	_kill_tween.tween_property(self, "global_position", target_pos, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(self, "rotation:y", target_yaw, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_kill_tween.tween_property(model_root, "rotation:x", 0.08, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(_kill_light, "light_energy", _kill_light_energy, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	if _left_arm_pivot != null:
-		var grab_pos := _left_arm_base_pos + Vector3(0.11, -0.07, -0.17)
-		_kill_tween.tween_property(_left_arm_pivot, "position", grab_pos, 0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_kill_tween.tween_property(_left_arm_pivot, "rotation", Vector3(1.06, -0.34, 0.18), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_kill_tween.set_parallel(false)
-
-	# Hold throat grab briefly until 0.45s
-	_kill_tween.tween_interval(0.19)
-
-	# --- Step 2 (0.45s - 0.85s): Raise RIGHT arm holding heavy iron bell high overhead ---
-	_kill_tween.set_parallel(true)
-	_kill_tween.tween_property(model_root, "rotation:x", -0.06, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if _right_arm_pivot != null:
-		_kill_tween.tween_property(_right_arm_pivot, "rotation", Vector3(1.38, 0.28, -0.14), 0.40).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	if _bell_pivot != null:
-		_kill_tween.tween_property(_bell_pivot, "rotation", Vector3(-0.42, 0.0, -0.18), 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_kill_tween.set_parallel(false)
-
-	# --- Step 3 (0.85s - 1.05s): Violently swing iron bell straight down into the camera ---
-	_kill_tween.set_parallel(true)
-	_kill_tween.tween_property(model_root, "rotation:x", 0.16, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	if _right_arm_pivot != null:
-		_kill_tween.tween_property(_right_arm_pivot, "rotation", Vector3(-0.45, 0.42, 0.22), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	if _bell_pivot != null:
-		_kill_tween.tween_property(_bell_pivot, "rotation", Vector3(0.45, 0.0, 0.10), 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_kill_tween.set_parallel(false)
 
 
 func play_bell_raise_sfx() -> void:
@@ -203,7 +161,6 @@ func _physics_process(delta: float) -> void:
 	if _caught_emitted or not _is_navigation_ready():
 		return
 	_alert_cooldown_left = maxf(0.0, _alert_cooldown_left - delta)
-	_bell_alert_shake = maxf(0.0, _bell_alert_shake - delta * 1.4)
 
 	var to_player := _player.global_position - global_position
 	var dist_to_player := Vector2(to_player.x, to_player.z).length()
@@ -237,11 +194,13 @@ func _physics_process(delta: float) -> void:
 			_look_around(delta)
 
 	if ai_state != AIState.SEARCH:
-		_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
+		_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
 	_move_along_path(delta, speed)
 
 	var real_velocity := get_real_velocity()
-	_update_visual_animation(delta, Vector2(real_velocity.x, real_velocity.z).length())
+	var real_speed := Vector2(real_velocity.x, real_velocity.z).length()
+	visual.head_yaw = _head_pivot.rotation.y
+	visual.animate(delta, real_speed, clampf(real_speed / chase_speed, 0.0, 1.2))
 	_update_spatial_audio(delta, dist_to_player)
 
 
@@ -276,6 +235,7 @@ func _set_state(new_state: AIState) -> void:
 	if ai_state == new_state:
 		return
 	ai_state = new_state
+	visual.set_state(VISUAL_STATES[ai_state])
 	state_changed.emit(ai_state)
 
 
@@ -322,7 +282,7 @@ func _look_around(delta: float) -> void:
 	var head_yaw := sin(elapsed * 1.85) * deg_to_rad(head_scan_angle_deg)
 	var body_yaw := sin(elapsed * 1.15) * deg_to_rad(body_scan_angle_deg)
 	rotation.y = lerp_angle(rotation.y, _search_base_yaw + body_yaw, 1.0 - exp(-3.2 * delta))
-	_hood_pivot.rotation.y = lerpf(_hood_pivot.rotation.y, head_yaw, 1.0 - exp(-5.0 * delta))
+	_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, head_yaw, 1.0 - exp(-5.0 * delta))
 
 
 func _go_to_patrol_point(index: int) -> void:
@@ -350,7 +310,7 @@ func _trigger_catch() -> void:
 
 
 func _play_alert_toll() -> void:
-	_bell_alert_shake = 1.0
+	visual.shake_bell()
 	if _alert_cooldown_left > 0.0:
 		return
 	_alert_cooldown_left = alert_cooldown
@@ -367,37 +327,6 @@ func _play_footstep() -> void:
 	AudioManager.set_bellringer_behind_stone(not perception.has_line_of_sight())
 	footstep_3d.volume_db = step_volume_alert_db if (ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE) else step_volume_calm_db
 	footstep_3d.play()
-
-
-func _update_visual_animation(delta: float, horiz_speed: float) -> void:
-	var speed_ratio := clampf(horiz_speed / chase_speed, 0.0, 1.2)
-	var stride_rate := 3.4 + speed_ratio * 2.8
-	if horiz_speed > 0.2:
-		_step_phase += delta * stride_rate
-		var s := sin(_step_phase)
-		# Heavy dragging footstep at trough of stride
-		if _last_step_sin >= -0.78 and s < -0.78:
-			_play_footstep()
-		_last_step_sin = s
-
-		var bob := absf(s) * 0.055 * speed_ratio
-		var lurch_z := cos(_step_phase * 0.5) * 0.055 * speed_ratio
-		var hunch_x := 0.04 + speed_ratio * 0.06
-		model_root.position.y = lerpf(model_root.position.y, _model_base_y + bob, 1.0 - exp(-8.0 * delta))
-		model_root.rotation.z = lerpf(model_root.rotation.z, lurch_z, 1.0 - exp(-6.0 * delta))
-		model_root.rotation.x = lerpf(model_root.rotation.x, hunch_x, 1.0 - exp(-5.0 * delta))
-	else:
-		_step_phase += delta * 1.4
-		model_root.position.y = lerpf(model_root.position.y, _model_base_y + sin(_step_phase) * 0.015, 1.0 - exp(-4.0 * delta))
-		model_root.rotation.z = lerpf(model_root.rotation.z, sin(_step_phase * 0.6) * 0.018, 1.0 - exp(-4.0 * delta))
-		model_root.rotation.x = lerpf(model_root.rotation.x, 0.02, 1.0 - exp(-4.0 * delta))
-
-	# Swing the heavy rusted iron hand-bell / censer
-	if _bell_pivot != null:
-		_bell_swing_phase += delta * (3.0 + speed_ratio * 3.8 + _bell_alert_shake * 9.0)
-		var amp := 0.14 + speed_ratio * 0.24 + _bell_alert_shake * 0.42
-		_bell_pivot.rotation.z = sin(_bell_swing_phase) * amp
-		_bell_pivot.rotation.x = cos(_bell_swing_phase * 0.7) * amp * 0.55
 
 
 func _update_spatial_audio(delta: float, dist_to_player: float) -> void:

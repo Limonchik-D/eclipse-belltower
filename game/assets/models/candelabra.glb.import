@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bpi625c1pqf4u"
-path="res://.godot/imported/candle_stand.glb-d93f4dc6acc7e751aa3bd5f33373e382.scn"
+uid="uid://j736431ase2"
+path="res://.godot/imported/candelabra.glb-1aa75e78b9b3c6b872e6d2e0756dd48b.scn"
 
 [deps]
 
-source_file="res://assets/models/candle_stand.glb"
-dest_files=["res://.godot/imported/candle_stand.glb-d93f4dc6acc7e751aa3bd5f33373e382.scn"]
+source_file="res://assets/models/candelabra.glb"
+dest_files=["res://.godot/imported/candelabra.glb-1aa75e78b9b3c6b872e6d2e0756dd48b.scn"]
 
 [params]
 
@@ -42,18 +42,26 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"StandIron": {
+"Iron": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_iron.tres",
-"use_external/path": "uid://dgcyrpwd1gipm"
+"use_external/fallback_path": "res://assets/shaders/mat_door_iron.tres",
+"use_external/path": "res://assets/shaders/mat_door_iron.tres"
 },
-"WaxStub": {
+"Wax": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
-"use_external/path": "uid://x1mjug2g0vbj"
+"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
+"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
+}
+},
+"nodes": {
+"PATH:Candles": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:Detail": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/texture_map_mode=1

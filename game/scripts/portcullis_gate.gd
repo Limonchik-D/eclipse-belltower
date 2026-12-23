@@ -1,7 +1,10 @@
+class_name PortcullisGate
 extends StaticBody3D
 
 signal gate_opening
 signal gate_opened
+## Решётка поднялась на столько метров от закрытого положения.
+signal lift_changed(height: float)
 
 @export var open_height: float = 3.55
 @export var open_duration: float = 3.6
@@ -27,8 +30,13 @@ func open_gate() -> void:
 
 	var tw := create_tween()
 	tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(self, "position:y", _start_y + open_height, open_duration)
+	tw.tween_method(_set_lift, 0.0, open_height, open_duration)
 	tw.tween_callback(_on_gate_finished)
+
+
+func _set_lift(height: float) -> void:
+	position.y = _start_y + height
+	lift_changed.emit(height)
 
 
 func _on_gate_finished() -> void:

@@ -5,9 +5,13 @@ extends StaticBody3D
 ## Игрок потянул створки.
 signal opening
 
+enum ViewSide { STAIRS, NAVE }
+
 ## Дверь можно открыть: есть подсказка, а за створками слышен ветер.
 @export var is_openable: bool = true
 @export var prompt: String = "E — открыть дверь"
+## С какой стороны на дверь смотрит игрок. Накладки другой стороны не рисуются: из акта их не видно.
+@export var seen_from: ViewSide = ViewSide.STAIRS
 @export_group("Створки")
 ## Насколько створки приоткрываются, град. Дальше взгляд упёрся бы в пустоту за дверью.
 @export_range(0.0, 15.0) var ajar_angle_deg: float = 13.5
@@ -20,6 +24,7 @@ signal opening
 var _is_opening: bool = false
 var _tween: Tween
 
+@onready var _model: Node3D = $Model
 @onready var _leaf_left: Node3D = $Model/LeafLeft
 @onready var _leaf_right: Node3D = $Model/LeafRight
 @onready var _close_sfx: AudioStreamPlayer3D = $CloseSfx
@@ -28,6 +33,9 @@ var _tween: Tween
 
 
 func _ready() -> void:
+	var hidden_side := "Nave" if seen_from == ViewSide.STAIRS else "Stairs"
+	for part: String in ["Portal", "LeafLeft", "LeafRight"]:
+		(_model.get_node("%s/%s%s" % [part, part, hidden_side]) as Node3D).hide()
 	if is_openable:
 		_wind_sfx.play()
 

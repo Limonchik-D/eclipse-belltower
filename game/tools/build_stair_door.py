@@ -3,6 +3,8 @@
 Офлайн-инструмент, в рантайм не входит. Выполняется внутри Blender (Blender MCP или вкладка «Скриптинг»).
 Собирает коллекцию StairDoor, сохраняет assets_raw/models/stair_door.blend и экспортирует game/assets/models/stair_door.glb.
 Образец: docs/refs/stair_door_ref.jpeg. Детали крупнее, чем на рисунке: мелочь под манга-шейдером превращается в шум.
+Накладки (профили, масверк, ковка) лежат отдельными мешами по сторонам: *Stairs и *Nave. Сторону, которой игрок в акте
+не видит, прячет stair_door.gd, а тень у накладок выключена в stair_door.glb.import. Несущие части — Portal, LeafLeft, LeafRight.
 Оси Blender: лицо двери (сторона лестницы) смотрит в -Y, в Godot это +Z. Низ портала на нуле. Размеры в метрах.
 """
 import math
@@ -53,8 +55,10 @@ CROWN_Z = SPRING + 1.57
 CROWN_RADIUS = 0.50
 
 STRAP_HEIGHTS = [0.62, 2.16]
+SCROLL_STEPS = 22
 KICK_PLATE = (0.04, 0.22)
 HANDLE_Z = 1.28
+RING_STEPS = 24
 # Надпись на уровне глаз. Правая половина прижата к стыку створок: правее её закрывал бы фонарь игрока
 SCRATCH_SIZE = (0.715, 0.52)
 SCRATCH_CENTER_X = {-1: -0.56, 1: 0.385}
@@ -63,6 +67,10 @@ SCRATCH_CENTER_Z = 1.76
 # Слоты материалов: портал и створки
 MASONRY, MOULDING, SHADE = range(3)
 OAK, IRON, SCRATCHES, TRACERY, RECESS, STEEL = range(6)
+
+# Грань, повёрнутая от зрителя сильнее этого, прижата к двери или стене: её не видно, и в меш она не попадает
+HIDDEN_FACING = -0.95
+SIDE_NAMES = {-1: "Stairs", 1: "Nave"}
 
 random.seed(7)
 
@@ -105,8 +113,8 @@ def foil(center, distance, radius, angles, first=None, last=None):
     return points
 
 
-def prism(bm, outline, y0, y1, material, bevel=0.0):
-    """Призма вдоль Y по контуру (x, z)."""
+def prism(bm, outline, y0, y1, material, bevel=0.0, bevel_both=False):
+    """Призма вдоль Y по контуру (x, z). Фаска снимается с наружной грани y1, а с обеих — только если видны обе."""
     front = [bm.verts.new((x, y0, z)) for x, z in outline]
     back = [bm.verts.new((x, y1, z)) for x, z in outline]
     faces = [bm.faces.new(front), bm.faces.new(back[::-1])]
@@ -117,7 +125,7 @@ def prism(bm, outline, y0, y1, material, bevel=0.0):
     for face in faces:
         face.material_index = material
     if bevel > 0.0:
-        edges = {e for f in faces[:2] for e in f.edges}
+        edges = {e for f in faces[0 if bevel_both else 1:2] for e in f.edges}
         bmesh.ops.bevel(bm, geom=list(edges), offset=bevel, segments=1, affect="EDGES", material=material)
 
 
@@ -213,9 +221,13 @@ def mirrored(half):
     return half + [(-x, z) for x, z in reversed(half[:-1])]
 
 
-def finish(name, bm, materials, origin=(0.0, 0.0, 0.0)):
+def finish(name, bm, materials, origin=(0.0, 0.0, 0.0), parent=None, facing=0):
+    """facing — сторона, с которой видно накладку: -1 лестница, 1 неф, 0 — деталь видно отовсюду."""
     # Царапины — одна плоскость: наружу она повёрнута при построении
     bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if materials[f.material_index] != scratches])
+    if facing != 0:
+        hidden = [f for f in bm.faces if f.normal.y * facing < HIDDEN_FACING]
+        bmesh.ops.delete(bm, geom=hidden, context="FACES")
     bmesh.ops.translate(bm, verts=bm.verts, vec=-Vector(origin))
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -223,8 +235,11 @@ def finish(name, bm, materials, origin=(0.0, 0.0, 0.0)):
     for material in materials:
         mesh.materials.append(material)
     obj = bpy.data.objects.new(name, mesh)
-    obj.location = origin
     collection.objects.link(obj)
+    if parent is None:
+        obj.location = origin
+    else:
+        obj.parent = parent
     return obj
 
 
@@ -288,7 +303,10 @@ def build_portal():
     # Утопленные уступы темнее наружного: глубину портала видно и при свете в лоб
     for (start, end, half_depth), slot in zip(ORDERS, (SHADE, SHADE, MOULDING)):
         band(bm, arch_curve(start), arch_curve(end), half_depth, slot)
+    portal = finish("Portal", bm, [stone, moulding, shade])
+    result = [portal]
     for side in (-1, 1):
+        bm = bmesh.new()
         for offset, y, radius in SHAFTS:
             tube(bm, arch_curve(offset, 0.30), side * y, radius, MOULDING)
             for x_side in (-1, 1):
@@ -308,7 +326,8 @@ def build_portal():
         for x_side in (-1, 1):
             build_pinnacle(bm, x_side * PINNACLE_X, side)
             block(bm, (x_side * 2.08, side * (WALL_HALF_DEPTH - 0.02), 0.20), (0.34, 0.18, 0.40), MOULDING, 0.03)
-    return finish("Portal", bm, [stone, moulding, shade])
+        result.append(finish("Portal" + SIDE_NAMES[side], bm, [stone, moulding, shade], parent=portal, facing=side))
+    return result
 
 
 def build_planks(bm, side):
@@ -319,7 +338,7 @@ def build_planks(bm, side):
         bottom = 0.025 + random.uniform(0.0, 0.015)
         top = [(b + (a - b) * k / 4, arch_height(b + (a - b) * k / 4) - 0.012) for k in range(5)]
         shift = random.uniform(-PLANK_RELIEF, PLANK_RELIEF)
-        prism(bm, [(side * x, z) for x, z in [(a, bottom), (b, bottom)] + top], -LEAF_THICKNESS / 2 + shift, LEAF_THICKNESS / 2 + shift, OAK, 0.012)
+        prism(bm, [(side * x, z) for x, z in [(a, bottom), (b, bottom)] + top], -LEAF_THICKNESS / 2 + shift, LEAF_THICKNESS / 2 + shift, OAK, 0.012, True)
     # Сплошная сердцевина: сквозь щели между досками не видно просвета
     core_top = [(LEAF_OUTER + (LEAF_INNER - LEAF_OUTER) * k / 8, arch_height(LEAF_OUTER + (LEAF_INNER - LEAF_OUTER) * k / 8) - 0.03) for k in range(9)]
     prism(bm, [(side * x, z) for x, z in [(LEAF_INNER, 0.05), (LEAF_OUTER, 0.05)] + core_top], -0.025, 0.025, OAK)
@@ -383,10 +402,10 @@ def build_strap(bm, side, face_side, z):
             for lean in (-1, 1):
                 # Росток папоротника: выходит из полосы полого и закручивается всё круче
                 points = [(x + lean * 0.012, up * 0.03)]
-                for i in range(24):
-                    heading = math.radians(80.0 - 350.0 * (i / 23) ** 1.7)
+                for i in range(SCROLL_STEPS):
+                    heading = math.radians(80.0 - 350.0 * (i / (SCROLL_STEPS - 1)) ** 1.7)
                     px, pz = points[-1]
-                    points.append((px + lean * math.cos(heading) * length / 24, pz + up * math.sin(heading) * length / 24))
+                    points.append((px + lean * math.cos(heading) * length / SCROLL_STEPS, pz + up * math.sin(heading) * length / SCROLL_STEPS))
                 ribbon(bm, [(side * px, z + pz) for px, pz in points], (0.040, 0.022), y0, y1 - face_side * 0.006, IRON)
                 tip = points[-1]
                 stud(bm, side * tip[0], y1 - face_side * 0.012, z + tip[1], 0.022, IRON)
@@ -403,14 +422,14 @@ def build_handle(bm, side, face_side):
     major, minor = 0.135, 0.021
     center = Vector((x, y + face_side * 0.090, HANDLE_Z - 0.035 - major))
     rings = []
-    for i in range(24):
-        a = math.tau * i / 24
+    for i in range(RING_STEPS):
+        a = math.tau * i / RING_STEPS
         out = Vector((math.cos(a), 0, math.sin(a)))
         rings.append([bm.verts.new(center + out * (major + minor * math.cos(b)) + Vector((0, minor * math.sin(b), 0)))
                       for b in (math.tau * k / 6 for k in range(6))])
-    for i in range(24):
+    for i in range(RING_STEPS):
         for k in range(6):
-            face = bm.faces.new((rings[i][k], rings[i][(k + 1) % 6], rings[(i + 1) % 24][(k + 1) % 6], rings[(i + 1) % 24][k]))
+            face = bm.faces.new((rings[i][k], rings[i][(k + 1) % 6], rings[(i + 1) % RING_STEPS][(k + 1) % 6], rings[(i + 1) % RING_STEPS][k]))
             face.material_index = IRON
             face.smooth = True
     block(bm, (x, y + face_side * 0.065, HANDLE_Z - 0.030), (0.050, 0.110, 0.060), IRON, 0.008)
@@ -436,7 +455,11 @@ def build_leaf(name, side):
     """side = -1 — левая створка, если смотреть с лестницы. Начало координат на оси петель."""
     bm = bmesh.new()
     build_planks(bm, side)
+    materials = [oak, iron, scratches, tracery, recess, steel]
+    leaf = finish(name, bm, materials, (side * HALF_WIDTH, 0.0, 0.0))
+    result = [leaf]
     for face_side in (-1, 1):
+        bm = bmesh.new()
         build_tracery(bm, side, face_side)
         for z in STRAP_HEIGHTS:
             build_strap(bm, side, face_side, z)
@@ -449,8 +472,10 @@ def build_leaf(name, side):
         for z in (0.93, 1.21, 1.49, 1.77):
             stud(bm, side * (LEAF_OUTER - 0.07), face_y + face_side * PLANK_RELIEF, z, 0.024, STEEL)
         build_handle(bm, side, face_side)
-    build_scratches(bm, side)
-    return finish(name, bm, [oak, iron, scratches, tracery, recess, steel], (side * HALF_WIDTH, 0.0, 0.0))
+        if face_side < 0:
+            build_scratches(bm, side)
+        result.append(finish(name + SIDE_NAMES[face_side], bm, materials, (side * HALF_WIDTH, 0.0, 0.0), leaf, face_side))
+    return result
 
 
 def material(name, tone):
@@ -474,7 +499,7 @@ if old is not None:
 collection = bpy.data.collections.new("StairDoor")
 bpy.context.scene.collection.children.link(collection)
 
-objects = [build_portal(), build_leaf("LeafLeft", -1), build_leaf("LeafRight", 1)]
+objects = build_portal() + build_leaf("LeafLeft", -1) + build_leaf("LeafRight", 1)
 
 root = Path(ROOT)  # корень репозитория передаёт вызывающий код
 bpy.ops.object.select_all(action="DESELECT")

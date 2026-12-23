@@ -1,0 +1,123 @@
+# Реестр ассетов
+
+Состояние на 23.12.2026, фаза 2В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+
+Новый или заменённый ассет вносить сюда в том же коммите.
+
+## Что мешает релизу в Steam
+
+| № | Что | Что сделать |
+|---|---|---|
+| 1 | 🔴 8 звуков ElevenLabs: колокол Звонаря, решётка, печать, удар смерти | требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Указать автора в титрах, текст ниже |
+| 3 | 🟡 7 исходников `.mp3` из `assets_raw/audio/` (на них построены 17 файлов `.ogg`) | Источник не записан. Подтвердить и сохранить ссылки на страницы |
+| 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
+| 5 | 🟡 `crypt_ambience.mp3` | В метаданных стоит `Google`: похоже на генерацию через сервис Google. Уточнить условия или заменить |
+| 6 | 🟡 `game/LICENSES.txt` | Перечислены Phaser, Three.js и Rapier, которых в игре нет. Перед релизом оставить Godot, добавить шрифты и гром |
+
+**Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
+
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
+
+**Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости.
+
+## 3D-модели
+
+Треугольники посчитаны по всему файлу, без LOD.
+
+| Файл | Что это | Треуг. | Источник | Steam |
+|---|---|---|---|---|
+| `assets/models/candelabra.glb` | Напольный кованый канделябр, Акты I–II | 5 932 | Blender MCP, `tools/build_candelabra.py` | ✅ Своя работа |
+| `assets/models/winch_lever.glb` | Лебёдка с рычагом и барабаном, Акт I | 3 980 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
+| `assets/models/pulley_bracket.glb` | Каменный кронштейн со шкивом | 672 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
+| `assets/models/chain_port.glb` | Проём для цепи в стене | 180 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
+| `assets/models/chain_link.glb` → `chain_link.res` | Звено цепи. В `.res` меш для MultiMesh | 120 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
+| `assets/models/stair_door.glb` | Дверь из крипты в неф. С одной стороны видно ~15 000 | 28 130 | Blender MCP, `tools/build_stair_door.py` | ✅ Своя работа |
+| `assets/models/cathedral_bell.glb` | Погребальный колокол | 1 676 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
+| `assets/models/cathedral_bell_clapper.glb` | Язык колокола, отделён от него | 704 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
+| `assets/models/faceless_bellringer.glb` | Безликий Звонарь. Замена в фазе 2В.2 | 3 806 | Pillowfort, `tools/build_bellringer.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/slumped_skeleton.glb` | Скелет узника | 3 332 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/cobweb_corner.glb` | Паутина в углу | 2 416 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/gothic_lantern.glb` | Фонарь в руке игрока | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/portcullis_gate.glb` | Решётка ворот | 816 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/hanging_chain.glb` | Висячая цепь | 700 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/vault_rib_arch.glb` | Ребро свода | 512 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/gothic_column.glb` | Пучковая колонна | 448 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/stone_tomb.glb` | Саркофаг | 156 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/stone_debris.glb` | Обломки камня | 60 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+
+Для фазы 2В.2: до генерации проверить лицензию моделей на своём тарифе Meshy, а также условия TRELLIS.2 и Mixamo. Результат записать сюда.
+
+## Звуки `.ogg`: нарезка из живых и сгенерированных записей
+
+Все файлы лежат в `assets/audio/ogg/`, нарезает их `tools/cut_audio.py`. Исходники — в `assets_raw/audio/`.
+
+| Файл | Что это | Исходник | Источник | Steam |
+|---|---|---|---|---|
+| `thunder_1…4.ogg` | Гром, 4 раската | `97757__duophonic__thunder-fp33….flac` | Freesound #97757, Duophonic | 🟠 CC BY 4.0: автор в титрах |
+| `bellringer_bell_1…3.ogg` | Колокол Звонаря, патруль | `Single_heavy_rusted__#1…3.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `bellringer_bell_alert.ogg` | Колокол Звонаря, тревога | `Loud_harsh_aggressiv_#4.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `bellringer_bell_soft.ogg` | Тихий звон при ходьбе. Сейчас не используется | `Soft_muffled_metalli_#2.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `kill_bell_strike.ogg` | Удар в сцене смерти | `kill_bell_strike.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `portcullis_raise.ogg` | Подъём решётки | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `seal_chain_strain.ogg` | Натяжение цепи печати | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `nave_wind.ogg` | Ветер в нефе, петля | `ветер глухой гул.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `stair_door_wind.ogg` | Ветер за дверью, из `nave_wind.ogg` | `ветер глухой гул.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+| `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
+
+## Звуки прототипа
+
+Все файлы лежат в `assets/audio/`.
+
+| Файл | Что это | Источник | Steam |
+|---|---|---|---|
+| `lantern_open.wav` | Фонарь открыт | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `lantern_close.wav` | Фонарь закрыт | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `lever_pull.wav` | Рычаг лебёдки | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `water_drip.wav` | Капли воды | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
+| `chain_snap.wav` | Срыв цепи печати | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
+| `belltower_door_open.wav` | Открываются врата средокрестия | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
+| `crypt_ambience.mp3` | Фон крипты | Pillowfort, генератор не сохранился; в метаданных `Google` | 🟡 Уточнить условия сервиса или заменить |
+
+`assets/audio/events/*.tres` — настройки проигрывания этих файлов, своих записей в них нет.
+
+## Шрифты
+
+Лежат в `assets/fonts/`. Текст лицензии — `assets/fonts/OFL.txt`, он должен войти в релиз. Перед релизом добавить в него строки авторов: сейчас там только общий текст.
+
+| Файл | Где виден | Источник | Steam |
+|---|---|---|---|
+| `Spectral-Regular.ttf` | Основной текст, меню | © 2017 The Spectral Project Authors | ✅ SIL OFL 1.1 |
+| `Spectral-Bold.ttf` | Заголовки | © 2017 The Spectral Project Authors | ✅ SIL OFL 1.1 |
+| `NotoSans-Bold.ttf` | Запасной шрифт | © 2012 Google | ✅ SIL OFL 1.1 |
+| `NotoSansSymbols2-Regular.ttf` | Запасной, символы | © 2017 Google | ✅ SIL OFL 1.1 |
+| `NotoEmoji-Regular.ttf` | Запасной, символы | © 2013, 2022 Google | ✅ SIL OFL 1.1 |
+
+## Шейдеры
+
+Лежат в `assets/shaders/`. Материалы `mat_*.tres` в той же папке построены на них.
+
+| Файл | Для чего | Источник | Steam |
+|---|---|---|---|
+| `manga_surface.gdshader` | Камень, железо, дерево, кость: тушь и штриховка | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_bellringer.gdshader` | Роба Звонаря | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_post.gdshader` | Контуры, зерно, алый канал на весь экран | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_viewmodel.gdshader` | Рука и фонарь игрока | Pillowfort | 🟡 Проверить условия Pillowfort |
+| `manga_viewmodel_flame.gdshader` | Пламя фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
+| `manga_viewmodel_outline.gdshader` | Контур руки и фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
+| `ui_vignette.gdshader` | Виньетка HUD | Pillowfort | 🟡 Проверить условия Pillowfort |
+| `manga_scratches.gdshader` | Надпись, выцарапанная на двери | Claude Code | ✅ Своя работа |
+
+## Интерфейс и текстуры
+
+| Файл | Что это | Источник | Steam |
+|---|---|---|---|
+| `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок: 7 файлов | Claude Code | ✅ Своя работа |
+| `assets/ui/menu/crypt_placeholder_01…12.png` | Временный фон меню: кадры самой игры | `tools/render_menu_placeholder.gd` | ✅ Кадры игры. Позже замена на Veo |
+| `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |

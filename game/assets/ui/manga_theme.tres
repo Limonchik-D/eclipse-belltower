@@ -2,6 +2,8 @@
 
 [ext_resource type="FontVariation" path="res://assets/fonts/gothic_bold.tres" id="bold"]
 [ext_resource type="FontVariation" path="res://assets/fonts/gothic_regular.tres" id="regular"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/slider_diamond.svg" id="diamond"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/slider_diamond_hot.svg" id="diamond_hot"]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
 content_margin_left = 18.0
@@ -75,23 +77,13 @@ content_margin_right = 0.0
 content_margin_bottom = 1.5
 bg_color = Color(1, 1, 1, 1)
 
-[sub_resource type="Gradient" id="grab_gradient"]
-offsets = PackedFloat32Array(0)
-colors = PackedColorArray(0.72, 0.72, 0.72, 1)
+[sub_resource type="StyleBoxEmpty" id="menu_item"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 8.0
 
-[sub_resource type="GradientTexture2D" id="grab"]
-gradient = SubResource("grab_gradient")
-width = 8
-height = 22
-
-[sub_resource type="Gradient" id="grab_hot_gradient"]
-offsets = PackedFloat32Array(0)
-colors = PackedColorArray(1, 1, 1, 1)
-
-[sub_resource type="GradientTexture2D" id="grab_hot"]
-gradient = SubResource("grab_hot_gradient")
-width = 12
-height = 22
+[sub_resource type="StyleBoxEmpty" id="gothic_panel"]
 
 [resource]
 default_font = ExtResource("regular")
@@ -109,8 +101,10 @@ Button/styles/focus = SubResource("btn_hover")
 Button/styles/hover = SubResource("btn_hover")
 Button/styles/normal = SubResource("btn_normal")
 Button/styles/pressed = SubResource("btn_pressed")
-HSlider/icons/grabber = SubResource("grab")
-HSlider/icons/grabber_highlight = SubResource("grab_hot")
+GothicPanel/base_type = &"PanelContainer"
+GothicPanel/styles/panel = SubResource("gothic_panel")
+HSlider/icons/grabber = ExtResource("diamond")
+HSlider/icons/grabber_highlight = ExtResource("diamond_hot")
 HSlider/styles/grabber_area = SubResource("track_fill")
 HSlider/styles/grabber_area_highlight = SubResource("track_fill_hot")
 HSlider/styles/slider = SubResource("track")
@@ -120,6 +114,13 @@ Heading/constants/outline_size = 6
 Heading/font_sizes/font_size = 30
 Heading/fonts/font = ExtResource("bold")
 Label/colors/font_color = Color(1, 1, 1, 1)
+MenuItem/base_type = &"Button"
+MenuItem/colors/font_color = Color(0.68, 0.68, 0.68, 1)
+MenuItem/font_sizes/font_size = 26
+MenuItem/styles/focus = SubResource("menu_item")
+MenuItem/styles/hover = SubResource("menu_item")
+MenuItem/styles/normal = SubResource("menu_item")
+MenuItem/styles/pressed = SubResource("menu_item")
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal")
 PanelContainer/styles/panel = SubResource("ink")

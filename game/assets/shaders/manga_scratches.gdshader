@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled, shadows_disabled;
+render_mode diffuse_lambert, specular_disabled, shadows_disabled, ambient_light_disabled, fog_disabled;
 
 // Scratches in wood: fresh pale grooves that show only where light falls, never by themselves.
 // The mask is white on black, everything below the threshold is cut out.

@@ -194,8 +194,7 @@ func _place_bellringer(spot: Vector3, yaw: float) -> void:
 	_bellringer.global_position = spot
 	_bellringer.rotation = Vector3(0.0, yaw, 0.0)
 	_bellringer.velocity = Vector3.ZERO
-	_bellringer.model_root.rotation = Vector3.ZERO
-	_bellringer._hood_pivot.rotation = Vector3.ZERO
+	_bellringer._head_pivot.rotation = Vector3.ZERO
 	_bellringer.perception.reset()
 
 

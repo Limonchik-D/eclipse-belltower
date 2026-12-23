@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gothic_menu_button.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/menu_pointer.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="3"]
+
+[node name="GothicMenuButton" type="Button"]
+custom_minimum_size = Vector2(300, 48)
+theme_type_variation = &"MenuItem"
+text = "Пункт меню"
+script = ExtResource("1")
+
+[node name="PointerLeft" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_top = 18.0
+offset_right = 56.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="PointerRight" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 244.0
+offset_top = 18.0
+offset_right = 300.0
+offset_bottom = 32.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+flip_h = true
+
+[node name="Underline" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.0
+offset_top = -5.0
+offset_right = 85.0
+offset_bottom = -3.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1

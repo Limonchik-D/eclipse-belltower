@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cm4qsoejl1jt4"]
 
 [ext_resource type="Script" uid="uid://bmg1tk5wb0exq" path="res://scripts/faceless_bellringer.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://b11v6osfxa1ei" path="res://assets/models/faceless_bellringer.glb" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/BellringerModel.tscn" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerChime.tres" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerAlert.tres" id="4"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerSteps.tres" id="5"]
@@ -22,22 +22,12 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.29, 0)
 shape = SubResource("CapsuleShape3D_bellringer")
 
-[node name="ModelRoot" type="Node3D" parent="." unique_id=1811343515]
+[node name="VisualRoot" parent="." instance=ExtResource("2")]
 
-[node name="BellringerModel" parent="ModelRoot" unique_id=1180248864 instance=ExtResource("2")]
-
-[node name="HoodScanPivot" type="Node3D" parent="ModelRoot"]
+[node name="HeadPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, -0.009)
 
-[node name="HoodOuterFollow" type="RemoteTransform3D" parent="ModelRoot/HoodScanPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
-remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodOuter")
-
-[node name="HoodVoidFollow" type="RemoteTransform3D" parent="ModelRoot/HoodScanPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
-remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodVoid")
-
-[node name="Perception" type="Node3D" parent="ModelRoot/HoodScanPivot"]
+[node name="Perception" type="Node3D" parent="HeadPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.009)
 script = ExtResource("6")
 

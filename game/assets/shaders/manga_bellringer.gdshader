@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled, cull_disabled;
+render_mode diffuse_lambert, specular_disabled, cull_disabled, ambient_light_disabled, fog_disabled;
 
 uniform float rim_strength : hint_range(0.0, 10.0) = 4.5;
 uniform float rim_power : hint_range(1.0, 5.0) = 2.0;

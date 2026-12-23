@@ -131,6 +131,7 @@ func _check_act1() -> void:
 	_check("Фонарь закрыт: подсказка пропала", _prompt() == "" and not _player.lantern_open, _prompt())
 	_tap("toggle_lantern")
 	await _wait(3.0)
+	_check_winch(act)
 	await _stand(Vector3(0.0, 0.05, -11.8), Vector3(0.0, 1.5, -20.0))
 	_check("За решёткой: подсказка бега", _prompt() == "Shift — бежать (шумно)", _prompt())
 	Input.action_press("sprint")
@@ -141,10 +142,22 @@ func _check_act1() -> void:
 	_check("Запас полон: линии стамины нет", not _hud.stamina_line.visible)
 
 
+## Решётка, цепь, барабан и шкивы прошли один и тот же путь.
+func _check_winch(act: Node3D) -> void:
+	var rigging: Node3D = act.get_node("Interactables/WinchRigging")
+	var lift: float = rigging.gate.position.y - rigging.gate._start_y
+	var drum: float = angle_difference(rigging.winch._drum.rotation.x, lift / rigging.drum_radius)
+	var wheel: float = rigging.pulleys[1].get_node("Wheel").quaternion.get_angle()
+	_check("Решётка поднята: цепь и барабан прошли тот же путь", is_equal_approx(lift, rigging.gate.open_height) and is_equal_approx(rigging.chain.travel, -lift)
+		and absf(drum) < 0.01 and wheel > 0.0, "%.2f м" % lift)
+	_check("Цепь не мешает пройти: коллайдеров у неё нет", rigging.find_children("*", "CollisionObject3D", true, false).is_empty())
+
+
 func _check_pause() -> void:
 	var pause: Control = _shell.get_node("MenuLayer/PauseMenu")
 	await _key(KEY_ESCAPE)
-	_check("Esc: пауза", paused and pause.visible)
+	_check("Esc: пауза, HUD под меню скрыт", paused and pause.visible and not _hud.visible)
+	await _check_pause_navigation(pause)
 	pause.get_node("%SettingsButton").pressed.emit()
 	await _frames(2)
 	var file_before := FileAccess.file_exists(_settings.PATH)
@@ -153,7 +166,52 @@ func _check_pause() -> void:
 	if not file_before:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings.PATH))
 	await _key(KEY_ESCAPE)
-	_check("Esc из паузы: игра идёт", not paused and not pause.visible and _player.controls_enabled)
+	_check("Esc из паузы: игра идёт", not paused and not pause.visible and _hud.visible and _player.controls_enabled)
+
+
+## Указатели всегда ровно у одного пункта, чем бы его ни выбрали: клавиатурой, крестовиной, стиком или мышью.
+func _check_pause_navigation(pause: Control) -> void:
+	await _wait(0.3)
+	_check("Пауза: активен первый пункт", _active_items(pause) == ["ResumeButton"], str(_active_items(pause)))
+	var settings: Button = pause.get_node("%SettingsButton")
+	var pointer: Control = settings.get_node("PointerRight")
+	var start_x := pointer.position.x
+	await _key(KEY_DOWN)
+	var middle: float = settings.reveal
+	await _wait(settings.reveal_duration + 0.05)
+	_check("Пауза, клавиатура: указатели плавно разошлись", middle < 1.0 and _active_items(pause) == ["SettingsButton"] and is_equal_approx(pointer.position.x - start_x, settings.slide_distance),
+		"%.0f px, в начале %.2f" % [pointer.position.x - start_x, middle])
+	for pressed: bool in [true, false]:
+		var button := InputEventJoypadButton.new()
+		button.button_index = JOY_BUTTON_DPAD_DOWN
+		button.pressed = pressed
+		Input.parse_input_event(button)
+		await _frames(2)
+	await _wait(0.2)
+	_check("Пауза, крестовина: следующий пункт", _active_items(pause) == ["RestartButton"], str(_active_items(pause)))
+	for value: float in [1.0, 0.0]:
+		var stick := InputEventJoypadMotion.new()
+		stick.axis = JOY_AXIS_LEFT_Y
+		stick.axis_value = value
+		Input.parse_input_event(stick)
+		await _frames(2)
+	await _wait(0.2)
+	_check("Пауза, стик: следующий пункт", _active_items(pause) == ["MainMenuButton"], str(_active_items(pause)))
+	var quit_button: Button = pause.get_node("%QuitButton")
+	var motion := InputEventMouseMotion.new()
+	motion.position = quit_button.get_global_transform_with_canvas() * (quit_button.size * 0.5)
+	motion.global_position = motion.position
+	root.push_input(motion, true)
+	await _wait(0.2)
+	_check("Пауза, мышь: наведение забирает фокус", _active_items(pause) == ["QuitButton"] and quit_button.has_focus(), str(_active_items(pause)))
+
+
+func _active_items(pause: Control) -> Array[String]:
+	var active: Array[String] = []
+	for item: Node in pause.find_children("*", "GothicMenuButton", true, false):
+		if item.reveal > 0.0:
+			active.append(item.name)
+	return active
 
 
 ## «Начать заново» из Акта II — сразу крипта, без меню. «В главное меню» — титул.

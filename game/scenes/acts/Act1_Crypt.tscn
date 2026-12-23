@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://0567g1utro2u" path="res://assets/models/gothic_column.glb" id="6"]
 [ext_resource type="PackedScene" uid="uid://dkfqxx2qyc6hm" path="res://assets/models/vault_rib_arch.glb" id="7"]
 [ext_resource type="PackedScene" uid="uid://oyqf3lyrw2mi" path="res://assets/models/stone_tomb.glb" id="8"]
-[ext_resource type="PackedScene" uid="uid://bpi625c1pqf4u" path="res://assets/models/candle_stand.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/candelabra.glb" id="9"]
 [ext_resource type="PackedScene" uid="uid://c14tx0a11s8ef" path="res://assets/models/hanging_chain.glb" id="10"]
 [ext_resource type="PackedScene" uid="uid://prw4xosdljlv" path="res://assets/models/stone_debris.glb" id="11"]
 [ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]
@@ -20,6 +20,24 @@
 [ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint"]
 [ext_resource type="Script" path="res://scripts/intermittent_sfx.gd" id="drip_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/WaterDrip.tres" id="drip"]
+
+[ext_resource type="Script" path="res://scripts/winch_rigging.gd" id="rigging"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="PackedScene" path="res://assets/models/pulley_bracket.glb" id="pulley"]
+[ext_resource type="PackedScene" path="res://assets/models/chain_port.glb" id="port"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+
+[sub_resource type="Curve3D" id="Curve_winch_chain"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 2.497, 1.22, -8.32, 0, 0, 0, 0, 0.0884, 0, 2.51, 5.05, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 2.35, 5.21, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 0, 5.21, -9.32, 0, 0.0884, 0, 0, 0, 0, -0.16, 5.05, -9.32, 0, 0, 0, 0, 0, 0, -0.16, 4.5, -9.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="MultiMesh" id="MultiMesh_winch_chain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -422,7 +440,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -1.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, -1.4)
 
 [node name="CandleStand5" parent="Props" unique_id=705309494 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.72, 0, -9.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 0, -9)
 
 [node name="HangingChain1" parent="Props" unique_id=987397227 instance=ExtResource("10")]
 transform = Transform3D(1, 0, 0, 0, 1.12, 0, 0, 0, 1, -1.9, 6.48, 4.2)
@@ -434,7 +452,7 @@ transform = Transform3D(1, 0, 0, 0, 1.14, 0, 0, 0, 1, 2.1, 6.36, 1.2)
 transform = Transform3D(1, 0, 0, 0, 1.14, 0, 0, 0, 1, -1.6, 6.65, -4.4)
 
 [node name="HangingChain4" parent="Props" unique_id=1044587156 instance=ExtResource("10")]
-transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, 1.85, 6.5, -7.8)
+transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -1.85, 6.5, -7.8)
 
 [node name="StoneDebris1" parent="Props" unique_id=1156858274 instance=ExtResource("11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 3.6)
@@ -482,6 +500,30 @@ transform = Transform3D(0.92, 0, -0.38, 0, 1, 0, 0.38, 0, 0.92, 2.55, 0, -8.45)
 
 [node name="PortcullisGate" parent="Interactables" unique_id=2049435818 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
+
+[node name="WinchRigging" type="Node3D" parent="Interactables" node_paths=PackedStringArray("gate", "winch", "chain", "pulleys")]
+script = ExtResource("rigging")
+gate = NodePath("../PortcullisGate")
+winch = NodePath("../WinchLever")
+chain = NodePath("Chain")
+pulleys = [NodePath("PulleyOverWinch"), NodePath("PulleyOverGate")]
+
+[node name="PulleyOverWinch" parent="Interactables/WinchRigging" instance=ExtResource("pulley")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 5.05, -9.32)
+
+[node name="PulleyOverGate" parent="Interactables/WinchRigging" instance=ExtResource("pulley")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -9.32)
+
+[node name="ChainPort" parent="Interactables/WinchRigging" instance=ExtResource("port")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 4.52, -9.32)
+
+[node name="Chain" type="Path3D" parent="Interactables/WinchRigging"]
+curve = SubResource("Curve_winch_chain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="Interactables/WinchRigging/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_winch_chain")
 
 [node name="Lighting" type="Node3D" parent="." groups=["lightning_receiver"] unique_id=668516401]
 script = ExtResource("rig")

@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://0567g1utro2u" path="res://assets/models/gothic_column.glb" id="6"]
 [ext_resource type="PackedScene" uid="uid://dkfqxx2qyc6hm" path="res://assets/models/vault_rib_arch.glb" id="7"]
 [ext_resource type="PackedScene" uid="uid://oyqf3lyrw2mi" path="res://assets/models/stone_tomb.glb" id="8"]
-[ext_resource type="PackedScene" uid="uid://bpi625c1pqf4u" path="res://assets/models/candle_stand.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/candelabra.glb" id="9"]
 [ext_resource type="PackedScene" uid="uid://c14tx0a11s8ef" path="res://assets/models/hanging_chain.glb" id="10"]
 [ext_resource type="PackedScene" uid="uid://prw4xosdljlv" path="res://assets/models/stone_debris.glb" id="11"]
 [ext_resource type="PackedScene" uid="uid://dxbf7on6kxs0k" path="res://assets/models/cathedral_bell.glb" id="12"]
@@ -907,6 +907,7 @@ editor_only = true
 [node name="StairDoor" parent="CathedralNave" instance=ExtResource("stair_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -22.3)
 is_openable = false
+seen_from = 1
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

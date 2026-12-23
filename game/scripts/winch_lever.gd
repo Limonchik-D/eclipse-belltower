@@ -1,3 +1,4 @@
+class_name WinchLever
 extends StaticBody3D
 
 signal lever_pulled
@@ -10,6 +11,8 @@ signal lever_pulled
 
 var is_pulled: bool = false
 var _lever_pivot: Node3D = null
+
+@onready var _drum: Node3D = $WinchModel/WinchRoot/Drum
 
 
 func _ready() -> void:
@@ -33,3 +36,8 @@ func interact() -> void:
 		tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_lever_pivot, "rotation:x", deg_to_rad(42.0), 0.72)
 	emit_signal("lever_pulled")
+
+
+## Повернуть барабан на угол от исходного положения, рад.
+func turn_drum(angle: float) -> void:
+	_drum.rotation.x = angle

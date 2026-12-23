@@ -42,12 +42,12 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"WinchIron": {
+"Iron": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_iron.tres",
 "use_external/path": "uid://dgcyrpwd1gipm"
 },
-"WinchStone": {
+"Stone": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
 "use_external/path": "uid://x1mjug2g0vbj"

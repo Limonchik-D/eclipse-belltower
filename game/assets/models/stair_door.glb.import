@@ -87,6 +87,26 @@ _subresources={
 "use_external/fallback_path": "res://assets/shaders/mat_door_tracery.tres",
 "use_external/path": "res://assets/shaders/mat_door_tracery.tres"
 }
+},
+"nodes": {
+"PATH:LeafLeft/LeafLeftNave": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:LeafLeft/LeafLeftStairs": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:LeafRight/LeafRightNave": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:LeafRight/LeafRightStairs": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:Portal/PortalNave": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:Portal/PortalStairs": {
+"mesh_instance/cast_shadow": 0
+}
 }
 }
 gltf/naming_version=2
