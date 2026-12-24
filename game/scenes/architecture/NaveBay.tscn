@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/nave_vault.glb" id="vault"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_arcade.glb" id="arcade"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/NaveAisleWall.tscn" id="wall"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_aisle_vault.glb" id="aisle_vault"]
+
+[node name="NaveBay" type="Node3D"]
+editor_description = "Травея нефа, шаг 8 м: свод, две аркады, две стены с окнами и два свода боковых нефов. Начало координат — на оси нефа у пола, вход со стороны +Z. Подпружная арка свода одна, на дальнем краю: ближнюю даёт соседняя травея или западная стена. Колонны и пристенные опоры стоят на границах травей в сцене акта, там же коллайдеры."
+
+[node name="Vault" parent="." instance=ExtResource("vault")]
+
+[node name="EndSouth" parent="Vault" index="0"]
+visible = false
+
+[node name="ArcadeL" parent="." instance=ExtResource("arcade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 0)
+
+[node name="ArcadeR" parent="." instance=ExtResource("arcade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 0)
+
+[node name="AisleWallL" parent="." instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
+
+[node name="AisleWallR" parent="." instance=ExtResource("wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
+
+[node name="AisleVaultL" parent="." instance=ExtResource("aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
+
+[node name="AisleVaultR" parent="." instance=ExtResource("aisle_vault")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
+
+[editable path="Vault"]

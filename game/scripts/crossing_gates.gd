@@ -6,7 +6,7 @@ signal gates_opening
 
 @export var prompt_locked: String = "Врата скованы цепями"
 
-@export var open_angle_deg: float = 104.0
+@export var open_angle_deg: float = 94.0
 @export var open_duration: float = 3.6
 
 @onready var left_pivot: Node3D = $LeftDoorPivot
@@ -77,9 +77,9 @@ func unlock_and_open() -> void:
 	_door_tween = create_tween()
 	_door_tween.set_parallel(true)
 	_door_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	# Swing both heavy iron leaves inward (into -Z passage)
-	_door_tween.tween_property(left_pivot, "rotation:y", -rad, open_duration)
-	_door_tween.tween_property(right_pivot, "rotation:y", rad, open_duration)
+	# Створки уходят внутрь, в проход (-Z): в неф им не дают открыться откосы портала
+	_door_tween.tween_property(left_pivot, "rotation:y", rad, open_duration)
+	_door_tween.tween_property(right_pivot, "rotation:y", -rad, open_duration)
 
 
 func reset_gates() -> void:

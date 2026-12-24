@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/nave_respond.glb" id="respond"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_aisle_rib.glb" id="rib"]
+
+[sub_resource type="BoxShape3D" id="Box_respond"]
+size = Vector3(0.66, 5.6, 1.1)
+
+[node name="NaveRespond" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Пристенная полуколонна и подпружная арка бокового нефа, ставится на границу травей. Начало координат — на внутренней грани стены у пола, +X смотрит в неф."
+
+[node name="Model" parent="." instance=ExtResource("respond")]
+
+[node name="Rib" parent="." instance=ExtResource("rib")]
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 2.8, 0)
+shape = SubResource("Box_respond")

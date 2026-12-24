@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 24.12.2026, фаза 2В.3. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 24.12.2026, фаза 3А.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -34,10 +34,32 @@
 | `assets/models/chain_port.glb` | Проём для цепи в стене | 180 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
 | `assets/models/chain_link.glb` → `chain_link.res` | Звено цепи. В `.res` меш для MultiMesh | 120 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
 | `assets/models/stair_door.glb` | Дверь из крипты в неф. С одной стороны видно ~15 000 | 28 130 | Blender MCP, `tools/build_stair_door.py` | ✅ Своя работа |
-| `assets/models/nave_pier.glb` | Образцовая травея нефа: пучковая колонна | 1 446 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
-| `assets/models/nave_arcade.glb` | Образцовая травея: стрельчатая арка аркады с архивольтом | 1 804 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
-| `assets/models/nave_vault.glb` | Образцовая травея: ячейка нервюрного свода с замковым камнем | 3 038 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
-| `assets/models/nave_aisle_wall.glb` | Образцовая травея: стена бокового нефа, окно с масверком, глухая аркада | 2 212 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_pier.glb` | Неф: пучковая колонна | 1 446 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_arcade.glb` | Неф: стрельчатая арка аркады с архивольтом | 1 804 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_vault.glb` | Неф: ячейка нервюрного свода с замковым камнем | 3 038 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_aisle_wall.glb` | Неф: стена бокового нефа, окно с масверком, глухая аркада | 2 212 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_aisle_vault.glb` | Неф: крестовый нервюрный свод бокового нефа с замковым камнем | 1 202 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_aisle_rib.glb` | Неф: подпружная арка бокового нефа между травеями | 468 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_respond.glb` | Неф: пристенная пучковая полуколонна под своды | 482 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_corbel.glb` | Неф: угловая консоль под пятой свода | 188 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_west_center.glb` | Западная стена: проём двери крипты, глухая галерея, заложенная роза | 3 835 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_west_tower.glb` | Западная стена: портал башни с вимпергом и камерой под винтовую лестницу | 2 371 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_tower_grille.glb` | Створка кованой решётки башенного портала | 1 752 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_east_center.glb` | Восточная стена: портал Врат Средокрестия с тимпаном, глухой трифорий | 2 810 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_east_aisle.glb` | Восточная стена: торец бокового нефа с заложенным окном | 1 415 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_passage.glb` | Сводчатый проход за Вратами | 2 432 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_tomb.glb` | Саркофаг с аркатурой и сдвинутой крышкой | 1 530 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/nave_bench.glb` | Дубовая скамья | 868 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/nave_bench_broken.glb` | Дубовая скамья, сломанная | 768 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/nave_altar.glb` | Престол на подиуме, плита расколота | 2 880 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/nave_rubble.glb` | Обломки кладки и нервюр | 412 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/seal_pedestal.glb` | Железная печать: базальтовый столп | 1 051 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/seal_chains.glb` | Железная печать: диск, хомуты и цепи | 4 164 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/seal_rune.glb` | Железная печать: руна на диске | 64 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/gate_leaf.glb` | Створка Врат Средокрестия | 5 712 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/gate_lock.glb` | Навесной замок Врат | 269 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/bell_beam.glb` | Дубовая балка Погребального колокола со скобами | 828 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/chain_ends.glb` | Розетка и крюк висячей цепи | 456 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell.glb` | Погребальный колокол | 1 676 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell_clapper.glb` | Язык колокола, отделён от него | 704 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/bellringer.glb` | Безликий Звонарь: скелет 53 кости, 5 клипов, отдельный материал пустоты в капюшоне | 21 000 | Hi3D Pro, авториг Mixamo. Сборка и кисти: `tools/build_bellringer_model.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |

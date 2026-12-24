@@ -1,39 +1,17 @@
 [gd_scene format=3 uid="uid://n51nqrw1ckee"]
 
 [ext_resource type="Script" uid="uid://c12gf7f5wp7ks" path="res://scripts/crossing_gates.gd" id="1"]
-[ext_resource type="Material" path="res://assets/shaders/mat_carved_stone.tres" id="2"]
-[ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/CrossingGatesOpen.tres" id="4"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_frame_post"]
-size = Vector3(0.75, 6.8, 1.05)
+[ext_resource type="PackedScene" path="res://assets/models/gate_leaf.glb" id="leaf"]
+[ext_resource type="PackedScene" path="res://assets/models/gate_lock.glb" id="lock"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_frame_post"]
 size = Vector3(0.75, 6.8, 1.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_frame_lintel"]
-size = Vector3(6.6, 0.85, 1.15)
-
 [sub_resource type="BoxShape3D" id="BoxShape_door_leaf"]
 size = Vector3(2.46, 6.2, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_door_leaf"]
-size = Vector3(2.46, 6.2, 0.28)
-
-[sub_resource type="BoxMesh" id="BoxMesh_door_band"]
-size = Vector3(2.42, 0.24, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_door_rib"]
-size = Vector3(0.18, 6, 0.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_door_ring"]
-size = Vector3(0.32, 0.32, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_seal_chain"]
-size = Vector3(5.35, 0.18, 0.18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_chain_lock"]
-size = Vector3(0.55, 0.65, 0.26)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_door_dust"]
 emission_shape = 3
@@ -54,6 +32,39 @@ billboard_mode = 1
 material = SubResource("StdMat_door_dust")
 size = Vector2(0.04, 0.04)
 
+[sub_resource type="Curve3D" id="Curve_chain1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.613636, -0.08, 0, -1.22727, 0, 0, -0.675, 0, 0, 0.675, 0, 0, 0, -0.0727273, 0, -0.613636, -0.08, 0, 0, 0, 0, 1.22727, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="MultiMesh" id="MM_chain1"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="Curve3D" id="Curve_chain2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.613636, -0.08, 0, -1.22727, 0, 0, -0.675, 0, 0, 0.675, 0, 0, 0, -0.0727273, 0, -0.613636, -0.08, 0, 0, 0, 0, 1.22727, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="MultiMesh" id="MM_chain2"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="Curve3D" id="Curve_chain3"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.613636, -0.11, 0, -1.22727, 0, 0, -0.675, 0, 0, 0.675, 0, 0, 0, -0.1, 0, -0.613636, -0.11, 0, 0, 0, 0, 1.22727, 0, 0),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="MultiMesh" id="MM_chain3"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
 [node name="CrossingGates" type="Node3D" unique_id=1858312532 groups=["pf_entity"]]
 script = ExtResource("1")
 
@@ -62,27 +73,14 @@ script = ExtResource("1")
 [node name="PostLeft" type="StaticBody3D" parent="DoorFrame" unique_id=678401753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.88, 3.4, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="DoorFrame/PostLeft" unique_id=1863530561]
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_frame_post")
-
 [node name="Col" type="CollisionShape3D" parent="DoorFrame/PostLeft" unique_id=135723092]
 shape = SubResource("BoxShape_frame_post")
 
 [node name="PostRight" type="StaticBody3D" parent="DoorFrame" unique_id=665968968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.88, 3.4, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="DoorFrame/PostRight" unique_id=1978143779]
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_frame_post")
-
 [node name="Col" type="CollisionShape3D" parent="DoorFrame/PostRight" unique_id=305419917]
 shape = SubResource("BoxShape_frame_post")
-
-[node name="Lintel" type="MeshInstance3D" parent="DoorFrame" unique_id=867310775]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.62, 0)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_frame_lintel")
 
 [node name="LeftDoorPivot" type="Node3D" parent="." unique_id=1622076880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0)
@@ -95,38 +93,7 @@ collision_mask = 0
 [node name="Col" type="CollisionShape3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1391035979]
 shape = SubResource("BoxShape_door_leaf")
 
-[node name="IronLeafL" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1344051739]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_leaf")
-
-[node name="IronBandL1" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1446913032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.2, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronBandL2" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=587912426]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronBandL3" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1485886350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronRibL1" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1409321907]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_rib")
-
-[node name="IronRibL2" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1520331445]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_rib")
-
-[node name="IronHandleL" type="MeshInstance3D" parent="LeftDoorPivot/LeftDoorBody" unique_id=1729298308]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, -1.05, 0.22)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_ring")
+[node name="Model" parent="LeftDoorPivot/LeftDoorBody" instance=ExtResource("leaf")]
 
 [node name="RightDoorPivot" type="Node3D" parent="." unique_id=553675415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
@@ -139,66 +106,49 @@ collision_mask = 0
 [node name="Col" type="CollisionShape3D" parent="RightDoorPivot/RightDoorBody" unique_id=1360597460]
 shape = SubResource("BoxShape_door_leaf")
 
-[node name="IronLeafR" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=1194567547]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_leaf")
-
-[node name="IronBandR1" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=111051248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.2, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronBandR2" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=362077450]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronBandR3" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=616876546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_band")
-
-[node name="IronRibR1" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=489758237]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_rib")
-
-[node name="IronRibR2" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=507723000]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_rib")
-
-[node name="IronHandleR" type="MeshInstance3D" parent="RightDoorPivot/RightDoorBody" unique_id=1019149230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, -1.05, 0.22)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_door_ring")
+[node name="Model" parent="RightDoorPivot/RightDoorBody" instance=ExtResource("leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="SealChains" type="Node3D" parent="." unique_id=221474801]
 
 [node name="SealChain1" type="Node3D" parent="SealChains" unique_id=804536906]
 transform = Transform3D(0.99, 0.14, 0, -0.14, 0.99, 0, 0, 0, 1, 0, 3.85, 0.34)
 
-[node name="ChainBar1" type="MeshInstance3D" parent="SealChains/SealChain1" unique_id=1111292071]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_seal_chain")
+[node name="Chain" type="Path3D" parent="SealChains/SealChain1"]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+curve = SubResource("Curve_chain1")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="SealChains/SealChain1/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_chain1")
 
 [node name="SealChain2" type="Node3D" parent="SealChains" unique_id=1273294404]
 transform = Transform3D(0.99, -0.14, 0, 0.14, 0.99, 0, 0, 0, 1, 0, 2.75, 0.36)
 
-[node name="ChainBar2" type="MeshInstance3D" parent="SealChains/SealChain2" unique_id=1278949503]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_seal_chain")
+[node name="Chain" type="Path3D" parent="SealChains/SealChain2"]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+curve = SubResource("Curve_chain2")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="SealChains/SealChain2/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_chain2")
 
 [node name="SealChain3" type="Node3D" parent="SealChains" unique_id=2032824224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.38)
 
-[node name="ChainBar3" type="MeshInstance3D" parent="SealChains/SealChain3" unique_id=173395869]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_seal_chain")
+[node name="Chain" type="Path3D" parent="SealChains/SealChain3"]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0, 0, 0)
+curve = SubResource("Curve_chain3")
+script = ExtResource("chain_run")
 
-[node name="ChainLock" type="MeshInstance3D" parent="SealChains/SealChain3" unique_id=2108077627]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_chain_lock")
+[node name="Links" type="MultiMeshInstance3D" parent="SealChains/SealChain3/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_chain3")
+
+[node name="ChainLock" parent="SealChains/SealChain3" instance=ExtResource("lock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0.1)
 
 [node name="DoorGrindSfx" type="AudioStreamPlayer3D" parent="." unique_id=1860257449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.5)

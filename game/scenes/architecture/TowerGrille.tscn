@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/nave_tower_grille.glb" id="leaf"]
+
+[sub_resource type="BoxShape3D" id="Box_grille"]
+size = Vector3(2.3, 4.5, 0.3)
+
+[node name="TowerGrille" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Запертая решётка башенного портала: две створки на петлях. Лестницу за ней откроет Фаза 3А.3."
+
+[node name="LeafLeft" parent="." instance=ExtResource("leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, 0)
+
+[node name="LeafRight" parent="." instance=ExtResource("leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.15, 0, 0)
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("Box_grille")

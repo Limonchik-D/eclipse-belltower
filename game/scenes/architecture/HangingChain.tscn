@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/chain_ends.glb" id="ends"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+
+[sub_resource type="Curve3D" id="Curve_chain"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5.56667, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="MultiMesh" id="MM_chain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[node name="HangingChain" type="Node3D"]
+editor_description = "Цепь с крюком под сводом: раньше на ней висело паникадило. Начало координат — на щеке свода."
+
+[node name="Ends" parent="." instance=ExtResource("ends")]
+
+[node name="Chain" type="Path3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, -0.23, 0)
+curve = SubResource("Curve_chain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_chain")

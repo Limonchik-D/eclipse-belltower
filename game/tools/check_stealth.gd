@@ -1,5 +1,6 @@
 extends SceneTree
-## Автопроверка стелса Звонаря: погоня у колонны, что он замечает за спиной и сбоку, лязг цепей на печати. Запуск из корня репозитория:
+## Автопроверка стелса Звонаря: погоня у колонны, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
+## полный обход нефа и приход к печатям. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
 ## Код выхода 1, если есть провал.
@@ -10,6 +11,12 @@ const PILLAR: Vector3 = Vector3(-4.8, 2.6, -37.0)
 const CHASE_LIMIT: float = 15.0
 ## Открытое место в центре нефа, лицом к алтарю (-Z).
 const OPEN_SPOT: Vector3 = Vector3(0.0, 2.6, -33.0)
+## Проход за Вратами: сюда Звонарь не заходит и не видит.
+const SAFE_SPOT: Vector3 = Vector3(0.0, 2.6, -68.0)
+## Полный обход дольше этого — Звонарь где-то застрял. Расчёт по длине маршрута — около 58 с.
+const PATROL_LIMIT: float = 75.0
+## Медианный приход к сорванной печати не быстрее этого: вдвое дольше, чем уйти шагом за ближайшую колонну (2.5 с).
+const FAIR_ARRIVAL: float = 5.0
 
 var _failed: int = 0
 var _shell: Node
@@ -56,6 +63,9 @@ func _run() -> void:
 	await _check_seal_strain()
 	await _check_reactions()
 	await _check_strain_stops()
+	await _check_lightning()
+	await _check_patrol()
+	await _check_seal_arrival()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -243,7 +253,7 @@ func _check_reactions() -> void:
 		_player.set_lantern_open(true)
 		_player.global_position = _around(angle, 7.5)
 		# Идёт прямо к алтарю: первая точка патруля увела бы взгляд в сторону от света
-		_bellringer._agent.target_position = OPEN_SPOT + Vector3(0.0, 0.0, -12.0)
+		_bellringer._agent.target_position = OPEN_SPOT + Vector3(0.0, 0.0, -10.0)
 		states.clear()
 		_bellringer.set_physics_process(true)
 		time = await _run_until(func() -> bool: return chase in states or _caught, 4.0)
@@ -264,6 +274,86 @@ func _check_reactions() -> void:
 	_check("Лязг цепей в 7 м: INVESTIGATE к печати", states == [investigate] and _bellringer.last_known_pos.is_equal_approx(seal.global_position), _names(states))
 	_bellringer.set_physics_process(false)
 	_bellringer.state_changed.disconnect(record)
+
+
+## Вспышка выдаёт на открытом месте с любого расстояния, а за каждой из восьми колонн — нет. Фонарь закрыт.
+func _check_lightning() -> void:
+	_bellringer.set_physics_process(false)
+	_player.set_lantern_open(false)
+	var hidden := 0
+	var exposed := 0
+	var pillars: Array[Node3D] = []
+	for side: String in ["L", "R"]:
+		for i: int in range(1, 5):
+			pillars.append(_shell.act_level.get_node("CathedralNave/Pillars/NavePillar%s%d" % [side, i]))
+	for pillar: Node3D in pillars:
+		# Звонарь западнее колонны лицом к алтарю, игрок вплотную за ней, потом в двух шагах сбоку
+		var gaze_spot := Vector3(pillar.global_position.x, OPEN_SPOT.y, pillar.global_position.z + 6.0)
+		hidden += int(not await _flash(gaze_spot, gaze_spot + Vector3(0.0, 0.0, -7.7)))
+		exposed += int(await _flash(gaze_spot, gaze_spot + Vector3(-signf(pillar.global_position.x) * 2.4, 0.0, -7.7)))
+	_check("Вспышка: за колонной не выдаёт", hidden == pillars.size(), "%d из %d" % [hidden, pillars.size()])
+	_check("Вспышка: рядом с колонной выдаёт", exposed == pillars.size(), "%d из %d" % [exposed, pillars.size()])
+	var entrance := Vector3(0.0, OPEN_SPOT.y, -26.0)
+	_check("Вспышка в 17 м по оси, у алтарной печати: выдаёт", await _flash(entrance, Vector3(0.0, OPEN_SPOT.y, -43.4)))
+	_check("Вспышка вдоль бокового нефа в 23 м: выдаёт", await _flash(Vector3(-8.0, OPEN_SPOT.y, -26.0), Vector3(-9.4, OPEN_SPOT.y, -49.0)))
+	_check("Вспышка за спиной Звонаря: не выдаёт", not await _flash(OPEN_SPOT, OPEN_SPOT + Vector3(0.0, 0.0, 6.0)))
+
+
+func _flash(bellringer_spot: Vector3, player_spot: Vector3) -> bool:
+	_place_bellringer(bellringer_spot, 0.0)
+	_player.global_position = player_spot
+	await physics_frame
+	await physics_frame
+	_perception.on_lightning_flash()
+	return _perception.is_player_detected
+
+
+## Полный круг патруля своим ходом: каждая точка достигнута, на месте Звонарь не застревает.
+func _check_patrol() -> void:
+	_player.set_lantern_open(false)
+	_player.global_position = SAFE_SPOT
+	_bellringer.reset_patrol()
+	_bellringer.set_physics_process(true)
+	var points: Array[Marker3D] = _bellringer.patrol_points
+	var visited: Dictionary[Marker3D, bool] = {}
+	var still := 0.0
+	var longest_still := 0.0
+	var time := 0.0
+	while time < PATROL_LIMIT and visited.size() < points.size():
+		await physics_frame
+		time += FRAME
+		still = still + FRAME if _bellringer.velocity.length() < 0.3 else 0.0
+		longest_still = maxf(longest_still, still)
+		for point: Marker3D in points:
+			var offset := point.global_position - _bellringer.global_position
+			if Vector2(offset.x, offset.z).length() < 1.0:
+				visited[point] = true
+	_check("Полный обход нефа", visited.size() == points.size() and longest_still < 1.0, "%d из %d точек за %.1f с, стоял не дольше %.2f с" % [visited.size(), points.size(), time, longest_still])
+	_bellringer.set_physics_process(false)
+
+
+## Печать сорвана, Звонарь в точке маршрута. Сколько он идёт до места, где стоял игрок.
+func _check_seal_arrival() -> void:
+	for seal_name: String in ["IronSealRight", "IronSealAltar", "IronSealLeft"]:
+		var seal: Node3D = _shell.act_level.get_node("Interactables/" + seal_name)
+		var stand := seal.global_position + seal.global_basis.z * 1.5
+		var times: Array[float] = []
+		var stuck := 0
+		for point: Marker3D in _bellringer.patrol_points:
+			_bellringer.set_physics_process(false)
+			_bellringer.reset_patrol()
+			_place_bellringer(point.global_position, 0.0)
+			_player.global_position = SAFE_SPOT
+			_bellringer.set_physics_process(true)
+			_perception.hear_noise(stand, _shell.act_level.seal_noise_radius)
+			var arrived := func() -> bool: return Vector2(_bellringer.global_position.x - stand.x, _bellringer.global_position.z - stand.z).length() < _bellringer.catch_distance
+			var time := await _run_until(arrived, 20.0)
+			stuck += int(not arrived.call())
+			times.append(time)
+		times.sort()
+		var median := times[times.size() / 2]
+		_check("%s: приход после срыва" % seal_name, stuck == 0 and median >= FAIR_ARRIVAL, "от %.1f до %.1f с, медиана %.1f с" % [times[0], times[-1], median])
+	_bellringer.set_physics_process(false)
 
 
 func _run_until(done: Callable, limit: float) -> float:

@@ -13,6 +13,9 @@ signal noise_made(world_position: Vector3, radius: float)
 @export var hold_duration: float = 2.2
 ## За сколько секунд смолкают цепи, если E отпустили.
 @export var strain_fade: float = 0.08
+## Куда падают сорванные цепи: сдвиг вниз и сплющивание, чтобы груда легла на пол вокруг цоколя.
+@export var fallen_chains_drop: float = -0.16
+@export var fallen_chains_scale: Vector3 = Vector3(1.6, 0.2, 1.6)
 @export_group("Шум для врагов")
 ## Как далеко слышно, как натягиваются цепи. Тише бега (14 м) и срыва печати (60 м).
 @export var seal_strain_noise_radius: float = 7.5
@@ -29,7 +32,7 @@ var _strain_tween: Tween
 var _strain_noise_left: float = 0.0
 
 @onready var _chains: Node3D = $ChainsVisuals
-@onready var _runes: Node3D = $RuneVisuals
+@onready var _runes: Node3D = $ChainsVisuals/RuneVisuals
 @onready var _snap_sfx: AudioStreamPlayer3D = $SnapSfx
 @onready var _strain_sfx: AudioStreamPlayer3D = $StrainSfx
 @onready var _shatter_particles: GPUParticles3D = $ShatterParticles
@@ -83,11 +86,11 @@ func interact() -> void:
 	_shatter_particles.emitting = true
 	MangaStyle.apply_material_recursive(_runes, broken_rune_material)
 
-	# Цепи лопаются и падают на пол
+	# Цепи лопаются и вместе с диском печати падают на пол
 	_chains_tween = create_tween().set_parallel()
 	_chains_tween.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	_chains_tween.tween_property(_chains, "position:y", -1.05, 0.55)
-	_chains_tween.tween_property(_chains, "scale", Vector3(1.18, 0.22, 1.18), 0.45)
+	_chains_tween.tween_property(_chains, "position:y", fallen_chains_drop, 0.55)
+	_chains_tween.tween_property(_chains, "scale", fallen_chains_scale, 0.45)
 	seal_broken.emit(seal_index)
 
 
