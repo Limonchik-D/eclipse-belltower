@@ -26,8 +26,11 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 ## Насколько игрок может быть выше или ниже, чтобы его можно было схватить.
 @export var catch_height: float = 2.2
 @export_group("Поиск")
-## Через сколько секунд Звонарь бросает идти на шум и осматривается там, где стоит.
-@export var investigate_timeout: float = 18.0
+## Время на дорогу к шуму считается от длины пути, до другого этажа идти от 40 до 114 м. Это запас сверх него, в секундах.
+## Не дошёл — осматривается там, где стоит.
+@export var investigate_slack: float = 8.0
+## Какую долю скорости Звонарь держит в среднем: на лестницах и поворотах он идёт медленнее.
+@export_range(0.1, 1.0) var investigate_pace: float = 0.7
 @export var search_duration: float = 3.5
 ## На сколько градусов в каждую сторону поворачиваются голова и корпус при осмотре.
 @export var head_scan_angle_deg: float = 35.0
@@ -80,7 +83,7 @@ var _is_nav_ready: bool = false
 
 var _search_timer: float = 0.0
 var _search_base_yaw: float = 0.0
-var _investigate_timer: float = 0.0
+var _investigate_time_left: float = 0.0
 var _chime_timer: float = 2.4
 var _alert_cooldown_left: float = 0.0
 var _caught_emitted: bool = false
@@ -163,8 +166,7 @@ func _physics_process(delta: float) -> void:
 	_alert_cooldown_left = maxf(0.0, _alert_cooldown_left - delta)
 
 	var to_player := _player.global_position - global_position
-	var dist_to_player := Vector2(to_player.x, to_player.z).length()
-	if _player.controls_enabled and dist_to_player <= catch_distance and absf(to_player.y) < catch_height:
+	if _can_catch(to_player):
 		_trigger_catch()
 		return
 
@@ -185,8 +187,8 @@ func _physics_process(delta: float) -> void:
 			_agent.target_position = last_known_pos
 			speed = chase_speed
 		AIState.INVESTIGATE:
-			_investigate_timer += delta
-			if _agent.is_navigation_finished() or _investigate_timer > investigate_timeout:
+			_investigate_time_left -= delta
+			if _agent.is_navigation_finished() or _investigate_time_left <= 0.0:
 				_enter_search()
 			else:
 				speed = investigate_speed
@@ -201,7 +203,17 @@ func _physics_process(delta: float) -> void:
 	var real_speed := Vector2(real_velocity.x, real_velocity.z).length()
 	visual.head_yaw = _head_pivot.rotation.y
 	visual.animate(delta, real_speed, clampf(real_speed / chase_speed, 0.0, 1.2))
-	_update_spatial_audio(delta, dist_to_player)
+	_update_spatial_audio(delta, to_player.length())
+
+
+## Игрок на расстоянии вытянутой руки, на том же этаже и не за стеной.
+func _can_catch(to_player: Vector3) -> bool:
+	return (
+		_player.controls_enabled
+		and Vector2(to_player.x, to_player.z).length() <= catch_distance
+		and absf(to_player.y) < catch_height
+		and perception.has_line_of_sight()
+	)
 
 
 ## Карта навигации собирается не сразу: до этого путь запрашивать нельзя.
@@ -221,14 +233,27 @@ func _move_along_path(delta: float, speed: float) -> void:
 		direction = _agent.get_next_path_position() - global_position
 		direction.y = 0.0
 		direction = direction.normalized()
+	elif ai_state == AIState.CHASE:
+		_turn_towards(last_known_pos, delta)
 	if not direction.is_zero_approx():
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-turn_speed * delta))
+		rotation.y = lerp_angle(rotation.y, _yaw_to(direction), 1.0 - exp(-turn_speed * delta))
 
 	var damp := 1.0 - exp(-6.8 * delta)
 	velocity.x = lerpf(velocity.x, direction.x * speed, damp)
 	velocity.z = lerpf(velocity.z, direction.z * speed, damp)
 	velocity.y = 0.0 if is_on_floor() else velocity.y - gravity * delta
 	move_and_slide()
+
+
+## Ближе не подойти, например игрок на трифории: Звонарь стоит и смотрит на него.
+func _turn_towards(point: Vector3, delta: float) -> void:
+	var offset := point - global_position
+	if Vector2(offset.x, offset.z).length() > catch_distance:
+		rotation.y = lerp_angle(rotation.y, _yaw_to(offset), 1.0 - exp(-turn_speed * delta))
+
+
+func _yaw_to(offset: Vector3) -> float:
+	return atan2(-offset.x, -offset.z)
 
 
 func _set_state(new_state: AIState) -> void:
@@ -249,8 +274,10 @@ func _start_chase() -> void:
 
 func _start_investigation(point: Vector3) -> void:
 	last_known_pos = point
-	_investigate_timer = 0.0
 	_agent.target_position = point
+	# Путь пересчитывается, только когда у агента спросят следующую точку
+	_agent.get_next_path_position()
+	_investigate_time_left = investigate_slack + _agent.get_path_length() / (investigate_speed * investigate_pace)
 	_set_state(AIState.INVESTIGATE)
 
 
@@ -267,7 +294,10 @@ func _on_disturbance(point: Vector3) -> void:
 func _enter_search() -> void:
 	_set_state(AIState.SEARCH)
 	_search_timer = search_duration
-	_search_base_yaw = rotation.y
+	# Если до шума или света не дойти, Звонарь осматривается в его сторону
+	var offset := last_known_pos - global_position
+	var is_out_of_reach := Vector2(offset.x, offset.z).length() > catch_distance
+	_search_base_yaw = _yaw_to(offset) if is_out_of_reach else rotation.y
 	_play_chime()
 
 

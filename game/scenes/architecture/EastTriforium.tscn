@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/east_triforium.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="Box_ColFloor"]
+size = Vector3(15.7, 0.5, 2.42)
+
+[sub_resource type="BoxShape3D" id="Box_ColBack"]
+size = Vector3(15.7, 4.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_ColEndNorth"]
+size = Vector3(0.4, 4.6, 2.42)
+
+[sub_resource type="BoxShape3D" id="Box_ColInnerNorth"]
+size = Vector3(1.9, 8.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColOuterNorth"]
+size = Vector3(4.9, 8.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColDoorHeadNorth"]
+size = Vector3(1.56, 5.3, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColArcadeHead"]
+size = Vector3(7.8, 5.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(7.8, 3.3, 0.3)
+
+[node name="EastTriforium" type="Node3D"]
+editor_description = "Восточный трифорий: проход 1.4 м в толще стены над Вратами, соединяет эмпоры. Звонарь сюда не заходит: сцена стоит вне группы navmesh_source. Начало координат — на оси нефа у пола эмпор, на восточной стене; проход уходит в −Z."
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Пол и стены прохода. Слой 1."
+
+[node name="ColFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -1.21)
+shape = SubResource("Box_ColFloor")
+
+[node name="ColBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -2.22)
+shape = SubResource("Box_ColBack")
+
+[node name="ColEndNorth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 2.3, -1.21)
+shape = SubResource("Box_ColEndNorth")
+
+[node name="ColInnerNorth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 4.2, -0.3)
+shape = SubResource("Box_ColInnerNorth")
+
+[node name="ColOuterNorth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.81, 4.2, -0.3)
+shape = SubResource("Box_ColOuterNorth")
+
+[node name="ColDoorHeadNorth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.58, 5.75, -0.3)
+shape = SubResource("Box_ColDoorHeadNorth")
+
+[node name="ColEndSouth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 2.3, -1.21)
+shape = SubResource("Box_ColEndNorth")
+
+[node name="ColInnerSouth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 4.2, -0.3)
+shape = SubResource("Box_ColInnerNorth")
+
+[node name="ColOuterSouth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.81, 4.2, -0.3)
+shape = SubResource("Box_ColOuterNorth")
+
+[node name="ColDoorHeadSouth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.58, 5.75, -0.3)
+shape = SubResource("Box_ColDoorHeadNorth")
+
+[node name="ColArcadeHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, -0.3)
+shape = SubResource("Box_ColArcadeHead")
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по внутренней грани аркады. Слой 5: снизу игрока видно."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -0.45)
+shape = SubResource("Box_ColParapet")

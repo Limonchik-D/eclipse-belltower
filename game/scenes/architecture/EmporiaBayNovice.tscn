@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/gallery_wall_novice.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_vault.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_floor.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_arcade.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_balustrade.glb" id="5"]
+
+[sub_resource type="BoxShape3D" id="Box_ColFloor"]
+size = Vector3(9.32, 0.5, 8)
+
+[sub_resource type="BoxShape3D" id="Box_ColWallEast"]
+size = Vector3(2, 7.2, 2.3)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheBack"]
+size = Vector3(0.3, 7.2, 3.4)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheHead"]
+size = Vector3(1.7, 3.45, 3.4)
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(0.24, 3, 6.64)
+
+[sub_resource type="BoxShape3D" id="Box_ColColonnette"]
+size = Vector3(0.42, 3, 0.42)
+
+[sub_resource type="BoxShape3D" id="Box_ColBeam"]
+size = Vector3(0.3, 0.3, 4.13379)
+
+[sub_resource type="BoxShape3D" id="Box_ColLog"]
+size = Vector3(0.21, 0.21, 1.45079)
+
+[sub_resource type="BoxShape3D" id="Box_ColRubble"]
+size = Vector3(0.75, 0.7, 1.2)
+
+[node name="EmporiaBayNovice" type="Node3D"]
+editor_description = "Травея 4 Южной эмпоры, Ниша Искалеченного Послушника: рухнувшая балка, кольцо под цепь, полузаваленный лаз. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, ниша — слой 5, молния её не освещает."
+
+[node name="Wall" type="Node3D" parent="."]
+
+[node name="Model" parent="Wall" instance=ExtResource("1")]
+
+[node name="Vault" parent="." instance=ExtResource("2")]
+
+[node name="Floor" parent="." instance=ExtResource("3")]
+
+[node name="Arcade" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, 0)
+
+[node name="Balustrade" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Пол и наружная стена с нишей. Слой 1: закрывает взгляд Звонаря."
+
+[node name="ColFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.66, -0.25, 0)
+shape = SubResource("Box_ColFloor")
+
+[node name="ColWallEast" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.6, -2.85)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColWallWest" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.6, 2.85)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColNicheBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 3.6, 0)
+shape = SubResource("Box_ColNicheBack")
+
+[node name="ColNicheHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 5.475, 0)
+shape = SubResource("Box_ColNicheHead")
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по линии парапета и средняя колонка. Слой 5: не пускает, но взгляд не закрывает."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 0)
+shape = SubResource("Box_ColParapet")
+
+[node name="ColColonnette" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.5, 0)
+shape = SubResource("Box_ColColonnette")
+
+[node name="Debris" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Балка поперёк ниши и осыпь у лаза: внутрь не войти, взгляду не мешает."
+
+[node name="ColBeam" type="CollisionShape3D" parent="Debris"]
+transform = Transform3D(-0.928268, 0.223123, 0.297548, 0, 0.800049, -0.599934, -0.371912, -0.5569, -0.74266, -0.335, 1.41, -0.085)
+shape = SubResource("Box_ColBeam")
+
+[node name="ColLog" type="CollisionShape3D" parent="Debris"]
+transform = Transform3D(0.965081, 0.00361114, -0.261926, 0, 0.999905, 0.0137856, 0.261951, -0.0133042, 0.96499, 0.43, 0.15, 1.25)
+shape = SubResource("Box_ColLog")
+
+[node name="ColRubble" type="CollisionShape3D" parent="Debris"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.33, 0.35, -1.05)
+shape = SubResource("Box_ColRubble")
+
+[node name="Wall" parent="Wall/Model"]
+layers = 4
+
+[node name="Reveal" parent="Wall/Model"]
+layers = 4
+
+[node name="Beams" parent="Wall/Model"]
+layers = 4
+
+[node name="Irons" parent="Wall/Model"]
+layers = 4
+
+[node name="Hole" parent="Wall/Model"]
+layers = 4
+
+[node name="WallDetail" parent="Wall/Model"]
+layers = 4
+
+[node name="Niche" parent="Wall/Model"]
+layers = 16
+
+[node name="GalleryWeb" parent="Vault"]
+layers = 4
+
+[node name="GalleryRibs" parent="Vault"]
+layers = 4
+
+[node name="Floor" parent="Floor"]
+layers = 4
+
+[editable path="Wall/Model"]
+[editable path="Vault"]
+[editable path="Floor"]

@@ -7,6 +7,8 @@ signal struck
 
 ## На каком расстоянии от игрока встаёт Звонарь.
 @export var strike_distance: float = 1.40
+## На лестнице взгляд поднимается или опускается вслед за Звонарём, но не больше чем на столько градусов.
+@export_range(0.0, 60.0) var max_slope_pitch_deg: float = 40.0
 
 var _tween: Tween
 
@@ -27,7 +29,12 @@ func play(player: PlayerController, killer: FacelessBellringer) -> void:
 	to_killer = to_killer.normalized()
 	var player_yaw := _nearest_yaw(player.rotation.y, atan2(-to_killer.x, -to_killer.z))
 	var killer_yaw := _nearest_yaw(killer.rotation.y, atan2(to_killer.x, to_killer.z))
-	killer.start_kill_strike_animation(player.global_position + to_killer * strike_distance, killer_yaw)
+	var strike_position := player.global_position + to_killer * strike_distance
+	# На лестнице Звонарь стоит на своей ступени, а не на высоте игрока
+	strike_position.y = killer.global_position.y
+	killer.start_kill_strike_animation(strike_position, killer_yaw)
+	var max_slope := deg_to_rad(max_slope_pitch_deg)
+	var slope_pitch := clampf(atan2(strike_position.y - player.global_position.y, strike_distance), -max_slope, max_slope)
 
 	stop()
 	_tween = create_tween()
@@ -35,7 +42,7 @@ func play(player: PlayerController, killer: FacelessBellringer) -> void:
 	# 0.00–0.45 с: взгляд рвётся вверх, левая рука хватает за горло
 	_tween.set_parallel(true)
 	_tween.tween_property(player, "rotation:y", player_yaw, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(player.head, "rotation:x", 0.28, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(player.head, "rotation:x", slope_pitch + 0.28, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(player.camera, "rotation:z", 0.0, 0.14)
 	_tween.set_parallel(false)
 	_tween.tween_interval(0.04)
@@ -51,7 +58,7 @@ func play(player: PlayerController, killer: FacelessBellringer) -> void:
 	# 0.45–0.85 с: колокол поднимается над головой
 	_tween.tween_callback(killer.play_bell_raise_sfx)
 	_tween.set_parallel(true)
-	_tween.tween_property(player.head, "rotation:x", 0.44, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_property(player.head, "rotation:x", slope_pitch + 0.44, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(player.head, "position:y", 1.79, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_property(player.camera, "rotation:z", -0.075, 0.40).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_tween.set_parallel(false)
@@ -64,7 +71,7 @@ func play(player: PlayerController, killer: FacelessBellringer) -> void:
 		struck.emit()
 	)
 	_tween.set_parallel(true)
-	_tween.tween_property(player.head, "rotation:x", -0.14, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_tween.tween_property(player.head, "rotation:x", slope_pitch - 0.14, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_tween.tween_property(player.camera, "rotation:z", 0.16, 0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 
 

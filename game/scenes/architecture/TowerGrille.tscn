@@ -1,20 +1,23 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/nave_tower_grille.glb" id="leaf"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_tower_grille.glb" id="1"]
 
-[sub_resource type="BoxShape3D" id="Box_grille"]
-size = Vector3(2.3, 4.5, 0.3)
+[sub_resource type="BoxShape3D" id="Box_ColLeft"]
+size = Vector3(0.08, 4, 1.1)
 
 [node name="TowerGrille" type="StaticBody3D"]
-collision_mask = 0
-editor_description = "Запертая решётка башенного портала: две створки на петлях. Лестницу за ней откроет Фаза 3А.3."
+editor_description = "Решётка башенного портала: створки распахнуты внутрь башни и зафиксированы, проход 2.2 м."
 
-[node name="LeafLeft" parent="." instance=ExtResource("leaf")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, 0)
+[node name="LeafLeft" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.0697565, 0, -0.997564, 0, 1, 0, 0.997564, 0, 0.0697565, -1.13, 0, 0)
 
-[node name="LeafRight" parent="." instance=ExtResource("leaf")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.15, 0, 0)
+[node name="LeafRight" parent="." instance=ExtResource("1")]
+transform = Transform3D(-0.052336, 0, -0.99863, 0, 1, 0, 0.99863, 0, -0.052336, 1.13, 0, 0)
 
-[node name="Col" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
-shape = SubResource("Box_grille")
+[node name="ColLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, -1.09, 2, 0.56)
+shape = SubResource("Box_ColLeft")
+
+[node name="ColRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99863, 0, -0.052336, 0, 1, 0, 0.052336, 0, 0.99863, 1.1, 2, 0.56)
+shape = SubResource("Box_ColLeft")

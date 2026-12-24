@@ -33,6 +33,19 @@
 [ext_resource type="PackedScene" path="res://assets/models/nave_rubble.glb" id="rubble"]
 [ext_resource type="PackedScene" path="res://assets/models/bell_beam.glb" id="beam"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_aisle_rib.glb" id="aisle_rib"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaBayNorth.tscn" id="bay_n"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaBaySouth.tscn" id="bay_s"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaBayCollapse.tscn" id="bay_c"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaBayNovice.tscn" id="bay_novice"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaRespond.tscn" id="gal_respond"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EmporiaWestEnd.tscn" id="gal_west"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/TowerStairNorth.tscn" id="stair_n"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/TowerStairSouth.tscn" id="stair_s"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/WesternTribune.tscn" id="tribune"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/EastTriforium.tscn" id="triforium"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_n.glb" id="gal_east_n"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_s.glb" id="gal_east_s"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_vault.glb" id="nave_vault"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -41,7 +54,13 @@ ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.0
 
 [sub_resource type="BoxShape3D" id="BoxShape_nave_pillar"]
-size = Vector3(1.9, 13.5, 1.9)
+size = Vector3(1.9, 11.3, 1.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape_gallery_pier"]
+size = Vector3(1.5, 8.7, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_gallery_pier_east"]
+size = Vector3(1.5, 8.7, 1.35)
 
 [sub_resource type="StandardMaterial3D" id="StdMat_ash_white"]
 shading_mode = 0
@@ -53,7 +72,7 @@ size = Vector2(0.032, 0.032)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_nave_ash"]
 emission_shape = 3
-emission_box_extents = Vector3(10.5, 5.5, 19.5)
+emission_box_extents = Vector3(10.5, 10, 23)
 direction = Vector3(0.2, -0.3, 0.1)
 spread = 65.0
 initial_velocity_min = 0.08
@@ -63,31 +82,31 @@ scale_min = 0.6
 scale_max = 1.65
 
 [sub_resource type="BoxMesh" id="BoxMesh_nave_floor"]
-size = Vector3(24, 0.4, 44)
+size = Vector3(24, 0.4, 42)
 
 [sub_resource type="BoxShape3D" id="BoxShape_nave_floor"]
-size = Vector3(24, 0.4, 44)
+size = Vector3(24, 0.4, 42)
 
 [sub_resource type="BoxShape3D" id="Box_side_wall"]
-size = Vector3(0.6, 14, 41.6)
+size = Vector3(0.6, 11.3, 41.6)
 
 [sub_resource type="BoxShape3D" id="Box_west_inner"]
-size = Vector3(5.11, 14, 0.6)
+size = Vector3(5.11, 11.3, 0.6)
 
 [sub_resource type="BoxShape3D" id="Box_west_outer"]
-size = Vector3(2.7, 14, 0.6)
+size = Vector3(2.7, 11.3, 0.6)
 
 [sub_resource type="BoxShape3D" id="Box_west_center_lintel"]
-size = Vector3(4.4, 10.5, 0.6)
+size = Vector3(4.4, 6.1, 0.6)
 
 [sub_resource type="BoxShape3D" id="Box_tower_lintel"]
-size = Vector3(2.3, 9.5, 0.6)
+size = Vector3(2.3, 6.8, 0.6)
 
 [sub_resource type="BoxShape3D" id="Box_east_wing"]
-size = Vector3(9.8, 14, 1.2)
+size = Vector3(9.8, 11.3, 1.2)
 
 [sub_resource type="BoxShape3D" id="Box_east_lintel"]
-size = Vector3(5, 7.8, 1.2)
+size = Vector3(5, 5.1, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_passage_floor"]
 size = Vector3(6.4, 0.4, 14)
@@ -101,6 +120,12 @@ size = Vector3(0.5, 8, 14)
 [sub_resource type="BoxShape3D" id="BoxShape_passage_back"]
 size = Vector3(6.8, 8, 0.5)
 
+[sub_resource type="BoxShape3D" id="BoxShape_bench_broken_end"]
+size = Vector3(0.32, 1.02, 0.56)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexShape_bench_broken_seat"]
+points = PackedVector3Array(-0.92, 0, -0.32, -0.92, 0.74, -0.32, -0.92, 0, 0.28, -0.92, 0.444, 0.28, 0.98, 0, -0.32, 0.98, 0.24, -0.32, 0.98, 0, 0.28, 0.98, 0.144, 0.28)
+
 [sub_resource type="BoxShape3D" id="BoxShape_bench"]
 size = Vector3(2.4, 1.1, 0.6)
 
@@ -113,20 +138,35 @@ size = Vector3(3.24, 1.24, 1.4)
 [sub_resource type="BoxShape3D" id="BoxShape_altar_dais"]
 size = Vector3(4.2, 0.36, 2)
 
-[sub_resource type="BoxOccluder3D" id="Occ_Side"]
-size = Vector3(0.1, 12, 41)
+[sub_resource type="BoxOccluder3D" id="Occ_Slab"]
+size = Vector3(7, 0.06, 40)
 
 [sub_resource type="BoxOccluder3D" id="Occ_West"]
-size = Vector3(4.7, 15, 0.1)
+size = Vector3(4.7, 11.4, 0.1)
 
 [sub_resource type="BoxOccluder3D" id="Occ_East"]
-size = Vector3(9.2, 15, 0.4)
+size = Vector3(9.2, 11.4, 0.4)
 
 [sub_resource type="BoxOccluder3D" id="Occ_EastLintel"]
-size = Vector3(5, 5.5, 0.2)
+size = Vector3(5, 1.3, 0.2)
 
 [sub_resource type="BoxOccluder3D" id="Occ_Pillar"]
-size = Vector3(0.9, 9, 0.9)
+size = Vector3(0.9, 14, 0.9)
+
+[sub_resource type="BoxOccluder3D" id="Occ_TribuneSlab"]
+size = Vector3(8.8, 0.06, 7.6)
+
+[sub_resource type="BoxOccluder3D" id="Occ_TowerHead"]
+size = Vector3(2.5, 6.6, 0.1)
+
+[sub_resource type="BoxOccluder3D" id="Occ_TowerOuter"]
+size = Vector3(2, 11.4, 0.1)
+
+[sub_resource type="BoxOccluder3D" id="Occ_TowerSide"]
+size = Vector3(0.1, 11.4, 6)
+
+[sub_resource type="BoxOccluder3D" id="Occ_Newel"]
+size = Vector3(1.3, 14, 1.3)
 
 [node name="Act2_Nave_Emporia" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
@@ -161,7 +201,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -61.75)
 [node name="CathedralNave" type="Node3D" parent="." unique_id=1388375949 groups=["navmesh_source"]]
 
 [node name="NaveFloor" type="StaticBody3D" parent="CathedralNave" unique_id=1315904860]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -40)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -41)
 
 [node name="Mesh" type="MeshInstance3D" parent="CathedralNave/NaveFloor" unique_id=1882661942]
 material_override = ExtResource("13")
@@ -171,7 +211,7 @@ mesh = SubResource("BoxMesh_nave_floor")
 shape = SubResource("BoxShape_nave_floor")
 
 [node name="EclipseBell" type="Node3D" parent="CathedralNave" unique_id=149874720]
-transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 16, -41)
+transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 21, -41)
 script = ExtResource("bell_script")
 
 [node name="BellPivot" type="Node3D" parent="CathedralNave/EclipseBell"]
@@ -191,8 +231,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -29)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL1" unique_id=1848953971 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL1" unique_id=1761366421]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarL2" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1697533427 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -37)
@@ -200,8 +244,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -37)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL2" unique_id=2049491102 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL2" unique_id=1838834277]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarL3" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1714443630 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -45)
@@ -209,8 +257,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -45)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL3" unique_id=1194997550 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL3" unique_id=2096832312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarL4" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=53893537 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -53)
@@ -218,8 +270,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -53)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL4" unique_id=408312423 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL4" unique_id=702864949]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarR1" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1572951955 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -29)
@@ -228,8 +284,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -29)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR1" unique_id=1993975854]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarR2" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=107532240 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -37)
@@ -238,8 +298,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -37)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR2" unique_id=2098215911]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarR3" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1906717129 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -45)
@@ -248,8 +312,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -45)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR3" unique_id=2063872565]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarR4" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1814748504 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -53)
@@ -258,8 +326,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -53)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR4" unique_id=1488596410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarL0" type="StaticBody3D" parent="CathedralNave/Pillars" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -21)
@@ -267,8 +339,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -21)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL0" instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarL5" type="StaticBody3D" parent="CathedralNave/Pillars" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -61)
@@ -276,8 +352,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -61)
 [node name="Model" parent="CathedralNave/Pillars/NavePillarL5" instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0.075)
+shape = SubResource("BoxShape_gallery_pier_east")
 
 [node name="NavePillarR0" type="StaticBody3D" parent="CathedralNave/Pillars" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -21)
@@ -286,8 +366,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -21)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0)
+shape = SubResource("BoxShape_gallery_pier")
 
 [node name="NavePillarR5" type="StaticBody3D" parent="CathedralNave/Pillars" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -61)
@@ -296,57 +380,71 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -61)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 0)
 shape = SubResource("BoxShape_nave_pillar")
+
+[node name="ColGallery" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.65, 0.075)
+shape = SubResource("BoxShape_gallery_pier_east")
 
 [node name="Lighting" type="Node3D" parent="." groups=["lightning_receiver"] unique_id=668516401]
 script = ExtResource("rig")
 
-[node name="NaveLightning" type="SpotLight3D" parent="Lighting" unique_id=1992851619]
-transform = Transform3D(1, 0, 0, 0, 0.745841, 0.666124, 0, -0.666124, 0.745841, 0, 14, -23.5)
+[node name="LightningRose" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 0.891, 0.454, 0, -0.454, 0.891, 0, 23.5, -10.5)
 visible = false
-light_energy = 14.4
-spot_range = 29
+editor_description = "От Окна-Розы вдоль нефа."
+light_energy = 13
+light_cull_mask = 7
+spot_range = 44
+spot_attenuation = 0.85
+spot_angle = 56
+
+[node name="LightningEast" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(-1, 0, 0, 0, 0.9986, -0.0523, 0, -0.0523, -0.9986, 0, 14, -66)
+visible = false
+editor_description = "Из-за Врат на запад."
+light_energy = 17
+light_cull_mask = 1
+spot_range = 54
 spot_attenuation = 0.85
 spot_angle = 50
 
-[node name="NaveLightningLeft" type="SpotLight3D" parent="Lighting" unique_id=2038576226]
-transform = Transform3D(0, 0.400443, -0.916322, 0, 0.916322, 0.400443, 1, 0, 0, -13.75, 11, -40.9)
+[node name="LightningNorth" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0, 0.4384, -0.8988, 0, 0.8988, 0.4384, 1, 0, 0, -19, 25.5, -41)
 visible = false
-light_energy = 9.35
-spot_range = 37.5
+editor_description = "С севера: неф и южная сторона. Свою сторону не светит — слой 2 исключён."
+light_energy = 17
+light_cull_mask = 5
+spot_range = 50
 spot_attenuation = 0.85
-spot_angle = 59.5
+spot_angle = 58
 
-[node name="NaveLightningRight" type="SpotLight3D" parent="Lighting" unique_id=1650704754]
-transform = Transform3D(0, -0.400443, 0.916322, 0, 0.916322, 0.400443, -1, 0, 0, 13.75, 11, -40.9)
+[node name="LightningSouth" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0, -0.4384, 0.8988, 0, 0.8988, 0.4384, -1, 0, 0, 19, 25.5, -41)
 visible = false
-light_energy = 9.35
-spot_range = 37.5
+editor_description = "С юга: неф и северная сторона. Свою сторону не светит — слой 3 исключён."
+light_energy = 17
+light_cull_mask = 3
+spot_range = 50
 spot_attenuation = 0.85
-spot_angle = 59.5
+spot_angle = 58
 
-[node name="NaveLightningFar" type="SpotLight3D" parent="Lighting" unique_id=417516031]
-transform = Transform3D(1, 0, 0, 0, 0.813297, 0.581849, 0, -0.581849, 0.813297, 0, 14.5, -44.3)
+[node name="LightningTowers" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 0.766, 0.6428, 0, -0.6428, 0.766, 0, 30, 6)
 visible = false
-light_energy = 12.5
-spot_range = 32
+editor_description = "Только лестничные башни, слой 4."
+light_energy = 20
+light_cull_mask = 8
+spot_range = 44
 spot_attenuation = 0.85
-spot_angle = 59.5
-
-[node name="NaveLightningWest" type="SpotLight3D" parent="Lighting"]
-transform = Transform3D(-1, 0, 0, 0, 0.884208, 0.467093, 0, 0.467093, -0.884208, 0, 13.5, -39.4)
-visible = false
-light_energy = 13
-spot_range = 29.5
-spot_attenuation = 0.85
-spot_angle = 56.5
+spot_angle = 30
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=1421463247]
 
 [node name="NaveAshParticles" type="GPUParticles3D" parent="Atmosphere" unique_id=743187288]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, -41)
-amount = 140
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, -38)
+amount = 220
 lifetime = 9.0
 preprocess = 3.5
 process_material = SubResource("PPM_nave_ash")
@@ -368,7 +466,7 @@ is_openable = false
 seen_from = 1
 
 [node name="BellBeam" parent="CathedralNave" instance=ExtResource("beam")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -41)
 
 [node name="Responds" type="Node3D" parent="CathedralNave"]
 editor_description = "Пристенные опоры сводов боковых нефов на границах травей. L — север (−X), R — юг (+X)."
@@ -416,14 +514,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -49)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -57)
 
 [node name="SideWallL" type="StaticBody3D" parent="CathedralNave"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 9.55, -41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 8.2, -41)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/SideWallL"]
 shape = SubResource("Box_side_wall")
 
 [node name="SideWallR" type="StaticBody3D" parent="CathedralNave"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 9.55, -41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 8.2, -41)
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/SideWallR"]
@@ -438,7 +536,7 @@ editor_description = "Западная стена: дверь крипты и п
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 
 [node name="ColDoorLintel" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.45, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, 0.3)
 shape = SubResource("Box_west_center_lintel")
 
 [node name="TowerLeft" parent="CathedralNave/WestWall" instance=ExtResource("west_tower")]
@@ -448,15 +546,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.46, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 0, 0.42)
 
 [node name="ColLeftInner" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.755, 7, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.755, 5.65, 0.3)
 shape = SubResource("Box_west_inner")
 
 [node name="ColLeftOuter" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.96, 7, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.96, 5.65, 0.3)
 shape = SubResource("Box_west_outer")
 
 [node name="ColLeftLintel" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 9.25, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 7.9, 0.3)
 shape = SubResource("Box_tower_lintel")
 
 [node name="CorbelLeft" parent="CathedralNave/WestWall" instance=ExtResource("corbel")]
@@ -469,15 +567,15 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.46, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 0, 0.42)
 
 [node name="ColRightInner" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.755, 7, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.755, 5.65, 0.3)
 shape = SubResource("Box_west_inner")
 
 [node name="ColRightOuter" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.96, 7, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.96, 5.65, 0.3)
 shape = SubResource("Box_west_outer")
 
 [node name="ColRightLintel" type="CollisionShape3D" parent="CathedralNave/WestWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 9.25, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 7.9, 0.3)
 shape = SubResource("Box_tower_lintel")
 
 [node name="CorbelRight" parent="CathedralNave/WestWall" instance=ExtResource("corbel")]
@@ -492,7 +590,7 @@ editor_description = "Восточная стена: портал Врат Ср�
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="ColGateLintel" type="CollisionShape3D" parent="CathedralNave/EastWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.1, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.75, -0.6)
 shape = SubResource("Box_east_lintel")
 
 [node name="AisleLeft" parent="CathedralNave/EastWall" instance=ExtResource("east_aisle")]
@@ -505,7 +603,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
 
 [node name="ColLeft" type="CollisionShape3D" parent="CathedralNave/EastWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 7, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 5.65, -0.6)
 shape = SubResource("Box_east_wing")
 
 [node name="AisleRight" parent="CathedralNave/EastWall" instance=ExtResource("east_aisle")]
@@ -518,7 +616,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
 
 [node name="ColRight" type="CollisionShape3D" parent="CathedralNave/EastWall"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 7, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 5.65, -0.6)
 shape = SubResource("Box_east_wing")
 
 [node name="BelltowerPassage" type="Node3D" parent="CathedralNave"]
@@ -586,9 +684,12 @@ collision_mask = 0
 
 [node name="Model" parent="CathedralNave/RuinedBenches/BenchL2" instance=ExtResource("bench_broken")]
 
-[node name="Col" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchL2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-shape = SubResource("BoxShape_bench")
+[node name="ColEnd" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchL2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 0.51, -0.02)
+shape = SubResource("BoxShape_bench_broken_end")
+
+[node name="ColSeat" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchL2"]
+shape = SubResource("ConvexShape_bench_broken_seat")
 
 [node name="BenchR2" type="StaticBody3D" parent="CathedralNave/RuinedBenches" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 2.55, -30.5)
@@ -641,9 +742,12 @@ collision_mask = 0
 
 [node name="Model" parent="CathedralNave/RuinedBenches/BenchR4" instance=ExtResource("bench_broken")]
 
-[node name="Col" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchR4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-shape = SubResource("BoxShape_bench")
+[node name="ColEnd" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchR4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.06, 0.51, -0.02)
+shape = SubResource("BoxShape_bench_broken_end")
+
+[node name="ColSeat" type="CollisionShape3D" parent="CathedralNave/RuinedBenches/BenchR4"]
+shape = SubResource("ConvexShape_bench_broken_seat")
 
 [node name="RuinedAltar" type="StaticBody3D" parent="CathedralNave" groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -49)
@@ -760,7 +864,7 @@ transform = Transform3D(-0.376222, 0, 1.03366, 0, 1.1, 0, -1.03366, 0, -0.376222
 transform = Transform3D(-0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.939693, 6.4, 2.55, -35)
 
 [node name="NaveDebris4" parent="CathedralNave/NaveProps" instance=ExtResource("rubble")]
-transform = Transform3D(0.772741, 0, 0.207055, 0, 0.8, 0, -0.207055, 0, 0.772741, 9.6, 2.55, -22.3)
+transform = Transform3D(0.676148, 0, 0.181173, 0, 0.7, 0, -0.181173, 0, 0.676148, 6.5, 2.55, -21.9)
 
 [node name="NaveDebris5" parent="CathedralNave/NaveProps" instance=ExtResource("rubble")]
 transform = Transform3D(0.239414, 0, 0.657785, 0, 0.7, 0, -0.657785, 0, 0.239414, -6.4, 2.55, -46.8)
@@ -772,25 +876,25 @@ transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 
 transform = Transform3D(0.376222, 0, -1.03366, 0, 1.1, 0, 1.03366, 0, 0.376222, -2.7, 2.55, -54.6)
 
 [node name="TowerRubble1" parent="CathedralNave/NaveProps" instance=ExtResource("rubble")]
-transform = Transform3D(-0.725, 0, 1.25574, 0, 1.45, 0, -1.25574, 0, -0.725, 7.95, 2.55, -19.35)
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 10.75, 2.56, -18.3)
 
 [node name="TowerRubble2" parent="CathedralNave/NaveProps" instance=ExtResource("rubble")]
-transform = Transform3D(0.7, 0, -1.21244, 0, 1.4, 0, 1.21244, 0, 0.7, 9, 2.55, -19.15)
+transform = Transform3D(0.475, 0, -0.822724, 0, 0.95, 0, 0.822724, 0, 0.475, 10.9, 2.56, -16.7)
 
 [node name="TowerRubble3" parent="CathedralNave/NaveProps" instance=ExtResource("rubble")]
-transform = Transform3D(-1.40954, 0, -0.51303, 0, 1.5, 0, 0.51303, 0, -1.40954, 8.45, 3.1, -19)
+transform = Transform3D(-0.751754, 0, -0.273616, 0, 0.8, 0, 0.273616, 0, -0.751754, 11, 2.55, -21.9)
 
 [node name="NaveChain1" parent="CathedralNave/NaveProps" instance=ExtResource("chain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 17.63, -33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 22.63, -33)
 
 [node name="NaveChain2" parent="CathedralNave/NaveProps" instance=ExtResource("chain")]
-transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 2.6, 17.63, -33)
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, 2.6, 22.63, -33)
 
 [node name="NaveChain3" parent="CathedralNave/NaveProps" instance=ExtResource("chain")]
-transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.6, 17.63, -49)
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, -2.6, 22.63, -49)
 
 [node name="NaveChain4" parent="CathedralNave/NaveProps" instance=ExtResource("chain")]
-transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 2.6, 17.63, -49)
+transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 2.6, 22.63, -49)
 
 [node name="NaveCobweb1" parent="CathedralNave/NaveProps" instance=ExtResource("26")]
 transform = Transform3D(0.96024, 0, 0.91384, -1.15232, 1.15232, 0.76152, 0, -0.96024, 0.91384, -11.7, 6.9, -61)
@@ -826,69 +930,274 @@ transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, 
 transform = Transform3D(-0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, -0.997564, 1.85, 2.55, -60.4)
 
 [node name="PilgrimCrawling2" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_crawling")]
-transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -8.1, 2.55, -21.8)
+transform = Transform3D(0.788011, 0, -0.615661, 0, 1, 0, 0.615661, 0, 0.788011, -10.6, 2.55, -22.9)
+
+[node name="SecondFloor" type="Node3D" parent="CathedralNave"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, 0)
+editor_description = "Второй этаж, пол на 11.6 м над полом нефа (Y = 14.15). Север — −X, юг — +X. Восточный трифорий лежит отдельно, в корне сцены: Звонарю туда хода нет."
+
+[node name="NorthEmpora" type="Node3D" parent="CathedralNave/SecondFloor"]
+
+[node name="SouthEmpora" type="Node3D" parent="CathedralNave/SecondFloor"]
+
+[node name="Bay1" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("bay_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -25)
+
+[node name="Bay1" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("bay_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -25)
+
+[node name="Respond1" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -29)
+
+[node name="Respond1" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -29)
+
+[node name="Bay2" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("bay_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -33)
+
+[node name="Bay2" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("bay_c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -33)
+
+[node name="Respond2" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -37)
+
+[node name="Respond2" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -37)
+
+[node name="Bay3" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("bay_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -41)
+
+[node name="Bay3" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("bay_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -41)
+
+[node name="Respond3" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -45)
+
+[node name="Respond3" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -45)
+
+[node name="Bay4" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("bay_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -49)
+
+[node name="Bay4" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("bay_novice")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -49)
+
+[node name="Respond4" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -53)
+
+[node name="Respond4" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_respond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -53)
+
+[node name="Bay5" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("bay_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, -57)
+
+[node name="Bay5" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("bay_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, -57)
+
+[node name="WestEnd" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 0, -21)
+
+[node name="WestEnd" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_west")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 0, -21)
+
+[node name="EastEnd" parent="CathedralNave/SecondFloor/NorthEmpora" instance=ExtResource("gal_east_n")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.46, 0, -61)
+
+[node name="EastEnd" parent="CathedralNave/SecondFloor/SouthEmpora" instance=ExtResource("gal_east_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.46, 0, -61)
+
+[node name="WesternTribune" parent="CathedralNave/SecondFloor" instance=ExtResource("tribune")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
+
+[node name="TribuneVault" parent="CathedralNave/SecondFloor" instance=ExtResource("nave_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.6, -17)
+editor_description = "Свод трибуны — та же травея главного свода."
+
+[node name="EndSouth" parent="CathedralNave/SecondFloor/TribuneVault"]
+visible = false
+
+[node name="Towers" type="Node3D" parent="CathedralNave"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -17)
+editor_description = "Лестничные башни. Ось — в 4 м за западной стеной нефа."
+
+[node name="StairNorth" parent="CathedralNave/Towers" instance=ExtResource("stair_n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 0, 0)
+
+[node name="StairSouth" parent="CathedralNave/Towers" instance=ExtResource("stair_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 0, 0)
+
+[node name="Props" type="Node3D" parent="CathedralNave/SecondFloor"]
+
+[node name="StairCandleNorth" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(1.08065, 0, 0.393323, 0, 1.15, 0, -0.393323, 0, 1.08065, -10.9, 0, -22.3)
+
+[node name="RoseCandleL" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(0.942025, 0, -0.659613, 0, 1.15, 0, 0.659613, 0, 0.942025, -3.75, 0, -14)
+
+[node name="RoseCandleR" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(0.739206, 0, 0.880951, 0, 1.15, 0, -0.880951, 0, 0.739206, 3.75, 0, -14)
+
+[node name="LecternCandle" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(1.13253, 0, 0.199695, 0, 1.15, 0, -0.199695, 0, 1.13253, -8.3, 0, -42.2)
+
+[node name="NoviceCandle" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(1.11081, 0, -0.297642, 0, 1.15, 0, 0.297642, 0, 1.11081, 10.7, 0, -45.9)
+
+[node name="ReliefCandle" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
+transform = Transform3D(0.942025, 0, 0.659613, 0, 1.15, 0, -0.659613, 0, 0.942025, 10.6, 0, -60.2)
+
+[node name="CobwebNW" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
+transform = Transform3D(0.96024, 0, -0.91384, -1.15232, 1.15232, -0.76152, 0, 0.96024, 0.91384, -11.7, 4.6, -21)
+
+[node name="CobwebSW" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
+transform = Transform3D(-0.96024, 0, -0.91384, -1.15232, 1.15232, 0.76152, 0, 0.96024, -0.91384, 11.7, 4.45, -21)
+
+[node name="CobwebNE" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
+transform = Transform3D(0.96024, 0, 0.91384, -1.15232, 1.15232, 0.76152, 0, -0.96024, 0.91384, -11.7, 4.5, -61)
+
+[node name="CobwebSE" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
+transform = Transform3D(-0.96024, 0, 0.91384, -1.15232, 1.15232, -0.76152, 0, -0.96024, -0.91384, 11.7, 4.65, -61)
+
+[node name="EastTriforium" parent="." instance=ExtResource("triforium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -61)
+
+[node name="SecondFloorPoints" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, 0)
+editor_description = "Пустые точки для следующих фаз: Послушник — 3Б, улики и штурвалы Окна-Розы — 3В. −Z каждой точки — куда смотрит предмет."
+
+[node name="NoviceSpot" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 12.3, 0, -49.4)
+gizmo_extents = 0.4
+
+[node name="NoviceChainRing" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.28, 1.22, -48.05)
+gizmo_extents = 0.4
+
+[node name="Clue_Kneeling_N1" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -6.2, 0, -26.5)
+gizmo_extents = 0.4
+
+[node name="Clue_Lectern_N3" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.1, 0, -41)
+gizmo_extents = 0.4
+
+[node name="Clue_Crawling_N5" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, -59.3)
+gizmo_extents = 0.4
+
+[node name="Clue_Relief_S5" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.9, 1.5, -60.9)
+gizmo_extents = 0.4
+
+[node name="RoseWheel_1" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.15, -16.2)
+gizmo_extents = 0.4
+
+[node name="RoseWheel_2" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -16.2)
+gizmo_extents = 0.4
+
+[node name="RoseWheel_3" type="Marker3D" parent="SecondFloorPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.15, -16.2)
+gizmo_extents = 0.4
 
 [node name="Occluders" type="Node3D" parent="CathedralNave"]
-editor_description = "Глухая кладка наружных стен, торцов и колонн: всё, что за ней, не рисуется."
+editor_description = "Глухая кладка торцов, плит эмпор, башен и колонн: всё, что за ней, не рисуется. На проёмы, парапеты и масверк окклюдеры не ставить."
 
-[node name="SideL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 8.55, -41)
-occluder = SubResource("Occ_Side")
+[node name="SlabL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 14.07, -41.3)
+occluder = SubResource("Occ_Slab")
+
+[node name="SlabR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 14.07, -41.3)
+occluder = SubResource("Occ_Slab")
+
+[node name="TribuneSlab" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.07, -17.1)
+occluder = SubResource("Occ_TribuneSlab")
 
 [node name="WestLeft" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 10.05, -20.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 8.25, -20.7)
+occluder = SubResource("Occ_West")
+
+[node name="WestRight" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 8.25, -20.7)
 occluder = SubResource("Occ_West")
 
 [node name="EastLeft" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 10.05, -61.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 8.25, -61.8)
 occluder = SubResource("Occ_East")
 
-[node name="SideR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 8.55, -41)
-occluder = SubResource("Occ_Side")
-
-[node name="WestRight" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 10.05, -20.7)
-occluder = SubResource("Occ_West")
-
 [node name="EastRight" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 10.05, -61.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 8.25, -61.8)
 occluder = SubResource("Occ_East")
 
 [node name="EastLintel" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.35, -61.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.3, -61.8)
 occluder = SubResource("Occ_EastLintel")
 
+[node name="TowerHeadL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 10.65, -20.7)
+occluder = SubResource("Occ_TowerHead")
+
+[node name="TowerOuterL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 8.25, -20.7)
+occluder = SubResource("Occ_TowerOuter")
+
+[node name="TowerSideL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 8.25, -17)
+occluder = SubResource("Occ_TowerSide")
+
+[node name="NewelL" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.46, 10.6, -17)
+occluder = SubResource("Occ_Newel")
+
+[node name="TowerHeadR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 10.65, -20.7)
+occluder = SubResource("Occ_TowerHead")
+
+[node name="TowerOuterR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 8.25, -20.7)
+occluder = SubResource("Occ_TowerOuter")
+
+[node name="TowerSideR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 8.25, -17)
+occluder = SubResource("Occ_TowerSide")
+
+[node name="NewelR" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.46, 10.6, -17)
+occluder = SubResource("Occ_Newel")
+
 [node name="PillarL1" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7.05, -29)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 9.55, -29)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarL2" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7.05, -37)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 9.55, -37)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarL3" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7.05, -45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 9.55, -45)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarL4" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7.05, -53)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 9.55, -53)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarR1" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 7.05, -29)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 9.55, -29)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarR2" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 7.05, -37)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 9.55, -37)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarR3" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 7.05, -45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 9.55, -45)
 occluder = SubResource("Occ_Pillar")
 
 [node name="PillarR4" type="OccluderInstance3D" parent="CathedralNave/Occluders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 7.05, -53)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 9.55, -53)
 occluder = SubResource("Occ_Pillar")
 
 [node name="SpawnPoints" type="Node3D" parent="."]
@@ -960,3 +1269,5 @@ gizmo_extents = 0.6
 [node name="SouthBay4" type="Marker3D" parent="PatrolRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.55, -49)
 gizmo_extents = 0.6
+
+[editable path="CathedralNave/SecondFloor/TribuneVault"]

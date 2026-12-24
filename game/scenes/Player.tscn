@@ -14,6 +14,7 @@ collision_layer = 2
 collision_mask = 17
 floor_max_angle = 0.95
 floor_snap_length = 0.28
+safe_margin = 0.01
 script = ExtResource("1")
 viewmodel_material = ExtResource("4")
 sight_points = [NodePath("Head/HeadSightPoint"), NodePath("TorsoSightPoint")]

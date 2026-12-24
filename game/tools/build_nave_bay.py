@@ -13,8 +13,8 @@ import bpy
 from mathutils import Vector
 
 from forge import clear, material
-from gothic import (Arch, add_face, along_wall, bar, beam, build_module, capital, chamfered, circle_path, foil_path, grid, mirrored,
-                    moulding, shaft, slab)
+from gothic import (GALLERY_FLOOR, GALLERY_SPRING, VAULT_SPRING, WALL_TOP, Arch, add_face, along_wall, bar, beam, build_module, capital, chamfered,
+                    circle_path, foil_path, grid, mirrored, moulding, shaft, slab)
 
 HALF_BAY = 4.0
 PIER_X = 4.8  # ось колонны от оси нефа
@@ -25,17 +25,13 @@ BASE_Z = 0.42
 MAJOR = (0.60, 0.20)  # вынос и радиус полуколонок по осям
 MINOR = (0.66, 0.13)  # то же по диагоналям
 ARCADE_SPRING = 5.6
-VAULT_SPRING = 9.2
 UPPER_SHAFTS = [(0.64, 0.0, 0.17), (0.50, 0.26, 0.11), (0.50, -0.26, 0.11)]
 
 # Аркада: стена между центральным и боковым нефом
 WALL_HALF = 0.42
-WALL_TOP = 15.05
 ARCADE_HALF = 3.28
 ARCADE_RISE = 4.6
 ARCADE_STEPS = 12
-OCULUS_Z = 12.72
-OCULUS_RADIUS = 1.08
 
 # Свод. Все рёбра выходят из одной точки над полуколонками
 VAULT_HALF_X = 4.2
@@ -43,7 +39,7 @@ TRANSVERSE_RISE, FORMERET_RISE, DIAGONAL_RISE = 6.2, 5.3, 6.5
 VAULT_STEPS = 11
 WEB_ROWS = 4
 # Верх стенок над подпружными арками: высота на оси колонны и уклон к коньку
-ROOF_UNDER = (14.77, 0.424)
+ROOF_UNDER = (WALL_TOP - 0.28, 0.424)
 
 # Свод бокового нефа. Начало координат то же, что у стены: x = 0 — её внутренняя грань, x = AISLE_SPAN — грань аркады.
 # Щека вдоль аркады идёт сразу над бровкой её архивольта, поэтому отдельного ребра там нет
@@ -54,7 +50,7 @@ AISLE_VAULT_STEPS = 9
 
 # Стена бокового нефа: внутренняя грань на x = 0
 AISLE_WALL_DEPTH = 0.6
-AISLE_WALL_TOP = 12.0
+AISLE_WALL_TOP = GALLERY_FLOOR
 WINDOW_HALF = 1.95
 WINDOW_SILL = 2.85
 WINDOW_SPRING = 6.30
@@ -83,8 +79,23 @@ def build_pier(stone, trim):
     slab(trim, abacus, [(0.08, 5.34), (0.0, 5.42), (0.0, 5.54), (0.04, ARCADE_SPRING)], 0)
     for x, y, radius in UPPER_SHAFTS:
         shaft(trim, x, y, math.degrees(math.atan2(y, 0.25)), [(radius + 0.05, ARCADE_SPRING), (radius + 0.05, 5.68), (radius, 5.76)]
-              + capital(radius, 8.55, 0.50, 0.10), 0)
-    slab(trim, chamfered(0.30, 0.97, 0.46, 0.18), [(0.06, 9.0), (0.0, 9.06), (0.0, 9.15), (0.03, VAULT_SPRING)], 0)
+              + capital(radius, VAULT_SPRING - 0.65, 0.50, 0.10), 0)
+    slab(trim, chamfered(0.30, 0.97, 0.46, 0.18), [(0.06, VAULT_SPRING - 0.2), (0.0, VAULT_SPRING - 0.14), (0.0, VAULT_SPRING - 0.05), (0.03, VAULT_SPRING)], 0)
+    build_gallery_pier(stone, trim)
+
+
+def build_gallery_pier(stone, trim):
+    """Ярус эмпор: пучковый столб 1.45 м между арками. Коллайдер 1.5 × 1.5 м. Сторону нефа держат сквозные тяги под главный свод."""
+    floor, spring = GALLERY_FLOOR, GALLERY_FLOOR + GALLERY_SPRING
+    slab(stone, chamfered(-0.75, 0.75, 0.75, 0.26), [(0.0, floor), (0.0, floor + 0.20), (-0.04, floor + 0.26), (-0.04, floor + 0.32)], 0, bottom=False)
+    core = [(0.52 * math.cos(math.radians(22.5 + 45 * k)), 0.52 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
+    grid(stone, [[Vector((x, y, z)) for x, y in core] for z in (floor + 0.3, spring - 0.15)], 1, lambda c: Vector((c.x, c.y, 0)), closed=True, smooth=False)
+    for k in range(1, 8):
+        distance, radius = (0.50, 0.17) if k % 2 == 0 else (0.55, 0.11)
+        angle = math.radians(45.0 * k)
+        base = [(radius + 0.07, floor + 0.32), (radius + 0.07, floor + 0.38), (radius + 0.02, floor + 0.42), (radius + 0.045, floor + 0.47), (radius, floor + 0.52)]
+        shaft(trim, distance * math.cos(angle), distance * math.sin(angle), 45.0 * k, base + capital(radius, spring - 0.60, 0.42, 0.09), 0)
+    slab(trim, chamfered(-0.70, 0.70, 0.70, 0.26), [(0.06, spring - 0.20), (0.0, spring - 0.14), (0.0, spring - 0.05), (0.03, spring)], 0)
 
 
 # ---------------------------------------------------------------- аркада
@@ -100,15 +111,11 @@ def build_arcade(stone, trim, detail):
     for side in (1, -1):
         edge = arch.curve(0.50)
         for a, b in zip(edge, edge[1:]):
-            add_face(stone, [place(*a, side * WALL_HALF), place(*b, side * WALL_HALF), place(b[0], WALL_TOP, side * WALL_HALF),
-                             place(a[0], WALL_TOP, side * WALL_HALF)], Vector((side, 0, 0)), 0)
+            add_face(stone, [place(*a, side * WALL_HALF), place(*b, side * WALL_HALF), place(b[0], GALLERY_FLOOR, side * WALL_HALF),
+                             place(a[0], GALLERY_FLOOR, side * WALL_HALF)], Vector((side, 0, 0)), 0)
         moulding(detail, arch, [(o, side * t) for o, t in HOOD], place, 0, (0, -1, side * 0.2))
-    # Тяга над аркой и глухая роза-четырёхлистник под щековым ребром свода
-    beam(detail, -3.52, 3.52, [(0.40, 11.04), (0.50, 11.12), (0.54, 11.20), (0.40, 11.30)], place, 0)
-    disk = circle_path((0.0, OCULUS_Z), OCULUS_RADIUS, 20)
-    add_face(detail, [place(u, w, WALL_HALF + 0.012) for u, w in disk], Vector((1, 0, 0)), 1)
-    bar(detail, disk, 0.22, 0.40, 0.55, place, 0, closed=True)
-    bar(detail, foil_path((0.0, OCULUS_Z), 0.44, 0.40, [0, 90, 180, 270]), 0.17, 0.40, 0.51, place, 0, closed=True)
+    # Тяга над аркой отмечает пол эмпор: выше стоит модуль gallery_arcade
+    beam(detail, -3.52, 3.52, [(0.40, GALLERY_FLOOR - 0.40), (0.50, GALLERY_FLOOR - 0.30), (0.56, GALLERY_FLOOR - 0.20), (0.56, GALLERY_FLOOR - 0.06), (0.40, GALLERY_FLOOR)], place, 0)
 
 
 # ---------------------------------------------------------------- свод
@@ -237,7 +244,8 @@ def build_wall(stone, trim, tracery, glass, detail):
     for u in (-HALF_BAY, HALF_BAY):
         add_face(stone, [place(u, 0, 0), place(u, AISLE_WALL_TOP, 0), place(u, AISLE_WALL_TOP, -AISLE_WALL_DEPTH), place(u, 0, -AISLE_WALL_DEPTH)], Vector((0, u, 0)), 0)
     # Откосы, бровка, скошенный подоконник, цоколь
-    moulding(trim, arch, REVEAL, place, 0, (0, -1, 0.5))
+    # Профиль откоса уходит за подоконный отлив: иначе в нижних углах окна остаётся щель
+    moulding(trim, Arch(WINDOW_HALF, WINDOW_RISE, WINDOW_SPRING, WINDOW_STEPS, base=sill), REVEAL, place, 0, (0, -1, 0.5))
     # Бровка обрывается у пят арки на подвесках
     hood = Arch(WINDOW_HALF, WINDOW_RISE, WINDOW_SPRING, WINDOW_STEPS, base=WINDOW_SPRING - 0.35)
     moulding(detail, hood, WINDOW_HOOD, place, 0, (0, -1, 0.2))
@@ -281,7 +289,7 @@ STONE, TRIM, SHADE = material("Stone", 0.7), material("Moulding", 0.9), material
 TRACERY, GLASS, LEAD = material("Tracery", 0.6), material("Glass", 0.02), material("Lead", 0.05)
 result = {
     "nave_pier": build_module(ROOT, "nave_pier", build_pier, {"Core": [STONE, SHADE], "Shafts": [TRIM]}),
-    "nave_arcade": build_module(ROOT, "nave_arcade", build_arcade, {"Spandrel": [STONE], "Archivolt": [TRIM], "ArcadeDetail": [TRIM, SHADE]}),
+    "nave_arcade": build_module(ROOT, "nave_arcade", build_arcade, {"Spandrel": [STONE], "Archivolt": [TRIM], "ArcadeDetail": [TRIM]}),
     "nave_vault": build_module(ROOT, "nave_vault", build_vault, {"Web": [STONE], "Ribs": [TRIM], "EndSouth": [TRIM, STONE], "EndNorth": [TRIM, STONE]}),
     "nave_aisle_vault": build_module(ROOT, "nave_aisle_vault", build_aisle_vault, {"AisleWeb": [STONE], "AisleRibs": [TRIM]}),
     "nave_aisle_rib": build_module(ROOT, "nave_aisle_rib", build_aisle_rib, {"AisleRib": [TRIM]}),

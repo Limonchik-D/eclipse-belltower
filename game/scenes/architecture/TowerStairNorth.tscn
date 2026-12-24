@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="1"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="2"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_stair_n.glb" id="4"]
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(2.16, 1.2, 0.16)
+
+[node name="TowerStairNorth" type="Node3D"]
+editor_description = "Винтовая лестница Северо-Западной башни: шахта, столб, 61 ступень, два кармана-укрытия, своды и щелевые окна. Начало координат — ось башни у пола нефа, неф со стороны −Z. Коллайдер TowerCol — в .glb: гладкий пандус под ступенями, слой 1. Слой рендера 4: молния нефа сюда не светит, у башен своя лампа."
+
+[node name="Shaft" type="Node3D" parent="." node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+script = ExtResource("1")
+flash_material = ExtResource("2")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("3")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="Shaft" instance=ExtResource("4")]
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по ажурному парапету верхней площадки. Слой 5: не пускает, но взгляд не закрывает."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(0.942641, 0, -0.333807, 0, 1, 0, 0.333807, 0, 0.942641, 1.932, 12.2, 0.684)
+shape = SubResource("Box_ColParapet")

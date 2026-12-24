@@ -14,6 +14,12 @@ from forge import export, new_collection
 
 SHAFT_SEGMENTS = 6    # на 210°: полный круг дал бы 10 граней
 
+# Отметки собора от пола нефа. Второй ярус утверждён Режиссёром 24.12.2026: пол эмпор 11.6 м, пята главного свода 14.2 м
+GALLERY_FLOOR = 11.6
+GALLERY_SPRING = 2.2   # пята арок и сводов эмпор от их пола
+VAULT_SPRING = 14.2
+WALL_TOP = 20.05
+
 
 class Arch:
     """Стрельчатая арка: дуги с центрами за осью. Точки (u, w): вдоль стены и вверх."""
@@ -186,6 +192,76 @@ def blind_lancet(bm, center, half, sill, spring, rise, place, width=0.13, depth=
             width * 0.7, -0.01, depth * 0.7, place, 0)
 
 
+WALL_RIB = [(0.06, 0.24), (-0.10, 0.24), (-0.10, 0.16), (-0.17, 0.16), (-0.24, 0.12), (-0.31, 0.12), (-0.36, 0.05), (-0.36, -0.05)]
+PLINTH = [(-0.01, 0.50), (0.05, 0.46), (0.10, 0.36), (0.10, 0.0)]
+STRING = [(-0.01, 0.0), (0.10, 0.08), (0.14, 0.16), (0.14, 0.22), (-0.01, 0.34)]
+
+
+def string_course(bm, u0, u1, z, place, mat=0):
+    beam(bm, u0, u1, [(t, z + w) for t, w in STRING], place, mat)
+
+
+def wall_around_arch(bm, half, top, arch, offset, place, mat=0):
+    """Плоскость стены от -half до half с проёмом по арке. У арки есть base: проём начинается от пола."""
+    front = place(0, 0, 1) - place(0, 0, 0)
+    edge = arch.curve(offset)
+    for u0, u1 in ((-half, edge[0][0]), (edge[-1][0], half)):
+        add_face(bm, [place(u, w, 0) for u, w in ((u0, 0), (u1, 0), (u1, top), (u0, top))], front, mat)
+    for a, b in zip(edge[1:-1], edge[2:-1]):
+        add_face(bm, [place(*a, 0), place(*b, 0), place(b[0], top, 0), place(a[0], top, 0)], front, mat)
+
+
+def jamb_shafts(bm, columns, spring, place):
+    """Колонки в уступах портала: (сдвиг от оси, t, радиус), зеркально с двух сторон."""
+    for u, t, radius in columns:
+        rings = [(radius + 0.06, 0.0), (radius + 0.06, 0.22), (radius + 0.02, 0.28), (radius + 0.045, 0.34), (radius, 0.40)] + capital(radius, spring - 0.42, 0.40, 0.07)
+        for side in (-1, 1):
+            spot = place(side * u, 0, t)
+            shaft(bm, spot.x, spot.y, 0.0, rings, 0, 6, 220.0)
+
+
+def dado(bm, u0, u1, place, step=1.36):
+    """Глухая аркатура понизу: тот же рисунок, что под окнами боковых нефов."""
+    count = max(1, round((u1 - u0) / step))
+    step = (u1 - u0) / count
+    for i in range(count):
+        blind_lancet(bm, u0 + step * (i + 0.5), step / 2 - 0.06, 0.52, 1.22, min(0.92, step * 0.68), place, 0.14, 0.09)
+    for i in range(count + 1):
+        shaft(bm, 0.045, u0 + step * i, 0.0, [(0.085, 0.48), (0.05, 0.58), (0.05, 1.06), (0.09, 1.20), (0.09, 1.26)], 0, 4, 180.0)
+
+
+def wall_rib(bm, vault, steps, place):
+    half, rise, spring = vault
+    moulding(bm, Arch(half, rise, spring, steps), WALL_RIB, place, 0, (0, -1, 0.3))
+
+
+def balustrade(bm, u0, u1, place, mat=0, step=0.54):
+    """Ажурный каменный парапет высотой 1.05 м, видимый с двух сторон: цоколь, колонки, стрельчатые арочки, поручень."""
+    count = max(1, round((u1 - u0) / step))
+    step = (u1 - u0) / count
+    side = place(0, 0, 1) - place(0, 0, 0)
+    up = Vector((0, 0, 1))
+    for profile in ([(0.17, 0.0), (0.17, 0.11), (0.12, 0.17), (-0.12, 0.17), (-0.17, 0.11), (-0.17, 0.0)],
+                    [(-0.10, 0.86), (-0.17, 0.92), (-0.17, 1.01), (-0.11, 1.05), (0.11, 1.05), (0.17, 1.01), (0.17, 0.92), (0.10, 0.86)]):
+        rows = [[place(u, w, t) for t, w in profile] for u in (u0, u1)]
+        middle = sum((w for _, w in profile), 0.0) / len(profile)
+        grid(bm, rows, mat, lambda c, m=middle: side * (c - place(0, 0, 0)).dot(side) + up * (c.z - place(0, m, 0).z), smooth=False)
+    arch = Arch(step / 2 - 0.055, step * 0.52, 0.56, 4)
+    for i in range(count):
+        center = u0 + step * (i + 0.5)
+        curve = [(center + u, w) for u, w in arch.curve()]
+        edge = [(center - step / 2, 0.56)] + curve + [(center + step / 2, 0.56)]
+        for t in (-0.07, 0.07):
+            for a, b in zip(edge, edge[1:]):
+                if b[0] - a[0] > 1e-6:
+                    add_face(bm, [place(*a, t), place(*b, t), place(b[0], 0.88, t), place(a[0], 0.88, t)], side * t, mat)
+        grid(bm, [[place(u, w, t) for u, w in curve] for t in (-0.07, 0.07)], mat, lambda c: -up, smooth=False)
+    for i in range(count + 1):
+        spot = place(u0 + step * i, 0, 0)
+        base = spot.z
+        shaft(bm, spot.x, spot.y, 0.0, [(r, base + z) for r, z in ((0.085, 0.15), (0.085, 0.21), (0.052, 0.26), (0.052, 0.48), (0.085, 0.55), (0.085, 0.58))], mat, 6, 360.0)
+
+
 def finish(collection, name, bm, materials, sharp_angle=38.0):
     """Меш из bmesh: гладкие дуги, острые рёбра профилей."""
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
@@ -211,4 +287,8 @@ def build_module(root, name, build, parts):
             finish(collection, part, bm, parts[part], 80.0 if part.endswith("Web") else 38.0)
         else:
             bm.free()
-    return export(collection, Path(root) / f"game/assets/models/{name}.glb")
+    triangles = export(collection, Path(root) / f"game/assets/models/{name}.glb")
+    # Имена освобождаются для следующего модуля, иначе Blender допишет к ним «.001»
+    for obj in collection.objects:
+        obj.name = f"{name}.{obj.name}"
+    return triangles

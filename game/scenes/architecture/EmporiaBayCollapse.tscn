@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="1"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="2"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_wall.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_vault_broken.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_floor.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_arcade.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_balustrade.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_collapse.glb" id="9"]
+
+[sub_resource type="BoxShape3D" id="Box_ColFloor"]
+size = Vector3(9.32, 0.5, 8)
+
+[sub_resource type="BoxShape3D" id="Box_ColWallEast"]
+size = Vector3(1.65, 7.2, 2.7)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheBack"]
+size = Vector3(0.3, 7.2, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheHead"]
+size = Vector3(1.35, 3.7, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(0.24, 3, 6.64)
+
+[sub_resource type="BoxShape3D" id="Box_ColColonnette"]
+size = Vector3(0.42, 3, 0.42)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock1"]
+size = Vector3(1.05, 0.74, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock2"]
+size = Vector3(1, 0.66, 1.05)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock3"]
+size = Vector3(1.05, 0.62, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock4"]
+size = Vector3(0.95, 0.58, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore5"]
+size = Vector3(1.25, 0.85, 1)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore6"]
+size = Vector3(1.15, 1, 1.35)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore7"]
+size = Vector3(1.3, 0.8, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock8"]
+size = Vector3(1.1, 0.7, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock9"]
+size = Vector3(1.05, 0.75, 1.1)
+
+[sub_resource type="BoxShape3D" id="Box_ColBlock10"]
+size = Vector3(0.85, 0.55, 0.75)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore11"]
+size = Vector3(0.95, 0.62, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore12"]
+size = Vector3(0.9, 0.6, 0.75)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore13"]
+size = Vector3(0.8, 0.52, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore14"]
+size = Vector3(1.15, 0.62, 1.2)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore15"]
+size = Vector3(0.95, 0.6, 0.95)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore16"]
+size = Vector3(1.05, 0.62, 1.15)
+
+[sub_resource type="BoxShape3D" id="Box_ColCore17"]
+size = Vector3(0.8, 0.46, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_ColBeam1"]
+size = Vector3(0.32, 0.32, 5.87218)
+
+[sub_resource type="BoxShape3D" id="Box_ColBeam2"]
+size = Vector3(0.28, 0.28, 5.92819)
+
+[sub_resource type="BoxShape3D" id="Box_ColBeam3"]
+size = Vector3(0.24, 0.24, 2.51251)
+
+[sub_resource type="BoxShape3D" id="Box_ColRib1"]
+size = Vector3(1.298, 0.477, 0.34)
+
+[sub_resource type="BoxShape3D" id="Box_ColRib2"]
+size = Vector3(1.298, 0.573, 0.34)
+
+[sub_resource type="BoxShape3D" id="Box_ColRib3"]
+size = Vector3(0.942, 0.474, 0.34)
+
+[sub_resource type="BoxShape3D" id="Box_ColRib4"]
+size = Vector3(0.942, 0.743, 0.34)
+
+[node name="EmporiaBayCollapse" type="Node3D"]
+editor_description = "Травея 2 Южной эмпоры с завалом: камни и балки кровли у наружной стены, проход 1.7 м вдоль парапета. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, ниша — слой 5, молния её не освещает."
+
+[node name="Wall" type="Node3D" parent="." node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+script = ExtResource("1")
+flash_material = ExtResource("2")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("3")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="Wall" instance=ExtResource("4")]
+
+[node name="Vault" parent="." instance=ExtResource("5")]
+
+[node name="Floor" parent="." instance=ExtResource("6")]
+
+[node name="Arcade" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, 0)
+
+[node name="Balustrade" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Пол и наружная стена с нишей. Слой 1: закрывает взгляд Звонаря."
+
+[node name="ColFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.66, -0.25, 0)
+shape = SubResource("Box_ColFloor")
+
+[node name="ColWallEast" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 3.6, -2.65)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColWallWest" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 3.6, 2.65)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColNicheBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.6, 0)
+shape = SubResource("Box_ColNicheBack")
+
+[node name="ColNicheHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.675, 5.35, 0)
+shape = SubResource("Box_ColNicheHead")
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по линии парапета и средняя колонка. Слой 5: не пускает, но взгляд не закрывает."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 0)
+shape = SubResource("Box_ColParapet")
+
+[node name="ColColonnette" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.5, 0)
+shape = SubResource("Box_ColColonnette")
+
+[node name="Collapse" parent="." instance=ExtResource("9")]
+
+[node name="Core" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Ядро завала у стены, выше роста: слой 1, за ним честно не видно."
+
+[node name="Blocks" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Обломки ниже пояса и балки: слой 5, взгляду не мешают. Камни у прохода повёрнуты только вокруг Y: у наклонной грани капсула игрока застревает намертво."
+
+[node name="ColBlock1" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, 4.25, 0.3404, 0.6)
+shape = SubResource("Box_ColBlock1")
+
+[node name="ColBlock2" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.97437, 0, -0.224951, 0, 1, 0, 0.224951, 0, 0.97437, 4.15, 0.3036, -0.72)
+shape = SubResource("Box_ColBlock2")
+
+[node name="ColBlock3" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.898794, 0, -0.438371, 0, 1, 0, 0.438371, 0, 0.898794, 3.25, 0.2852, 1.75)
+shape = SubResource("Box_ColBlock3")
+
+[node name="ColBlock4" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.838671, 0, 0.544639, 0, 1, 0, -0.544639, 0, 0.838671, 3.15, 0.2668, -1.85)
+shape = SubResource("Box_ColBlock4")
+
+[node name="ColCore5" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.970296, 0.0210849, 0.241001, 0, 0.996195, -0.0871557, -0.241922, 0.0845668, 0.966603, 0.75, 0.391, 2.1)
+shape = SubResource("Box_ColCore5")
+
+[node name="ColCore6" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.987688, -0.0190646, -0.155268, 0, 0.992546, -0.121869, 0.156434, 0.120369, 0.980326, 0.7, 0.46, -0.2)
+shape = SubResource("Box_ColCore6")
+
+[node name="ColCore7" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.920505, -0.027256, 0.389779, 0, 0.997564, 0.0697565, -0.390731, -0.0642112, 0.918263, 0.9, 0.368, -2.3)
+shape = SubResource("Box_ColCore7")
+
+[node name="ColBlock8" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.857167, 0, -0.515038, 0, 1, 0, 0.515038, 0, 0.857167, 2.15, 0.322, 1.2)
+shape = SubResource("Box_ColBlock8")
+
+[node name="ColBlock9" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.956305, 0, 0.292372, 0, 1, 0, -0.292372, 0, 0.956305, 2.25, 0.345, -1.2)
+shape = SubResource("Box_ColBlock9")
+
+[node name="ColBlock10" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.788011, 0, 0.615661, 0, 1, 0, -0.615661, 0, 0.788011, 3.35, 0.253, 0)
+shape = SubResource("Box_ColBlock10")
+
+[node name="ColCore11" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.75471, 0.136402, 0.641723, 0, 0.978148, -0.207912, -0.656059, 0.156913, 0.738217, 0.95, 1.1452, 0.9)
+shape = SubResource("Box_ColCore11")
+
+[node name="ColCore12" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.927184, 0.0906255, -0.363479, 0, 0.970296, 0.241922, 0.374607, -0.224306, 0.899643, 0.85, 1.176, -1.25)
+shape = SubResource("Box_ColCore12")
+
+[node name="ColCore13" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.990268, 0.0453103, 0.131591, 0, 0.945519, -0.325568, -0.139173, 0.3224, 0.936317, 1.55, 0.9592, -0.2)
+shape = SubResource("Box_ColCore13")
+
+[node name="ColCore14" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.87462, -0.0674725, 0.480091, 0, 0.990268, 0.139173, -0.48481, -0.121724, 0.866108, 0.7, 1.6452, -0.35)
+shape = SubResource("Box_ColCore14")
+
+[node name="ColCore15" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.978148, -0.0325246, -0.205352, 0, 0.987688, -0.156434, 0.207912, 0.153016, 0.966105, 0.72, 1.576, 1.55)
+shape = SubResource("Box_ColCore15")
+
+[node name="ColCore16" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.978148, 0.0253381, 0.206362, 0, 0.992546, -0.121869, -0.207912, 0.119206, 0.970857, 0.62, 2.1452, 0.45)
+shape = SubResource("Box_ColCore16")
+
+[node name="ColCore17" type="CollisionShape3D" parent="Core"]
+transform = Transform3D(0.819152, 0.0599551, -0.570434, 0, 0.994522, 0.104528, 0.573576, -0.0856247, 0.814665, 0.55, 2.1316, -0.95)
+shape = SubResource("Box_ColCore17")
+
+[node name="ColBeam1" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(-0.743294, 0.267714, 0.61306, 0, 0.916431, -0.400192, -0.668965, -0.29746, -0.681178, 2.15, 1.375, 1.1)
+shape = SubResource("Box_ColBeam1")
+
+[node name="ColBeam2" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.786939, 0.205046, 0.581965, 0, 0.94317, -0.332311, -0.617031, 0.261508, 0.742217, 2.025, 1.165, -0.5)
+shape = SubResource("Box_ColBeam2")
+
+[node name="ColBeam3" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(-0.0995037, 0.00594049, 0.995019, 0, 0.999982, -0.00597012, -0.995037, -0.000594049, -0.0995019, 2.35, 0.1075, 3.175)
+shape = SubResource("Box_ColBeam3")
+
+[node name="ColRib1" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, 3.2047, 0.238428, 1.72695)
+shape = SubResource("Box_ColRib1")
+
+[node name="ColRib2" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, 0.469472, 3.81409, 0.286274, 0.580847)
+shape = SubResource("Box_ColRib2")
+
+[node name="ColRib3" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, 0.882948, 1.81576, 0.236914, -2.67894)
+shape = SubResource("Box_ColRib3")
+
+[node name="ColRib4" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(0.882948, 0, -0.469472, 0, 1, 0, 0.469472, 0, 0.882948, 2.64729, 0.371391, -2.2368)
+shape = SubResource("Box_ColRib4")
+
+[node name="Wall" parent="Wall/Model"]
+layers = 4
+
+[node name="Reveal" parent="Wall/Model"]
+layers = 4
+
+[node name="Tracery" parent="Wall/Model"]
+layers = 4
+
+[node name="Glass" parent="Wall/Model"]
+layers = 4
+
+[node name="WallDetail" parent="Wall/Model"]
+layers = 4
+
+[node name="Niche" parent="Wall/Model"]
+layers = 16
+
+[node name="GalleryWeb" parent="Vault"]
+layers = 4
+
+[node name="GalleryRibs" parent="Vault"]
+layers = 4
+
+[node name="Rafters" parent="Vault"]
+layers = 4
+
+[node name="RoofDark" parent="Vault"]
+layers = 4
+
+[node name="Floor" parent="Floor"]
+layers = 4
+
+[editable path="Wall/Model"]
+[editable path="Vault"]
+[editable path="Floor"]

@@ -78,7 +78,7 @@ func on_lightning_flash() -> void:
 
 
 func hear_noise(noise_position: Vector3, radius: float) -> void:
-	if _flat_offset(noise_position).length() <= radius:
+	if _distance_to(noise_position) <= radius:
 		noise_heard.emit(noise_position)
 
 
@@ -96,7 +96,7 @@ func _update_glow(delta: float) -> void:
 func _is_glow_noticeable() -> bool:
 	if not _player.controls_enabled or not _player.lantern_open:
 		return false
-	var distance := _flat_offset(_player.global_position).length()
+	var distance := _distance_to(_player.global_position)
 	var is_beside := distance <= peripheral_lantern_range and _is_within_angle(peripheral_lantern_angle_deg)
 	return (distance <= lantern_glow_range or is_beside) and has_line_of_sight()
 
@@ -104,7 +104,7 @@ func _is_glow_noticeable() -> bool:
 func _sees_player() -> bool:
 	if not _player.controls_enabled:
 		return false
-	var distance := _flat_offset(_player.global_position).length()
+	var distance := _distance_to(_player.global_position)
 	if distance <= contact_range:
 		return has_line_of_sight()
 	var sight_range := lantern_sight_range if _player.lantern_open else dark_sight_range
@@ -126,6 +126,11 @@ func has_line_of_sight() -> bool:
 		if space.intersect_ray(query).is_empty():
 			return true
 	return false
+
+
+## Расстояние от ступней до ступней вместе с высотой: между этажами 11.6 м камня.
+func _distance_to(target: Vector3) -> float:
+	return (owner as Node3D).global_position.distance_to(target)
 
 
 func _flat_offset(target: Vector3) -> Vector3:

@@ -14,55 +14,29 @@ import bpy
 from mathutils import Matrix, Vector
 
 from forge import add_mesh, clear, export, lathe, material, new_collection, spiral, sweep
-from gothic import (Arch, add_face, along_wall, bar, beam, blind_lancet, build_module, capital, circle_path, foil_path, grid, mirrored, moulding, shaft)
+from gothic import (GALLERY_FLOOR, PLINTH, Arch, add_face, along_wall, bar, beam, blind_lancet, build_module, capital, circle_path, dado, foil_path, grid,
+                    jamb_shafts, mirrored, moulding, shaft, string_course, wall_around_arch, wall_rib)
 
 # Половины частей торца. Боковая встаёт на ось бокового нефа, x = 8.46 м от оси собора
 CENTER_HALF = 4.6
 AISLE_HALF = 3.34
-CENTER_TOP = 15.7
-AISLE_TOP = 11.6
-# Подпружные арки сводов, примыкающие к торцу. Размеры те же, что в build_nave_bay.py
-NAVE_VAULT = (4.2, 6.2, 9.2)
+# Выше пола эмпор торцы продолжают build_nave_gallery.py и build_nave_towers.py
+CENTER_TOP = GALLERY_FLOOR
+AISLE_TOP = GALLERY_FLOOR
+# Подпружная арка свода бокового нефа, примыкающая к торцу. Размеры те же, что в build_nave_bay.py
 AISLE_VAULT = (3.27, 5.0, 5.6)
-WALL_RIB = [(0.06, 0.24), (-0.10, 0.24), (-0.10, 0.16), (-0.17, 0.16), (-0.24, 0.12), (-0.31, 0.12), (-0.36, 0.05), (-0.36, -0.05)]
 
 # Портал башни: 2.3 м в свету, капсуле Звонаря нужно 1.8 м
 TOWER_HALF, TOWER_RISE, TOWER_SPRING = 1.15, 1.95, 2.55
 TOWER_DEPTH = 0.62
-CHAMBER_DEPTH = 2.3
+# За порталом — круглая шахта лестницы из build_nave_towers.py: расстояние от стены до её оси и радиус
+TOWER_AXIS, TOWER_RADIUS = 4.0, 3.1
 # Проём под дверь крипты StairDoor
 STAIR_HALF, STAIR_TOP = 2.2, 5.2
 # Портал Врат Средокрестия: створки 5.0 × 6.2 м, над ними перемычка и тимпан
 GATE_HALF, GATE_TOP, GATE_RISE = 2.5, 6.2, 3.3
 # Проход за Вратами: створки распахиваются внутрь
 PASSAGE_HALF, PASSAGE_LENGTH, PASSAGE_SPRING, PASSAGE_RISE = 3.2, 14.0, 6.4, 3.0
-
-PLINTH = [(-0.01, 0.50), (0.05, 0.46), (0.10, 0.36), (0.10, 0.0)]
-STRING = [(-0.01, 0.0), (0.10, 0.08), (0.14, 0.16), (0.14, 0.22), (-0.01, 0.34)]
-
-
-def string_course(bm, u0, u1, z, place, mat=0):
-    beam(bm, u0, u1, [(t, z + w) for t, w in STRING], place, mat)
-
-
-def wall_around_arch(bm, half, top, arch, offset, place, mat=0):
-    """Плоскость стены от -half до half с проёмом по арке. У арки есть base: проём начинается от пола."""
-    front = place(0, 0, 1) - place(0, 0, 0)
-    edge = arch.curve(offset)
-    for u0, u1 in ((-half, edge[0][0]), (edge[-1][0], half)):
-        add_face(bm, [place(u, w, 0) for u, w in ((u0, 0), (u1, 0), (u1, top), (u0, top))], front, mat)
-    for a, b in zip(edge[1:-1], edge[2:-1]):
-        add_face(bm, [place(*a, 0), place(*b, 0), place(b[0], top, 0), place(a[0], top, 0)], front, mat)
-
-
-def jamb_shafts(bm, columns, spring, place):
-    """Колонки в уступах портала: (сдвиг от оси, t, радиус), зеркально с двух сторон."""
-    for u, t, radius in columns:
-        rings = [(radius + 0.06, 0.0), (radius + 0.06, 0.22), (radius + 0.02, 0.28), (radius + 0.045, 0.34), (radius, 0.40)] + capital(radius, spring - 0.42, 0.40, 0.07)
-        for side in (-1, 1):
-            spot = place(side * u, 0, t)
-            shaft(bm, spot.x, spot.y, 0.0, rings, 0, 6, 220.0)
-
 
 def crocket(bm, root, tip, radius, place):
     """Краб: гранёный лист от стены к зрителю. root и tip — (u, w), остриё загнуто наружу."""
@@ -79,16 +53,6 @@ def fleuron(bm, u, w, size, place):
     bar(bm, [(u, w - size), (u, w + size * 1.2)], size * 0.42, -0.01, 0.13, place, 0)
     for du, dw in ((-1.0, 0.62), (1.0, 0.62), (0.0, 1.9)):
         crocket(bm, (u + du * size * 0.42, w + size * (0.45 if du else 1.15)), (u + du * size, w + dw * size), size * 0.46, place)
-
-
-def dado(bm, u0, u1, place, step=1.36):
-    """Глухая аркатура понизу: тот же рисунок, что под окнами боковых нефов."""
-    count = max(1, round((u1 - u0) / step))
-    step = (u1 - u0) / count
-    for i in range(count):
-        blind_lancet(bm, u0 + step * (i + 0.5), step / 2 - 0.06, 0.52, 1.22, min(0.92, step * 0.68), place, 0.14, 0.09)
-    for i in range(count + 1):
-        shaft(bm, 0.045, u0 + step * i, 0.0, [(0.085, 0.48), (0.05, 0.58), (0.05, 1.06), (0.09, 1.20), (0.09, 1.26)], 0, 4, 180.0)
 
 
 # ---------------------------------------------------------------- запад: портал башни
@@ -123,20 +87,10 @@ def build_tower_portal(stone, trim, detail):
         inner, outer = TOWER_HALF + 0.76, AISLE_HALF
         beam(trim, min(side * inner, side * outer), max(side * inner, side * outer), PLINTH, place, 0)
     wall_rib(trim, AISLE_VAULT, 9, place)
-    # Камера за порталом: начало башни со столбом винтовой лестницы. Лестницу поставит Фаза 3А.3
-    back = -TOWER_DEPTH - CHAMBER_DEPTH
-    outline = Arch(TOWER_HALF + 0.35, TOWER_RISE + 0.3, TOWER_SPRING, 6, base=0.0).curve()
-    grid(stone, [[place(u, w, t) for u, w in outline] for t in (-TOWER_DEPTH, back)], 0, lambda c: Vector((0, -c.y, 2.0 - c.z)), smooth=False)
-    add_face(stone, [place(u, w, back) for u, w in outline], Vector((1, 0, 0)), 0)
-    inner = arch.curve()
-    ring_outer = Arch(TOWER_HALF + 0.35, TOWER_RISE + 0.3, TOWER_SPRING, 8, base=0.0).curve()
-    grid(stone, [[place(u, w, -TOWER_DEPTH) for u, w in inner], [place(u, w, -TOWER_DEPTH) for u, w in ring_outer]], 0, lambda c: Vector((-1, 0, 0)), smooth=False)
-    shaft(trim, back + 0.55, 0.0, 0.0, [(0.34, 0.0), (0.34, 0.24), (0.27, 0.32), (0.30, 0.40), (0.24, 0.48), (0.24, 4.9)], 0, 8, 240.0)
-
-
-def wall_rib(bm, vault, steps, place):
-    half, rise, spring = vault
-    moulding(bm, Arch(half, rise, spring, steps), WALL_RIB, place, 0, (0, -1, 0.3))
+    # Проход сквозь стену башни до круглой шахты лестницы
+    outline = arch.curve()
+    shaft_wall = lambda u: math.sqrt(TOWER_RADIUS ** 2 - u * u) - TOWER_AXIS
+    grid(stone, [[place(u, w, -TOWER_DEPTH) for u, w in outline], [place(u, w, shaft_wall(u)) for u, w in outline]], 0, lambda c: Vector((0, -c.y, 2.0 - c.z)), smooth=False)
 
 
 # ---------------------------------------------------------------- запад: середина с дверью крипты
@@ -156,27 +110,13 @@ def build_west_center(stone, trim, detail):
     for i in range(8):
         shaft(detail, 0.05, (i - 3.5) * 1.12, 0.0, [(0.10, 6.20), (0.10, 6.34), (0.055, 6.44), (0.055, 7.36), (0.10, 7.50), (0.10, 7.56)], 0, 4, 180.0)
     string_course(trim, -CENTER_HALF, CENTER_HALF, 8.62, place)
-    build_blind_rose(trim, detail, (0.0, 11.72), 2.42, place)
-    wall_rib(trim, NAVE_VAULT, 11, place)
-
-
-def build_blind_rose(trim, detail, center, radius, place):
-    """Заложенная камнем роза. Настоящее окно откроет Фаза 3А.3."""
-    ray = lambda r, a: (center[0] + r * math.cos(a), center[1] + r * math.sin(a))
-    add_face(detail, [place(u, w, 0.008) for u, w in circle_path(center, radius, 32)], Vector((1, 0, 0)), 1)
-    bar(trim, circle_path(center, radius, 32), 0.30, -0.01, 0.24, place, 0, closed=True)
-    bar(detail, circle_path(center, radius - 0.24, 32), 0.12, -0.01, 0.14, place, 0, closed=True)
-    bar(detail, circle_path(center, 0.50, 16), 0.15, -0.01, 0.17, place, 0, closed=True)
-    bar(detail, foil_path(center, 0.20, 0.17, [0, 90, 180, 270], 4), 0.08, -0.01, 0.12, place, 0, closed=True)
-    foil = radius - 0.62
-    for k in range(12):
-        a = math.tau * (k + 0.5) / 12
-        bar(detail, [ray(0.54, a), ray(foil - 0.12, a)], 0.11, -0.01, 0.13, place, 0)
-        a = math.tau * k / 12
-        bar(detail, circle_path(ray(foil, a), 0.36, 9), 0.10, -0.01, 0.12, place, 0, closed=True)
-        # Стрелка лепестка между спицами
-        left, right = ray(foil - 0.52, a - math.tau / 26), ray(foil - 0.52, a + math.tau / 26)
-        bar(detail, [left, ray(foil - 0.30, a), right], 0.08, -0.01, 0.10, place, 0)
+    # Глухие четырёхлистники под полом трибуны. Сама роза — в глубине трибуны, модуль tribune_rose
+    for i in range(5):
+        spot = ((i - 2) * 1.62, 10.05)
+        add_face(detail, [place(u, w, 0.008) for u, w in circle_path(spot, 0.60, 18)], front, 1)
+        bar(detail, circle_path(spot, 0.60, 18), 0.15, -0.01, 0.12, place, 0, closed=True)
+        bar(detail, foil_path(spot, 0.25, 0.23, [0, 90, 180, 270], 5), 0.10, -0.01, 0.09, place, 0, closed=True)
+    string_course(trim, -CENTER_HALF, CENTER_HALF, GALLERY_FLOOR - 0.36, place)
 
 
 # ---------------------------------------------------------------- восток: портал Врат
@@ -189,7 +129,7 @@ def build_east_center(stone, trim, detail):
                           (0.30, -0.32), (0.26, -0.27), (0.20, -0.27), (0.16, -0.32), (0.16, -0.46), (0.06, -0.46), (0.0, -0.52), (0.0, -1.20)], place, 0, (0, -1, 0.5))
     jamb_shafts(trim, [(GATE_HALF + 0.70, -0.07, 0.085), (GATE_HALF + 0.38, -0.23, 0.08)], GATE_TOP, place)
     moulding(detail, Arch(GATE_HALF, GATE_RISE, GATE_TOP, 11, base=GATE_TOP - 0.35), [(1.20, -0.02), (1.16, 0.15), (1.04, 0.16), (0.98, -0.02)], place, 0, (0, -1, 0.2))
-    fleuron(detail, 0.0, 10.88, 0.28, place)
+    fleuron(detail, 0.0, 10.78, 0.22, place)
     # Перемычка и тимпан: глухая роза и две стрельчатые ниши
     beam(trim, -GATE_HALF - 0.02, GATE_HALF + 0.02, [(-0.90, GATE_TOP), (-0.42, GATE_TOP), (-0.34, GATE_TOP + 0.06), (-0.34, GATE_TOP + 0.30), (-0.40, GATE_TOP + 0.36), (-0.52, GATE_TOP + 0.42)], place, 0)
     back = along_wall(-0.52)
@@ -202,10 +142,8 @@ def build_east_center(stone, trim, detail):
         blind_lancet(detail, side * 1.42, 0.36, GATE_TOP + 0.55, GATE_TOP + 1.02, 0.62, back, 0.12, 0.11)
         beam(trim, min(side * 3.50, side * CENTER_HALF), max(side * 3.50, side * CENTER_HALF), PLINTH, place, 0)
         blind_lancet(detail, side * 3.86, 0.24, 7.0, 8.6, 0.62, place, 0.12, 0.10)
-    # Глухой трифорий под сводом
-    string_course(trim, -CENTER_HALF, CENTER_HALF, 11.52, place)
-    for center_u, half, spring, rise in ((0.0, 0.62, 13.20, 1.10), (-1.45, 0.52, 12.85, 0.92), (1.45, 0.52, 12.85, 0.92)):
-        blind_lancet(detail, center_u, half, 12.0, spring, rise, place, 0.15, 0.13, trefoil=True)
+    # Тяга под полом трифория. Сам трифорий — модуль east_triforium
+    string_course(trim, -CENTER_HALF, CENTER_HALF, GALLERY_FLOOR - 0.36, place)
 
 
 # ---------------------------------------------------------------- восток: торец бокового нефа

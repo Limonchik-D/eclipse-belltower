@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="1"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="2"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_wall.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_vault.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_floor.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_arcade.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/gallery_balustrade.glb" id="8"]
+
+[sub_resource type="BoxShape3D" id="Box_ColFloor"]
+size = Vector3(9.32, 0.5, 8)
+
+[sub_resource type="BoxShape3D" id="Box_ColWallEast"]
+size = Vector3(1.65, 7.2, 2.7)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheBack"]
+size = Vector3(0.3, 7.2, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColNicheHead"]
+size = Vector3(1.35, 3.7, 2.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(0.24, 3, 6.64)
+
+[sub_resource type="BoxShape3D" id="Box_ColColonnette"]
+size = Vector3(0.42, 3, 0.42)
+
+[node name="EmporiaBayNorth" type="Node3D"]
+editor_description = "Травея Северной эмпоры, 8 м: стена с нишей-укрытием, свод, пол, аркада и парапет. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: север — слой 2, ниша — слой 5, молния её не освещает."
+
+[node name="Wall" type="Node3D" parent="." node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+script = ExtResource("1")
+flash_material = ExtResource("2")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("3")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="Wall" instance=ExtResource("4")]
+
+[node name="Vault" parent="." instance=ExtResource("5")]
+
+[node name="Floor" parent="." instance=ExtResource("6")]
+
+[node name="Arcade" parent="." instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, 0)
+
+[node name="Balustrade" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Пол и наружная стена с нишей. Слой 1: закрывает взгляд Звонаря."
+
+[node name="ColFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.66, -0.25, 0)
+shape = SubResource("Box_ColFloor")
+
+[node name="ColWallEast" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 3.6, -2.65)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColWallWest" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 3.6, 2.65)
+shape = SubResource("Box_ColWallEast")
+
+[node name="ColNicheBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.6, 0)
+shape = SubResource("Box_ColNicheBack")
+
+[node name="ColNicheHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.675, 5.35, 0)
+shape = SubResource("Box_ColNicheHead")
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по линии парапета и средняя колонка. Слой 5: не пускает, но взгляд не закрывает."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.5, 0)
+shape = SubResource("Box_ColParapet")
+
+[node name="ColColonnette" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.5, 0)
+shape = SubResource("Box_ColColonnette")
+
+[node name="Wall" parent="Wall/Model"]
+layers = 2
+
+[node name="Reveal" parent="Wall/Model"]
+layers = 2
+
+[node name="Tracery" parent="Wall/Model"]
+layers = 2
+
+[node name="Glass" parent="Wall/Model"]
+layers = 2
+
+[node name="WallDetail" parent="Wall/Model"]
+layers = 2
+
+[node name="Niche" parent="Wall/Model"]
+layers = 16
+
+[node name="GalleryWeb" parent="Vault"]
+layers = 2
+
+[node name="GalleryRibs" parent="Vault"]
+layers = 2
+
+[node name="Floor" parent="Floor"]
+layers = 2
+
+[editable path="Wall/Model"]
+[editable path="Vault"]
+[editable path="Floor"]

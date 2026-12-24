@@ -1,9 +1,9 @@
 extends SceneTree
 ## Автопроверка стелса Звонаря: погоня у колонны, вокруг канделябров и паломников, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
-## полный обход нефа и приход к печатям. Запуск из корня репозитория:
+## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням и вспышка сквозь аркады эмпор. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
-## Код выхода 1, если есть провал.
+## Код выхода 1, если есть провал. Половины можно гонять порознь и одновременно: -- nave и -- gallery в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Колонна NavePillarL2 нефа, сечение 1.9 × 1.9 м.
@@ -17,6 +17,15 @@ const SAFE_SPOT: Vector3 = Vector3(0.0, 2.6, -68.0)
 const PATROL_LIMIT: float = 75.0
 ## Медианный приход к сорванной печати не быстрее этого: вдвое дольше, чем уйти шагом за ближайшую колонну (2.5 с).
 const FAIR_ARRIVAL: float = 5.0
+## Разница высот, при которой Звонарь уже на другом этаже или витке лестницы.
+const SAME_FLOOR: float = 2.2
+## Пол эмпор и западной трибуны.
+const GALLERY_Y: float = 14.15
+## Середины травей эмпор и столбы между ними, координата z.
+const BAYS: Array[float] = [-25.0, -33.0, -41.0, -49.0, -57.0]
+const GALLERY_PIERS: Array[float] = [-29.0, -37.0, -45.0, -53.0]
+## Южные ниши, куда игроку не войти: в травее 2 завал, в травее 4 балка Послушника.
+const BLOCKED_SOUTH_NICHES: Array[float] = [-33.0, -49.0]
 
 var _failed: int = 0
 var _shell: Node
@@ -60,21 +69,30 @@ func _run() -> void:
 	while not _bellringer._is_navigation_ready():
 		await physics_frame
 
-	for node: Node in _shell.act_level.get_node("CathedralNave/NaveProps").get_children():
-		if node.scene_file_path in ["res://scenes/Candelabra.tscn", "res://scenes/PilgrimKneeling.tscn"]:
-			_obstacles.append(node)
+	for props: String in ["CathedralNave/NaveProps", "CathedralNave/SecondFloor/Props"]:
+		for node: Node in _shell.act_level.get_node(props).get_children():
+			if node.scene_file_path in ["res://scenes/Candelabra.tscn", "res://scenes/PilgrimKneeling.tscn"]:
+				_obstacles.append(node)
 	physics_frame.connect(_track_obstacles)
 
-	await _check_chase_at_pillar()
-	await _check_chase_at_obstacles()
-	await _check_behind_back()
-	await _check_flank()
-	await _check_seal_strain()
-	await _check_reactions()
-	await _check_strain_stops()
-	await _check_lightning()
-	await _check_patrol()
-	await _check_seal_arrival()
+	var parts := OS.get_cmdline_user_args()
+	if parts.is_empty() or "nave" in parts:
+		await _check_chase_at_pillar()
+		await _check_chase_at_obstacles()
+		await _check_behind_back()
+		await _check_flank()
+		await _check_seal_strain()
+		await _check_reactions()
+		await _check_strain_stops()
+		await _check_lightning()
+		await _check_patrol()
+		await _check_seal_arrival()
+	if parts.is_empty() or "gallery" in parts:
+		await _check_gallery_lightning()
+		await _check_climb()
+		await _check_out_of_reach()
+		await _check_player_at_collapse()
+		await _check_player_on_stairs()
 	_check("Канделябры и паломники: в патруле, погоне и у печатей не прошёл насквозь", _narrowest_gap > -0.02, "самый узкий зазор %.2f м" % _narrowest_gap)
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
@@ -133,6 +151,8 @@ func _track_obstacles() -> void:
 		return
 	var body: float = ((_bellringer.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D).radius
 	for obstacle: Node3D in _obstacles:
+		if absf(obstacle.global_position.y - _bellringer.global_position.y) > SAME_FLOOR:
+			continue
 		_narrowest_gap = minf(_narrowest_gap, _flat_distance(obstacle.global_position, _bellringer.global_position) - _base_radius(obstacle) - body)
 
 
@@ -373,7 +393,7 @@ func _check_patrol() -> void:
 		longest_still = maxf(longest_still, still)
 		for point: Marker3D in points:
 			var offset := point.global_position - _bellringer.global_position
-			if Vector2(offset.x, offset.z).length() < 1.0:
+			if Vector2(offset.x, offset.z).length() < 1.0 and absf(offset.y) < SAME_FLOOR:
 				visited[point] = true
 	_check("Полный обход нефа", visited.size() == points.size() and longest_still < 1.0, "%d из %d точек за %.1f с, стоял не дольше %.2f с" % [visited.size(), points.size(), time, longest_still])
 	_bellringer.set_physics_process(false)
@@ -401,6 +421,211 @@ func _check_seal_arrival() -> void:
 		var median := times[times.size() / 2]
 		_check("%s: приход после срыва" % seal_name, stuck == 0 and median >= FAIR_ARRIVAL, "от %.1f до %.1f с, медиана %.1f с" % [times[0], times[-1], median])
 	_bellringer.set_physics_process(false)
+
+
+## Вспышка и второй этаж. Снизу игрока выдаёт только полоса у парапета, столбы и ниши прячут.
+func _check_gallery_lightning() -> void:
+	_bellringer.set_physics_process(false)
+	_player.set_lantern_open(false)
+	var floor_spots: Array[Vector3] = []
+	for point: Marker3D in _bellringer.patrol_points:
+		floor_spots.append(point.global_position)
+	var open_count := 0
+	var pier_count := 0
+	var pier_total := 0
+	var niche_count := 0
+	for side: float in [-1.0, 1.0]:
+		for z: float in BAYS:
+			open_count += int(await _is_exposed_from(floor_spots, Vector3(side * 5.05, GALLERY_Y, z)))
+			if side < 0.0 or not z in BLOCKED_SOUTH_NICHES:
+				niche_count += int(not await _is_exposed_from(floor_spots, Vector3(side * 12.4, GALLERY_Y, z)))
+		for z: float in GALLERY_PIERS:
+			# Столб прячет от того, кто по другую его сторону: игрок стоит в тени столба от каждой точки обхода
+			var pier := Vector3(side * 4.8, GALLERY_Y, z)
+			for watcher: Vector3 in floor_spots:
+				var away := Vector3(pier.x - watcher.x, 0.0, pier.z - watcher.z).normalized()
+				# С точки под самой эмпорой видно только её плиту
+				if away.x * side <= 0.0:
+					continue
+				var spots: Array[Vector3] = [watcher]
+				pier_total += 1
+				var is_hidden := not await _is_exposed_from(spots, pier + away * 1.5)
+				pier_count += int(is_hidden)
+				if not is_hidden:
+					print("  виден за столбом: игрок %s, Звонарь %s" % [pier + away * 1.5, watcher])
+	_check("Вспышка с пола нефа: у парапета в арке выдаёт", open_count == 10, "%d из 10" % open_count)
+	_check("Вспышка с пола нефа: за столбом эмпоры не выдаёт", pier_total > 0 and pier_count == pier_total, "%d из %d" % [pier_count, pier_total])
+	_check("Вспышка с пола нефа: в нише не выдаёт", niche_count == 8, "%d из 8" % niche_count)
+
+	# Снизу прячет уже плита пола, поэтому саму нишу проверяет Звонарь на той же эмпоре: он смотрит вдоль стены
+	var niche_hidden := 0
+	var wall_exposed := 0
+	for side: float in [-1.0, 1.0]:
+		for z: float in BAYS:
+			if side > 0.0 and z in BLOCKED_SOUTH_NICHES:
+				continue
+			var along: Array[Vector3] = [Vector3(side * 9.0, GALLERY_Y, z + (8.0 if z < -41.0 else -8.0))]
+			niche_hidden += int(not await _is_exposed_from(along, Vector3(side * 12.4, GALLERY_Y, z)))
+			wall_exposed += int(await _is_exposed_from(along, Vector3(side * 10.4, GALLERY_Y, z)))
+	_check("Вспышка вдоль эмпоры: в нише не выдаёт", niche_hidden == 8, "%d из 8" % niche_hidden)
+	_check("Вспышка вдоль эмпоры: у стены перед нишей выдаёт", wall_exposed == 8, "%d из 8" % wall_exposed)
+
+	# Звонарь на эмпоре напротив, на той же высоте: плита не мешает, спасает только столб
+	var hidden := 0
+	var exposed := 0
+	for side: float in [-1.0, 1.0]:
+		for z: float in GALLERY_PIERS:
+			var watcher: Array[Vector3] = [Vector3(-side * 6.4, GALLERY_Y, z + 2.0)]
+			hidden += int(not await _is_exposed_from(watcher, Vector3(side * 6.1, GALLERY_Y, z - 0.35)))
+			exposed += int(await _is_exposed_from(watcher, Vector3(side * 6.1, GALLERY_Y, z + 3.0)))
+	_check("Вспышка с эмпоры напротив: за столбом не выдаёт", hidden == 8, "%d из 8" % hidden)
+	_check("Вспышка с эмпоры напротив: в открытой арке выдаёт", exposed == 8, "%d из 8" % exposed)
+
+
+## Звонарь в каждой из точек смотрит на игрока. Выдаёт ли вспышка хотя бы из одной.
+func _is_exposed_from(spots: Array[Vector3], player_spot: Vector3) -> bool:
+	_player.global_position = player_spot
+	for spot: Vector3 in spots:
+		_place_bellringer(spot, atan2(spot.x - player_spot.x, spot.z - player_spot.z))
+		await physics_frame
+		await physics_frame
+		_perception.on_lightning_flash()
+		if _perception.is_player_detected:
+			return true
+	return false
+
+
+## Шум на втором этаже: Звонарь поднимается по ближней башне, осматривается у цели и сам возвращается в обход.
+func _check_climb() -> void:
+	var points: Node3D = _shell.act_level.get_node("SecondFloorPoints")
+	var map: RID = _bellringer._agent.get_navigation_map()
+	_player.set_lantern_open(false)
+	for step: Array in [["StairNorth", "RoseWheel_1"], ["StairNorth", "Clue_Crawling_N5"], ["StairSouth", "RoseWheel_3"], ["StairSouth", "NoviceSpot"]]:
+		var tower: Vector3 = _shell.act_level.get_node("CathedralNave/Towers/" + step[0]).global_position
+		var noise: Vector3 = points.get_node(step[1]).global_position
+		var goal := NavigationServer3D.map_get_closest_point(map, noise)
+		_bellringer.set_physics_process(false)
+		_bellringer.reset_patrol()
+		_place_bellringer(Vector3(tower.x, 2.55, -24.0), 0.0)
+		_player.global_position = SAFE_SPOT
+		var trace := {"in_tower": 0, "still": 0.0, "longest_still": 0.0}
+		var walk := func() -> void:
+			var spot: Vector3 = _bellringer.global_position
+			if _flat_distance(spot, tower) < 3.1 and spot.y > 4.0 and spot.y < GALLERY_Y - 1.0:
+				trace.in_tower += 1
+			var is_walking: bool = _bellringer.ai_state != _ai_states["SEARCH"]
+			trace.still = trace.still + FRAME if is_walking and _bellringer.velocity.length() < 0.3 else 0.0
+			trace.longest_still = maxf(trace.longest_still, trace.still)
+		_bellringer.set_physics_process(true)
+		physics_frame.connect(walk)
+		_perception.hear_noise(noise, _shell.act_level.seal_noise_radius)
+		var up := await _run_until(func() -> bool: return _bellringer.ai_state == _ai_states["SEARCH"], 90.0)
+		var miss: float = _bellringer.global_position.distance_to(goal)
+		var climbed: int = trace.in_tower
+		_check("%s, шум у %s: поднялся и осматривается" % step, _bellringer.ai_state == _ai_states["SEARCH"] and miss < 1.2 and climbed > 60 and trace.longest_still < 1.0,
+			"за %.1f с, до цели %.2f м, стоял не дольше %.2f с" % [up, miss, trace.longest_still])
+		var on_patrol := func() -> bool:
+			return _bellringer.ai_state == _ai_states["PATROL"] and absf(_bellringer.global_position.y - 2.55) < 0.5 and _bellringer._agent.is_navigation_finished()
+		var down := await _run_until(on_patrol, 120.0)
+		_check("%s, от %s: спустился и дошёл до точки обхода" % step, on_patrol.call() and trace.longest_still < 1.0, "за %.1f с" % down)
+		physics_frame.disconnect(walk)
+	_bellringer.set_physics_process(false)
+
+
+## Игрок на трифории, куда Звонарю не попасть. Из середины прохода Звонарь видит его мельком, теряет, осматривается и уходит в обход.
+## У двери видно: Звонарь стоит в погоне лицом к игроку и не мечется между состояниями.
+func _check_out_of_reach() -> void:
+	var triforium: Vector3 = _shell.act_level.get_node("EastTriforium").global_position
+	for step: Array in [["в середине прохода", 0.0, "PATROL"], ["у двери", -6.4, "CHASE"]]:
+		var spot := Vector3(step[1], triforium.y, triforium.z - 1.3)
+		var states: Array[int] = []
+		var record := func(state: int) -> void: states.append(state)
+		_bellringer.set_physics_process(false)
+		_player.set_lantern_open(true)
+		_bellringer.reset_patrol()
+		_place_bellringer(Vector3(-6.4, GALLERY_Y, -57.0), 0.0)
+		_player.global_position = spot
+		_bellringer.state_changed.connect(record)
+		_bellringer.set_physics_process(true)
+		_perception.hear_noise(spot, _shell.act_level.seal_noise_radius)
+		await _frames(720)
+		_bellringer.state_changed.disconnect(record)
+		_bellringer.set_physics_process(false)
+		var has_heard: bool = not states.is_empty() and states[0] == _ai_states["INVESTIGATE"]
+		var is_settled: bool = states.count(_ai_states["CHASE"]) == 1 and _bellringer.ai_state == _ai_states[step[2]]
+		_check("Игрок на трифории %s: не пойман, погоня не мигает" % step[0], not _caught and has_heard and is_settled, "%s за 12 с" % _names(states))
+		if step[2] == "CHASE":
+			var gaze: Vector3 = -_bellringer.global_basis.z
+			var offset: Vector3 = spot - _bellringer.global_position
+			var angle := rad_to_deg(Vector2(gaze.x, gaze.z).angle_to(Vector2(offset.x, offset.z)))
+			_check("Игрок на трифории %s: Звонарь смотрит на него" % step[0], absf(angle) < 20.0, "мимо на %.0f°" % absf(angle))
+
+
+## Игрок своим ходом тычется в камни завала Южной эмпоры со всех сторон. Застрять насмерть нельзя: прыжка в игре нет.
+func _check_player_at_collapse() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var stuck := 0
+	var travelled := 0.0
+	_player.set_physics_process(true)
+	Input.action_press("move_forward")
+	for attempt: int in 260:
+		if attempt % 10 == 0:
+			_player.global_position = Vector3(5.6, GALLERY_Y + 0.05, -33.0 + rng.randf_range(-4.5, 4.5))
+		_player.rotation.y = rng.randf_range(-PI, PI)
+		var start := _player.global_position
+		await _frames(45)
+		var moved := _flat_distance(start, _player.global_position)
+		travelled += moved
+		if moved < 0.05 and not await _can_walk_away():
+			stuck += 1
+			print("  застрял: %s" % _player.global_position)
+			_player.global_position = Vector3(5.6, GALLERY_Y + 0.05, -33.0)
+	Input.action_release("move_forward")
+	_player.set_physics_process(false)
+	_check("Игрок у завала: нигде не застревает", stuck == 0 and travelled > 50.0, "260 попыток, пройдено %.0f м" % travelled)
+
+
+## Игрок поднимается вплотную к наружной стене, чуть разворачиваясь к ней: скользит вдоль камня, а не встаёт.
+func _check_player_on_stairs() -> void:
+	var stops := 0
+	var lowest := INF
+	_player.set_physics_process(true)
+	Input.action_press("move_forward")
+	# Южная лестница — зеркало северной, поэтому и крутит в другую сторону
+	for step: Array in [["StairNorth", -1.0], ["StairSouth", 1.0]]:
+		var axis: Vector3 = _shell.act_level.get_node("CathedralNave/Towers/" + step[0]).global_position
+		for lean: float in [3.0, 8.0]:
+			_player.global_position = Vector3(axis.x, axis.y + 0.05, axis.z - 2.3)
+			_player.velocity = Vector3.ZERO
+			var still := 0.0
+			var time := 0.0
+			while time < 40.0 and still < 0.5 and _player.global_position.y < GALLERY_Y - 0.3:
+				var out := _player.global_position - axis
+				out.y = 0.0
+				var heading := out.normalized().rotated(Vector3.UP, step[1] * deg_to_rad(90.0 - lean))
+				_player.rotation.y = atan2(-heading.x, -heading.z)
+				var before := _player.global_position
+				await physics_frame
+				time += FRAME
+				still = still + FRAME if before.distance_to(_player.global_position) < 0.002 else 0.0
+			lowest = minf(lowest, _player.global_position.y)
+			if _player.global_position.y < GALLERY_Y - 0.3:
+				stops += 1
+				print("  встал: %s, уклон к стене %.0f°, %s" % [step[0], lean, _player.global_position])
+	Input.action_release("move_forward")
+	_player.set_physics_process(false)
+	_check("Игрок на лестницах вплотную к стене: дошёл доверху", stops == 0, "4 подъёма, остановок %d, низшая точка в конце %.1f м" % [stops, lowest])
+
+
+func _can_walk_away() -> bool:
+	for i: int in 16:
+		var start := _player.global_position
+		_player.rotation.y = TAU * i / 16.0
+		await _frames(20)
+		if _flat_distance(start, _player.global_position) > 0.1:
+			return true
+	return false
 
 
 func _run_until(done: Callable, limit: float) -> float:

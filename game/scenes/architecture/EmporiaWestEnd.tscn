@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/gallery_west_end.glb" id="1"]
+
+[sub_resource type="BoxShape3D" id="Box_ColSideNorth"]
+size = Vector3(2.95, 8.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColHead"]
+size = Vector3(2.3, 4.9, 0.6)
+
+[node name="EmporiaWestEnd" type="StaticBody3D"]
+editor_description = "Западный торец эмпоры с дверью в лестничную башню. Начало координат — на оси эмпоры у пола, неф со стороны −Z."
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+
+[node name="ColSideNorth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.625, 4.2, 0.3)
+shape = SubResource("Box_ColSideNorth")
+
+[node name="ColSideSouth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.625, 4.2, 0.3)
+shape = SubResource("Box_ColSideNorth")
+
+[node name="ColHead" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.95, 0.3)
+shape = SubResource("Box_ColHead")

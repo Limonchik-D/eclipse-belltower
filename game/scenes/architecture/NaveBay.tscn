@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/nave_aisle_vault.glb" id="aisle_vault"]
 
 [node name="NaveBay" type="Node3D"]
-editor_description = "Травея нефа, шаг 8 м: свод, две аркады, две стены с окнами и два свода боковых нефов. Начало координат — на оси нефа у пола, вход со стороны +Z. Подпружная арка свода одна, на дальнем краю: ближнюю даёт соседняя травея или западная стена. Колонны и пристенные опоры стоят на границах травей в сцене акта, там же коллайдеры."
+editor_description = "Травея нефа, шаг 8 м: свод, две аркады, две стены с окнами и два свода боковых нефов. Начало координат — на оси нефа у пола, вход со стороны +Z. Подпружная арка свода одна, на дальнем краю: ближнюю даёт соседняя травея или западная стена. Колонны и пристенные опоры стоят на границах травей в сцене акта, там же коллайдеры. Слои рендера: неф — 1, северный боковой неф — 2, южный — 3: лампы молнии светят только на свои слои."
 
 [node name="Vault" parent="." instance=ExtResource("vault")]
 
@@ -31,4 +31,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
 [node name="AisleVaultR" parent="." instance=ExtResource("aisle_vault")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
 
+[node name="Wall" parent="AisleWallL/Model"]
+layers = 2
+
+[node name="Reveal" parent="AisleWallL/Model"]
+layers = 2
+
+[node name="Tracery" parent="AisleWallL/Model"]
+layers = 2
+
+[node name="Glass" parent="AisleWallL/Model"]
+layers = 2
+
+[node name="WallDetail" parent="AisleWallL/Model"]
+layers = 2
+
+[node name="AisleWeb" parent="AisleVaultL"]
+layers = 2
+
+[node name="AisleRibs" parent="AisleVaultL"]
+layers = 2
+
+[node name="Wall" parent="AisleWallR/Model"]
+layers = 4
+
+[node name="Reveal" parent="AisleWallR/Model"]
+layers = 4
+
+[node name="Tracery" parent="AisleWallR/Model"]
+layers = 4
+
+[node name="Glass" parent="AisleWallR/Model"]
+layers = 4
+
+[node name="WallDetail" parent="AisleWallR/Model"]
+layers = 4
+
+[node name="AisleWeb" parent="AisleVaultR"]
+layers = 4
+
+[node name="AisleRibs" parent="AisleVaultR"]
+layers = 4
+
 [editable path="Vault"]
+[editable path="AisleWallL"]
+[editable path="AisleWallL/Model"]
+[editable path="AisleWallR"]
+[editable path="AisleWallR/Model"]
+[editable path="AisleVaultL"]
+[editable path="AisleVaultR"]

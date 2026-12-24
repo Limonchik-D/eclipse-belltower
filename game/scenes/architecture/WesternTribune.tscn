@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="1"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="2"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/tribune_rose.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/tribune_side.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/tribune_floor.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/tribune_balustrade.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/tribune_pier.glb" id="8"]
+
+[sub_resource type="BoxShape3D" id="Box_ColFloor"]
+size = Vector3(9.96, 0.5, 8.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColRose"]
+size = Vector3(9.96, 8.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_ColSideNorthEast"]
+size = Vector3(0.6, 8.4, 3)
+
+[sub_resource type="BoxShape3D" id="Box_ColSideNorthHead"]
+size = Vector3(0.6, 5.1, 2)
+
+[sub_resource type="BoxShape3D" id="Box_ColPierNorth"]
+size = Vector3(1.4, 3.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Box_ColParapet"]
+size = Vector3(8.2, 3, 0.24)
+
+[node name="WesternTribune" type="Node3D"]
+editor_description = "Западная трибуна между лестничными башнями: Окно-Роза, два каменных устоя-укрытия, парапет. Начало координат — на оси нефа у пола трибуны, на линии западной стены нефа; трибуна уходит в +Z на 8 м."
+
+[node name="Rose" type="Node3D" parent="." node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 8)
+script = ExtResource("1")
+flash_material = ExtResource("2")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("3")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="Rose" instance=ExtResource("4")]
+
+[node name="SideNorth" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.38, 0, 4)
+
+[node name="SideSouth" parent="." instance=ExtResource("5")]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 4.38, 0, 4)
+
+[node name="Floor" parent="." instance=ExtResource("6")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 8)
+
+[node name="Balustrade" parent="." instance=ExtResource("7")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0.15)
+
+[node name="PierNorth" parent="." instance=ExtResource("8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3, 0, 0.64)
+
+[node name="PierSouth" parent="." instance=ExtResource("8")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3, 0, 0.64)
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+editor_description = "Пол, стены и устои. Слой 1."
+
+[node name="ColFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 4.3)
+shape = SubResource("Box_ColFloor")
+
+[node name="ColRose" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 8.3)
+shape = SubResource("Box_ColRose")
+
+[node name="ColSideNorthEast" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 4.2, 1.5)
+shape = SubResource("Box_ColSideNorthEast")
+
+[node name="ColSideNorthWest" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 4.2, 6.5)
+shape = SubResource("Box_ColSideNorthEast")
+
+[node name="ColSideNorthHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.68, 5.85, 4)
+shape = SubResource("Box_ColSideNorthHead")
+
+[node name="ColPierNorth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.6, 0.64)
+shape = SubResource("Box_ColPierNorth")
+
+[node name="ColSideSouthEast" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 4.2, 1.5)
+shape = SubResource("Box_ColSideNorthEast")
+
+[node name="ColSideSouthWest" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 4.2, 6.5)
+shape = SubResource("Box_ColSideNorthEast")
+
+[node name="ColSideSouthHead" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 5.85, 4)
+shape = SubResource("Box_ColSideNorthHead")
+
+[node name="ColPierSouth" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 0.64)
+shape = SubResource("Box_ColPierNorth")
+
+[node name="Parapet" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Невидимый барьер по линии парапета. Слой 5."
+
+[node name="ColParapet" type="CollisionShape3D" parent="Parapet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.15)
+shape = SubResource("Box_ColParapet")
