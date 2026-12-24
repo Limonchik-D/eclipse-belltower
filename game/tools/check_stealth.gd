@@ -1,9 +1,9 @@
 extends SceneTree
 ## Автопроверка стелса Звонаря: погоня у колонны, вокруг канделябров и паломников, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
-## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням и вспышка сквозь аркады эмпор. Запуск из корня репозитория:
+## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням, вспышка сквозь аркады эмпор, верхний патруль, осада трифория и обе ветки Послушника. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
-## Код выхода 1, если есть провал. Половины можно гонять порознь и одновременно: -- nave и -- gallery в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- nave, -- gallery, -- upper, -- novice и -- stairs в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Колонна NavePillarL2 нефа, сечение 1.9 × 1.9 м.
@@ -24,6 +24,11 @@ const GALLERY_Y: float = 14.15
 ## Середины травей эмпор и столбы между ними, координата z.
 const BAYS: Array[float] = [-25.0, -33.0, -41.0, -49.0, -57.0]
 const GALLERY_PIERS: Array[float] = [-29.0, -37.0, -45.0, -53.0]
+## Откуда спускаться: угол винта и высота над полом нефа чуть ниже верхней площадки. Числа из tools/build_nave_towers.py.
+## Подъём начинается сразу за откосом портала.
+const STAIR_FOOT_DEG: float = 28.0
+const STAIR_TOP_DEG: float = 660.0
+const STAIR_TOP_HEIGHT: float = 11.1
 ## Южные ниши, куда игроку не войти: в травее 2 завал, в травее 4 балка Послушника.
 const BLOCKED_SOUTH_NICHES: Array[float] = [-33.0, -49.0]
 
@@ -62,7 +67,7 @@ func _run() -> void:
 	for connection: Dictionary in _bellringer.player_caught.get_connections():
 		_bellringer.player_caught.disconnect(connection.callable)
 	_bellringer.player_caught.connect(func() -> void: _caught = true)
-	_perception.noise_heard.connect(func(_point: Vector3) -> void: _noises += 1)
+	_perception.noise_heard.connect(func(_point: Vector3, _radius: float) -> void: _noises += 1)
 	_perception.glow_noticed.connect(func(_point: Vector3) -> void: _glows += 1)
 	# Игрок стоит там, где его поставили
 	_player.set_physics_process(false)
@@ -90,8 +95,16 @@ func _run() -> void:
 	if parts.is_empty() or "gallery" in parts:
 		await _check_gallery_lightning()
 		await _check_climb()
-		await _check_out_of_reach()
 		await _check_player_at_collapse()
+	if parts.is_empty() or "upper" in parts:
+		await _check_upper_patrol()
+		await _check_occupied_stair()
+		await _check_siege()
+	if parts.is_empty() or "novice" in parts:
+		await _check_novice_abandoned()
+		await _check_novice_passed_by()
+		await _check_novice_saved()
+	if parts.is_empty() or "stairs" in parts:
 		await _check_player_on_stairs()
 	_check("Канделябры и паломники: в патруле, погоне и у печатей не прошёл насквозь", _narrowest_gap > -0.02, "самый узкий зазор %.2f м" % _narrowest_gap)
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -147,7 +160,7 @@ func _check_chase_at_obstacles() -> void:
 
 
 func _track_obstacles() -> void:
-	if not _bellringer.is_physics_processing():
+	if not is_instance_valid(_bellringer) or not _bellringer.is_physics_processing():
 		return
 	var body: float = ((_bellringer.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D).radius
 	for obstacle: Node3D in _obstacles:
@@ -500,7 +513,7 @@ func _check_climb() -> void:
 	var points: Node3D = _shell.act_level.get_node("SecondFloorPoints")
 	var map: RID = _bellringer._agent.get_navigation_map()
 	_player.set_lantern_open(false)
-	for step: Array in [["StairNorth", "RoseWheel_1"], ["StairNorth", "Clue_Crawling_N5"], ["StairSouth", "RoseWheel_3"], ["StairSouth", "NoviceSpot"]]:
+	for step: Array in [["StairNorth", "RoseWheel_1"], ["StairNorth", "Clue_Crawling_N5"], ["StairSouth", "RoseWheel_3"], ["StairSouth", "../NoviceNiche"]]:
 		var tower: Vector3 = _shell.act_level.get_node("CathedralNave/Towers/" + step[0]).global_position
 		var noise: Vector3 = points.get_node(step[1]).global_position
 		var goal := NavigationServer3D.map_get_closest_point(map, noise)
@@ -532,33 +545,344 @@ func _check_climb() -> void:
 	_bellringer.set_physics_process(false)
 
 
-## Игрок на трифории, куда Звонарю не попасть. Из середины прохода Звонарь видит его мельком, теряет, осматривается и уходит в обход.
-## У двери видно: Звонарь стоит в погоне лицом к игроку и не мечется между состояниями.
-func _check_out_of_reach() -> void:
-	var triforium: Vector3 = _shell.act_level.get_node("EastTriforium").global_position
-	for step: Array in [["в середине прохода", 0.0, "PATROL"], ["у двери", -6.4, "CHASE"]]:
-		var spot := Vector3(step[1], triforium.y, triforium.z - 1.3)
-		var states: Array[int] = []
-		var record := func(state: int) -> void: states.append(state)
-		_bellringer.set_physics_process(false)
-		_player.set_lantern_open(true)
-		_bellringer.reset_patrol()
-		_place_bellringer(Vector3(-6.4, GALLERY_Y, -57.0), 0.0)
-		_player.global_position = spot
-		_bellringer.state_changed.connect(record)
-		_bellringer.set_physics_process(true)
-		_perception.hear_noise(spot, _shell.act_level.seal_noise_radius)
-		await _frames(720)
-		_bellringer.state_changed.disconnect(record)
-		_bellringer.set_physics_process(false)
-		var has_heard: bool = not states.is_empty() and states[0] == _ai_states["INVESTIGATE"]
-		var is_settled: bool = states.count(_ai_states["CHASE"]) == 1 and _bellringer.ai_state == _ai_states[step[2]]
-		_check("Игрок на трифории %s: не пойман, погоня не мигает" % step[0], not _caught and has_heard and is_settled, "%s за 12 с" % _names(states))
-		if step[2] == "CHASE":
-			var gaze: Vector3 = -_bellringer.global_basis.z
-			var offset: Vector3 = spot - _bellringer.global_position
-			var angle := rad_to_deg(Vector2(gaze.x, gaze.z).angle_to(Vector2(offset.x, offset.z)))
-			_check("Игрок на трифории %s: Звонарь смотрит на него" % step[0], absf(angle) < 20.0, "мимо на %.0f°" % absf(angle))
+## Пока игрок внизу, обход только по нефу. Поднялся — после форы Звонарь идёт и по эмпорам, не бросая первый этаж. Спустился — уходит вниз.
+func _check_upper_patrol() -> void:
+	var upstairs := Vector3(12.4, GALLERY_Y, -41.0)
+	var record := {"max_y": -INF, "min_y": INF}
+	var watch := func() -> void:
+		record.max_y = maxf(record.max_y, _bellringer.global_position.y)
+		record.min_y = minf(record.min_y, _bellringer.global_position.y)
+	physics_frame.connect(watch)
+	_player.set_lantern_open(false)
+	_player.global_position = SAFE_SPOT
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	_bellringer.set_physics_process(true)
+	await _frames(roundi(60.0 / FRAME))
+	_check("Игрок внизу: обход не поднимается", record.max_y < 4.0, "выше всего %.1f м" % record.max_y)
+
+	_player.global_position = upstairs
+	var is_upper := func() -> bool: return _bellringer._route == _bellringer.upper_patrol_points
+	var grace := await _run_until(is_upper, 40.0)
+	_check("Игрок поднялся: фора перед верхним обходом", absf(grace - _bellringer.upper_patrol_grace_sec) < 0.2, "%.1f с" % grace)
+	var visited: Dictionary[Marker3D, bool] = {}
+	var points: Array[Marker3D] = _bellringer.upper_patrol_points
+	var floors: Array[int] = []
+	var is_whole := func() -> bool:
+		for point: Marker3D in points:
+			if _bellringer.global_position.distance_to(point.global_position) < 1.0:
+				visited[point] = true
+		if not _bellringer._is_on_stairs(_bellringer.global_position.y):
+			var level := int(_bellringer.global_position.y > 8.0)
+			if floors.is_empty() or floors[-1] != level:
+				floors.append(level)
+		for point: Marker3D in points:
+			if not point in visited:
+				return false
+		return true
+	var time := await _run_until(is_whole, 300.0)
+	_check("Верхний обход: все точки обоих этажей", is_whole.call() and floors.count(1) >= 2 and floors.count(0) >= 2 and not _caught, "за %.0f с, этажи по порядку %s" % [time, floors])
+
+	await _run_until(func() -> bool: return _bellringer.global_position.y > 13.5 and _bellringer.ai_state == _ai_states["PATROL"], 90.0)
+	_player.global_position = SAFE_SPOT
+	var down := await _run_until(func() -> bool: return _bellringer.global_position.y < 3.0, 60.0)
+	_check("Игрок спустился: Звонарь возвращается в неф", _bellringer.global_position.y < 3.0 and not is_upper.call(), "за %.1f с" % down)
+	_player.global_position = upstairs
+	grace = await _run_until(is_upper, 40.0)
+	_check("Повторный подъём: фора короче", absf(grace - _bellringer.upper_patrol_regrace_sec) < 0.2, "%.1f с" % grace)
+	physics_frame.disconnect(watch)
+	_bellringer.set_physics_process(false)
+
+
+## Игрок на винтовой лестнице: обход не входит в эту башню, пока не истечёт запас терпения.
+func _check_occupied_stair() -> void:
+	var tower: Vector3 = _shell.act_level.get_node("CathedralNave/Towers/StairSouth").global_position
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	_bellringer._route = _bellringer.upper_patrol_points
+	_bellringer._time_upstairs = 1000.0
+	_place_bellringer(Vector3(8.0, 2.55, -26.0), 0.0)
+	_bellringer._go_to_patrol_point(7)
+	_player.set_lantern_open(false)
+	_player.global_position = tower + Vector3(1.9, 6.0, 0.0)
+	_bellringer.set_physics_process(true)
+	var is_inside := func() -> bool: return _bellringer._is_on_stairs(_bellringer.global_position.y) and _flat_distance(_bellringer.global_position, tower) < 3.2
+	var time := await _run_until(is_inside, 19.0)
+	_check("Игрок в башне: патруль туда не идёт", not is_inside.call() and not _caught, "%.0f с" % time)
+
+	# Отсидеться на середине лестницы нельзя
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	_bellringer.set_physics_process(true)
+	var is_upper := func() -> bool: return _bellringer._route == _bellringer.upper_patrol_points
+	time = await _run_until(is_upper, 40.0)
+	_check("Игрок застрял на лестнице: верхний обход всё равно начнётся", is_upper.call() and absf(time - _bellringer.stair_linger_sec) < 0.2, "%.1f с" % time)
+	_bellringer.set_physics_process(false)
+
+
+## Осада. Тревога рядом, игрок внутри: до срока Звонарь не входит, потом звонит, ждёт и проходит трифорий насквозь.
+func _check_siege() -> void:
+	var siege: Node3D = _shell.act_level.get_node("TriforiumSiege")
+	var triforium: Vector3 = siege.global_position
+	var map: RID = _bellringer._agent.get_navigation_map()
+	var inside := triforium + Vector3(0.0, 0.0, -1.3)
+	var is_in_passage := func() -> bool: return siege.get_node("Zone").overlaps_body(_bellringer)
+	var is_reachable := func() -> bool:
+		var path := NavigationServer3D.map_get_path(map, triforium + Vector3(-6.4, 0.0, 4.0), inside, true)
+		return not path.is_empty() and path[-1].distance_to(inside) < 1.0
+	_check("Трифорий: без осады пути туда нет", not is_reachable.call())
+
+	# Игрок вышел раньше срока
+	await _begin_alarm(inside)
+	await _frames(roundi(6.0 / FRAME))
+	var early: float = siege.pressure
+	_player.global_position = SAFE_SPOT
+	await _run_until(func() -> bool: return siege.pressure == 0.0, 60.0)
+	_check("Осада: вышел до срока и всё стихло — отсчёт сброшен", early > 3.0 and siege.pressure == 0.0 and not siege.is_access_open, "набралось %.1f с" % early)
+
+	# Игрок остаётся, шум рядом повторяется
+	var warned := {"time": -1.0}
+	_bellringer.siege_warned.connect(func() -> void: warned.time = 0.0, CONNECT_ONE_SHOT)
+	await _begin_alarm(inside)
+	var time := 0.0
+	var alarmed := 0.0
+	while warned.time < 0.0 and time < 60.0:
+		await physics_frame
+		time += FRAME
+		if _bellringer.is_alarmed():
+			alarmed += FRAME
+		if _bellringer.ai_state == _ai_states["PATROL"]:
+			_perception.hear_noise(inside, 30.0)
+		if is_in_passage.call():
+			break
+	_check("Осада: до звона Звонарь внутрь не входит", warned.time >= 0.0 and not is_in_passage.call() and alarmed >= siege.triforium_siege_sec - 0.5, "звон через %.1f с, тревоги %.1f с" % [time, alarmed])
+	_check("Осада: предупредительный звон слышен", _bellringer.alert_3d.playing)
+	var first_toll: float = _bellringer.alert_3d.get_playback_position()
+	_bellringer.alert_3d.stop()
+	await _frames(roundi((_bellringer.siege_toll_gap + 0.1) / FRAME))
+	_check("Осада: второй удар колокола", _bellringer.alert_3d.playing, "первый с %.2f с" % first_toll)
+	var wait := await _run_until(func() -> bool: return _bellringer.ai_state != _ai_states["SIEGE"], 10.0)
+	_check("Осада: пауза между звоном и входом", absf(wait + _bellringer.siege_toll_gap + 0.1 - _bellringer.siege_warning_sec) < 0.2, "%.1f с" % (wait + _bellringer.siege_toll_gap + 0.1))
+	_caught = false
+	var caught_in := await _run_until(func() -> bool: return _caught, 15.0)
+	_check("Осада: остался внутри — пойман", _caught and is_in_passage.call(), "через %.1f с после входа" % caught_in)
+
+	# Игрок уходит во время предупреждения: Звонарь проходит насквозь и снова не может войти
+	siege.reset()
+	await _begin_alarm(inside)
+	siege.pressure = siege.triforium_siege_sec
+	await _run_until(func() -> bool: return siege.is_access_open, 30.0)
+	_player.set_lantern_open(false)
+	_player.global_position = SAFE_SPOT
+	var entered := {"yes": false, "last_x": 0.0}
+	var closed := await _run_until(func() -> bool:
+		if is_in_passage.call():
+			entered.yes = true
+			entered.last_x = _bellringer.global_position.x
+		return not siege.is_access_open, 90.0)
+	await _frames(5)
+	_check("Осада: ушёл — Звонарь вошёл с севера, вышел на юг, проход снова закрыт", entered.yes and entered.last_x > 4.0 and not siege.is_access_open and not is_reachable.call() and not is_in_passage.call(), "за %.1f с" % closed)
+
+	# Вернулся внутрь, пока Звонарь ещё не ушёл: проход всё равно закроется, без нового звона он не войдёт
+	siege._set_access(true)
+	_bellringer.reset_patrol()
+	_player.global_position = inside
+	closed = await _run_until(func() -> bool: return not siege.is_access_open, 5.0)
+	_check("Осада: игрок снова внутри — проход закрылся", not siege.is_access_open, "за %.1f с" % closed)
+	_player.global_position = SAFE_SPOT
+	_bellringer.set_physics_process(false)
+
+
+## Звонарь на эмпоре у северной двери услышал шум из трифория.
+func _begin_alarm(noise: Vector3) -> void:
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	_caught = false
+	_player.set_lantern_open(false)
+	_player.global_position = noise
+	_place_bellringer(Vector3(-6.4, GALLERY_Y, -53.0), 0.0)
+	await _frames(3)
+	_bellringer.set_physics_process(true)
+	_perception.hear_noise(noise, 30.0)
+
+
+## Ветка Б: услышал мольбу, ушёл, открыл Врата, спустился. Звонарь поднимается к нише, Послушник пропадает, решение запомнено.
+func _check_novice_abandoned() -> void:
+	var niche: Node3D = _shell.act_level.get_node("NoviceNiche")
+	var branch: Node3D = niche.abandonment
+	var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
+	var fates: Dictionary = root.get_node("ChapterManager").get_script().get_script_constant_map()["NoviceFate"]
+	var chapters := root.get_node("ChapterManager")
+	var hud: Node = _shell.hud
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	_player.set_lantern_open(false)
+	_check("Послушник: в начале решения нет", chapters.novice_fate == fates["UNDECIDED"] and niche.state == states["UNMET"])
+
+	# Не встретил — ничего не происходит
+	_player.global_position = SAFE_SPOT
+	branch.on_gates_opening()
+	await _frames(roundi(20.0 / FRAME))
+	_check("Послушник: не встретил — ветка Б молчит", niche.state == states["UNMET"] and branch.step == 0)
+
+	var near := niche.global_position + Vector3(-1.6, 0.0, 0.0)
+	_player.global_position = near
+	await _frames(20)
+	_check("Послушник: мысль о холоде", hud.line_label.text.contains(niche.cold_thought) and hud.line_panel.visible, hud.line_label.text)
+	await _run_until(func() -> bool: return hud.line_label.text == niche.plea_line, 15.0)
+	_check("Послушник: мольба услышана", hud.line_label.text == niche.plea_line and niche.state == states["MET"], hud.line_label.text)
+	_player.global_position = Vector3(6.0, GALLERY_Y, -26.0)
+	await _run_until(func() -> bool: return niche.state == states["LEFT"], 12.0)
+	_check("Послушник: шёпот вслед", hud.line_label.text == niche.whisper_line, hud.line_label.text)
+
+	# Наверху ничего не случится, сколько ни жди
+	await _frames(roundi(15.0 / FRAME))
+	_check("Ветка Б: пока игрок наверху, не начинается", branch.step == 0 and niche.state == states["LEFT"])
+	_place_bellringer(Vector3(0.0, 2.55, -57.0), 0.0)
+	_player.global_position = SAFE_SPOT
+	_bellringer.set_physics_process(true)
+	var start := await _run_until(func() -> bool: return branch.step == 1, 20.0)
+	await _frames(3)
+	_check("Ветка Б: игрок внизу, Врата открыты — лязг сверху", absf(start - branch.player_below_sec) < 0.3 and branch.get_node("RattleSfx").playing, "через %.1f с" % start)
+	await _frames(60)
+	_check("Ветка Б: Звонарь бежит к нише", _bellringer.ai_state == _ai_states["INVESTIGATE"] and _bellringer._is_rushing, "%.1f м/с" % _bellringer.velocity.length())
+
+	# Поймал игрока до развязки: Послушник ещё жив
+	niche.reset_to_checkpoint()
+	_check("Ветка Б: смерть игрока до удара — Послушник жив", niche.state == states["LEFT"] and branch.step == 0 and chapters.novice_fate == fates["UNDECIDED"])
+	branch.on_gates_opening()
+	var plea := await _run_until(func() -> bool: return branch.step == 2, 60.0)
+	_check("Ветка Б: крик, когда Звонарь уже рядом", branch.step == 2 and branch.get_node("PleaSfx").playing and _bellringer.global_position.y > 13.0, "через %.1f с" % plea)
+	# Игрок отвлёк Звонаря после крика: удара не будет, пока тот не вернётся
+	await _frames(60)
+	var beside := _bellringer.global_position
+	_bellringer.global_position = Vector3(6.0, GALLERY_Y, -24.0)
+	await _frames(3)
+	_check("Ветка Б: Звонарь отвлёкся после крика — удара нет", branch.step == 0 and niche.state == states["LEFT"] and not branch.get_node("PleaSfx").playing)
+	_bellringer.global_position = beside
+	await _run_until(func() -> bool: return branch.step == 2, 60.0)
+	var strike := await _run_until(func() -> bool: return niche.state == states["DEAD"], 10.0)
+	_check("Ветка Б: удар и тишина", absf(strike - branch.strike_time) < 0.2 and branch.get_node("StrikeSfx").playing and not niche.get_node("BreathSfx").playing, "через %.1f с" % strike)
+	_check("Ветка Б: ABANDONED запомнено", chapters.novice_fate == fates["ABANDONED"])
+	await _frames(60)
+	_check("Ветка Б: ниша пуста, замок открыт", not niche.get_node("Novice").is_visible_in_tree() and niche.get_node("EmptyShackle").visible and niche.lock.get_interact_prompt() == "")
+	var back := await _run_until(func() -> bool: return _bellringer.ai_state == _ai_states["PATROL"] and _bellringer.global_position.y < 3.0, 90.0)
+	_check("Ветка Б: Звонарь вернулся в неф", _bellringer.global_position.y < 3.0, "за %.1f с" % back)
+	niche.reset_to_checkpoint()
+	_check("Ветка Б: смерть игрока её не отменяет", niche.state == states["DEAD"] and chapters.novice_fate == fates["ABANDONED"])
+	_bellringer.set_physics_process(false)
+
+
+## Прошёл мимо не останавливаясь, потом умер рядом с нишей.
+func _check_novice_passed_by() -> void:
+	await _reload_act()
+	var niche: Node3D = _shell.act_level.get_node("NoviceNiche")
+	var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
+	var hud: Node = _shell.hud
+	_player.global_position = Vector3(8.0, GALLERY_Y, -36.0)
+	await _run_until(func() -> bool:
+		_player.global_position.z -= 2.7 * FRAME
+		return _player.global_position.z < -60.0, 20.0)
+	await _run_until(func() -> bool: return niche.state == states["LEFT"], 10.0)
+	_check("Прошёл мимо шагом: шёпот вслед, ветка Б взведена", niche.state == states["LEFT"] and hud.line_label.text == niche.whisper_line, hud.line_label.text)
+
+	await _reload_act()
+	niche = _shell.act_level.get_node("NoviceNiche")
+	hud = _shell.hud
+	_player.global_position = niche.global_position + Vector3(-1.6, 0.0, 0.0)
+	await _frames(120)
+	_player.set_controls_enabled(false)
+	hud.clear()
+	await _frames(roundi(8.0 / FRAME))
+	_check("Умер у ниши: Послушник молчит", not hud.line_panel.visible and hud.line_label.text != niche.plea_line)
+	niche.reset_to_checkpoint()
+	_player.global_position = SAFE_SPOT
+	_player.set_controls_enabled(true)
+	await _frames(roundi(4.0 / FRAME))
+	_check("Возродился у входа: шёпота нет", not hud.line_panel.visible and niche.state == states["LEFT"])
+
+
+## Ветка А на свежем акте: удержание E, шум на весь неф, подъём, уход в лаз.
+func _check_novice_saved() -> void:
+	await _reload_act()
+	var niche: Node3D = _shell.act_level.get_node("NoviceNiche")
+	var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
+	var chapters := root.get_node("ChapterManager")
+	var fates: Dictionary = chapters.get_script().get_script_constant_map()["NoviceFate"]
+	var hud: Node = _shell.hud
+	var lock: Node3D = niche.lock
+	_check("Новый акт: решение сброшено", chapters.novice_fate == fates["UNDECIDED"] and niche.state == states["UNMET"])
+	_place_bellringer(Vector3(8.0, 2.55, -26.0), 0.0)
+
+	_player.set_physics_process(true)
+	_player.global_position = niche.global_position + Vector3(-1.3, 0.05, -0.95)
+	_player.look_at(Vector3(lock.global_position.x, _player.global_position.y, lock.global_position.z))
+	var eye: Vector3 = _player.head.global_position
+	_player.head.rotation.x = atan2(lock.global_position.y - eye.y, _flat_distance(eye, lock.global_position))
+	_player._pitch = _player.head.rotation.x
+	await _frames(20)
+	_check("Замок: подсказка", hud.prompt_label.text == lock.prompt, hud.prompt_label.text)
+	_check("Замок: мысль о звоне сразу, до срыва", hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
+
+	var heard: Array[float] = []
+	_perception.noise_heard.connect(func(_position: Vector3, radius: float) -> void: heard.append(radius))
+	_player._try_interact()
+	Input.action_press("interact")
+	var shake := 0.0
+	for frame: int in 60:
+		await physics_frame
+		shake = maxf(shake, _player._shake_trauma)
+	_check("Замок: кольцо растёт, цепь скрежещет, камера дрожит", hud.hold_ring.visible and lock.get_node("StrainSfx").playing and shake > 0.1, "дрожь до %.2f" % shake)
+	Input.action_release("interact")
+	await _frames(10)
+	_check("Замок: отпустил — сброс", not lock.is_broken and not hud.hold_ring.visible and not lock.get_node("StrainSfx").playing)
+	_player._try_interact()
+	Input.action_press("interact")
+	var held := await _run_until(func() -> bool: return lock.is_broken, 5.0)
+	Input.action_release("interact")
+	_check("Замок сбит удержанием", lock.is_broken and absf(held - lock.hold_duration) < 0.1 and lock.get_node("BreakSfx").playing, "%.2f с" % held)
+	_check("Ветка А: Звонарь услышал срыв", heard.has(niche.break_noise_radius), "радиусы %s" % [heard])
+	_check("Ветка А: SAVED запомнено", niche.state == states["FREED"] and chapters.novice_fate == fates["SAVED"])
+	# Игрок убегает: Звонарю остаётся сам шум
+	_player.set_physics_process(false)
+	_player.global_position = SAFE_SPOT
+	_bellringer._go_to_patrol_point(0)
+	_bellringer.set_physics_process(true)
+	_perception.hear_noise(lock.global_position, niche.break_noise_radius)
+	var top := {"speed": 0.0}
+	var arrival := await _run_until(func() -> bool:
+		if _bellringer._is_on_stairs(_bellringer.global_position.y):
+			top.speed = maxf(top.speed, _bellringer.velocity.length())
+		return _bellringer.global_position.y > 13.9, 60.0)
+	_check("Ветка А: Звонарь бежит вверх по ЮЗ-лестнице", _bellringer.global_position.y > 13.9 and _bellringer.global_position.x > 0.0 and top.speed > 3.0, "наверху через %.1f с, до %.1f м/с" % [arrival, top.speed])
+	var gone := await _run_until(func() -> bool: return not niche.get_node("Novice").visible, 20.0)
+	_check("Ветка А: Послушник ушёл в лаз раньше Звонаря", not niche.get_node("Novice").visible and _bellringer.global_position.distance_to(niche.global_position) > 3.0, "через %.1f с после срыва" % (arrival + gone))
+	niche.reset_to_checkpoint()
+	niche.reset_to_checkpoint()
+	_check("Ветка А: смерть игрока её не отменяет", niche.state == states["FREED"] and chapters.novice_fate == fates["SAVED"])
+	_bellringer.set_physics_process(false)
+
+
+## Акт II с нуля, как после «Начать заново».
+func _reload_act() -> void:
+	_obstacles.clear()
+	root.get_node("ChapterManager").launch_standalone(2)
+	await _frames(30)
+	_shell = current_scene
+	while _shell.act_level == null or _shell.state != 1:
+		await physics_frame
+	await _frames(30)
+	_shell.lightning.set_process(false)
+	_player = _shell.player
+	_bellringer = _shell.act_level.get_node("FacelessBellringer")
+	_perception = _bellringer.perception
+	for connection: Dictionary in _bellringer.player_caught.get_connections():
+		_bellringer.player_caught.disconnect(connection.callable)
+	_bellringer.player_caught.connect(func() -> void: _caught = true)
+	_bellringer.set_physics_process(false)
+	_player.set_physics_process(false)
+	while not _bellringer._is_navigation_ready():
+		await physics_frame
 
 
 ## Игрок своим ходом тычется в камни завала Южной эмпоры со всех сторон. Застрять насмерть нельзя: прыжка в игре нет.
@@ -589,33 +913,42 @@ func _check_player_at_collapse() -> void:
 ## Игрок поднимается вплотную к наружной стене, чуть разворачиваясь к ней: скользит вдоль камня, а не встаёт.
 func _check_player_on_stairs() -> void:
 	var stops := 0
-	var lowest := INF
+	var runs := 0
+	var longest := 0.0
 	_player.set_physics_process(true)
 	Input.action_press("move_forward")
 	# Южная лестница — зеркало северной, поэтому и крутит в другую сторону
 	for step: Array in [["StairNorth", -1.0], ["StairSouth", 1.0]]:
 		var axis: Vector3 = _shell.act_level.get_node("CathedralNave/Towers/" + step[0]).global_position
-		for lean: float in [3.0, 8.0]:
-			_player.global_position = Vector3(axis.x, axis.y + 0.05, axis.z - 2.3)
-			_player.velocity = Vector3.ZERO
-			var still := 0.0
-			var time := 0.0
-			while time < 40.0 and still < 0.5 and _player.global_position.y < GALLERY_Y - 0.3:
-				var out := _player.global_position - axis
-				out.y = 0.0
-				var heading := out.normalized().rotated(Vector3.UP, step[1] * deg_to_rad(90.0 - lean))
-				_player.rotation.y = atan2(-heading.x, -heading.z)
-				var before := _player.global_position
-				await physics_frame
-				time += FRAME
-				still = still + FRAME if before.distance_to(_player.global_position) < 0.002 else 0.0
-			lowest = minf(lowest, _player.global_position.y)
-			if _player.global_position.y < GALLERY_Y - 0.3:
-				stops += 1
-				print("  встал: %s, уклон к стене %.0f°, %s" % [step[0], lean, _player.global_position])
+		for direction: float in [1.0, -1.0]:
+			# Плюс — жмётся к наружной стене, минус — к столбу
+			for lean: float in [3.0, 20.0, 45.0, -30.0]:
+				var angle: float = deg_to_rad(STAIR_FOOT_DEG if direction > 0.0 else STAIR_TOP_DEG)
+				_player.global_position = axis + Vector3(-step[1] * sin(angle) * 2.3, 0.05 if direction > 0.0 else STAIR_TOP_HEIGHT, -cos(angle) * 2.3)
+				_player.velocity = Vector3.ZERO
+				var still := 0.0
+				var time := 0.0
+				while time < 40.0 and still < 0.5 and not _is_stair_passed(direction):
+					var out := _player.global_position - axis
+					out.y = 0.0
+					var heading := out.normalized().rotated(Vector3.UP, step[1] * direction * deg_to_rad(90.0 - lean))
+					_player.rotation.y = atan2(-heading.x, -heading.z)
+					var before := _player.global_position
+					await physics_frame
+					time += FRAME
+					still = still + FRAME if before.distance_to(_player.global_position) < 0.002 else 0.0
+				runs += 1
+				longest = maxf(longest, time)
+				if not _is_stair_passed(direction):
+					stops += 1
+					print("  встал: %s, %s, уклон к стене %.0f°, %s" % [step[0], "вверх" if direction > 0.0 else "вниз", lean, _player.global_position])
 	Input.action_release("move_forward")
 	_player.set_physics_process(false)
-	_check("Игрок на лестницах вплотную к стене: дошёл доверху", stops == 0, "4 подъёма, остановок %d, низшая точка в конце %.1f м" % [stops, lowest])
+	_check("Игрок на лестницах вплотную к стене и к столбу, вверх и вниз", stops == 0, "%d проходов, остановок %d, дольше всех %.1f с" % [runs, stops, longest])
+
+
+func _is_stair_passed(direction: float) -> bool:
+	return _player.global_position.y > GALLERY_Y - 0.3 if direction > 0.0 else _player.global_position.y < 2.75
 
 
 func _can_walk_away() -> bool:

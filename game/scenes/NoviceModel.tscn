@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/novice_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/novice.glb" id="2"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/novice.res" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/novice_shackle.glb" id="4"]
+
+[sub_resource type="AnimationNodeAnimation" id="clip_kneeling_idle"]
+animation = &"kneeling_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_praying"]
+animation = &"praying"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_rise"]
+animation = &"rise"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_limp_walk"]
+animation = &"limp_walk"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="start"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="idle_praying"]
+xfade_time = 0.6
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="praying_idle"]
+xfade_time = 0.8
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="idle_rise"]
+xfade_time = 0.3
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="praying_rise"]
+xfade_time = 0.3
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="rise_limp"]
+xfade_time = 0.35
+
+[sub_resource type="AnimationNodeStateMachine" id="states"]
+states/Start/position = Vector2(0, 100)
+states/kneeling_idle/node = SubResource("clip_kneeling_idle")
+states/kneeling_idle/position = Vector2(200, 100)
+states/praying/node = SubResource("clip_praying")
+states/praying/position = Vector2(400, 0)
+states/rise/node = SubResource("clip_rise")
+states/rise/position = Vector2(600, 100)
+states/limp_walk/node = SubResource("clip_limp_walk")
+states/limp_walk/position = Vector2(800, 100)
+states/End/position = Vector2(1000, 100)
+transitions = ["Start", "kneeling_idle", SubResource("start"), "kneeling_idle", "praying", SubResource("idle_praying"), "praying", "kneeling_idle", SubResource("praying_idle"), "kneeling_idle", "rise", SubResource("idle_rise"), "praying", "rise", SubResource("praying_rise"), "rise", "limp_walk", SubResource("rise_limp")]
+
+[node name="NoviceModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "blindfold", "bare_face")]
+editor_description = "Искалеченный Послушник. Лицо в +Z, начало координат — на полу между коленями. Слой рендера 5, как у ниши: молния его не освещает."
+script = ExtResource("1")
+animation_tree = NodePath("AnimationTree")
+blindfold = NodePath("Model/Armature/Skeleton3D/BlindfoldMesh")
+bare_face = [NodePath("Model/Armature/Skeleton3D/FaceMesh"), NodePath("Model/Armature/Skeleton3D/EyesMesh")]
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Novice" parent="Model/Armature/Skeleton3D"]
+layers = 16
+
+[node name="BlindfoldMesh" parent="Model/Armature/Skeleton3D"]
+layers = 16
+
+[node name="FaceMesh" parent="Model/Armature/Skeleton3D"]
+layers = 16
+visible = false
+
+[node name="EyesMesh" parent="Model/Armature/Skeleton3D"]
+layers = 16
+visible = false
+
+[node name="AnkleAttachment" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "mixamorig_RightLeg"
+
+[node name="Shackle" parent="Model/Armature/Skeleton3D/AnkleAttachment" instance=ExtResource("4")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.28, 0)
+
+[node name="Shackle" parent="Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]
+layers = 16
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("3")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("states")
+anim_player = NodePath("../AnimationPlayer")
+
+[editable path="Model"]
+[editable path="Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]

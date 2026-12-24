@@ -24,17 +24,11 @@ size = Vector3(0.24, 3, 6.64)
 [sub_resource type="BoxShape3D" id="Box_ColColonnette"]
 size = Vector3(0.42, 3, 0.42)
 
-[sub_resource type="BoxShape3D" id="Box_ColBeam"]
-size = Vector3(0.3, 0.3, 4.13379)
-
-[sub_resource type="BoxShape3D" id="Box_ColLog"]
-size = Vector3(0.21, 0.21, 1.45079)
-
-[sub_resource type="BoxShape3D" id="Box_ColRubble"]
-size = Vector3(0.75, 0.7, 1.2)
+[sub_resource type="BoxShape3D" id="Box_ColBarricade"]
+size = Vector3(0.75, 1.2, 4)
 
 [node name="EmporiaBayNovice" type="Node3D"]
-editor_description = "Травея 4 Южной эмпоры, Ниша Искалеченного Послушника: рухнувшая балка, кольцо под цепь, полузаваленный лаз. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, ниша — слой 5, молния её не освещает."
+editor_description = "Травея 4 Южной эмпоры, Ниша Искалеченного Послушника: завал поперёк входа, кольцо под замок, лаз. Послушник, балка и цепь — в scenes/NoviceNiche.tscn. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, ниша — слой 5, молния её не освещает."
 
 [node name="Wall" type="Node3D" parent="."]
 
@@ -90,19 +84,11 @@ shape = SubResource("Box_ColColonnette")
 [node name="Debris" type="StaticBody3D" parent="."]
 collision_layer = 16
 collision_mask = 0
-editor_description = "Балка поперёк ниши и осыпь у лаза: внутрь не войти, взгляду не мешает."
+editor_description = "Завал поперёк входа: внутрь не войти, взгляду не мешает."
 
-[node name="ColBeam" type="CollisionShape3D" parent="Debris"]
-transform = Transform3D(-0.928268, 0.223123, 0.297548, 0, 0.800049, -0.599934, -0.371912, -0.5569, -0.74266, -0.335, 1.41, -0.085)
-shape = SubResource("Box_ColBeam")
-
-[node name="ColLog" type="CollisionShape3D" parent="Debris"]
-transform = Transform3D(0.965081, 0.00361114, -0.261926, 0, 0.999905, 0.0137856, 0.261951, -0.0133042, 0.96499, 0.43, 0.15, 1.25)
-shape = SubResource("Box_ColLog")
-
-[node name="ColRubble" type="CollisionShape3D" parent="Debris"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.33, 0.35, -1.05)
-shape = SubResource("Box_ColRubble")
+[node name="ColBarricade" type="CollisionShape3D" parent="Debris"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.6, 0)
+shape = SubResource("Box_ColBarricade")
 
 [node name="Wall" parent="Wall/Model"]
 layers = 4

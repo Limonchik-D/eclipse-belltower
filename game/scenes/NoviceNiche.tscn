@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/novice_niche.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rusty_lock.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/novice_abandonment.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/NoviceModel.tscn" id="novice"]
+[ext_resource type="PackedScene" path="res://assets/models/novice_beam.glb" id="beam"]
+[ext_resource type="PackedScene" path="res://assets/models/novice_shackle.glb" id="shackle"]
+[ext_resource type="PackedScene" path="res://assets/models/gate_lock.glb" id="lock"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBreath.tres" id="NoviceBreath"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainRattle.tres" id="NoviceChainRattle"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainBreak.tres" id="NoviceChainBreak"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBeamFall.tres" id="NoviceBeamFall"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NovicePlea.tres" id="NovicePlea"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceDeathCry.tres" id="NoviceDeathCry"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
+
+[sub_resource type="Curve3D" id="Curve_taut"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -1.56, 0.96, -0.42, 0, 0, 0, 0, 0, 0, -1.05, 0.6, -0.52, 0, 0, 0, 0, 0, 0, -0.55, 0.34, -0.64, 0, 0, 0, 0, 0, 0, -0.16, 0.33, -0.72, 0, 0, 0, 0, 0, 0, 0.02, 0.24, -0.86),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve_fallen"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -1.36, 0.03, -0.4, 0, 0, 0, 0, 0, 0, -1.08, 0.03, -0.62, 0, 0, 0, 0, 0, 0, -0.78, 0.03, -0.48, 0, 0, 0, 0, 0, 0, -0.5, 0.03, -0.7, 0, 0, 0, 0, 0, 0, -0.14, 0.03, -0.82),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="MultiMesh" id="MM_chain"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="BoxShape3D" id="Box_lock"]
+size = Vector3(0.62, 0.8, 0.6)
+
+[node name="NoviceNiche" type="Node3D"]
+editor_description = "Ниша Искалеченного Послушника, травея 4 Южной эмпоры. X — вправо, если стоять к нише лицом, Z — из ниши к игроку, ноль — внутренняя грань стены у пола. Цепь идёт от замка через балку к окове на правой ноге: сбит замок — цепь слабеет, балка соскальзывает. Реплики и время — в свойствах этого узла, ветка Б — в Abandonment."
+script = ExtResource("1")
+cold_thought = "Камень забирает тепло слишком быстро."
+plea_line = "Помоги… нога под балкой… замок ржавый, я не дотянусь…"
+lock_thought = "Если собью замок — звон разнесётся по всему нефу. Он услышит."
+whisper_line = "Пожалуйста… хоть кто-нибудь…"
+parting_line = "Он поднимается! С моей ногой я погублю нас обоих — беги через карниз! Я уйду старым лазом к дренажной арке и открою её снаружи."
+parting_line_close = "Он уже наверху! С моей ногой я погублю нас обоих — беги через карниз! Я уйду старым лазом к дренажной арке и открою её снаружи."
+
+[node name="Novice" parent="." instance=ExtResource("novice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, -0.55)
+
+[node name="FallenBeam" parent="." instance=ExtResource("beam")]
+transform = Transform3D(0.8172, -0.3935, 0.4211, 0.498, 0.8499, -0.1723, -0.2901, 0.3505, 0.8905, 0.605, 0.645, -1)
+
+[node name="Beam" parent="FallenBeam"]
+layers = 16
+
+[node name="BeamIron" parent="FallenBeam"]
+layers = 16
+
+[node name="BeamFallenPoint" type="Marker3D" parent="."]
+editor_description = "Куда соскальзывает балка, когда цепь ослабла."
+transform = Transform3D(0.9613, 0, -0.2754, 0, 1, 0, 0.2754, 0, 0.9613, 0.56, 0.13, -1.225)
+
+[node name="Chain" type="Path3D" parent="."]
+editor_description = "Натянутая цепь: замок, хомут балки, окова."
+curve = SubResource("Curve_taut")
+script = ExtResource("4")
+pitch = 0.1
+
+[node name="Links" type="MultiMeshInstance3D" parent="Chain"]
+layers = 16
+cast_shadow = 0
+multimesh = SubResource("MM_chain")
+
+[node name="ChainFallen" type="Path3D" parent="."]
+editor_description = "Та же цепь на полу. Точек столько же, сколько у Chain, по порядку."
+curve = SubResource("Curve_fallen")
+
+[node name="EmptyShackle" parent="." instance=ExtResource("shackle")]
+transform = Transform3D(0.342, 0.94, 0, 0, 0, -1, -0.94, 0.342, 0, 0.02, 0.05, -0.86)
+visible = false
+
+[node name="Shackle" parent="EmptyShackle"]
+layers = 16
+
+[node name="Lock" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.57, 0.965, -0.42)
+script = ExtResource("2")
+
+[node name="Model" parent="Lock" instance=ExtResource("lock")]
+transform = Transform3D(0.38, 0, 0.17, 0, 0.42, 0, -0.17, 0, 0.38, 0, 0, 0)
+
+[node name="Lock" parent="Lock/Model"]
+layers = 16
+
+[node name="LockKeyhole" parent="Lock/Model"]
+layers = 16
+
+[node name="FallenPoint" type="Marker3D" parent="Lock"]
+transform = Transform3D(0.94, -0.342, 0, 0, 0, 1, -0.342, -0.94, 0, 0.14, -0.88, 0.02)
+
+[node name="InteractZone" type="Area3D" parent="Lock"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Lock/InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.02, 0.1)
+shape = SubResource("Box_lock")
+
+[node name="StrainSfx" type="AudioStreamPlayer3D" parent="Lock"]
+stream = ExtResource("NoviceChainRattle")
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 24.0
+bus = &"SFX"
+
+[node name="BreakSfx" type="AudioStreamPlayer3D" parent="Lock"]
+stream = ExtResource("NoviceChainBreak")
+volume_db = 4.0
+unit_size = 10.0
+max_distance = 45.0
+bus = &"SFX"
+
+[node name="ExitTurn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0, -0.95)
+
+[node name="ExitHole" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0, -2.2)
+
+[node name="BreathSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 1.1, -0.5)
+stream = ExtResource("NoviceBreath")
+volume_db = 2.0
+autoplay = true
+unit_size = 3.0
+max_distance = 12.0
+bus = &"SFX"
+
+[node name="BeamSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.2, -1.2)
+stream = ExtResource("NoviceBeamFall")
+volume_db = 0.0
+unit_size = 6.0
+max_distance = 30.0
+bus = &"SFX"
+
+[node name="Abandonment" type="Node3D" parent="."]
+editor_description = "Ветка Б: игрок ушёл, не сбив замок."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.8, -0.55)
+script = ExtResource("3")
+
+[node name="RattleSfx" type="AudioStreamPlayer3D" parent="Abandonment"]
+stream = ExtResource("NoviceChainRattle")
+volume_db = 2.0
+unit_size = 14.0
+max_distance = 80.0
+bus = &"SFX"
+
+[node name="PleaSfx" type="AudioStreamPlayer3D" parent="Abandonment"]
+stream = ExtResource("NovicePlea")
+volume_db = 4.0
+unit_size = 14.0
+max_distance = 80.0
+bus = &"SFX"
+
+[node name="CrySfx" type="AudioStreamPlayer3D" parent="Abandonment"]
+stream = ExtResource("NoviceDeathCry")
+volume_db = 4.0
+unit_size = 14.0
+max_distance = 80.0
+bus = &"SFX"
+
+[node name="StrikeSfx" type="AudioStreamPlayer3D" parent="Abandonment"]
+stream = ExtResource("BellringerCatch")
+volume_db = 4.0
+unit_size = 16.0
+max_distance = 90.0
+bus = &"SFX"
+
+[editable path="FallenBeam"]
+[editable path="EmptyShackle"]
+[editable path="Lock/Model"]

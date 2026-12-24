@@ -30,10 +30,12 @@ TRIBUNE_DOOR = Arch(1.00, 1.45, GALLERY_FLOOR + 1.85, 8, base=GALLERY_FLOOR)
 PANEL = 1.6  # полуширина куска стены с проёмом
 # Окна-щели в наружных стенах башни: угол витка, на котором окно видно со ступеней
 SLITS = (180.0, 270.0, 540.0, 625.0)
-# Карманы в толще стены: здесь пропускают Звонаря. На марше с ним не разойтись
+# Глухие ниши в стене. Мелкие нарочно: коллизия шахты — цельный цилиндр, и глубокая ниша обещала бы место, куда не войти
 POCKETS = (225.0, 502.0)
-POCKET_HALF, POCKET_SPRING, POCKET_RISE, POCKET_DEPTH, POCKET_PANEL = 0.80, 1.75, 0.90, 1.35, 1.0
+POCKET_HALF, POCKET_SPRING, POCKET_RISE, POCKET_DEPTH, POCKET_PANEL = 0.80, 1.75, 0.90, 0.28, 1.0
 HELIX_STEP = 5.0
+# Шаг граней коллизии стены и столба: излом 4° скольжению не мешает
+COL_STEP = 4.0
 UP = Vector((0, 0, 1))
 
 
@@ -113,6 +115,14 @@ def tower(hand):
         for a, b in zip(solid[::2], solid[1::2]):
             angles = spread(a, b, 8.0)
             grid(bm, [[spot(x, RADIUS, z) for x in angles] for z in (0.0, top)], 0, lambda c: -outward(c), smooth=True)
+
+    def smooth_wall(bm, top):
+        """Стена для коллизии: ровный цилиндр, открыты только двери. Ниши, щели и откосы игрока не цепляют."""
+        half = math.degrees(math.asin(PANEL / RADIUS))
+        pierced(bm, 0.0, [PORTAL, GALLERY_DOOR], top)
+        pierced(bm, 90.0, [TRIBUNE_DOOR], top)
+        for a, b in ((half, 90.0 - half), (90.0 + half, 360.0 - half)):
+            grid(bm, [[spot(x, RADIUS, z) for x in spread(a, b, COL_STEP)] for z in (0.0, top)], 0, lambda c: -outward(c), smooth=True)
 
     def helix_strip(bm, a, b, inner, outer, facing, mat=0, smooth=True, step=HELIX_STEP):
         """Винтовая лента. inner и outer — функции угла, дающие точки её краёв."""
@@ -241,20 +251,16 @@ def tower(hand):
         balustrade(trim, NEWEL + 0.02, RADIUS - 0.02, lambda u, w, t: out * u + side * t + UP * (w + GALLERY_FLOOR), 0, 0.5)
         # ---- коллизия: гладкий пандус вместо ступеней, стены, столб, площадка, парапет
         body(col)
-        wall(col, VAULT_BASE)
-        ends = [START, *(center + side * (pocket_reach + 0.5) for center in POCKETS for side in (-1, 1)), END]
+        smooth_wall(col, VAULT_BASE)
         rings = [NEWEL - 0.05, 1.4, 1.85, 2.3, 2.7, RADIUS + 0.02]
-        for a, b in zip(ends, ends[1:]):
-            # Кольца по радиусу: иначе вместо гладкого винта выйдут чередующиеся крутые и пологие треугольники
-            for r0, r1 in zip(rings, rings[1:]):
-                helix_strip(col, a, b, lambda x: spot(x, r0, ramp(x)), lambda x: spot(x, r1, ramp(x)), UP, step=4.0)
-            if (a + b) / 2 in POCKETS:
-                helix_strip(col, a, b, lambda x: spot(x, RADIUS + 0.02, ramp(x)), lambda x: spot(x, RADIUS + POCKET_DEPTH + 0.05, ramp(x)), UP, step=4.0)
+        # Кольца по радиусу: иначе вместо гладкого винта выйдут чередующиеся крутые и пологие треугольники
+        for r0, r1 in zip(rings, rings[1:]):
+            helix_strip(col, START, END, lambda x: spot(x, r0, ramp(x)), lambda x: spot(x, r1, ramp(x)), UP, step=COL_STEP)
         for p, q in zip(spread(0.0, 360.0, 8.0), spread(0.0, 360.0, 8.0)[1:]):
             add_face(col, [spot(p, 0.4, 0.0), spot(p, RADIUS, 0.0), spot(q, RADIUS, 0.0), spot(q, 0.4, 0.0)], UP, 0)
         for center, arch, reach in ((0.0, PORTAL, 3.6), (0.0, GALLERY_DOOR, 4.0), (90.0, TRIBUNE_DOOR, 4.08)):
             passage(col, center, arch, reach)
-        grid(col, [[spot(x, NEWEL, z) for x in around] for z in (0.0, VAULT_BASE)], 0, outward, closed=True)
+        grid(col, [[spot(x, NEWEL, z) for x in spread(0.0, 360.0, COL_STEP)[:-1]] for z in (0.0, VAULT_BASE)], 0, outward, closed=True)
 
     return build
 

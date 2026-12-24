@@ -14,6 +14,19 @@ shader_parameter/center_inner = 0.22
 shader_parameter/center_radius = 0.54
 shader_parameter/edge_start = 0.36
 
+[sub_resource type="Gradient" id="Gradient_line"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.8, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_line"]
+gradient = SubResource("Gradient_line")
+width = 256
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
 layer = 20
@@ -122,25 +135,59 @@ pivot_offset = Vector2(90, 1)
 mouse_filter = 2
 color = Color(1, 1, 1, 0.6)
 
-[node name="LinePanel" type="PanelContainer" parent="HudRoot"]
+[node name="LinePanel" type="Control" parent="HudRoot"]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -330.0
-offset_top = -116.0
-offset_right = 330.0
-offset_bottom = -72.0
+offset_left = -580.0
+offset_top = -190.0
+offset_right = 580.0
+offset_bottom = -54.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="HudRoot/LinePanel"]
-layout_mode = 2
-text = "Реплика героя"
+[node name="Content" type="Control" parent="HudRoot/LinePanel"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1160.0
+offset_bottom = 136.0
+mouse_filter = 2
+
+[node name="Backdrop" type="TextureRect" parent="HudRoot/LinePanel/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -30.0
+offset_right = 90.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_line")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="HudRoot/LinePanel/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 170.0
+offset_right = -170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 21
+text = "◇  Мысль героя  ◇"
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="ActTitle" type="Control" parent="."]

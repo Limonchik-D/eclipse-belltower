@@ -3,8 +3,10 @@ extends CharacterBody3D
 
 signal player_caught
 signal state_changed(new_state: int)
+## Осада: предупредительные удары прозвучали, через siege_warning_sec он войдёт.
+signal siege_warned
 
-enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
+enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH, SIEGE }
 
 ## Какую позу показывает модель. На шум Звонарь идёт походкой патруля, только быстрее: темп задаёт скорость.
 const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
@@ -13,12 +15,17 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 	AIState.CHASE: BellringerVisual.State.CHASE,
 	AIState.INVESTIGATE: BellringerVisual.State.PATROL,
 	AIState.SEARCH: BellringerVisual.State.SEARCH,
+	AIState.SIEGE: BellringerVisual.State.PATROL,
 }
 
 @export_group("Скорости")
 @export var patrol_speed: float = 1.9
 @export var investigate_speed: float = 2.5
 @export var chase_speed: float = 3.6
+## Бегом на громкий шум с другого этажа: пока не сойдёт с лестницы. Если игрок в той же башне — обычный шаг расследования.
+@export var cross_floor_rush_speed: float = 3.6
+## Обратно в неф, когда игрок спустился.
+@export var return_speed: float = 2.5
 @export var turn_speed: float = 5.4
 @export var gravity: float = 16.0
 @export_group("Поимка")
@@ -35,12 +42,37 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 ## На сколько градусов в каждую сторону поворачиваются голова и корпус при осмотре.
 @export var head_scan_angle_deg: float = 35.0
 @export var body_scan_angle_deg: float = 26.0
+@export_group("Этажи")
+## Полы нефа и эмпор. Всё, что между ними, — винтовая лестница.
+@export var floor_heights: Vector2 = Vector2(2.55, 14.15)
+## Выше этого игрок считается поднявшимся, ниже следующего — спустившимся. Разрыв нужен, чтобы обход не дёргался на лестнице.
+@export var upstairs_height: float = 12.0
+@export var downstairs_height: float = 5.0
+## Сколько секунд игрок наверху, прежде чем обход пойдёт и туда: в первый раз и потом.
+@export var upper_patrol_grace_sec: float = 18.0
+@export var upper_patrol_regrace_sec: float = 6.0
+## Дольше этого на винтовой лестнице не отсидеться: верхний обход начнётся и без подъёма до конца.
+@export var stair_linger_sec: float = 30.0
+## Шум не тише этого радиуса заставляет бежать на другой этаж.
+@export var rush_noise_radius: float = 40.0
+## Обход не заводит его в башню, где игрок, но не дольше этого: пересидеть на лестнице нельзя.
+@export var stair_avoid_max_sec: float = 20.0
+## Ближе этого по горизонтали игрок и путь — в одной башне.
+@export var stair_shaft_width: float = 6.5
+@export_group("Осада")
+## Сколько секунд между предупредительным звоном у двери и входом.
+@export var siege_warning_sec: float = 3.0
+@export var siege_toll_gap: float = 0.6
 @export_group("Звук")
 ## Тревожный удар колокола звучит не чаще одного раза за это время.
 @export var alert_cooldown: float = 2.4
 ## Пауза между звонками колокольчика, от и до.
 @export var chime_interval_calm: Vector2 = Vector2(5.5, 8.5)
 @export var chime_interval_alert: Vector2 = Vector2(3.4, 4.8)
+## Не ближе этого до лестницы он звонит: снизу ниже, сверху выше. На самой лестнице звонит чаще.
+@export var stair_chime_distance: float = 5.0
+@export var stair_chime_pitch: Vector2 = Vector2(0.85, 1.15)
+@export var stair_chime_interval: float = 3.0
 ## Высота колокольчика при замахе в сцене смерти.
 @export var bell_raise_pitch: float = 0.78
 @export var step_volume_calm_db: float = -5.5
@@ -56,6 +88,8 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 @export_group("")
 ## Маршрут патруля по порядку. Одну точку можно указать несколько раз.
 @export var patrol_points: Array[Marker3D] = []
+## Обход, пока игрок наверху. Чередует эмпоры и неф, чтобы первый этаж не пустел. Башню выбирает сам путь: ближнюю.
+@export var upper_patrol_points: Array[Marker3D] = []
 
 ## Слот модели. Меняется целиком, ИИ этого не заметит.
 @onready var visual: BellringerVisual = $VisualRoot
@@ -70,6 +104,8 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 
 var ai_state: AIState = AIState.INACTIVE
 var last_known_pos: Vector3
+## Игрок заперся там, куда Звонарь идёт осадой. Пока это так, увиденное не сбивает его с осады.
+var is_player_besieged: bool = false
 
 var _player: PlayerController
 var _rng := RandomNumberGenerator.new()
@@ -87,6 +123,16 @@ var _investigate_time_left: float = 0.0
 var _chime_timer: float = 2.4
 var _alert_cooldown_left: float = 0.0
 var _caught_emitted: bool = false
+var _route: Array[Marker3D] = []
+var _is_rushing: bool = false
+var _time_upstairs: float = 0.0
+var _time_on_stairs: float = 0.0
+var _upper_grace: float = 0.0
+var _stair_avoid_left: float = 0.0
+var _is_stair_chimed: bool = false
+var _siege_exit: Vector3
+## Меньше нуля, пока он идёт к двери.
+var _siege_warning_left: float = 0.0
 
 
 func _ready() -> void:
@@ -94,7 +140,7 @@ func _ready() -> void:
 	_start_transform = global_transform
 	_kill_light_energy = _kill_light.light_energy
 	perception.noise_heard.connect(_on_disturbance)
-	perception.glow_noticed.connect(_on_disturbance)
+	perception.glow_noticed.connect(_on_disturbance.bind(0.0))
 	visual.footstep.connect(_on_visual_footstep)
 	set_active(false)
 
@@ -156,8 +202,33 @@ func reset_patrol() -> void:
 	_caught_emitted = false
 	_alert_cooldown_left = 0.0
 	_chime_timer = 2.0
+	_route = patrol_points
+	_time_upstairs = 0.0
+	_time_on_stairs = 0.0
+	_upper_grace = upper_patrol_grace_sec
+	_stair_avoid_left = stair_avoid_max_sec
+	is_player_besieged = false
 	_set_state(AIState.PATROL)
 	_go_to_patrol_point(0)
+
+
+## Идёт к двери, дважды бьёт в колокол, ждёт и проходит насквозь до exit. Туда он попадёт, только если за время ожидания откроют навигацию.
+func start_siege(door: Vector3, exit: Vector3) -> void:
+	_siege_exit = exit
+	_siege_warning_left = -1.0
+	_agent.target_position = door
+	_set_state(AIState.SIEGE)
+
+
+## Ищет или преследует, то есть не просто обходит собор.
+func is_alarmed() -> bool:
+	return ai_state in [AIState.CHASE, AIState.INVESTIGATE, AIState.SEARCH]
+
+
+## Тревожный удар колокола без остальной реакции.
+func toll() -> void:
+	visual.shake_bell()
+	alert_3d.play()
 
 
 func _physics_process(delta: float) -> void:
@@ -171,18 +242,20 @@ func _physics_process(delta: float) -> void:
 		return
 
 	perception.update(delta)
-	if perception.is_player_detected:
+	if perception.is_player_detected and not (ai_state == AIState.SIEGE and is_player_besieged):
 		last_known_pos = perception.last_seen_position
 		_start_chase()
 	elif ai_state == AIState.CHASE:
 		_start_investigation(last_known_pos)
+	_update_route(delta)
 
 	var speed := 0.0
 	match ai_state:
 		AIState.PATROL:
 			if _agent.is_navigation_finished():
-				_go_to_patrol_point((_patrol_idx + 1) % patrol_points.size())
-			speed = patrol_speed
+				_go_to_patrol_point((_patrol_idx + 1) % _route.size())
+			if not _is_stair_occupied(delta) or _skip_to_same_floor():
+				speed = return_speed if _route == patrol_points and global_position.y > downstairs_height else patrol_speed
 		AIState.CHASE:
 			_agent.target_position = last_known_pos
 			speed = chase_speed
@@ -191,9 +264,11 @@ func _physics_process(delta: float) -> void:
 			if _agent.is_navigation_finished() or _investigate_time_left <= 0.0:
 				_enter_search()
 			else:
-				speed = investigate_speed
+				speed = _get_investigate_speed()
 		AIState.SEARCH:
 			_look_around(delta)
+		AIState.SIEGE:
+			speed = _advance_siege(delta)
 
 	if ai_state != AIState.SEARCH:
 		_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
@@ -203,6 +278,7 @@ func _physics_process(delta: float) -> void:
 	var real_speed := Vector2(real_velocity.x, real_velocity.z).length()
 	visual.head_yaw = _head_pivot.rotation.y
 	visual.animate(delta, real_speed, clampf(real_speed / chase_speed, 0.0, 1.2))
+	_chime_before_stairs()
 	_update_spatial_audio(delta, to_player.length())
 
 
@@ -274,6 +350,7 @@ func _start_chase() -> void:
 
 func _start_investigation(point: Vector3) -> void:
 	last_known_pos = point
+	_is_rushing = false
 	_agent.target_position = point
 	# Путь пересчитывается, только когда у агента спросят следующую точку
 	_agent.get_next_path_position()
@@ -282,13 +359,37 @@ func _start_investigation(point: Vector3) -> void:
 
 
 ## Шум или свет фонаря рядом: Звонарь идёт к этой точке и по пути разворачивается к ней.
-func _on_disturbance(point: Vector3) -> void:
-	# В погоне Звонарь верит глазам, а не слуху
-	if ai_state == AIState.INACTIVE or ai_state == AIState.CHASE or _caught_emitted:
+func _on_disturbance(point: Vector3, radius: float) -> void:
+	# В погоне Звонарь верит глазам, а не слуху, а от осады его не отвлечь
+	if ai_state in [AIState.INACTIVE, AIState.CHASE, AIState.SIEGE] or _caught_emitted:
 		return
 	if ai_state != AIState.INVESTIGATE:
 		_play_alert_toll()
 	_start_investigation(point)
+	_is_rushing = radius >= rush_noise_radius and absf(point.y - global_position.y) > catch_height
+
+
+func _get_investigate_speed() -> float:
+	if _is_rushing and absf(last_known_pos.y - global_position.y) < catch_height:
+		_is_rushing = false
+	var is_player_ahead := _is_on_stairs(_player.global_position.y) and _flat_distance(_player.global_position, global_position) < stair_shaft_width
+	return cross_floor_rush_speed if _is_rushing and not is_player_ahead else investigate_speed
+
+
+## Скорость на этом шаге осады.
+func _advance_siege(delta: float) -> float:
+	if _siege_warning_left < 0.0:
+		if not _agent.is_navigation_finished():
+			return investigate_speed
+		_siege_warning_left = siege_warning_sec
+		toll()
+		create_tween().tween_callback(toll).set_delay(siege_toll_gap)
+		siege_warned.emit()
+	_turn_towards(_siege_exit, delta)
+	_siege_warning_left -= delta
+	if _siege_warning_left <= 0.0:
+		_start_investigation(_siege_exit)
+	return 0.0
 
 
 func _enter_search() -> void:
@@ -296,7 +397,7 @@ func _enter_search() -> void:
 	_search_timer = search_duration
 	# Если до шума или света не дойти, Звонарь осматривается в его сторону
 	var offset := last_known_pos - global_position
-	var is_out_of_reach := Vector2(offset.x, offset.z).length() > catch_distance
+	var is_out_of_reach := _flat_distance(last_known_pos, global_position) > catch_distance
 	_search_base_yaw = _yaw_to(offset) if is_out_of_reach else rotation.y
 	_play_chime()
 
@@ -317,18 +418,100 @@ func _look_around(delta: float) -> void:
 
 func _go_to_patrol_point(index: int) -> void:
 	_patrol_idx = index
-	_agent.target_position = patrol_points[index].global_position
+	_agent.target_position = _route[index].global_position
 
 
 func _find_nearest_patrol_index() -> int:
 	var nearest := 0
-	for i in range(patrol_points.size()):
+	for i in range(_route.size()):
 		if (
-			global_position.distance_squared_to(patrol_points[i].global_position)
-			< global_position.distance_squared_to(patrol_points[nearest].global_position)
+			global_position.distance_squared_to(_route[i].global_position)
+			< global_position.distance_squared_to(_route[nearest].global_position)
 		):
 			nearest = i
 	return nearest
+
+
+## Игрок наверху дольше форы — обход идёт и по эмпорам, спустился — сразу обратно в неф. Тревогу смена маршрута не прерывает.
+func _update_route(delta: float) -> void:
+	var height := _player.global_position.y
+	if height <= downstairs_height:
+		_time_upstairs = 0.0
+		_time_on_stairs = 0.0
+		if _route != patrol_points:
+			_upper_grace = upper_patrol_regrace_sec
+			_switch_route(patrol_points)
+		return
+	if height >= upstairs_height:
+		_time_upstairs += delta
+		_time_on_stairs = 0.0
+	else:
+		_time_on_stairs += delta
+	var is_due := _time_upstairs >= _upper_grace or _time_on_stairs >= stair_linger_sec
+	if _route == patrol_points and is_due and not upper_patrol_points.is_empty():
+		_switch_route(upper_patrol_points)
+
+
+func _switch_route(route: Array[Marker3D]) -> void:
+	_route = route
+	if ai_state != AIState.PATROL:
+		return
+	var index := _find_nearest_patrol_index()
+	if route == upper_patrol_points and global_position.y < upstairs_height:
+		index = _find_upper_entry()
+	_go_to_patrol_point(index)
+
+
+## Верхняя точка, до которой ближе всего идти: с неё он и начинает, поднимаясь по ближней башне.
+func _find_upper_entry() -> int:
+	var best := 0
+	var best_length := INF
+	for i: int in _route.size():
+		var point := _route[i].global_position
+		if point.y < upstairs_height:
+			continue
+		var length := get_path_length_to(point)
+		if length < best_length:
+			best = i
+			best_length = length
+	return best
+
+
+## Сколько метров ему идти до точки, считая лестницы.
+func get_path_length_to(point: Vector3) -> float:
+	var path := NavigationServer3D.map_get_path(_agent.get_navigation_map(), global_position, point, true)
+	var length := 0.0
+	for i: int in path.size() - 1:
+		length += path[i].distance_to(path[i + 1])
+	return length
+
+
+func _is_on_stairs(height: float) -> bool:
+	return height > floor_heights.x + 0.6 and height < floor_heights.y - 0.6
+
+
+## Обход ведёт в башню, где сейчас игрок. Разминуться на винтовой лестнице негде, поэтому какое-то время он туда не идёт.
+func _is_stair_occupied(delta: float) -> bool:
+	if not _is_on_stairs(_player.global_position.y):
+		_stair_avoid_left = stair_avoid_max_sec
+		return false
+	_stair_avoid_left -= delta
+	if _stair_avoid_left <= 0.0 or _is_on_stairs(global_position.y):
+		return false
+	for point: Vector3 in _agent.get_current_navigation_path():
+		if _is_on_stairs(point.y) and _flat_distance(point, _player.global_position) < stair_shaft_width:
+			return true
+	return false
+
+
+## Следующая точка маршрута на этом же этаже. Нет такой — он ждёт на месте.
+func _skip_to_same_floor() -> bool:
+	for step: int in range(1, _route.size()):
+		var index := (_patrol_idx + step) % _route.size()
+		if absf(_route[index].global_position.y - global_position.y) < catch_height:
+			_go_to_patrol_point(index)
+			return true
+	return false
 
 
 func _trigger_catch() -> void:
@@ -340,16 +523,48 @@ func _trigger_catch() -> void:
 
 
 func _play_alert_toll() -> void:
-	visual.shake_bell()
 	if _alert_cooldown_left > 0.0:
+		visual.shake_bell()
 		return
 	_alert_cooldown_left = alert_cooldown
-	alert_3d.play()
+	toll()
 
 
-func _play_chime() -> void:
-	chime_3d.pitch_scale = 1.0
+func _play_chime(pitch: float = 1.0) -> void:
+	chime_3d.pitch_scale = pitch
 	chime_3d.play()
+
+
+## Перед каждой лестницей колокольчик звучит обязательно: игрок в башне успевает понять, с какой стороны он идёт.
+func _chime_before_stairs() -> void:
+	if ai_state == AIState.CHASE or _is_on_stairs(global_position.y):
+		return
+	if not _are_stairs_ahead():
+		_is_stair_chimed = false
+	elif not _is_stair_chimed:
+		_is_stair_chimed = true
+		_play_chime(stair_chime_pitch.x if global_position.y < downstairs_height else stair_chime_pitch.y)
+		_chime_timer = stair_chime_interval
+
+
+func _are_stairs_ahead() -> bool:
+	if _agent.is_navigation_finished():
+		return false
+	var path := _agent.get_current_navigation_path()
+	var from := global_position
+	var distance := 0.0
+	for i: int in range(_agent.get_current_navigation_path_index(), path.size()):
+		distance += from.distance_to(path[i])
+		from = path[i]
+		if distance > stair_chime_distance:
+			return false
+		if _is_on_stairs(path[i].y):
+			return true
+	return false
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 ## Пока ИИ остановлен, клип может доигрывать шаг: он не звучит.
@@ -361,7 +576,7 @@ func _on_visual_footstep() -> void:
 func _play_footstep() -> void:
 	# Глухой шаг значит, что игрока закрывает камень: вспышка отсюда его не выдаст
 	AudioManager.set_bellringer_behind_stone(not perception.has_line_of_sight())
-	footstep_3d.volume_db = step_volume_alert_db if (ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE) else step_volume_calm_db
+	footstep_3d.volume_db = step_volume_alert_db if ai_state in [AIState.CHASE, AIState.INVESTIGATE, AIState.SIEGE] else step_volume_calm_db
 	footstep_3d.play()
 
 
@@ -370,9 +585,9 @@ func _update_spatial_audio(delta: float, dist_to_player: float) -> void:
 	_chime_timer -= delta
 	if _chime_timer <= 0.0:
 		_play_chime()
-		var is_alerted := ai_state == AIState.CHASE or ai_state == AIState.INVESTIGATE
+		var is_alerted := ai_state in [AIState.CHASE, AIState.INVESTIGATE, AIState.SIEGE]
 		var interval := chime_interval_alert if is_alerted else chime_interval_calm
-		_chime_timer = _rng.randf_range(interval.x, interval.y)
+		_chime_timer = stair_chime_interval if _is_on_stairs(global_position.y) else _rng.randf_range(interval.x, interval.y)
 
 	if _player.controls_enabled:
 		AudioManager.set_threat(dist_to_player, _get_tension(dist_to_player))
@@ -386,7 +601,7 @@ func _get_tension(distance: float) -> float:
 	match ai_state:
 		AIState.CHASE:
 			bonus = tension_chase_bonus
-		AIState.INVESTIGATE:
+		AIState.INVESTIGATE, AIState.SIEGE:
 			bonus = tension_investigate_bonus
 		AIState.SEARCH:
 			bonus = tension_search_bonus

@@ -3,8 +3,8 @@ extends Node3D
 ## Глаза и уши Звонаря. Узел стоит внутри капюшона: его место — точка глаз на оси тела, его -Z — направление взгляда.
 ## Решений не принимает: сообщает только факт обнаружения и точку.
 
-## Услышан шум. Точка — где он прозвучал.
-signal noise_heard(noise_position: Vector3)
+## Услышан шум. Точка — где он прозвучал, радиус — насколько он громкий.
+signal noise_heard(noise_position: Vector3, radius: float)
 ## Вне конуса обзора замечен свет открытого фонаря: вплотную с любой стороны или сбоку, краем глаза. Точка — где стоит игрок.
 signal glow_noticed(glow_position: Vector3)
 
@@ -79,7 +79,7 @@ func on_lightning_flash() -> void:
 
 func hear_noise(noise_position: Vector3, radius: float) -> void:
 	if _distance_to(noise_position) <= radius:
-		noise_heard.emit(noise_position)
+		noise_heard.emit(noise_position, radius)
 
 
 ## Свет за спиной и сбоку проверяется, только пока игрок не обнаружен: увиденного Звонарь и так преследует.

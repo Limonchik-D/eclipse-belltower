@@ -1,5 +1,5 @@
 extends SceneTree
-## Автопроверка Фазы 2Б: меню, настройки, пауза, чистый HUD, подсказки, дверь между актами и удержание E.
+## Автопроверка интерфейса: меню, настройки, пауза, чистый HUD, подсказки, гравюра, мысли, дверь между актами и удержание E.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_interface.gd
 ## Настройки игрока в user://settings.cfg проверка сохраняет и возвращает. Код выхода 1, если есть провал.
@@ -27,6 +27,8 @@ func _run() -> void:
 	await _check_menu()
 	_check_settings()
 	await _check_act1()
+	await _check_engraving()
+	await _check_lines()
 	await _check_pause()
 	await _check_door(true, 0.0)
 	await _check_seals()
@@ -143,6 +145,71 @@ func _check_act1() -> void:
 	Input.action_release("sprint")
 	await _wait(3.0)
 	_check("Запас полон: линии стамины нет", not _hud.stamina_line.visible)
+
+
+## Гравюра: открывается на E, держит игрока на месте, закрывается на E, Esc и левую кнопку и ничего при этом не задевает.
+func _check_engraving() -> void:
+	var engraving: Node3D = _shell.act_level.get_node("Interactables/CryptEngraving")
+	var card: CanvasLayer = engraving.card
+	var image: Image = card.texture.get_image()
+	_check("Гравюра: честный серый PNG", image.get_format() == Image.FORMAT_L8, "%d × %d" % [image.get_width(), image.get_height()])
+	_check("Гравюра: подпись не длиннее 20 слов", card.caption.split(" ").size() <= 20, "%d" % card.caption.split(" ").size())
+	var spot := engraving.global_position * Vector3(1.0, 0.0, 1.0) + Vector3(1.7, 0.05, 0.0)
+	await _stand(spot, engraving.global_position)
+	_check("Гравюра: подсказка", _prompt() == "E — осмотреть гравюру", _prompt())
+	for way: String in ["E", "Esc", "левая кнопка"]:
+		_player.set_lantern_open(true)
+		await _stand(spot, engraving.global_position)
+		_tap("interact")
+		await _wait(card.open_duration + 0.1)
+		var root_control: Control = card.get_node("Root")
+		_check("Гравюра, %s: открыта, подсказка убрана" % way, card.visible and is_equal_approx(root_control.modulate.a, 1.0) and _prompt() == "", _prompt())
+		var start := _player.global_position
+		await _press("move_back", 0.4)
+		_check("Гравюра, %s: игрок стоит, но не выключен" % way, _player.global_position.distance_to(start) < 0.05 and _player.controls_enabled)
+		match way:
+			"E":
+				await _key(KEY_E)
+			"Esc":
+				await _key(KEY_ESCAPE)
+			_:
+				for pressed: bool in [true, false]:
+					var click := InputEventMouseButton.new()
+					click.button_index = MOUSE_BUTTON_LEFT
+					click.pressed = pressed
+					Input.parse_input_event(click)
+					await _frames(2)
+		await _wait(card.close_duration + 0.1)
+		_check("Гравюра, %s: закрыта, паузы нет, фонарь не тронут" % way, not card.visible and not paused and _shell.state == 1 and _player.lantern_open)
+		await _press("move_back", 0.4)
+		_check("Гравюра, %s: игрок снова идёт" % way, _player.global_position.distance_to(start) > 0.4, "%.2f м" % _player.global_position.distance_to(start))
+
+
+## Мысль: ромбы, выдох, всплывает и гаснет. Чужая речь — без ромбов и выдоха, длинная держится дольше.
+func _check_lines() -> void:
+	var accent := _audio.find_child("ThoughtAccent", true, false) as AudioStreamPlayer
+	var content: Control = _hud.line_panel.get_node("Content")
+	_hud.show_thought("Проверка")
+	await _frames(2)
+	var rise := content.position.y
+	_check("Мысль: ромбы и выдох", _hud.line_label.text == "◇  Проверка  ◇" and accent.playing, _hud.line_label.text)
+	await _wait(_hud.line_fade_in + 0.1)
+	_check("Мысль: всплыла и проявилась", rise > 5.0 and is_zero_approx(content.position.y) and is_equal_approx(_hud.line_panel.modulate.a, 1.0), "с %.1f px" % rise)
+	await _wait(_hud.line_duration + _hud.line_fade_out + 0.1)
+	_check("Мысль: погасла", not _hud.line_panel.visible)
+	accent.stop()
+	var long_line := "слово ".repeat(25)
+	_hud.show_speech(long_line)
+	await _frames(2)
+	_check("Чужая речь: без выдоха", not accent.playing)
+	await _wait(_hud.line_duration + _hud.line_fade_in + 0.5)
+	_check("Чужая речь: без ромбов, длинная держится дольше", _hud.line_label.text == long_line and is_equal_approx(_hud.line_panel.modulate.a, 1.0), "%.1f с" % _hud.get_line_time(long_line))
+	paused = true
+	await create_timer(_hud.get_line_time(long_line), true).timeout
+	paused = false
+	await _frames(2)
+	_check("Чужая речь: пережидает паузу", is_equal_approx(_hud.line_panel.modulate.a, 1.0))
+	_hud.clear()
 
 
 ## Решётка, цепь, барабан и шкивы прошли один и тот же путь.
@@ -282,9 +349,10 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 	bellringer.set_physics_process(false)
 	door = act.get_node("CathedralNave/StairDoor")
 	var flash := {"time": -1.0, "title_before": false}
-	_shell.lightning.flashed.connect(func(_strength: float = 0.0) -> void: flash.time = 0.0, CONNECT_ONE_SHOT)
 	while not _shell.state == 1:
 		await process_frame
+	# Молния, сверкнувшая ещё в темноте загрузки, не считается
+	_shell.lightning.flashed.connect(func(_strength: float = 0.0) -> void: flash.time = 0.0, CONNECT_ONE_SHOT)
 	await _frames(2)
 	_check(title + "в нефе створки захлопнулись за спиной", door.get_node("CloseSfx").playing and door.get_interact_prompt() == "")
 	var time := 0.0

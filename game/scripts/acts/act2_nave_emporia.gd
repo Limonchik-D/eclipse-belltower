@@ -17,6 +17,8 @@ var _unlock_tween: Tween
 @onready var _bell: SwingingBell = $CathedralNave/EclipseBell
 @onready var _stair_door: StairDoor = $CathedralNave/StairDoor
 @onready var _crossing_gates: CrossingGates = $Interactables/CrossingGates
+@onready var _siege: TriforiumSiege = $TriforiumSiege
+@onready var _novice: NoviceNiche = $NoviceNiche
 @onready var _seals: Array[IronSeal] = [
 	$Interactables/IronSealLeft,
 	$Interactables/IronSealRight,
@@ -29,6 +31,7 @@ func _ready() -> void:
 	for seal: IronSeal in _seals:
 		seal.seal_broken.connect(_on_seal_broken)
 	_crossing_gates.gates_opening.connect(_on_crossing_gates_opening)
+	_crossing_gates.gates_opening.connect(_novice.abandonment.on_gates_opening)
 	_bellringer.player_caught.connect(_on_player_caught)
 
 
@@ -39,6 +42,10 @@ func start() -> void:
 	player.noise_made.connect(_bellringer.perception.hear_noise)
 	for seal: IronSeal in _seals:
 		seal.noise_made.connect(_bellringer.perception.hear_noise)
+	for source: Node in [_novice, _novice.lock]:
+		source.connect(&"noise_made", _bellringer.perception.hear_noise)
+	_siege.begin(player, _bellringer)
+	_novice.begin(player, hud, _bellringer)
 	player.look_target_changed.connect(_on_look_target_changed)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
@@ -51,6 +58,8 @@ func reset_to_checkpoint() -> void:
 	for seal: IronSeal in _seals:
 		seal.reset_seal()
 	_crossing_gates.reset_gates()
+	_siege.reset()
+	_novice.reset_to_checkpoint()
 	_bellringer.set_active(true)
 
 

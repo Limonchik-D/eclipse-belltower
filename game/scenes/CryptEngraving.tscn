@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_engraving_frame.glb" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/engraving_print.gdshader" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/crypt_engraving.png" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="5"]
+
+[sub_resource type="ShaderMaterial" id="print"]
+shader = ExtResource("3")
+shader_parameter/print_tex = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="sheet"]
+material = SubResource("print")
+size = Vector2(0.92, 1.2267)
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(1.2, 1.6, 0.3)
+
+[node name="CryptEngraving" type="Node3D"]
+editor_description = "Гравюра «Блаженны закрывшие глаза» в резной раме. Начало координат — середина листа на плоскости стены, лицо в +Z. Картинка и подпись карточки — на узле Card."
+script = ExtResource("1")
+
+[node name="Frame" parent="." instance=ExtResource("2")]
+
+[node name="Sheet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.016)
+cast_shadow = 0
+mesh = SubResource("sheet")
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
+shape = SubResource("zone")
+
+[node name="Card" parent="." instance=ExtResource("5")]
+texture = ExtResource("4")
+caption = "Блаженны закрывшие глаза: один звон ведёт их, и никому не нужно выбирать дорогу."

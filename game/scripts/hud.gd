@@ -1,6 +1,6 @@
 class_name GameHud
 extends CanvasLayer
-## Экран во время игры: прицел, панель действия, стамина, реплики героя, титр акта и экран смерти.
+## Экран во время игры: прицел, панель действия, стамина, мысли героя, чужая речь, титр акта и экран смерти.
 ## Постоянного текста на экране нет.
 
 signal retry_requested
@@ -9,8 +9,20 @@ signal retry_requested
 ## Сколько секунд счётчик виден, прежде чем погаснуть.
 @export var seal_counter_duration: float = 3.5
 @export var seal_counter_fade: float = 0.4
-@export_group("Реплики и титр")
+@export_group("Мысли и речь")
+## Сколько секунд строка держится на экране, самое меньшее.
 @export var line_duration: float = 4.5
+## Длинной строке — время на чтение: секунд на знак.
+@export var line_seconds_per_char: float = 0.055
+@export var line_fade_in: float = 0.35
+@export var line_fade_out: float = 0.6
+## На сколько пикселей строка всплывает, пока появляется.
+@export var line_rise: float = 10.0
+## Чем обрамлена мысль. Чужая речь идёт без ромбов.
+@export var thought_format: String = "◇  %s  ◇"
+## Тихий выдох под мыслью: узел в AudioManager.tscn, громкость — на нём.
+@export var thought_accent: StringName = &"ThoughtAccent"
+@export_group("Титр")
 @export var act_title_duration: float = 3.0
 
 var _prompt_text: String = ""
@@ -31,8 +43,10 @@ var _caught_tween: Tween
 @onready var prompt_label: Label = $HudRoot/PromptPanel/Label
 @onready var stamina_line: ColorRect = $HudRoot/StaminaLine
 @onready var stamina_fill: ColorRect = $HudRoot/StaminaLine/Fill
-@onready var line_panel: PanelContainer = $HudRoot/LinePanel
-@onready var line_label: Label = $HudRoot/LinePanel/Label
+@onready var line_panel: Control = $HudRoot/LinePanel
+@onready var line_label: Label = $HudRoot/LinePanel/Content/Label
+## Панель стоит на якорях, всплывает её содержимое.
+@onready var _line_content: Control = $HudRoot/LinePanel/Content
 @onready var act_title: Control = $ActTitle
 @onready var act_title_label: Label = %ActTitleLabel
 @onready var caught_overlay: Control = $CaughtOverlay
@@ -128,10 +142,36 @@ func show_seal_counter(broken: int, total: int) -> void:
 	_counter_tween = _show_for(seal_counter, _counter_tween, seal_counter_fade, seal_counter_duration)
 
 
-## Реплика героя.
-func show_line(text: String) -> void:
+## Мысль героя.
+func show_thought(text: String) -> void:
+	_show_line(thought_format % text, get_line_time(text))
+	AudioManager.play(thought_accent)
+
+
+## Слышная речь другого персонажа.
+func show_speech(text: String) -> void:
+	_show_line(text, get_line_time(text))
+
+
+## Сколько секунд строка стоит на экране, не считая появления и угасания.
+func get_line_time(text: String) -> float:
+	return maxf(line_duration, text.length() * line_seconds_per_char)
+
+
+func _show_line(text: String, duration: float) -> void:
+	if _line_tween != null:
+		_line_tween.kill()
 	line_label.text = text
-	_line_tween = _show_for(line_panel, _line_tween, 0.5, line_duration)
+	line_panel.modulate.a = 0.0
+	_line_content.position.y = line_rise
+	line_panel.show()
+	# Сам HUD живёт и на паузе, а строка должна её переждать
+	_line_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_line_tween.tween_property(line_panel, "modulate:a", 1.0, line_fade_in)
+	_line_tween.parallel().tween_property(_line_content, "position:y", 0.0, line_fade_in).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_line_tween.tween_interval(duration)
+	_line_tween.tween_property(line_panel, "modulate:a", 0.0, line_fade_out)
+	_line_tween.tween_callback(line_panel.hide)
 
 
 func show_act_title(text: String) -> void:

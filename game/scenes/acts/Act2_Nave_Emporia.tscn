@@ -43,6 +43,8 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/TowerStairSouth.tscn" id="stair_s"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/WesternTribune.tscn" id="tribune"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/EastTriforium.tscn" id="triforium"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/TriforiumSiege.tscn" id="siege"]
+[ext_resource type="PackedScene" path="res://scenes/NoviceNiche.tscn" id="novice_niche"]
 [ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_n.glb" id="gal_east_n"]
 [ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_s.glb" id="gal_east_s"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_vault.glb" id="nave_vault"]
@@ -450,9 +452,10 @@ preprocess = 3.5
 process_material = SubResource("PPM_nave_ash")
 draw_pass_1 = SubResource("QuadMesh_ash")
 
-[node name="FacelessBellringer" parent="." unique_id=263252299 node_paths=PackedStringArray("patrol_points") instance=ExtResource("24")]
+[node name="FacelessBellringer" parent="." unique_id=263252299 node_paths=PackedStringArray("patrol_points", "upper_patrol_points") instance=ExtResource("24")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.55, -49)
 patrol_points = [NodePath("../PatrolRoute/SouthBay5"), NodePath("../PatrolRoute/NaveBay5"), NodePath("../PatrolRoute/NorthBay5"), NodePath("../PatrolRoute/NorthBay4"), NodePath("../PatrolRoute/NorthBay3"), NodePath("../PatrolRoute/NorthBay2"), NodePath("../PatrolRoute/NorthBay1"), NodePath("../PatrolRoute/NaveBay1"), NodePath("../PatrolRoute/SouthBay1"), NodePath("../PatrolRoute/SouthBay2"), NodePath("../PatrolRoute/NaveBay2"), NodePath("../PatrolRoute/NaveBay3"), NodePath("../PatrolRoute/SouthBay3"), NodePath("../PatrolRoute/SouthBay4")]
+upper_patrol_points = [NodePath("../UpperPatrolRoute/UpperNorth3"), NodePath("../UpperPatrolRoute/UpperNorth1"), NodePath("../UpperPatrolRoute/UpperTribune"), NodePath("../PatrolRoute/SouthBay3"), NodePath("../PatrolRoute/NaveBay3"), NodePath("../PatrolRoute/NaveBay1"), NodePath("../PatrolRoute/SouthBay1"), NodePath("../UpperPatrolRoute/UpperSouth3"), NodePath("../UpperPatrolRoute/UpperSouth1"), NodePath("../UpperPatrolRoute/UpperTribune"), NodePath("../PatrolRoute/NorthBay3"), NodePath("../PatrolRoute/NaveBay3"), NodePath("../PatrolRoute/NaveBay1"), NodePath("../PatrolRoute/NorthBay1")]
 
 [node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
@@ -915,10 +918,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.75, -61.44)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 8.75, -61.44)
 
 [node name="PilgrimKneeling1" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
-transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, 11.05, 2.55, -30.4)
-
-[node name="PilgrimKneeling2" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
-transform = Transform3D(-0.121869, 0, -0.992546, 0, 1, 0, 0.992546, 0, -0.121869, -11.05, 2.55, -47.8)
+transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, 10.85, 2.55, -55.3)
 
 [node name="PilgrimKneeling3" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
 transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, -10.7, 2.55, -31.34)
@@ -1058,20 +1058,18 @@ transform = Transform3D(0.96024, 0, 0.91384, -1.15232, 1.15232, 0.76152, 0, -0.9
 [node name="CobwebSE" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
 transform = Transform3D(-0.96024, 0, 0.91384, -1.15232, 1.15232, -0.76152, 0, -0.96024, -0.91384, 11.7, 4.65, -61)
 
-[node name="EastTriforium" parent="." instance=ExtResource("triforium")]
+[node name="EastTriforium" parent="." groups=["navmesh_triforium"] instance=ExtResource("triforium")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -61)
+
+[node name="TriforiumSiege" parent="." instance=ExtResource("siege")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -61)
+
+[node name="NoviceNiche" parent="." instance=ExtResource("novice_niche")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 14.15, -49)
 
 [node name="SecondFloorPoints" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, 0)
-editor_description = "Пустые точки для следующих фаз: Послушник — 3Б, улики и штурвалы Окна-Розы — 3В. −Z каждой точки — куда смотрит предмет."
-
-[node name="NoviceSpot" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 12.3, 0, -49.4)
-gizmo_extents = 0.4
-
-[node name="NoviceChainRing" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 13.28, 1.22, -48.05)
-gizmo_extents = 0.4
+editor_description = "Пустые точки для следующих фаз: улики и штурвалы Окна-Розы — 3В. −Z каждой точки — куда смотрит предмет."
 
 [node name="Clue_Kneeling_N1" type="Marker3D" parent="SecondFloorPoints"]
 transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -6.2, 0, -26.5)
@@ -1268,6 +1266,29 @@ gizmo_extents = 0.6
 
 [node name="SouthBay4" type="Marker3D" parent="PatrolRoute"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.55, -49)
+gizmo_extents = 0.6
+
+[node name="UpperPatrolRoute" type="Node3D" parent="."]
+editor_description = "Верхние точки обхода: Западная трибуна и эмпоры. Порядок вместе с нижними точками — в upper_patrol_points Звонаря."
+
+[node name="UpperNorth3" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 14.15, -41)
+gizmo_extents = 0.6
+
+[node name="UpperNorth1" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 14.15, -26)
+gizmo_extents = 0.6
+
+[node name="UpperTribune" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -18.5)
+gizmo_extents = 0.6
+
+[node name="UpperSouth1" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 14.15, -26)
+gizmo_extents = 0.6
+
+[node name="UpperSouth3" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 14.15, -41)
 gizmo_extents = 0.6
 
 [editable path="CathedralNave/SecondFloor/TribuneVault"]

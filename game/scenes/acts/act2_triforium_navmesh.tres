@@ -1,0 +1,15 @@
+[gd_resource type="NavigationMesh" format=3]
+
+[resource]
+vertices = PackedVector3Array(-6.96, 0.20000002, -0.42000127, -6.26, 0.20000002, -0.42000127, -6.26, 0.20000002, -0.7200012, 6.24, 0.20000002, -0.7200012, 6.24, 0.20000002, -0.42000127, 6.9400005, 0.20000002, -0.42000127, 6.9400005, 0.20000002, -0.7200012, -7.06, 0.20000002, -1.5200012, -5.96, 0.20000002, -1.0200013, 7.1399994, 0.20000002, -0.82000124, 7.1399994, 0.20000002, -1.5200012, 5.9400005, 0.20000002, -1.0200013)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(6, 5, 3), PackedInt32Array(3, 5, 4), PackedInt32Array(2, 0, 8), PackedInt32Array(8, 0, 7), PackedInt32Array(9, 6, 10), PackedInt32Array(10, 6, 3), PackedInt32Array(10, 3, 11), PackedInt32Array(8, 7, 11), PackedInt32Array(11, 7, 10)]
+sample_partition_type = 1
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 17
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"navmesh_triforium"
+cell_size = 0.1
+cell_height = 0.1
+agent_height = 2.6
+agent_radius = 0.4
+agent_max_climb = 0.2

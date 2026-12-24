@@ -40,6 +40,8 @@ END_HALF = 3.34
 NICHE_HALF, NICHE_RISE, NICHE_SPRING, NICHE_DEPTH = 1.30, 1.75, 1.75, 1.35
 # Ниша Послушника шире и глубже
 NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, NOVICE_DEPTH = 1.70, 2.05, 1.70, 1.70
+# Лаз — сдвиг от середины ниши, кольцо под замок — глубина на левом откосе
+NOVICE_HOLE, NOVICE_RING_T = -0.92, -0.42
 
 # Башня за западным торцом: её ось и радиус шахты, как в build_nave_towers.py
 TOWER_AXIS, TOWER_RADIUS = 4.0, 3.1
@@ -271,7 +273,9 @@ def build_wall(stone, trim, niche, tracery, glass, detail):
 
 
 def build_novice_wall(stone, trim, niche, wood, iron, dark, detail):
-    """Ниша Послушника: рухнувшая балка, якорное кольцо и полузаваленный служебный лаз с покосившейся решёткой."""
+    """Ниша Послушника: завал поперёк входа, кольцо под замок на левом откосе и служебный лаз слева в глубине.
+
+    Балка, что придавила ногу, — отдельный предмет: tools/build_novice_props.py. Здесь только то, что не движется."""
     arch = Arch(NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, 9, base=0.0)
     place = wall_shell(stone, trim, niche, arch, NOVICE_DEPTH)
     back = along_wall(-NOVICE_DEPTH)
@@ -281,27 +285,27 @@ def build_novice_wall(stone, trim, niche, wood, iron, dark, detail):
     pane(detail, circle_path(eye, 0.60, 18), place, 0.008, 1)
     bar(detail, circle_path(eye, 0.60, 18), 0.17, -0.01, 0.13, place, 0, closed=True)
     bar(detail, foil_path(eye, 0.25, 0.23, [0, 90, 180, 270], 5), 0.11, -0.01, 0.09, place, 0, closed=True)
-    # Лаз: низкий проём справа в глубине, тёмный ход за ним, грубая перемычка
-    hole = Arch(0.46, 0.60, 0.78, 5, base=0.0)
-    door = shifted(back, 0.92)
+    # Лаз: проём, в который взрослый проходит пригнувшись, тёмный ход за ним, грубая перемычка
+    hole = Arch(0.46, 0.62, 1.14, 5, base=0.0)
+    door = shifted(back, NOVICE_HOLE)
     pane(dark, hole.curve(), door, 0.015, 0)
     bar(trim, hole.curve(0.07), 0.20, 0.0, 0.16, door, 0)
-    # Покосившаяся решётка висит на одной петле и упёрлась в обломки
-    lean = Matrix.Translation(door(-0.42, 0.10, 0.20)) @ Matrix.Rotation(math.radians(-13.0), 4, "X") @ Matrix.Rotation(math.radians(9.0), 4, "Y")
+    # Покосившаяся решётка распахнута к откосу и висит на одной петле
+    lean = Matrix.Translation(door(-0.50, 0.06, 0.16)) @ Matrix.Rotation(math.radians(-68.0), 4, "Z") @ Matrix.Rotation(math.radians(-11.0), 4, "X") @ Matrix.Rotation(math.radians(5.0), 4, "Y")
     for k in range(5):
-        lathe(iron, lean @ Matrix.Translation((0, 0.08 + 0.18 * k, 0)), [(0.019, 0.0), (0.019, 1.16), (0.034, 1.20), (0.004, 1.30)], 8)
-    for z in (0.16, 0.62, 1.06):
+        lathe(iron, lean @ Matrix.Translation((0, 0.08 + 0.18 * k, 0)), [(0.019, 0.0), (0.019, 1.46), (0.034, 1.50), (0.004, 1.62)], 8)
+    for z in (0.18, 0.78, 1.36):
         sweep(iron, [lean @ Vector((0, 0.02, z)), lean @ Vector((0, 0.86, z))], [(-0.026, -0.022), (0.026, -0.022), (0.026, 0.022), (-0.026, 0.022)], FRONT)
-    # Якорная плита и кольцо под цепь
-    slab_center = back(-0.95, 1.34, 0.0)
-    lathe(iron, Matrix.Translation(slab_center) @ Matrix.Rotation(math.radians(90), 4, "Y"), [(0.17, 0.0), (0.17, 0.03), (0.13, 0.05), (0.06, 0.06), (0.05, 0.11)], 8)
-    ring = Matrix.Translation(back(-0.95, 1.22, 0.12)) @ Matrix.Rotation(math.radians(74), 4, "Y")
-    hoop(iron, ring, [(0.13 + 0.022 * math.cos(math.tau * k / 6), 0.022 * math.sin(math.tau * k / 6)) for k in range(6)], 14)
-    # Дубовая балка рухнула наискось: верхним концом в левом откосе, нижним на полу у правого
-    beam_log(wood, place(-1.45, 2.65, -0.95), place(1.62, 0.17, 0.28), 0.30, 5)
-    beam_log(wood, place(-0.55, 0.14, 0.62), place(-1.95, 0.16, 0.24), 0.21, 8)
-    rubble(detail, [(back(0.62, 0, 0.36), 0.30), (back(1.12, 0, 0.30), 0.36), (back(0.90, 0, 0.62), 0.20), (back(1.30, 0, 0.72), 0.24), (back(0.52, 0, 0.74), 0.15),
-                    (place(1.72, 0, 0.42), 0.17), (place(-1.62, 0, 0.36), 0.20)], 31)
+    # Якорная плита и кольцо под замок: на откосе у самого входа, игрок достаёт рукой, пленник — нет
+    jamb = Matrix.Translation(place(-NOVICE_HALF, 1.36, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(-90), 4, "X")
+    lathe(iron, jamb, [(0.17, 0.0), (0.17, 0.03), (0.13, 0.05), (0.06, 0.06), (0.05, 0.13)], 8)
+    ring = Matrix.Translation(place(-NOVICE_HALF + 0.12, 1.25, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    hoop(iron, ring, [(0.12 + 0.022 * math.cos(math.tau * k / 6), 0.022 * math.sin(math.tau * k / 6)) for k in range(6)], 14)
+    # Завал поперёк входа: ниже колена и пояса, взгляд через него проходит, человек — нет
+    beam_log(wood, place(-1.98, 0.125, 0.40), place(1.98, 0.80, 0.14), 0.23, 5)
+    beam_log(wood, place(0.35, 0.12, 0.62), place(1.95, 0.13, 0.36), 0.20, 8)
+    rubble(detail, [(place(-1.62, 0, 0.36), 0.27), (place(-1.20, 0, 0.16), 0.20), (place(-0.75, 0, 0.36), 0.17), (place(0.30, 0, 0.12), 0.20), (place(1.30, 0, 0.10), 0.24), (place(1.72, 0, 0.58), 0.15),
+                    (back(1.42, 0, 0.26), 0.30), (back(1.05, 0, 0.20), 0.18), (back(-0.30, 0, 0.20), 0.16), (place(-1.74, 0, 0.46), 0.16)], 31)
 
 
 # ---------------------------------------------------------------- дерево и обломки

@@ -26,6 +26,7 @@
 [ext_resource type="Script" uid="uid://jhd7x2bq3kee" path="res://scripts/lightning_rig.gd" id="rig"]
 [ext_resource type="Script" uid="uid://bie5bayruboln" path="res://scripts/winch_rigging.gd" id="rigging"]
 [ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
+[ext_resource type="PackedScene" path="res://scenes/CryptEngraving.tscn" id="engraving"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -495,6 +496,9 @@ transform = Transform3D(-0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, -0.994522
 [node name="WinchLever" parent="Interactables" unique_id=343919874 instance=ExtResource("3")]
 transform = Transform3D(0.92, 0, -0.38, 0, 1, 0, 0.38, 0, 0.92, 2.55, 0, -8.45)
 
+[node name="CryptEngraving" parent="Interactables" instance=ExtResource("engraving")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 1.72, 0.45)
+
 [node name="PortcullisGate" parent="Interactables" unique_id=2049435818 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
@@ -526,18 +530,18 @@ multimesh = SubResource("MultiMesh_winch_chain")
 script = ExtResource("rig")
 
 [node name="LightningLeft" type="SpotLight3D" parent="Lighting" unique_id=1222240676]
-transform = Transform3D(0, 0.5, -0.866, 0, 0.866, 0.5, 1, 0, 0, -4.6, 5.1, -0.5)
+transform = Transform3D(0, 0.5, -0.866, 0, 0.866, 0.5, 1, 0, 0, -5.293, 5.5, -0.5)
 visible = false
 light_energy = 5.2
-spot_range = 18.0
-spot_angle = 65.0
+spot_range = 18.8
+spot_angle = 60.0
 
 [node name="LightningRight" type="SpotLight3D" parent="Lighting" unique_id=1553942171]
-transform = Transform3D(0, -0.5, 0.866, 0, 0.866, 0.5, -1, 0, 0, 4.6, 5.1, 0.5)
+transform = Transform3D(0, -0.5, 0.866, 0, 0.866, 0.5, -1, 0, 0, 5.293, 5.5, 0.5)
 visible = false
 light_energy = 5.2
-spot_range = 18.0
-spot_angle = 65.0
+spot_range = 18.8
+spot_angle = 60.0
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=1421463247]
 

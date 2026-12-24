@@ -12,7 +12,7 @@ const SOUTH_TOWER: NodePath = ^"CathedralNave/Towers/StairSouth"
 const GOALS: Dictionary[NodePath, NodePath] = {
 	^"SecondFloorPoints/Clue_Kneeling_N1": NORTH_TOWER,
 	^"SecondFloorPoints/Clue_Crawling_N5": NORTH_TOWER,
-	^"SecondFloorPoints/NoviceSpot": SOUTH_TOWER,
+	^"NoviceNiche": SOUTH_TOWER,
 	^"SecondFloorPoints/Clue_Relief_S5": SOUTH_TOWER,
 }
 ## Внутренний радиус шахты.
@@ -31,6 +31,9 @@ func _run() -> void:
 	act.set_script(null)
 	root.add_child(act)
 	await physics_frame
+	var siege := act.get_node("TriforiumSiege/Region") as NavigationRegion3D
+	siege.bake_navigation_mesh(false)
+	print("Навмеш трифория: %d многоугольников, сохранение: %s" % [siege.navigation_mesh.get_polygon_count(), error_string(ResourceSaver.save(siege.navigation_mesh))])
 	var region := act.get_node("NavigationRegion3D") as NavigationRegion3D
 	var before := region.navigation_mesh.get_polygon_count()
 	region.bake_navigation_mesh(false)
@@ -41,7 +44,7 @@ func _run() -> void:
 	var map := region.get_navigation_map()
 	var broken := 0
 	for goal: NodePath in GOALS:
-		var target := (act.get_node(goal) as Marker3D).global_position
+		var target := (act.get_node(goal) as Node3D).global_position
 		var path := NavigationServer3D.map_get_path(map, (act.get_node(START) as Marker3D).global_position, target, true)
 		var length := 0.0
 		for i: int in path.size() - 1:

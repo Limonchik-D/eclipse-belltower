@@ -16,6 +16,7 @@ var _door_tween: Tween
 var _creak_tween: Tween
 
 @onready var _winch_lever: StaticBody3D = $Interactables/WinchLever
+@onready var _engraving: Engraving = $Interactables/CryptEngraving
 @onready var _portcullis_gate: StaticBody3D = $Interactables/PortcullisGate
 @onready var _stair_door: StairDoor = $NaveThreshold/StairDoor
 @onready var _landing_area: Area3D = $NaveThreshold/LandingArea
@@ -37,10 +38,11 @@ func _ready() -> void:
 
 func start() -> void:
 	show_act_title()
+	_engraving.reading_changed.connect(player.set_reading)
 	_move_hint.begin(hud)
 	player.lantern_toggled.connect(_lantern_hint.finish.unbind(1))
 	_sprint_hint_area.body_entered.connect(_sprint_hint.begin.bind(hud).unbind(1))
-	_landing_area.body_entered.connect(hud.show_line.bind(landing_line).unbind(1), CONNECT_ONE_SHOT)
+	_landing_area.body_entered.connect(hud.show_thought.bind(landing_line).unbind(1), CONNECT_ONE_SHOT)
 	set_process(true)
 
 

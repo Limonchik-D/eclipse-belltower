@@ -28,6 +28,8 @@ float stone_ink_pattern(vec3 wp, vec3 wn) {
 		uv = wp.xy;
 	}
 	vec2 p = uv * block_scale;
+	// Up close the joint keeps a crisp ink edge instead of a wide grey blur. From afar it is as soft as before.
+	vec2 soft = clamp(fwidth(p) * 1.5, 0.006, 0.032);
 	// Brick-like staggered stone courses
 	float row = floor(p.y);
 	p.x += mod(row, 2.0) * 0.5;
@@ -35,10 +37,12 @@ float stone_ink_pattern(vec3 wp, vec3 wn) {
 	// Hand-drawn subtle wobble, at most 0.02 of a block: only pixels next to a seam have to pay for it
 	vec2 to_seam = min(f, 1.0 - f);
 	if (min(to_seam.x, to_seam.y) < 0.06) {
-		f = fract(p + (noise2d(p * 3.2) - 0.5) * 0.04);
+		// The wobble comes from the world position, not from p: p jumps between courses and projections and would tear the joint
+		f = fract(p + (noise2d((wp.xy + wp.z * vec2(1.0, 0.7)) * block_scale * 3.2) - 0.5) * 0.04);
 	}
-	float mortar_x = smoothstep(0.0, 0.032, f.x) * smoothstep(0.0, 0.032, 1.0 - f.x);
-	float mortar_y = smoothstep(0.0, 0.038, f.y) * smoothstep(0.0, 0.038, 1.0 - f.y);
+	vec2 edge = min(f, 1.0 - f);
+	float mortar_x = smoothstep(0.016 - soft.x * 0.5, 0.016 + soft.x * 0.5, edge.x);
+	float mortar_y = smoothstep(0.019 - soft.y * 0.5, 0.019 + soft.y * 0.5, edge.y);
 	float mortar = mortar_x * mortar_y;
 	// Subtle per-block tone variation without coarse noisy dark blotches on bright faces
 	float blk_tone = 0.92 + 0.08 * hash21(floor(p));

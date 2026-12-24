@@ -1,0 +1,77 @@
+class_name EngravingCard
+extends CanvasLayer
+## Карточка-гравюра: вертикальная ч/б иллюстрация в готической рамке и подпись. Одна сцена для всех записок и фресок игры.
+## Картинку и подпись задаёт предмет, рядом с которым карточка стоит в сцене. Закрывается на E, Esc или левую кнопку мыши.
+
+signal closed
+
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		if is_node_ready():
+			_picture.texture = value
+## Одна-две строки, не больше 20–25 слов.
+@export_multiline var caption: String = "":
+	set(value):
+		caption = value
+		if is_node_ready():
+			_caption_label.text = value
+@export var open_duration: float = 0.45
+@export var close_duration: float = 0.25
+## С какого масштаба карточка вырастает при открытии.
+@export_range(0.5, 1.0) var open_scale: float = 0.94
+
+var is_open: bool = false
+
+var _tween: Tween
+
+@onready var _root: Control = $Root
+@onready var _card: Control = %Card
+@onready var _picture: TextureRect = %Picture
+@onready var _caption_label: Label = %Caption
+
+
+func _ready() -> void:
+	_picture.texture = texture
+	_caption_label.text = caption
+	hide()
+	set_process_input(false)
+
+
+## Раньше оболочки: Esc закрывает карточку, а не ставит паузу, левая кнопка не щёлкает фонарём.
+func _input(event: InputEvent) -> void:
+	var is_click := event is InputEventMouseButton and event.is_pressed() and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	if is_click or event.is_action_pressed("interact") or event.is_action_pressed("pause_game"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func open() -> void:
+	if is_open:
+		return
+	is_open = true
+	show()
+	set_process_input(true)
+	_card.pivot_offset = _card.size * 0.5
+	_animate(1.0, 1.0, open_duration)
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	set_process_input(false)
+	_animate(0.0, open_scale, close_duration)
+	_tween.tween_callback(hide)
+	closed.emit()
+
+
+func _animate(alpha: float, card_scale: float, duration: float) -> void:
+	if _tween != null:
+		_tween.kill()
+	elif alpha > 0.0:
+		_root.modulate.a = 0.0
+		_card.scale = Vector2.ONE * open_scale
+	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(_root, "modulate:a", alpha, duration)
+	_tween.parallel().tween_property(_card, "scale", Vector2.ONE * card_scale, duration)

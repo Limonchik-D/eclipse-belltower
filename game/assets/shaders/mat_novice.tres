@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/manga_relief.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/novice_normal.png" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_tone = 0.48
+shader_parameter/hatch_density = 1.35
+shader_parameter/rim_strength = 1.2
+shader_parameter/light_limit = 1.5
+shader_parameter/normal_map = ExtResource("2")
+shader_parameter/normal_depth = 0.9

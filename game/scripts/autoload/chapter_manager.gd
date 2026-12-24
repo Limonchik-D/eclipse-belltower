@@ -10,10 +10,15 @@ signal checkpoint_saved(act: Acts.Id, marker_path: NodePath)
 signal respawned
 signal accents_changed(red_accent: float, dawn_tint: float)
 
+## Судьба Послушника из Ниши Южной эмпоры. От неё зависят Акты IV–V.
+enum NoviceFate { UNDECIDED, SAVED, ABANDONED }
+
 const SHELL_SCENE: String = "res://scenes/Game.tscn"
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
+## Решается в Акте II и живёт до новой игры.
+var novice_fate: NoviceFate = NoviceFate.UNDECIDED
 ## Искусственная задержка загрузки акта, с. Только для проверок: так виден переход на медленном диске.
 var debug_load_delay: float = 0.0
 
@@ -57,6 +62,7 @@ func launch_standalone(act: Acts.Id) -> void:
 		push_error("ChapterManager: у акта %d нет сцены в Acts.SCENES" % act)
 		return
 	_direct_act = act
+	novice_fate = NoviceFate.UNDECIDED
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
@@ -73,6 +79,7 @@ func return_to_title() -> void:
 func _reload_shell() -> void:
 	get_tree().paused = false
 	AudioManager.reset()
+	novice_fate = NoviceFate.UNDECIDED
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 

@@ -68,5 +68,6 @@ stream = ExtResource("4")
 volume_db = -3.0
 unit_size = 12.0
 max_distance = 55.0
+max_polyphony = 2
 bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0

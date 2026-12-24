@@ -58,6 +58,8 @@ signal hold_progress_changed(ratio: float)
 @onready var omni_light: OmniLight3D = $Head/Camera3D/LanternOmni
 
 var controls_enabled: bool = false
+## Игрок рассматривает гравюру: стоит на месте и не отвечает на ввод, но враги видят его как обычно.
+var is_reading: bool = false
 var lantern_open: bool = true
 ## Запас сил от 0 до 1.
 var stamina: float = 1.0
@@ -126,6 +128,14 @@ func set_controls_enabled(enabled: bool) -> void:
 		velocity = Vector3.ZERO
 		is_sprinting = false
 		_turn_lag_target = Vector2.ZERO
+		_cancel_hold()
+		_set_look_target(null)
+
+
+## Шаг гаснет плавно, как при отпущенных клавишах.
+func set_reading(enabled: bool) -> void:
+	is_reading = enabled
+	if enabled:
 		_cancel_hold()
 		_set_look_target(null)
 
@@ -222,7 +232,7 @@ func _update_viewmodel_open_factor(factor: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not controls_enabled:
+	if not controls_enabled or is_reading:
 		return
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
@@ -267,11 +277,11 @@ func _physics_process(delta: float) -> void:
 	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
 	var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
-	if absf(look_x) > 0.18:
+	if absf(look_x) > 0.18 and not is_reading:
 		var joy_yaw := -look_x * stick_speed * delta
 		rotate_y(joy_yaw)
 		_turn_lag_target.x = clampf(_turn_lag_target.x - joy_yaw * 0.42, -max_sway_z, max_sway_z)
-	if absf(look_y) > 0.18:
+	if absf(look_y) > 0.18 and not is_reading:
 		var prev_pitch := _pitch
 		_pitch = clampf(_pitch - look_y * stick_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
 		head.rotation.x = _pitch
@@ -282,7 +292,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Horizontal movement
-	var input_vec := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vec := Vector2.ZERO if is_reading else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	_update_sprint(delta, input_vec.length_squared() > 0.01)
 	var move_speed := sprint_speed if is_sprinting else walk_speed
 	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
@@ -320,7 +330,8 @@ func _physics_process(delta: float) -> void:
 	var cam_damp := 1.0 - exp(-9.0 * delta)
 	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
 
-	_set_look_target(_find_interactable())
+	if not is_reading:
+		_set_look_target(_find_interactable())
 	_update_hold(delta)
 
 
@@ -447,7 +458,8 @@ func _try_interact() -> void:
 		return
 	if not target.has_method("begin_hold"):
 		target.call("interact")
-		_set_look_target(target)
+		if not is_reading:
+			_set_look_target(target)
 	elif target.call("can_hold") and not is_sprinting:
 		_hold_target = target
 		_hold_time = 0.0
