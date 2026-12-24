@@ -47,6 +47,12 @@ _subresources={
 "use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
 "use_external/path": "uid://x1mjug2g0vbj"
 }
+},
+"nodes": {
+"PATH:StoneDebris": {
+"mesh_instance/visibility_range_end": 32.0,
+"mesh_instance/visibility_range_end_margin": 2.0
+}
 }
 }
 gltf/naming_version=2

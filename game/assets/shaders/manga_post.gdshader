@@ -47,6 +47,11 @@ vec3 to_srgb(vec3 c) {
 	return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
 }
 
+// Same curve as to_linear for a grey value: one pow instead of three. Almost every pixel of the game is grey.
+float grey_to_linear(float c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, 2.4), step(0.04045, c));
+}
+
 vec3 to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
@@ -62,6 +67,27 @@ float ink_response(vec3 linear_color) {
 
 float screen_luma(vec2 uv) {
 	return ink_response(textureLod(screen_tex, uv, 0.0).rgb);
+}
+
+// Luminance Sobel: shadow borders and mortar seams
+float luminance_edge(vec2 uv, vec2 px, vec2 pixel) {
+	// Subtle hand-drawn nib wobble for the thin luminance contours
+	vec2 cell = floor(pixel * 0.65);
+	vec2 wobble = (vec2(hash12(cell), hash12(cell + 17.3)) - 0.5) * 0.25;
+	vec2 s_uv = uv + wobble * px * 0.45;
+	vec2 st = px * 0.85;
+
+	float tl = screen_luma(s_uv + vec2(-st.x, -st.y));
+	float tc = screen_luma(s_uv + vec2(0.0, -st.y));
+	float tr = screen_luma(s_uv + vec2(st.x, -st.y));
+	float ml = screen_luma(s_uv + vec2(-st.x, 0.0));
+	float mr = screen_luma(s_uv + vec2(st.x, 0.0));
+	float bl = screen_luma(s_uv + vec2(-st.x, st.y));
+	float bc = screen_luma(s_uv + vec2(0.0, st.y));
+	float br = screen_luma(s_uv + vec2(st.x, st.y));
+	float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+	float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+	return smoothstep(edge_threshold, edge_threshold + 0.26, sqrt(gx * gx + gy * gy));
 }
 
 vec3 view_normal(vec2 uv) {
@@ -82,27 +108,7 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 px = 1.0 / VIEWPORT_SIZE;
 
-	// Subtle hand-drawn nib wobble for the thin luminance contours
-	vec2 cell = floor(FRAGCOORD.xy * 0.65);
-	vec2 wobble = (vec2(hash12(cell), hash12(cell + 17.3)) - 0.5) * 0.25;
-	vec2 s_uv = uv + wobble * px * 0.45;
-	vec2 st = px * 0.85;
-
-	// --- Luminance Sobel: shadow borders and mortar seams ---
-	float tl = screen_luma(s_uv + vec2(-st.x, -st.y));
-	float tc = screen_luma(s_uv + vec2(0.0, -st.y));
-	float tr = screen_luma(s_uv + vec2(st.x, -st.y));
-	float ml = screen_luma(s_uv + vec2(-st.x, 0.0));
-	float mr = screen_luma(s_uv + vec2(st.x, 0.0));
-	float bl = screen_luma(s_uv + vec2(-st.x, st.y));
-	float bc = screen_luma(s_uv + vec2(0.0, st.y));
-	float br = screen_luma(s_uv + vec2(st.x, st.y));
-	float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
-	float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
-	float luma_edge = smoothstep(edge_threshold, edge_threshold + 0.26, sqrt(gx * gx + gy * gy));
-
 	vec3 scene_linear = textureLod(screen_tex, uv, 0.0).rgb;
-	vec3 scene = to_srgb(scene_linear);
 	float mc = ink_response(scene_linear);
 
 	// --- Geometry contours: silhouettes from depth, creases from normals ---
@@ -125,26 +131,33 @@ void fragment() {
 	float geo_edge = max(depth_edge, normal_edge);
 
 	// --- Blood: the only colour the scene may contain ---
-	float redness = scene.r - max(scene.g, scene.b);
-	float blood_mask = smoothstep(0.15, 0.35, redness);
+	float blood_mask = 0.0;
+	float blood_light = 0.0;
+	if (scene_linear.r > max(scene_linear.g, scene_linear.b) + 0.002) {
+		vec3 scene = to_srgb(scene_linear);
+		blood_mask = smoothstep(0.15, 0.35, scene.r - max(scene.g, scene.b));
+		blood_light = scene.r;
+	}
 
 	// --- Ink / paper quantization ---
 	float mono = smoothstep(ink_black_point, ink_white_point, mc);
 	if (mc > 0.34) {
-		mono = mix(mono, 0.0, luma_edge * 0.88);
+		mono = mix(mono, 0.0, luminance_edge(uv, px, FRAGCOORD.xy) * 0.88);
 	}
 	mono = mix(mono, 0.0, geo_edge * 0.92);
 	// Without the accent blood reads as plain black ink
 	mono *= 1.0 - 0.9 * blood_mask;
 
 	// Pale contours in the dark, fading out with distance
-	float light_around = luma(to_srgb(textureLod(screen_tex, uv, 3.0).rgb));
-	float darkness = 1.0 - smoothstep(0.03, 0.16, light_around);
-	float nearest = max(d_c, max(max(d_l, d_r), max(d_u, d_d)));
-	float dist = view_distance(uv, nearest, INV_PROJECTION_MATRIX);
-	float reach = smoothstep(dark_contour_near * 0.8, dark_contour_near, dist) * (1.0 - smoothstep(dark_contour_far * 0.35, dark_contour_far, dist));
-	float scratch = 0.65 + 0.35 * step(0.25, hash12(floor(FRAGCOORD.xy * 0.5)));
-	mono = max(mono, geo_edge * darkness * reach * scratch * dark_contour_tone);
+	if (geo_edge > 0.0) {
+		float light_around = luma(to_srgb(textureLod(screen_tex, uv, 3.0).rgb));
+		float darkness = 1.0 - smoothstep(0.03, 0.16, light_around);
+		float nearest = max(d_c, max(max(d_l, d_r), max(d_u, d_d)));
+		float dist = view_distance(uv, nearest, INV_PROJECTION_MATRIX);
+		float reach = smoothstep(dark_contour_near * 0.8, dark_contour_near, dist) * (1.0 - smoothstep(dark_contour_far * 0.35, dark_contour_far, dist));
+		float scratch = 0.65 + 0.35 * step(0.25, hash12(floor(FRAGCOORD.xy * 0.5)));
+		mono = max(mono, geo_edge * darkness * reach * scratch * dark_contour_tone);
+	}
 
 	// --- Paper ---
 	float grain = hash12(FRAGCOORD.xy) - 0.5;
@@ -165,10 +178,12 @@ void fragment() {
 	ink = clamp(ink + lightning_flash * 0.12 * ink, 0.0, 1.0);
 
 	// --- Colour accents. At 0.0 both leave the frame strictly grey ---
-	vec3 dawn = mix(vec3(1.0), to_srgb(dawn_color), dawn_tint_intensity * smoothstep(0.3, 1.0, ink));
-	vec3 color = vec3(ink) * dawn;
-	vec3 blood = to_srgb(blood_color) * (0.65 + 0.35 * scene.r) * (1.0 + paper_tex) * vignette;
-	color = mix(color, blood, blood_mask * red_accent_intensity * (1.0 - geo_edge * 0.8));
+	vec3 color = vec3(grey_to_linear(ink));
+	if (dawn_tint_intensity > 0.0 || blood_mask * red_accent_intensity > 0.0) {
+		vec3 dawn = mix(vec3(1.0), to_srgb(dawn_color), dawn_tint_intensity * smoothstep(0.3, 1.0, ink));
+		vec3 blood = to_srgb(blood_color) * (0.65 + 0.35 * blood_light) * (1.0 + paper_tex) * vignette;
+		color = to_linear(mix(vec3(ink) * dawn, blood, blood_mask * red_accent_intensity * (1.0 - geo_edge * 0.8)));
+	}
 
-	ALBEDO = to_linear(color);
+	ALBEDO = color;
 }

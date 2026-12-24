@@ -55,10 +55,14 @@ _subresources={
 },
 "nodes": {
 "PATH:RubbleRibs": {
-"mesh_instance/cast_shadow": 0
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 32.0,
+"mesh_instance/visibility_range_end_margin": 2.0
 },
 "PATH:RubbleStone": {
-"mesh_instance/cast_shadow": 0
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 32.0,
+"mesh_instance/visibility_range_end_margin": 2.0
 }
 }
 }

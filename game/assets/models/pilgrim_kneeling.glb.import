@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ygl1ib8at827"
-path="res://.godot/imported/slumped_skeleton.glb-1ed943671fdaa4ecc8695ede11c428b6.scn"
+uid="uid://c8i7iflvg1c45"
+path="res://.godot/imported/pilgrim_kneeling.glb-f41ea1756129fc0183bb1049225424d1.scn"
 
 [deps]
 
-source_file="res://assets/models/slumped_skeleton.glb"
-dest_files=["res://.godot/imported/slumped_skeleton.glb-1ed943671fdaa4ecc8695ede11c428b6.scn"]
+source_file="res://assets/models/pilgrim_kneeling.glb"
+dest_files=["res://.godot/imported/pilgrim_kneeling.glb-f41ea1756129fc0183bb1049225424d1.scn"]
 
 [params]
 
@@ -42,15 +42,16 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"SkeletonBone": {
+"PilgrimRemains": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_bone.tres",
-"use_external/path": "uid://b1o2dwq58ogqe"
+"use_external/fallback_path": "res://assets/shaders/mat_pilgrim_kneeling.tres",
+"use_external/path": "res://assets/shaders/mat_pilgrim_kneeling.tres"
+}
 },
-"SkullSocketVoid": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_void.tres",
-"use_external/path": "res://assets/shaders/mat_void.tres"
+"nodes": {
+"PATH:PilgrimKneeling": {
+"mesh_instance/visibility_range_end": 30.0,
+"mesh_instance/visibility_range_end_margin": 2.0
 }
 }
 }

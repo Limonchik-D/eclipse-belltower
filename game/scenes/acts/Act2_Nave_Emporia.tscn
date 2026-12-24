@@ -7,7 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://n51nqrw1ckee" path="res://scenes/CrossingGates.tscn" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/FacelessBellringer.tscn" id="24"]
 [ext_resource type="PackedScene" uid="uid://csnxf38phn3fm" path="res://assets/models/cobweb_corner.glb" id="26"]
-[ext_resource type="PackedScene" uid="uid://ygl1ib8at827" path="res://assets/models/slumped_skeleton.glb" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/PilgrimKneeling.tscn" id="pilgrim_kneeling"]
+[ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="pilgrim_crawling"]
 [ext_resource type="Script" path="res://scripts/acts/act2_nave_emporia.gd" id="act"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_pier.glb" id="nave_pier"]
 [ext_resource type="Script" path="res://scripts/swinging_bell.gd" id="bell_script"]
@@ -302,44 +303,44 @@ shape = SubResource("BoxShape_nave_pillar")
 script = ExtResource("rig")
 
 [node name="NaveLightning" type="SpotLight3D" parent="Lighting" unique_id=1992851619]
-transform = Transform3D(1, 0, 0, 0, 0.670445, 0.741959, 0, -0.741959, 0.670445, 0, 12.5, -24.5)
+transform = Transform3D(1, 0, 0, 0, 0.745841, 0.666124, 0, -0.666124, 0.745841, 0, 14, -23.5)
 visible = false
-light_energy = 7.5
-spot_range = 32
+light_energy = 14.4
+spot_range = 29
 spot_attenuation = 0.85
-spot_angle = 68
+spot_angle = 50
 
 [node name="NaveLightningLeft" type="SpotLight3D" parent="Lighting" unique_id=2038576226]
-transform = Transform3D(0, 0.550076, -0.835115, 0, 0.835115, 0.550076, 1, 0, 0, -10.8, 11.4, -41)
+transform = Transform3D(0, 0.400443, -0.916322, 0, 0.916322, 0.400443, 1, 0, 0, -13.75, 11, -40.9)
 visible = false
-light_energy = 8.5
-spot_range = 34
+light_energy = 9.35
+spot_range = 37.5
 spot_attenuation = 0.85
-spot_angle = 74
+spot_angle = 59.5
 
 [node name="NaveLightningRight" type="SpotLight3D" parent="Lighting" unique_id=1650704754]
-transform = Transform3D(0, -0.550076, 0.835115, 0, 0.835115, 0.550076, -1, 0, 0, 10.8, 11.4, -41)
+transform = Transform3D(0, -0.400443, 0.916322, 0, 0.916322, 0.400443, -1, 0, 0, 13.75, 11, -40.9)
 visible = false
-light_energy = 8.5
-spot_range = 34
+light_energy = 9.35
+spot_range = 37.5
 spot_attenuation = 0.85
-spot_angle = 74
+spot_angle = 59.5
 
 [node name="NaveLightningFar" type="SpotLight3D" parent="Lighting" unique_id=417516031]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, 0, 13.8, -46)
+transform = Transform3D(1, 0, 0, 0, 0.813297, 0.581849, 0, -0.581849, 0.813297, 0, 14.5, -44.3)
 visible = false
-light_energy = 9
+light_energy = 12.5
 spot_range = 32
 spot_attenuation = 0.85
-spot_angle = 70
+spot_angle = 59.5
 
 [node name="NaveLightningWest" type="SpotLight3D" parent="Lighting"]
-transform = Transform3D(-1, 0, 0, 0, 0.864507, 0.50262, 0, 0.50262, -0.864507, 0, 13, -37)
+transform = Transform3D(-1, 0, 0, 0, 0.884208, 0.467093, 0, 0.467093, -0.884208, 0, 13.5, -39.4)
 visible = false
-light_energy = 8
-spot_range = 30
+light_energy = 13
+spot_range = 29.5
 spot_attenuation = 0.85
-spot_angle = 70
+spot_angle = 56.5
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=1421463247]
 
@@ -809,17 +810,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.75, -61.44)
 [node name="NaveCobweb6" parent="CathedralNave/NaveProps" instance=ExtResource("26")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 8.75, -61.44)
 
-[node name="NaveSkeleton1" parent="CathedralNave/NaveProps" instance=ExtResource("27")]
-transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 11.36, 2.55, -30.4)
+[node name="PilgrimKneeling1" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
+transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, 11.05, 2.55, -30.4)
 
-[node name="NaveSkeleton2" parent="CathedralNave/NaveProps" instance=ExtResource("27")]
-transform = Transform3D(-0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, -0.173648, -11.36, 2.55, -46.6)
+[node name="PilgrimKneeling2" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
+transform = Transform3D(-0.121869, 0, -0.992546, 0, 1, 0, 0.992546, 0, -0.121869, -11.05, 2.55, -47.8)
 
-[node name="NaveSkeleton3" parent="CathedralNave/NaveProps" instance=ExtResource("27")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.36, 2.55, -24.5)
+[node name="PilgrimKneeling3" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
+transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, -10.7, 2.55, -31.34)
 
-[node name="NaveSkeleton4" parent="CathedralNave/NaveProps" instance=ExtResource("27")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 2.55, -50.4)
+[node name="PilgrimKneeling4" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
+transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, 1.2, 2.55, -50.53)
+
+[node name="PilgrimCrawling1" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_crawling")]
+transform = Transform3D(-0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, -0.997564, 1.85, 2.55, -60.4)
+
+[node name="PilgrimCrawling2" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_crawling")]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -8.1, 2.55, -21.8)
 
 [node name="Occluders" type="Node3D" parent="CathedralNave"]
 editor_description = "Глухая кладка наружных стен, торцов и колонн: всё, что за ней, не рисуется."

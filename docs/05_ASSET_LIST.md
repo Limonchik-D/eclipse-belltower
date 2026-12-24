@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 24.12.2026, фаза 3А.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 24.12.2026, фаза 3А.2. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -14,11 +14,11 @@
 | 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
 | 5 | 🟡 `crypt_ambience.mp3` | В метаданных стоит `Google`: похоже на генерацию через сервис Google. Уточнить условия или заменить |
 | 6 | 🟡 `game/LICENSES.txt` | Перечислены Phaser, Three.js и Rapier, которых в игре нет. Перед релизом оставить Godot, добавить шрифты и гром |
-| 7 | 🟡 Звонарь и его колокол: Hi3D Pro, лицензия «Частная» | До релиза проверить, что тариф даёт коммерческие права, и сохранить копию условий на дату генерации |
+| 7 | 🟡 Звонарь, его колокол, два паломника и Послушник: Hi3D Pro, лицензия «Частная» | До релиза проверить, что тариф даёт коммерческие права, и сохранить копию условий на дату генерации |
 
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
-**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, условия Hi3D и Adobe на их сайтах не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, условия Hi3D и Adobe на их сайтах не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
 
 **Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости.
 
@@ -64,7 +64,8 @@
 | `assets/models/cathedral_bell_clapper.glb` | Язык колокола, отделён от него | 704 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/bellringer.glb` | Безликий Звонарь: скелет 53 кости, 5 клипов, отдельный материал пустоты в капюшоне | 21 000 | Hi3D Pro, авториг Mixamo. Сборка и кисти: `tools/build_bellringer_model.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
 | `assets/models/bellringer_handbell.glb` | Ручной колокол Звонаря | 3 704 | Hi3D Pro, чистая сетка по нему: `tools/build_handbell.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
-| `assets/models/slumped_skeleton.glb` | Скелет узника | 3 332 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/pilgrim_kneeling.glb` | «Покорный»: паломник на коленях, Акты I–II | 3 899 | Hi3D Pro, облегчение и карта: `tools/build_pilgrims.py` | 🟡 Hi3D Pro, лицензия «Частная» |
+| `assets/models/pilgrim_crawling.glb` | «Боровшийся»: паломник ползёт к выходу, рука вытянута, Акты I–II | 3 899 | Hi3D Pro, облегчение и карта: `tools/build_pilgrims.py` | 🟡 Hi3D Pro, лицензия «Частная» |
 | `assets/models/cobweb_corner.glb` | Паутина в углу | 2 416 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/portcullis_gate.glb` | Решётка ворот | 816 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
@@ -73,6 +74,8 @@
 | `assets/models/gothic_column.glb` | Пучковая колонна | 448 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/stone_tomb.glb` | Саркофаг | 156 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/stone_debris.glb` | Обломки камня | 60 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+
+Послушник пока не в игре: `assets_raw/models/novice_apose_mixamo.fbx` (18 000 треугольников, 0,63 МБ, не в Git) ждёт авторига Mixamo. Готовит его `tools/prepare_novice_mixamo.py`, источник — Hi3D Pro, 🟡 лицензия «Частная».
 
 ## Анимации
 
@@ -143,7 +146,9 @@
 
 | Файл | Для чего | Источник | Steam |
 |---|---|---|---|
-| `manga_surface.gdshader` | Камень, железо, дерево, кость: тушь и штриховка | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_surface.gdshader` | Камень, железо, дерево: тушь и штриховка | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_ink.gdshaderinc` | Общая штриховка для `manga_surface` и `manga_relief` | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_relief.gdshader` | Останки паломников: та же тушь по карте нормалей | Claude Code поверх `manga_ink.gdshaderinc` | 🟡 Проверить условия Pillowfort |
 | `manga_bellringer.gdshader` | Роба Звонаря | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
 | `manga_void.gdshader` | Чёрная пустота в капюшоне Звонаря, без света и бликов | Claude Code | ✅ Своя работа |
 | `manga_post.gdshader` | Контуры, зерно, алый канал на весь экран | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
@@ -162,3 +167,5 @@
 | `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟡 Как у модели Звонаря |
 | `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟡 Как у модели колокола |
+| `assets/textures/pilgrim_kneeling_normal.png`, `pilgrim_crawling_normal.png` | Карты нормалей паломников, 1024² | Запечены с моделей Hi3D Pro, `tools/bake_normals.py` | 🟡 Hi3D Pro, лицензия «Частная» |
+| `assets/textures/novice_normal.png` | Карта нормалей Послушника, 2048². Ждёт модели после авторига | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟡 Hi3D Pro, лицензия «Частная» |

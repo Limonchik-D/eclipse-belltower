@@ -56,6 +56,9 @@ _subresources={
 "nodes": {
 "PATH:Ribs": {
 "mesh_instance/cast_shadow": 0
+},
+"PATH:Web": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }

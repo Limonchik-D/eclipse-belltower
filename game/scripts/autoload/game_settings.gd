@@ -12,6 +12,11 @@ var master_volume: float = 1.0:
 	set(value):
 		master_volume = clampf(value, 0.0, 1.0)
 		AudioServer.set_bus_volume_linear(0, master_volume)
+## Масштаб рендера 3D от 0.75 до 1: меньше пикселей — выше FPS на слабой видеокарте. Интерфейс остаётся чётким.
+var render_scale: float = 1.0:
+	set(value):
+		render_scale = clampf(value, 0.75, 1.0)
+		(Engine.get_main_loop() as SceneTree).root.scaling_3d_scale = render_scale
 
 
 func _ready() -> void:
@@ -26,6 +31,7 @@ func load_settings() -> void:
 	mouse_look = file.get_value(SECTION, "mouse_look", mouse_look)
 	stick_look = file.get_value(SECTION, "stick_look", stick_look)
 	master_volume = file.get_value(SECTION, "master_volume", master_volume)
+	render_scale = file.get_value(SECTION, "render_scale", render_scale)
 
 
 func save_settings() -> void:
@@ -33,6 +39,7 @@ func save_settings() -> void:
 	file.set_value(SECTION, "mouse_look", mouse_look)
 	file.set_value(SECTION, "stick_look", stick_look)
 	file.set_value(SECTION, "master_volume", master_volume)
+	file.set_value(SECTION, "render_scale", render_scale)
 	var error := file.save(PATH)
 	if error != OK:
 		push_error("GameSettings: не удалось сохранить %s: %s" % [PATH, error_string(error)])

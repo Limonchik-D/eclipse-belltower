@@ -56,6 +56,9 @@ _subresources={
 "nodes": {
 "PATH:AisleRibs": {
 "mesh_instance/cast_shadow": 0
+},
+"PATH:AisleWeb": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }

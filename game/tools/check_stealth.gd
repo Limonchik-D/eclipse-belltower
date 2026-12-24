@@ -1,5 +1,5 @@
 extends SceneTree
-## Автопроверка стелса Звонаря: погоня у колонны, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
+## Автопроверка стелса Звонаря: погоня у колонны, вокруг канделябров и паломников, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
 ## полный обход нефа и приход к печатям. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
@@ -26,6 +26,9 @@ var _perception: Node3D
 var _caught: bool = false
 var _noises: int = 0
 var _glows: int = 0
+## Канделябры и «Покорные» нефа и самый узкий зазор между ними и Звонарём за все проверки, где он ходит сам. Меньше нуля — зашёл внутрь.
+var _obstacles: Array[Node3D] = []
+var _narrowest_gap: float = INF
 ## Перечисление AIState Звонаря. Берётся из его скрипта при запуске: класс по имени здесь не виден до автозагрузок.
 var _ai_states: Dictionary
 
@@ -57,7 +60,13 @@ func _run() -> void:
 	while not _bellringer._is_navigation_ready():
 		await physics_frame
 
+	for node: Node in _shell.act_level.get_node("CathedralNave/NaveProps").get_children():
+		if node.scene_file_path in ["res://scenes/Candelabra.tscn", "res://scenes/PilgrimKneeling.tscn"]:
+			_obstacles.append(node)
+	physics_frame.connect(_track_obstacles)
+
 	await _check_chase_at_pillar()
+	await _check_chase_at_obstacles()
 	await _check_behind_back()
 	await _check_flank()
 	await _check_seal_strain()
@@ -66,6 +75,7 @@ func _run() -> void:
 	await _check_lightning()
 	await _check_patrol()
 	await _check_seal_arrival()
+	_check("Канделябры и паломники: в патруле, погоне и у печатей не прошёл насквозь", _narrowest_gap > -0.02, "самый узкий зазор %.2f м" % _narrowest_gap)
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -95,6 +105,43 @@ func _check_chase_at_pillar() -> void:
 				caught += 1
 				longest = maxf(longest, time)
 	_check("Погоня у колонны", caught == 64, "%d из 64, дольше всех %.2f с" % [caught, longest])
+
+
+## Канделябр или паломник ровно между игроком и Звонарём, с четырёх сторон: обходит и ловит, а не упирается.
+func _check_chase_at_obstacles() -> void:
+	var map: RID = _bellringer._agent.get_navigation_map()
+	var caught := 0
+	var longest := 0.0
+	var outside := 0
+	for obstacle: Node3D in _obstacles:
+		var center := obstacle.global_position
+		outside += int(_flat_distance(NavigationServer3D.map_get_closest_point(map, center), center) > _base_radius(obstacle))
+		for i: int in 4:
+			var side := Vector3(cos(TAU * i / 4.0), 0.0, sin(TAU * i / 4.0)) * 2.2
+			var time := await _chase(_on_navmesh(map, center + side), _on_navmesh(map, center - side))
+			if time < 0.0:
+				print("  не пойман: %s, сторона %d" % [obstacle.name, i])
+			else:
+				caught += 1
+				longest = maxf(longest, time)
+	_check("Навмеш обходит канделябры и паломников", outside == _obstacles.size() and outside > 0, "%d из %d" % [outside, _obstacles.size()])
+	_check("Погоня вокруг канделябров и паломников", caught == _obstacles.size() * 4, "%d из %d, дольше всех %.2f с" % [caught, _obstacles.size() * 4, longest])
+
+
+func _track_obstacles() -> void:
+	if not _bellringer.is_physics_processing():
+		return
+	var body: float = ((_bellringer.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D).radius
+	for obstacle: Node3D in _obstacles:
+		_narrowest_gap = minf(_narrowest_gap, _flat_distance(obstacle.global_position, _bellringer.global_position) - _base_radius(obstacle) - body)
+
+
+func _base_radius(obstacle: Node3D) -> float:
+	return ((obstacle.get_node("Base/Col") as CollisionShape3D).shape as CylinderShape3D).radius * obstacle.global_basis.get_scale().x
+
+
+func _flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _chase(player_pos: Vector3, start: Vector3) -> float:

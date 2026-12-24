@@ -79,23 +79,26 @@ func _check_settings() -> void:
 	var path: String = _settings.PATH
 	var had_file := FileAccess.file_exists(path)
 	var backup := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
-	var old := [_settings.mouse_look, _settings.stick_look, _settings.master_volume]
+	var old := [_settings.mouse_look, _settings.stick_look, _settings.master_volume, _settings.render_scale]
 
 	var panel: Control = _shell.get_node("MenuLayer/InteractiveMenu/SettingsPanel")
 	panel.get_node("%MouseSlider").value = 1.5
 	panel.get_node("%StickSlider").value = 0.7
 	panel.get_node("%VolumeSlider").value = 0.4
+	panel.get_node("%RenderSlider").value = 0.8
 	_check("Настройки: громкость слышна сразу", is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.4))
+	_check("Настройки: масштаб рендера 3D действует сразу", is_equal_approx(root.scaling_3d_scale, 0.8) and panel.get_node("%RenderValue").text == "80 %", panel.get_node("%RenderValue").text)
 	panel.close()
 	var fresh: Node = _settings.get_script().new()
 	fresh.load_settings()
-	_check("Настройки: читаются из user://settings.cfg", is_equal_approx(fresh.mouse_look, 1.5) and is_equal_approx(fresh.stick_look, 0.7) and is_equal_approx(fresh.master_volume, 0.4),
-		"мышь %.1f, стик %.1f, громкость %.1f" % [fresh.mouse_look, fresh.stick_look, fresh.master_volume])
+	_check("Настройки: читаются из user://settings.cfg", is_equal_approx(fresh.mouse_look, 1.5) and is_equal_approx(fresh.stick_look, 0.7) and is_equal_approx(fresh.master_volume, 0.4)
+		and is_equal_approx(fresh.render_scale, 0.8), "мышь %.1f, стик %.1f, громкость %.1f, рендер %.2f" % [fresh.mouse_look, fresh.stick_look, fresh.master_volume, fresh.render_scale])
 	fresh.free()
 
 	_settings.mouse_look = old[0]
 	_settings.stick_look = old[1]
 	_settings.master_volume = old[2]
+	_settings.render_scale = old[3]
 	if had_file:
 		FileAccess.open(path, FileAccess.WRITE).store_buffer(backup)
 	else:

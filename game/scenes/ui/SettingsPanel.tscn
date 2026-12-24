@@ -130,6 +130,28 @@ layout_mode = 2
 text = "100 %"
 horizontal_alignment = 2
 
+[node name="RenderLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Sliders"]
+layout_mode = 2
+text = "Масштаб рендера 3D"
+
+[node name="RenderSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Sliders"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.75
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="RenderValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Sliders"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
 [node name="Rule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
 custom_minimum_size = Vector2(0, 1)
