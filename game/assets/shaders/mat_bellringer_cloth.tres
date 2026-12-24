@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://c7scclhdvsxjg" path="res://assets/shaders/manga_bellringer.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/bellringer_normal.png" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/normal_map = ExtResource("2")
+shader_parameter/normal_depth = 1.0
+shader_parameter/rim_strength = 3.0
+shader_parameter/rim_power = 4.4
+shader_parameter/rim_threshold = 0.16
+shader_parameter/fold_hatch_threshold = 0.48
+shader_parameter/hatch_density = 1.25

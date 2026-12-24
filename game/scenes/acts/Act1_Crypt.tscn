@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://0567g1utro2u" path="res://assets/models/gothic_column.glb" id="6"]
 [ext_resource type="PackedScene" uid="uid://dkfqxx2qyc6hm" path="res://assets/models/vault_rib_arch.glb" id="7"]
 [ext_resource type="PackedScene" uid="uid://oyqf3lyrw2mi" path="res://assets/models/stone_tomb.glb" id="8"]
-[ext_resource type="PackedScene" path="res://assets/models/candelabra.glb" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/Candelabra.tscn" id="9"]
 [ext_resource type="PackedScene" uid="uid://c14tx0a11s8ef" path="res://assets/models/hanging_chain.glb" id="10"]
 [ext_resource type="PackedScene" uid="uid://prw4xosdljlv" path="res://assets/models/stone_debris.glb" id="11"]
 [ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]

@@ -6,7 +6,7 @@ signal state_changed(new_state: int)
 
 enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH }
 
-## Какую позу показывает модель. На шум Звонарь идёт походкой патруля, только быстрее.
+## Какую позу показывает модель. На шум Звонарь идёт походкой патруля, только быстрее: темп задаёт скорость.
 const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 	AIState.INACTIVE: BellringerVisual.State.IDLE,
 	AIState.PATROL: BellringerVisual.State.PATROL,
@@ -92,7 +92,7 @@ func _ready() -> void:
 	_kill_light_energy = _kill_light.light_energy
 	perception.noise_heard.connect(_on_disturbance)
 	perception.glow_noticed.connect(_on_disturbance)
-	visual.footstep.connect(_play_footstep)
+	visual.footstep.connect(_on_visual_footstep)
 	set_active(false)
 
 
@@ -320,6 +320,12 @@ func _play_alert_toll() -> void:
 func _play_chime() -> void:
 	chime_3d.pitch_scale = 1.0
 	chime_3d.play()
+
+
+## Пока ИИ остановлен, клип может доигрывать шаг: он не звучит.
+func _on_visual_footstep() -> void:
+	if is_physics_processing():
+		_play_footstep()
 
 
 func _play_footstep() -> void:

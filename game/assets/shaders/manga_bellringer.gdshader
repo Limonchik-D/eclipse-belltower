@@ -6,6 +6,9 @@ uniform float rim_power : hint_range(1.0, 5.0) = 2.0;
 uniform float rim_threshold : hint_range(0.01, 0.5) = 0.075;
 uniform float fold_hatch_threshold : hint_range(0.05, 1.0) = 0.28;
 uniform float hatch_density : hint_range(0.4, 3.0) = 1.2;
+// Baked from the high-poly sculpt. Feeds both the hatching below and the normal contours in manga_post.
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap;
+uniform float normal_depth : hint_range(0.0, 2.0) = 1.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -29,6 +32,8 @@ void fragment() {
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
+	NORMAL_MAP = texture(normal_map, UV).rgb;
+	NORMAL_MAP_DEPTH = normal_depth;
 }
 
 void light() {

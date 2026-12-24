@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 23.12.2026, фаза 2В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 24.12.2026, фаза 2В.2. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -14,10 +14,11 @@
 | 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
 | 5 | 🟡 `crypt_ambience.mp3` | В метаданных стоит `Google`: похоже на генерацию через сервис Google. Уточнить условия или заменить |
 | 6 | 🟡 `game/LICENSES.txt` | Перечислены Phaser, Three.js и Rapier, которых в игре нет. Перед релизом оставить Godot, добавить шрифты и гром |
+| 7 | 🟡 Звонарь и его колокол: Hi3D Pro, лицензия «Частная» | До релиза проверить, что тариф даёт коммерческие права, и сохранить копию условий на дату генерации |
 
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
-**Откуда известен источник.** Модели — по генераторам в `tools/`. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, условия Hi3D и Adobe на их сайтах не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
 
 **Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости.
 
@@ -35,7 +36,9 @@
 | `assets/models/stair_door.glb` | Дверь из крипты в неф. С одной стороны видно ~15 000 | 28 130 | Blender MCP, `tools/build_stair_door.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell.glb` | Погребальный колокол | 1 676 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell_clapper.glb` | Язык колокола, отделён от него | 704 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
-| `assets/models/faceless_bellringer.glb` | Безликий Звонарь. Замена в фазе 2В.2 | 3 806 | Pillowfort, `tools/build_bellringer.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/bellringer.glb` | Безликий Звонарь: скелет 53 кости, 5 клипов, отдельный материал пустоты в капюшоне | 21 000 | Hi3D Pro, авториг Mixamo. Сборка и кисти: `tools/build_bellringer_model.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
+| `assets/models/bellringer_handbell.glb` | Ручной колокол Звонаря | 3 704 | Hi3D Pro, чистая сетка по нему: `tools/build_handbell.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
+| `assets/models/faceless_bellringer.glb` | Прежний Звонарь. Резерв до приёмки, в игре не стоит (`scenes/BellringerPlaceholder.tscn`) | 3 806 | Pillowfort, `tools/build_bellringer.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/slumped_skeleton.glb` | Скелет узника | 3 332 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/cobweb_corner.glb` | Паутина в углу | 2 416 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
@@ -46,7 +49,17 @@
 | `assets/models/stone_tomb.glb` | Саркофаг | 156 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/stone_debris.glb` | Обломки камня | 60 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 
-Для фазы 2В.2: до генерации проверить лицензию моделей на своём тарифе Meshy, а также условия TRELLIS.2 и Mixamo. Результат записать сюда.
+## Анимации
+
+Клипы лежат внутри `bellringer.glb`. Игра берёт их из библиотеки `assets/animations/bellringer.res`: её собирает `tools/build_bellringer_library.gd`, он же ставит метки шагов. Правки поз — в `tools/build_bellringer_model.py`. Исходные `.fbx` — в `assets_raw/animations/bellringer/`.
+
+| Клип | Что это | Длина, с | Источник | Steam |
+|---|---|---|---|---|
+| `idle` | Стойка | 8,33 | Mixamo / Adobe | ✅ Бесплатная коммерческая лицензия |
+| `patrol` | Шаг: патруль и расследование | 1,50 | Mixamo / Adobe | ✅ Бесплатная коммерческая лицензия |
+| `chase` | Бег в погоне | 0,83 | Mixamo / Adobe | ✅ Бесплатная коммерческая лицензия |
+| `search` | Осмотр на месте | 7,83 | Mixamo / Adobe | ✅ Бесплатная коммерческая лицензия |
+| `kill_strike` | Захват и удар колоколом, удар в 1,02 с | 1,60 | Mixamo / Adobe, перемонтирован в проекте | ✅ Бесплатная коммерческая лицензия |
 
 ## Звуки `.ogg`: нарезка из живых и сгенерированных записей
 
@@ -107,6 +120,7 @@
 |---|---|---|---|
 | `manga_surface.gdshader` | Камень, железо, дерево, кость: тушь и штриховка | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
 | `manga_bellringer.gdshader` | Роба Звонаря | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_void.gdshader` | Чёрная пустота в капюшоне Звонаря, без света и бликов | Claude Code | ✅ Своя работа |
 | `manga_post.gdshader` | Контуры, зерно, алый канал на весь экран | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
 | `manga_viewmodel.gdshader` | Рука и фонарь игрока | Pillowfort | 🟡 Проверить условия Pillowfort |
 | `manga_viewmodel_flame.gdshader` | Пламя фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
@@ -121,3 +135,5 @@
 | `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок: 7 файлов | Claude Code | ✅ Своя работа |
 | `assets/ui/menu/crypt_placeholder_01…12.png` | Временный фон меню: кадры самой игры | `tools/render_menu_placeholder.gd` | ✅ Кадры игры. Позже замена на Veo |
 | `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |
+| `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟡 Как у модели Звонаря |
+| `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟡 Как у модели колокола |

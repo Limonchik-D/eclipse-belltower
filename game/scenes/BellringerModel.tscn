@@ -1,30 +1,118 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/bellringer_placeholder.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://b11v6osfxa1ei" path="res://assets/models/faceless_bellringer.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/bellringer_visual.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/bellringer.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/bellringer_handbell.glb" id="3"]
+[ext_resource type="AnimationLibrary" path="res://assets/animations/bellringer.res" id="4"]
+[ext_resource type="Script" path="res://scripts/bellringer_gaze.gd" id="5"]
 
-[node name="BellringerModel" type="Node3D" node_paths=PackedStringArray("hood_pivot", "left_arm", "right_arm", "bell_socket", "bell")]
+[sub_resource type="AnimationNodeAnimation" id="clip_idle"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_patrol"]
+animation = &"patrol"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_investigate"]
+animation = &"patrol"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_chase"]
+animation = &"chase"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_search"]
+animation = &"search"
+
+[sub_resource type="AnimationNodeAnimation" id="clip_kill_strike"]
+animation = &"kill_strike"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="speed"]
+blend_point_0/node = SubResource("clip_idle")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"idle"
+blend_point_1/node = SubResource("clip_patrol")
+blend_point_1/pos = 1.9
+blend_point_1/name = &"patrol"
+blend_point_2/node = SubResource("clip_investigate")
+blend_point_2/pos = 2.5
+blend_point_2/name = &"investigate"
+blend_point_3/node = SubResource("clip_chase")
+blend_point_3/pos = 3.6
+blend_point_3/name = &"chase"
+min_space = 0.0
+max_space = 3.6
+value_label = "м/с"
+sync_mode = 3
+cyclic_length = 1.0
+
+[sub_resource type="AnimationNodeTimeScale" id="pace"]
+
+[sub_resource type="AnimationNodeBlendTree" id="move"]
+graph_offset = Vector2(-200, 0)
+nodes/speed/node = SubResource("speed")
+nodes/speed/position = Vector2(0, 100)
+nodes/pace/node = SubResource("pace")
+nodes/pace/position = Vector2(240, 100)
+nodes/output/position = Vector2(480, 100)
+node_connections = [&"output", 0, &"pace", &"pace", 0, &"speed"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="start_move"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="move_search"]
+xfade_time = 0.35
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="search_move"]
+xfade_time = 0.3
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="move_kill"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="search_kill"]
+xfade_time = 0.1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="kill_move"]
+
+[sub_resource type="AnimationNodeStateMachine" id="states"]
+states/Start/position = Vector2(0, 100)
+states/move/node = SubResource("move")
+states/move/position = Vector2(200, 100)
+states/search/node = SubResource("clip_search")
+states/search/position = Vector2(420, 0)
+states/kill_strike/node = SubResource("clip_kill_strike")
+states/kill_strike/position = Vector2(420, 200)
+states/End/position = Vector2(640, 100)
+transitions = ["Start", "move", SubResource("start_move"), "move", "search", SubResource("move_search"), "search", "move", SubResource("search_move"), "move", "kill_strike", SubResource("move_kill"), "search", "kill_strike", SubResource("search_kill"), "kill_strike", "move", SubResource("kill_move")]
+
+[node name="BellringerModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "bell_socket", "bell")]
 script = ExtResource("1")
-hood_pivot = NodePath("HoodPivot")
-left_arm = NodePath("BellringerModel/FacelessBellringerRoot/LeftArmPivot")
-right_arm = NodePath("BellringerModel/FacelessBellringerRoot/RightArmPivot")
-bell_socket = NodePath("BellringerModel/FacelessBellringerRoot/RightArmPivot/BellSocket")
-bell = NodePath("BellringerModel/FacelessBellringerRoot/RightArmPivot/HandBellPivot")
+animation_tree = NodePath("AnimationTree")
+bell_socket = NodePath("Model/Armature/Skeleton3D/RightHandAttachment/BellSocket")
+bell = NodePath("Model/Armature/Skeleton3D/RightHandAttachment/BellSocket/Handbell")
+bell_sway_amplitude = 0.015
+bell_sway_amplitude_moving = 0.03
+bell_shake_amplitude = 0.09
 
-[node name="BellringerModel" parent="." instance=ExtResource("2")]
+[node name="Model" parent="." instance=ExtResource("2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="BellSocket" type="Marker3D" parent="BellringerModel/FacelessBellringerRoot/RightArmPivot" index="2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, -0.45, -0.65)
+[node name="Gaze" type="SkeletonModifier3D" parent="Model/Armature/Skeleton3D" index="1" node_paths=PackedStringArray("visual")]
+script = ExtResource("5")
+visual = NodePath("../../../..")
 
-[node name="HoodPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, -0.009)
+[node name="RightHandAttachment" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D" index="2"]
+bone_name = "BellSocket"
 
-[node name="HoodOuterFollow" type="RemoteTransform3D" parent="HoodPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
-remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodOuter")
+[node name="BellSocket" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttachment" index="0"]
+gizmo_extents = 0.1
 
-[node name="HoodVoidFollow" type="RemoteTransform3D" parent="HoodPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.98, 0.009)
-remote_path = NodePath("../../BellringerModel/FacelessBellringerRoot/HoodVoid")
+[node name="Handbell" parent="Model/Armature/Skeleton3D/RightHandAttachment/BellSocket" index="0" instance=ExtResource("3")]
 
-[editable path="BellringerModel"]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("4")
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("states")
+anim_player = NodePath("../AnimationPlayer")
+
+[editable path="Model"]

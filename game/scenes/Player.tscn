@@ -11,7 +11,7 @@ height = 1.72
 
 [node name="Player" type="CharacterBody3D" unique_id=2015677945 node_paths=PackedStringArray("sight_points") groups=["pf_entity"]]
 collision_layer = 2
-collision_mask = 17
+collision_mask = 49
 floor_max_angle = 0.95
 floor_snap_length = 0.28
 script = ExtResource("1")
