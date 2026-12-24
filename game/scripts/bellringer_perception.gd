@@ -5,7 +5,7 @@ extends Node3D
 
 ## Услышан шум. Точка — где он прозвучал.
 signal noise_heard(noise_position: Vector3)
-## Вне конуса обзора, но рядом, замечен свет открытого фонаря. Точка — где стоит игрок.
+## Вне конуса обзора замечен свет открытого фонаря: вплотную с любой стороны или сбоку, краем глаза. Точка — где стоит игрок.
 signal glow_noticed(glow_position: Vector3)
 
 ## Полный угол обзора. За его пределами игрок не виден ни с каким фонарём.
@@ -19,7 +19,11 @@ signal glow_noticed(glow_position: Vector3)
 ## Ближе этого расстояния Звонарь замечает свет открытого фонаря вокруг себя с любой стороны,
 ## если между ними нет колонны или стены. Не обнаружение: он идёт проверить.
 @export var lantern_glow_range: float = 4.5
-## Сколько секунд подряд свет должен падать рядом, чтобы его заметить. Потом проверка повторяется с тем же шагом.
+## Полный угол бокового зрения: краем глаза виден только открытый фонарь. Тоже не обнаружение — Звонарь оборачивается проверить.
+@export_range(10.0, 360.0) var peripheral_lantern_angle_deg: float = 170.0
+## Дальность, на которой открытый фонарь замечен боковым зрением.
+@export var peripheral_lantern_range: float = 9.5
+## Сколько секунд подряд свет должен быть заметен рядом или сбоку, чтобы Звонарь отреагировал. Потом проверка повторяется с тем же шагом.
 @export var glow_notice_delay: float = 0.25
 ## Сколько секунд подряд надо видеть игрока, чтобы его заметить.
 @export var notice_delay: float = 0.14
@@ -67,7 +71,7 @@ func update(delta: float) -> void:
 
 ## Вспышка освещает весь неф: фонарь и дальность не важны, спасает только укрытие или спина Звонаря.
 func on_lightning_flash() -> void:
-	if _player.controls_enabled and _is_in_view_cone() and has_line_of_sight():
+	if _player.controls_enabled and _is_within_angle(view_angle_deg) and has_line_of_sight():
 		last_seen_position = _player.global_position
 		_lost_time = 0.0
 		is_player_detected = true
@@ -78,9 +82,9 @@ func hear_noise(noise_position: Vector3, radius: float) -> void:
 		noise_heard.emit(noise_position)
 
 
-## Свет за спиной проверяется, только пока игрок не обнаружен: увиденного Звонарь и так преследует.
+## Свет за спиной и сбоку проверяется, только пока игрок не обнаружен: увиденного Звонарь и так преследует.
 func _update_glow(delta: float) -> void:
-	if is_player_detected or not _is_glow_near():
+	if is_player_detected or not _is_glow_noticeable():
 		_glow_time = 0.0
 		return
 	_glow_time += delta
@@ -89,12 +93,12 @@ func _update_glow(delta: float) -> void:
 		glow_noticed.emit(_player.global_position)
 
 
-func _is_glow_near() -> bool:
-	return (
-		_player.controls_enabled and _player.lantern_open
-		and _flat_offset(_player.global_position).length() <= lantern_glow_range
-		and has_line_of_sight()
-	)
+func _is_glow_noticeable() -> bool:
+	if not _player.controls_enabled or not _player.lantern_open:
+		return false
+	var distance := _flat_offset(_player.global_position).length()
+	var is_beside := distance <= peripheral_lantern_range and _is_within_angle(peripheral_lantern_angle_deg)
+	return (distance <= lantern_glow_range or is_beside) and has_line_of_sight()
 
 
 func _sees_player() -> bool:
@@ -104,13 +108,14 @@ func _sees_player() -> bool:
 	if distance <= contact_range:
 		return has_line_of_sight()
 	var sight_range := lantern_sight_range if _player.lantern_open else dark_sight_range
-	return distance <= sight_range and _is_in_view_cone() and has_line_of_sight()
+	return distance <= sight_range and _is_within_angle(view_angle_deg) and has_line_of_sight()
 
 
-func _is_in_view_cone() -> bool:
+## Игрок внутри сектора с таким полным углом вокруг направления взгляда.
+func _is_within_angle(full_angle_deg: float) -> bool:
 	var gaze := -global_basis.z
 	gaze.y = 0.0
-	return rad_to_deg(gaze.angle_to(_flat_offset(_player.global_position))) <= view_angle_deg * 0.5
+	return rad_to_deg(gaze.angle_to(_flat_offset(_player.global_position))) <= full_angle_deg * 0.5
 
 
 ## Достаточно одного открытого луча: к голове или к корпусу.

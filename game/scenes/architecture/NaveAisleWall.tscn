@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_aisle_wall.glb" id="2"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="3"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="4"]
+
+[node name="NaveAisleWall" type="Node3D" node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+editor_description = "Стена бокового нефа с окном, 8 м. Начало координат — на внутренней грани у пола, +X смотрит в неф. Коллайдер — у общей стены нефа."
+script = ExtResource("1")
+flash_material = ExtResource("3")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("4")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="." instance=ExtResource("2")]

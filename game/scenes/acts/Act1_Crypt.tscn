@@ -1,43 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bc7ukqkh8w6wl"]
 
-[ext_resource type="PackedScene" path="res://scenes/WinchLever.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/PortcullisGate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://fk5x0becqgdh" path="res://scenes/WinchLever.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://c017b25lt3jwb" path="res://scenes/PortcullisGate.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://0567g1utro2u" path="res://assets/models/gothic_column.glb" id="6"]
 [ext_resource type="PackedScene" uid="uid://dkfqxx2qyc6hm" path="res://assets/models/vault_rib_arch.glb" id="7"]
 [ext_resource type="PackedScene" uid="uid://oyqf3lyrw2mi" path="res://assets/models/stone_tomb.glb" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/Candelabra.tscn" id="9"]
 [ext_resource type="PackedScene" uid="uid://c14tx0a11s8ef" path="res://assets/models/hanging_chain.glb" id="10"]
 [ext_resource type="PackedScene" uid="uid://prw4xosdljlv" path="res://assets/models/stone_debris.glb" id="11"]
-[ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="13"]
-[ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="14"]
-[ext_resource type="PackedScene" path="res://scenes/GothicWindow.tscn" id="23"]
+[ext_resource type="Material" uid="uid://cwhxcr4pjoj3x" path="res://assets/shaders/mat_stone.tres" id="13"]
+[ext_resource type="Material" uid="uid://dgcyrpwd1gipm" path="res://assets/shaders/mat_iron.tres" id="14"]
+[ext_resource type="PackedScene" uid="uid://iyown2uns7rn" path="res://scenes/GothicWindow.tscn" id="23"]
 [ext_resource type="PackedScene" uid="uid://csnxf38phn3fm" path="res://assets/models/cobweb_corner.glb" id="26"]
 [ext_resource type="PackedScene" uid="uid://ygl1ib8at827" path="res://assets/models/slumped_skeleton.glb" id="27"]
-[ext_resource type="Script" path="res://scripts/acts/act1_crypt.gd" id="act"]
+[ext_resource type="Script" uid="uid://bro13mgl48aid" path="res://scripts/acts/act1_crypt.gd" id="act"]
+[ext_resource type="ArrayMesh" uid="uid://ccbu1emcgmxf1" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Script" uid="uid://bk13hrli1p4o6" path="res://scripts/chain_run.gd" id="chain_run"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/CathedralCorridor.tscn" id="corridor"]
-[ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="rig"]
-[ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
-[ext_resource type="Script" path="res://scripts/tutorial_hint.gd" id="hint"]
-[ext_resource type="Script" path="res://scripts/intermittent_sfx.gd" id="drip_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/WaterDrip.tres" id="drip"]
-
-[ext_resource type="Script" path="res://scripts/winch_rigging.gd" id="rigging"]
-[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
-[ext_resource type="PackedScene" path="res://assets/models/pulley_bracket.glb" id="pulley"]
-[ext_resource type="PackedScene" path="res://assets/models/chain_port.glb" id="port"]
-[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
-
-[sub_resource type="Curve3D" id="Curve_winch_chain"]
-bake_interval = 0.05
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 2.497, 1.22, -8.32, 0, 0, 0, 0, 0.0884, 0, 2.51, 5.05, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 2.35, 5.21, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 0, 5.21, -9.32, 0, 0.0884, 0, 0, 0, 0, -0.16, 5.05, -9.32, 0, 0, 0, 0, 0, 0, -0.16, 4.5, -9.32),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
-}
-point_count = 6
-
-[sub_resource type="MultiMesh" id="MultiMesh_winch_chain"]
-transform_format = 1
-mesh = ExtResource("chain_link")
+[ext_resource type="Script" uid="uid://dd7ceftmqronw" path="res://scripts/intermittent_sfx.gd" id="drip_script"]
+[ext_resource type="Script" uid="uid://chqcymtl3io0y" path="res://scripts/tutorial_hint.gd" id="hint"]
+[ext_resource type="PackedScene" uid="uid://blf8ek5mhukq8" path="res://assets/models/chain_port.glb" id="port"]
+[ext_resource type="PackedScene" uid="uid://bmo6ddxga2nch" path="res://assets/models/pulley_bracket.glb" id="pulley"]
+[ext_resource type="Script" uid="uid://jhd7x2bq3kee" path="res://scripts/lightning_rig.gd" id="rig"]
+[ext_resource type="Script" uid="uid://bie5bayruboln" path="res://scripts/winch_rigging.gd" id="rigging"]
+[ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -90,9 +77,19 @@ size = Vector3(1.15, 6, 1.15)
 [sub_resource type="BoxShape3D" id="BoxShape_tomb"]
 size = Vector3(2.3, 1.15, 1.2)
 
-[sub_resource type="StandardMaterial3D" id="StdMat_pitch_black"]
-shading_mode = 0
-albedo_color = Color(0, 0, 0, 1)
+[sub_resource type="Curve3D" id="Curve_winch_chain"]
+bake_interval = 0.05
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 2.497, 1.22, -8.32, 0, 0, 0, 0, 0.0884, 0, 2.51, 5.05, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 2.35, 5.21, -9.32, 0.0884, 0, 0, -0.0884, 0, 0, 0, 5.21, -9.32, 0, 0.0884, 0, 0, 0, 0, -0.16, 5.05, -9.32, 0, 0, 0, 0, 0, 0, -0.16, 4.5, -9.32),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="MultiMesh" id="MultiMesh_winch_chain"]
+transform_format = 1
+instance_count = 57
+mesh = ExtResource("chain_link")
+buffer = PackedFloat32Array(0.9999942, 0.0032844867, 0.0008575566, 2.497, -0.0033945919, 0.9675589, 0.2526229, 1.22, 0, -0.25262436, 0.96756446, -8.32, -0.0008576003, 0.003284499, 0.9999943, 2.497, -0.2526229, 0.96755904, -0.0033945888, 1.22, -0.96756446, -0.2526244, -4.4703484e-08, -8.32, 0.9999942, 0.0032844867, 0.0008575566, 2.497, -0.0033945919, 0.9675589, 0.2526229, 1.22, 0, -0.25262436, 0.96756446, -8.32, -0.0008575988, 0.0032844841, 0.99999416, 2.4974403, -0.25262266, 0.9675589, -0.0033945888, 1.3496529, -0.96756446, -0.25262412, -3.7252903e-08, -8.353851, 0.9999942, 0.003284478, 0.0008575778, 2.49788, -0.003394589, 0.9675572, 0.25262934, 1.4793056, 0, -0.2526308, 0.96756274, -8.387704, -0.00085713423, 0.003282696, 0.9999942, 2.4983203, -0.25262266, 0.967559, -0.003392756, 1.6089587, -0.96756446, -0.25262412, -3.7252903e-08, -8.421555, 0.9999942, 0.0032844867, 0.0008575566, 2.4987602, -0.0033945919, 0.9675589, 0.2526229, 1.7386112, 0, -0.25262436, 0.96756446, -8.455408, -0.00085759733, 0.003284499, 0.99999416, 2.4992003, -0.25262246, 0.96755904, -0.003394574, 1.8682641, -0.9675645, -0.25262392, -4.0978193e-08, -8.489259, 0.9999942, 0.0032827072, 0.00085711776, 2.4996405, -0.0033927595, 0.967557, 0.25263, 1.997917, 0, -0.25263146, 0.96756256, -8.52311, -0.0008580618, 0.0032862425, 0.9999942, 2.5000803, -0.25262246, 0.96755904, -0.0033964068, 2.1275697, -0.9675645, -0.25262392, -4.4703484e-08, -8.556964, 0.9999942, 0.003284481, 0.00085755356, 2.5005207, -0.0033945858, 0.967559, 0.25262246, 2.257223, 0, -0.25262392, 0.9675645, -8.590815, -0.0008571615, 0.003282711, 0.99999416, 2.5009606, -0.25263, 0.967557, -0.003392756, 2.3868754, -0.96756256, -0.25263146, -3.7252903e-08, -8.624667, 0.9999942, 0.0032844867, 0.0008575566, 2.5014007, -0.0033945919, 0.9675589, 0.2526229, 2.5165281, 0, -0.25262436, 0.96756446, -8.658519, -0.00085712963, 0.003282696, 0.9999941, 2.5018408, -0.252622, 0.9675589, -0.003392741, 2.6461809, -0.9675646, -0.25262344, -3.7252903e-08, -8.69237, 0.9999942, 0.0032844865, 0.0008575823, 2.502281, -0.0033945984, 0.967557, 0.25263, 2.7758338, 0, -0.25263146, 0.96756256, -8.726223, -0.0008580618, 0.0032862425, 0.9999942, 2.502721, -0.25262246, 0.96755904, -0.0033964068, 2.9054866, -0.9675645, -0.25262392, -4.4703484e-08, -8.760075, 0.9999942, 0.0032827016, 0.0008571147, 2.503161, -0.003392753, 0.9675572, 0.25262958, 3.0351396, 0, -0.25263104, 0.96756274, -8.793926, -0.0008575745, 0.0032844692, 0.9999942, 2.5036013, -0.25261578, 0.9675607, -0.003394574, 3.1647923, -0.96756625, -0.2526172, -3.7252903e-08, -8.827778, 0.9999942, 0.0032827016, 0.0008571147, 2.5040412, -0.003392753, 0.9675572, 0.25262958, 3.2944453, 0, -0.25263104, 0.96756274, -8.8616295, -0.00085759733, 0.003284499, 0.99999416, 2.5044813, -0.25262246, 0.96755904, -0.003394574, 3.424098, -0.9675645, -0.25262392, -4.0978193e-08, -8.895482, 0.9999942, 0.0032862655, 0.0008580468, 2.5049212, -0.003396437, 0.967557, 0.25263, 3.5537505, 0, -0.25263146, 0.96756256, -8.929334, -0.00085713575, 0.003282711, 0.99999434, 2.5053613, -0.2526229, 0.9675591, -0.003392756, 3.6834035, -0.96756446, -0.2526244, -4.0978193e-08, -8.963186, 0.9999942, 0.003284481, 0.00085755356, 2.5058014, -0.0033945858, 0.967559, 0.25262246, 3.8130562, 0, -0.25262392, 0.9675645, -8.997038, -0.0008576003, 0.003284499, 0.9999943, 2.5062416, -0.2526229, 0.96755904, -0.0033945888, 3.942709, -0.96756446, -0.2526244, -4.4703484e-08, -9.0308895, 0.9999942, 0.003284475, 0.0008575762, 2.5066817, -0.0033945858, 0.96755725, 0.25262913, 4.072362, 0, -0.2526306, 0.9675628, -9.064741, -0.000858068, 0.0032862723, 0.9999942, 2.5071218, -0.25262332, 0.96755874, -0.0033964366, 4.202015, -0.9675643, -0.25262478, -3.7252903e-08, -9.098594, 0.9999942, 0.0032809225, 0.00085662445, 2.5075617, -0.003390908, 0.967559, 0.25262246, 4.331668, 0, -0.25262392, 0.9675645, -9.132445, -0.00085808453, 0.0032862574, 0.9999942, 2.508002, -0.25262913, 0.9675573, -0.0033964217, 4.4613204, -0.96756285, -0.2526306, -3.7252903e-08, -9.166297, 0.9999942, 0.0032827016, 0.00085708895, 2.508442, -0.0033927467, 0.967559, 0.25262246, 4.5909734, 0, -0.25262392, 0.9675645, -9.20015, -0.0008576033, 0.003284499, 0.99999416, 2.508882, -0.25262332, 0.96755874, -0.0033946037, 4.720626, -0.9675643, -0.25262478, -3.3527613e-08, -9.234, 0.9999942, 0.0032844923, 0.0008575597, 2.5093222, -0.0033945984, 0.96755874, 0.25262332, 4.850279, 0, -0.25262478, 0.9675643, -9.267853, -0.0008571553, 0.003282696, 0.9999942, 2.509762, -0.25262913, 0.96755725, -0.003392756, 4.9799314, -0.9675628, -0.2526306, -3.7252903e-08, -9.301705, 0.92559975, -0.37848282, -0.003983221, 2.4981093, 0.37850377, 0.92554855, 0.009740639, 5.110109, 0, -0.010523597, 0.9999447, -9.32, 0, -0.9388477, 0.34433317, 2.4041975, -2.9802322e-08, 0.34433317, 0.9388477, 5.1999435, -1.0000001, 0, -4.3711392e-08, -9.32, 0, -1, 0, 2.2713923, 1, 0, 0, 5.2100005, 0, 0, 1, -9.32, -7.116982e-06, -1, 0, 2.137392, -4.371139e-08, 0, 1, 5.21, -1, 7.1169816e-06, -4.371139e-08, -9.32, 0, -1, -7.116963e-06, 2.003392, 1, 0, 0, 5.21, 0, -7.116963e-06, 1, -9.32, 0, -1, 0, 1.8693923, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 0, -1, 0, 1.7353923, 1, 0, 0, 5.21, 0, 0, 1, -9.32, 0, -1, 0, 1.6013919, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.320001, 0, -1, 0, 1.4673918, 1, 0, 0, 5.21, 0, 0, 1, -9.320001, 0, -1, -3.558475e-06, 1.3333918, -4.371139e-08, -3.5584749e-06, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 3.5584972e-06, -1, 0, 1.1993916, 1, 3.5584972e-06, 0, 5.21, 0, 0, 1, -9.320001, 0, -1, 0, 1.065392, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 0, -1, 0, 0.93139195, 1, 0, 0, 5.21, 0, 0, 1, -9.32, 0, -1, 0, 0.79739136, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 0, -1, 0, 0.6633914, 1, 0, 0, 5.21, 0, 0, 1, -9.32, 0, -1, 0, 0.529391, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 0, -1, 0, 0.39539123, 1, 0, 0, 5.21, 0, 0, 1, -9.32, 0, -1, 0, 0.26139152, -4.371139e-08, 0, 1, 5.21, -1, 0, -4.371139e-08, -9.32, 0, -1, 0, 0.12739089, 1, 0, 0, 5.21, 0, 0, 1, -9.32, -1.4901161e-08, -0.991508, -0.13004375, -0.0065756803, -4.0978193e-08, -0.13004375, 0.9915081, 5.2093377, -0.99999994, 0, -4.3711385e-08, -9.32, -0.7710344, -0.63679343, 0, -0.12277327, 0.6367935, -0.77103436, 0, 5.151485, 0, 0, 1, -9.32, 4.377216e-08, -0.04863213, -0.9988167, -0.16, 0, -0.99881667, 0.048632134, 5.026364, -1, 0, -4.371139e-08, -9.32, -1, -1.11202844e-07, -7.9142866e-13, -0.16, 1.11202844e-07, -1, -7.116982e-06, 4.892364, 0, -7.116982e-06, 1, -9.320001, 4.371139e-08, 0, -1, -0.16, -7.1169566e-06, -1, 0, 4.7583637, -1, 7.116956e-06, -4.371139e-08, -9.32, -1, 0, 0, -0.16, 0, -1, 0, 4.624364, 0, 0, 1, -9.32)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_ash"]
 emission_shape = 3
@@ -135,20 +132,15 @@ gravity = Vector3(0, -1.8, 0)
 scale_min = 0.7
 scale_max = 1.6
 
-[sub_resource type="BoxShape3D" id="BoxShape_landing_area"]
-size = Vector3(4.2, 3, 2.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape_sprint_hint"]
-size = Vector3(4.2, 3, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_above_door"]
-size = Vector3(4.6, 1.9, 0.6)
-
 [sub_resource type="BoxMesh" id="BoxMesh_threshold_floor"]
 size = Vector3(4.8, 0.4, 1.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape_threshold_floor"]
 size = Vector3(4.8, 0.4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StdMat_pitch_black"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_threshold_dark"]
 size = Vector3(4.8, 9.6, 0.2)
@@ -156,15 +148,22 @@ size = Vector3(4.8, 9.6, 0.2)
 [sub_resource type="BoxShape3D" id="BoxShape_threshold_dark"]
 size = Vector3(4.8, 9.6, 0.2)
 
-[node name="Act1_Crypt" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+[sub_resource type="BoxMesh" id="BoxMesh_wall_above_door"]
+size = Vector3(4.6, 1.9, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_landing_area"]
+size = Vector3(4.2, 3, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_sprint_hint"]
+size = Vector3(4.2, 3, 1.2)
+
+[node name="Act1_Crypt" type="Node3D" unique_id=1285413554 node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
+landing_line = "Если здесь кто-то и отвечает на молитвы — он давно оглох."
 act = 1
 act_title = "АКТ I — ПОДЗЕМНАЯ КРИПТА"
-landing_line = "Если здесь кто-то и отвечает на молитвы — он давно оглох."
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/EntryPoint")
-footstep_reverb_room_size = 0.62
-footstep_reverb_wet = 0.34
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1380252114]
 environment = SubResource("Env_crypt")
@@ -428,19 +427,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 shape = SubResource("BoxShape_tomb")
 
 [node name="CandleStand1" parent="Props" unique_id=250763399 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, 6.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.39, 0, 6.04)
 
 [node name="CandleStand2" parent="Props" unique_id=310290808 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, 6.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.39, 0, 6.04)
 
 [node name="CandleStand3" parent="Props" unique_id=597222489 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0, -1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.39, 0, -1.24)
 
 [node name="CandleStand4" parent="Props" unique_id=1297517373 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, -1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.39, 0, -3.56)
 
 [node name="CandleStand5" parent="Props" unique_id=705309494 instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 0, -9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 0, -8.95)
 
 [node name="HangingChain1" parent="Props" unique_id=987397227 instance=ExtResource("10")]
 transform = Transform3D(1, 0, 0, 0, 1.12, 0, 0, 0, 1, -1.9, 6.48, 4.2)
@@ -467,22 +466,22 @@ transform = Transform3D(-0.8, 0, 0.6, 0, 1, 0, -0.6, 0, -0.8, -2.9, 0, -6.2)
 transform = Transform3D(0.5, 0, -0.86, 0, 1, 0, 0.86, 0, 0.5, 3.1, 0, 8.3)
 
 [node name="CryptCobweb1" parent="Props" unique_id=1660183724 instance=ExtResource("26")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -5, 5.15, 7.15)
+transform = Transform3D(0.866, 0, 0, 0.5, 1, 0, 0, 0, 1, -5, 4.412, 6.1)
 
 [node name="CryptCobweb2" parent="Props" unique_id=2122990558 instance=ExtResource("26")]
-transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 5, 5.15, 2.35)
+transform = Transform3D(-0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, -1.1, 5, 4.412, 1)
 
 [node name="CryptCobweb3" parent="Props" unique_id=887104734 instance=ExtResource("26")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 4.95, -2.4)
+transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -0.6)
 
 [node name="CryptCobweb4" parent="Props" unique_id=1907466552 instance=ExtResource("26")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.15, 4.95, -7.2)
+transform = Transform3D(-0.866, 0, 0, 0.5, 1, 0, 0, 0, -1, 5, 4.412, -6.05)
 
 [node name="CryptCobweb5" parent="Props" unique_id=997461725 instance=ExtResource("26")]
-transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -5, 4.55, -4.5)
+transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -9.3)
 
 [node name="CryptCobweb6" parent="Props" unique_id=674479422 instance=ExtResource("26")]
-transform = Transform3D(-1.05, 0, 0, 0, 1.05, 0, 0, 0, -1.05, 5, 4.55, 4.5)
+transform = Transform3D(-0.9959, 0, 0, 0.575, 1.15, 0, 0, 0, -1.15, 5, 4.412, 9.6)
 
 [node name="CryptSkeleton1" parent="Props" unique_id=967916813 instance=ExtResource("27")]
 transform = Transform3D(0.22, 0, -0.975, 0, 1, 0, 0.975, 0, 0.22, -4.68, 0, 0.55)
@@ -501,31 +500,31 @@ transform = Transform3D(0.92, 0, -0.38, 0, 1, 0, 0.38, 0, 0.92, 2.55, 0, -8.45)
 [node name="PortcullisGate" parent="Interactables" unique_id=2049435818 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
 
-[node name="WinchRigging" type="Node3D" parent="Interactables" node_paths=PackedStringArray("gate", "winch", "chain", "pulleys")]
+[node name="WinchRigging" type="Node3D" parent="Interactables" unique_id=2121675177 node_paths=PackedStringArray("gate", "winch", "chain", "pulleys")]
 script = ExtResource("rigging")
 gate = NodePath("../PortcullisGate")
 winch = NodePath("../WinchLever")
 chain = NodePath("Chain")
 pulleys = [NodePath("PulleyOverWinch"), NodePath("PulleyOverGate")]
 
-[node name="PulleyOverWinch" parent="Interactables/WinchRigging" instance=ExtResource("pulley")]
+[node name="PulleyOverWinch" parent="Interactables/WinchRigging" unique_id=378170086 instance=ExtResource("pulley")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 5.05, -9.32)
 
-[node name="PulleyOverGate" parent="Interactables/WinchRigging" instance=ExtResource("pulley")]
+[node name="PulleyOverGate" parent="Interactables/WinchRigging" unique_id=1494472416 instance=ExtResource("pulley")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -9.32)
 
-[node name="ChainPort" parent="Interactables/WinchRigging" instance=ExtResource("port")]
+[node name="ChainPort" parent="Interactables/WinchRigging" unique_id=1239410715 instance=ExtResource("port")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 4.52, -9.32)
 
-[node name="Chain" type="Path3D" parent="Interactables/WinchRigging"]
+[node name="Chain" type="Path3D" parent="Interactables/WinchRigging" unique_id=882318589]
 curve = SubResource("Curve_winch_chain")
 script = ExtResource("chain_run")
 
-[node name="Links" type="MultiMeshInstance3D" parent="Interactables/WinchRigging/Chain"]
+[node name="Links" type="MultiMeshInstance3D" parent="Interactables/WinchRigging/Chain" unique_id=417847633]
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_winch_chain")
 
-[node name="Lighting" type="Node3D" parent="." groups=["lightning_receiver"] unique_id=668516401]
+[node name="Lighting" type="Node3D" parent="." unique_id=668516401 groups=["lightning_receiver"]]
 script = ExtResource("rig")
 
 [node name="LightningLeft" type="SpotLight3D" parent="Lighting" unique_id=1222240676]
@@ -570,84 +569,84 @@ explosiveness = 0.35
 process_material = SubResource("PPM_gate_dust")
 draw_pass_1 = SubResource("QuadMesh_ash")
 
-[node name="WaterDrip" type="AudioStreamPlayer" parent="Atmosphere"]
+[node name="WaterDrip" type="AudioStreamPlayer" parent="Atmosphere" unique_id=2121736700]
 stream = ExtResource("drip")
 volume_db = -14.0
 bus = &"Ambience"
 script = ExtResource("drip_script")
 
-[node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
+[node name="EditorWorkLight" type="DirectionalLight3D" parent="." unique_id=1225888895]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
 visible = false
 light_energy = 0.9
 editor_only = true
 
-[node name="CathedralCorridor" parent="." instance=ExtResource("corridor")]
+[node name="CathedralCorridor" parent="." unique_id=897372928 instance=ExtResource("corridor")]
 
-[node name="NaveThreshold" type="Node3D" parent="."]
+[node name="NaveThreshold" type="Node3D" parent="." unique_id=1023945923]
 
-[node name="Landing" type="StaticBody3D" parent="NaveThreshold"]
+[node name="Landing" type="StaticBody3D" parent="NaveThreshold" unique_id=973595330]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -22.7)
 
-[node name="Mesh" type="MeshInstance3D" parent="NaveThreshold/Landing"]
+[node name="Mesh" type="MeshInstance3D" parent="NaveThreshold/Landing" unique_id=1251836751]
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_threshold_floor")
 
-[node name="Col" type="CollisionShape3D" parent="NaveThreshold/Landing"]
+[node name="Col" type="CollisionShape3D" parent="NaveThreshold/Landing" unique_id=875581296]
 shape = SubResource("BoxShape_threshold_floor")
 
-[node name="Darkness" type="StaticBody3D" parent="NaveThreshold"]
+[node name="Darkness" type="StaticBody3D" parent="NaveThreshold" unique_id=372987070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -23.1)
 
-[node name="Mesh" type="MeshInstance3D" parent="NaveThreshold/Darkness"]
+[node name="Mesh" type="MeshInstance3D" parent="NaveThreshold/Darkness" unique_id=1436581338]
 material_override = SubResource("StdMat_pitch_black")
 mesh = SubResource("BoxMesh_threshold_dark")
 
-[node name="Col" type="CollisionShape3D" parent="NaveThreshold/Darkness"]
+[node name="Col" type="CollisionShape3D" parent="NaveThreshold/Darkness" unique_id=1582417392]
 shape = SubResource("BoxShape_threshold_dark")
 
-[node name="WallAboveDoor" type="MeshInstance3D" parent="NaveThreshold"]
+[node name="WallAboveDoor" type="MeshInstance3D" parent="NaveThreshold" unique_id=341797234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, -22.3)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_wall_above_door")
 
-[node name="StairDoor" parent="NaveThreshold" instance=ExtResource("stair_door")]
+[node name="StairDoor" parent="NaveThreshold" unique_id=99910055 instance=ExtResource("stair_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -22.3)
 
-[node name="LandingArea" type="Area3D" parent="NaveThreshold"]
+[node name="LandingArea" type="Area3D" parent="NaveThreshold" unique_id=175119529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -20.1)
 collision_layer = 0
 collision_mask = 2
 
-[node name="Col" type="CollisionShape3D" parent="NaveThreshold/LandingArea"]
+[node name="Col" type="CollisionShape3D" parent="NaveThreshold/LandingArea" unique_id=566570377]
 shape = SubResource("BoxShape_landing_area")
 
-[node name="Hints" type="Node3D" parent="."]
+[node name="Hints" type="Node3D" parent="." unique_id=1422386868]
 
-[node name="MoveHint" type="Node" parent="Hints"]
+[node name="MoveHint" type="Node" parent="Hints" unique_id=1709425836]
 script = ExtResource("hint")
 text = "WASD — идти"
 delay = 4.0
 
-[node name="LanternHint" type="Node" parent="Hints"]
+[node name="LanternHint" type="Node" parent="Hints" unique_id=1526521959]
 script = ExtResource("hint")
 text = "F — закрыть фонарь"
 duration = 8.0
 
-[node name="SprintHint" type="Node" parent="Hints"]
+[node name="SprintHint" type="Node" parent="Hints" unique_id=757377202]
 script = ExtResource("hint")
 text = "Shift — бежать (шумно)"
 duration = 6.0
 
-[node name="SprintHintArea" type="Area3D" parent="Hints"]
+[node name="SprintHintArea" type="Area3D" parent="Hints" unique_id=1701607714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11.8)
 collision_layer = 0
 collision_mask = 2
 
-[node name="Col" type="CollisionShape3D" parent="Hints/SprintHintArea"]
+[node name="Col" type="CollisionShape3D" parent="Hints/SprintHintArea" unique_id=503530168]
 shape = SubResource("BoxShape_sprint_hint")
 
-[node name="SpawnPoints" type="Node3D" parent="."]
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=784821036]
 
-[node name="EntryPoint" type="Marker3D" parent="SpawnPoints"]
+[node name="EntryPoint" type="Marker3D" parent="SpawnPoints" unique_id=1273872077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 7.8)

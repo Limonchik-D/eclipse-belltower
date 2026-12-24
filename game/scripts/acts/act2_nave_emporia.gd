@@ -37,6 +37,8 @@ func start() -> void:
 	_bellringer.set_player(player)
 	_bellringer.set_active(true)
 	player.noise_made.connect(_bellringer.perception.hear_noise)
+	for seal: IronSeal in _seals:
+		seal.noise_made.connect(_bellringer.perception.hear_noise)
 	player.look_target_changed.connect(_on_look_target_changed)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)

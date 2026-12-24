@@ -1,5 +1,5 @@
 extends SceneTree
-## Автопроверка стелса Звонаря: погоня у колонны и что он замечает за спиной. Запуск из корня репозитория:
+## Автопроверка стелса Звонаря: погоня у колонны, что он замечает за спиной и сбоку, лязг цепей на печати. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
 ## Код выхода 1, если есть провал.
@@ -52,7 +52,10 @@ func _run() -> void:
 
 	await _check_chase_at_pillar()
 	await _check_behind_back()
+	await _check_flank()
+	await _check_seal_strain()
 	await _check_reactions()
+	await _check_strain_stops()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -130,10 +133,65 @@ func _check_behind_back() -> void:
 	_player.set_lantern_open(true)
 
 
+## Боковое зрение: открытый фонарь сбоку, вне конуса 120°. Угол отсчитывается от направления взгляда.
+func _check_flank() -> void:
+	var angle: float = _perception.peripheral_lantern_angle_deg
+	var distance: float = _perception.peripheral_lantern_range
+	var delay: float = _perception.glow_notice_delay
+	_check("Боковое зрение из @export", is_equal_approx(angle, 170.0) and is_equal_approx(distance, 9.5) and is_equal_approx(delay, 0.25), "%.0f°, %.1f м, %.2f с" % [angle, distance, delay])
+	# Угол, расстояние, фонарь открыт, замечает ли
+	for step: Array in [[75.0, 8.0, true, true], [-75.0, 8.0, true, true], [80.0, 7.0, true, true], [-80.0, 7.0, true, true],
+			[78.0, 7.5, false, false], [78.0, 10.0, true, false], [90.0, 7.5, true, false], [-90.0, 7.5, true, false]]:
+		var seen := await _watch(OPEN_SPOT, step[0], step[1], step[2])
+		_check("Сбоку %.0f°, %.1f м, фонарь %s: %s" % [step[0], step[1], "открыт" if step[2] else "закрыт", "замечает" if step[3] else "не замечает"],
+			not seen.detected and (seen.glows > 0) == step[3] and (not step[3] or absf(seen.first_glow - delay) <= 2.0 * FRAME), "через %.2f с" % seen.first_glow if step[3] else "")
+	# Звонарь западнее колонны лицом к алтарю, игрок восточнее: между ними камень
+	var hidden := await _watch(PILLAR + Vector3(-3.0, 0.0, 0.0), -80.0, 6.0, true)
+	_check("Сбоку -80°, 6 м, но за колонной: не замечает", not hidden.detected and hidden.glows == 0)
+
+
+## Игрок тянет цепи печати: первый лязг сразу, дальше раз в seal_strain_noise_interval, пока держит E.
+func _check_seal_strain() -> void:
+	var seal: Node3D = _shell.act_level.get_node("Interactables/IronSealLeft")
+	var radius: float = seal.seal_strain_noise_radius
+	_check("Лязг цепей тише бега и срыва печати", is_equal_approx(radius, 7.5) and radius < _player.sprint_noise_radius and radius < _shell.act_level.seal_noise_radius, "%.1f м" % radius)
+	for distance: float in [7.0, 9.0]:
+		_place_bellringer(seal.global_position + Vector3(distance, 0.0, 0.0), 0.0)
+		_noises = 0
+		seal.begin_hold()
+		var at_start := _noises
+		await _frames(roundi(seal.seal_strain_noise_interval * 2.5 / FRAME))
+		seal.cancel_hold()
+		var held := _noises
+		await _frames(roundi(seal.seal_strain_noise_interval * 2.0 / FRAME))
+		var audible := distance < radius
+		_check("Лязг цепей в %.0f м: %s" % [distance, "слышит сразу и пока держат E" if audible else "не слышит"],
+			at_start == int(audible) and held == (3 if audible else 0) and _noises == held, "%d раз(а), после отпускания %d" % [held, _noises - held])
+
+
+## Цепи смолкают не только когда E отпустили, но и когда печать сорвана или акт откатился к чекпойнту.
+func _check_strain_stops() -> void:
+	var seal: Node3D = _shell.act_level.get_node("Interactables/IronSealLeft")
+	var strains := {"count": 0}
+	seal.noise_made.connect(func(_point: Vector3, _radius: float) -> void: strains.count += 1)
+	for step: Array in [["печать сорвана", seal.interact], ["откат к чекпойнту", seal.reset_seal]]:
+		seal.reset_seal()
+		seal.begin_hold()
+		strains.count = 0
+		(step[1] as Callable).call()
+		await _frames(roundi(seal.seal_strain_noise_interval * 2.5 / FRAME))
+		_check("Лязг цепей, %s: смолкает" % step[0], strains.count == 0, "%d раз(а)" % strains.count)
+
+
 func _watch_behind(spot: Vector3, distance: float, lantern_open: bool) -> Dictionary:
+	return await _watch(spot, 180.0, distance, lantern_open)
+
+
+## Две секунды восприятия. Игрок под углом angle_deg от направления взгляда: плюс — слева, минус — справа.
+func _watch(spot: Vector3, angle_deg: float, distance: float, lantern_open: bool) -> Dictionary:
 	_place_bellringer(spot, 0.0)
 	_player.set_lantern_open(lantern_open)
-	_player.global_position = _behind(distance)
+	_player.global_position = _around(angle_deg, distance)
 	_glows = 0
 	var result := {"detected": false, "glows": 0, "first_glow": -1.0}
 	for frame: int in 120:
@@ -176,6 +234,34 @@ func _check_reactions() -> void:
 	_player.toggle_lantern()
 	await _frames(10)
 	_check("Щелчок в 5 м за спиной: INVESTIGATE", states == [investigate], _names(states))
+
+	# Фонарь открыт сбоку: Звонарь оборачивается на свет и уже основным конусом видит игрока
+	for angle: float in [78.0, -78.0]:
+		_bellringer.set_physics_process(false)
+		_bellringer.reset_patrol()
+		_place_bellringer(OPEN_SPOT, 0.0)
+		_player.set_lantern_open(true)
+		_player.global_position = _around(angle, 7.5)
+		# Идёт прямо к алтарю: первая точка патруля увела бы взгляд в сторону от света
+		_bellringer._agent.target_position = OPEN_SPOT + Vector3(0.0, 0.0, -12.0)
+		states.clear()
+		_bellringer.set_physics_process(true)
+		time = await _run_until(func() -> bool: return chase in states or _caught, 4.0)
+		_check("Свет сбоку %.0f°, 7.5 м: INVESTIGATE, разворот, погоня" % angle, states.size() >= 2 and states[0] == investigate and chase in states, "%s за %.2f с" % [_names(states), time])
+
+	# Лязг цепей в 7 м: Звонарь идёт проверить печать. Игрок далеко, с закрытым фонарём
+	_bellringer.set_physics_process(false)
+	_bellringer.reset_patrol()
+	var seal: Node3D = _shell.act_level.get_node("Interactables/IronSealLeft")
+	_place_bellringer(seal.global_position + Vector3(7.0, 0.0, 0.0), 0.0)
+	_player.set_lantern_open(false)
+	_player.global_position = OPEN_SPOT + Vector3(0.0, 0.0, 9.0)
+	states.clear()
+	_bellringer.set_physics_process(true)
+	seal.begin_hold()
+	await _frames(10)
+	seal.cancel_hold()
+	_check("Лязг цепей в 7 м: INVESTIGATE к печати", states == [investigate] and _bellringer.last_known_pos.is_equal_approx(seal.global_position), _names(states))
 	_bellringer.set_physics_process(false)
 	_bellringer.state_changed.disconnect(record)
 
@@ -198,12 +284,16 @@ func _place_bellringer(spot: Vector3, yaw: float) -> void:
 	_bellringer.perception.reset()
 
 
-## Точка за спиной Звонаря на заданном расстоянии от его глаз по горизонтали.
 func _behind(distance: float) -> Vector3:
+	return _around(180.0, distance)
+
+
+## Точка под углом angle_deg от взгляда Звонаря на заданном расстоянии от его глаз по горизонтали.
+func _around(angle_deg: float, distance: float) -> Vector3:
 	var eyes: Vector3 = _perception.global_position
-	var back: Vector3 = _perception.global_basis.z
-	back.y = 0.0
-	var point := eyes + back.normalized() * distance
+	var gaze: Vector3 = -_perception.global_basis.z
+	gaze.y = 0.0
+	var point := eyes + gaze.normalized().rotated(Vector3.UP, deg_to_rad(angle_deg)) * distance
 	return Vector3(point.x, _bellringer.global_position.y, point.z)
 
 

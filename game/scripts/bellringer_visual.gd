@@ -1,9 +1,8 @@
 class_name BellringerVisual
 extends Node3D
 ## Внешность Звонаря: слот под модель. ИИ командует отсюда позами и ничего не знает о костях, клипах и колоколе.
-## Скелетной модели хватает этого скрипта и AnimationTree. Заглушка без скелета — в bellringer_placeholder.gd.
 
-## Ступня коснулась пола: ИИ играет звук шага. У скелетной модели сигнал посылает метка в клипе ходьбы.
+## Ступня коснулась пола: ИИ играет звук шага. Сигнал посылает метка в клипе ходьбы.
 signal footstep
 
 enum State { IDLE, PATROL, CHASE, SEARCH, KILL_STRIKE }
@@ -17,9 +16,9 @@ const STATE_NAMES: Dictionary[State, StringName] = {
 	State.KILL_STRIKE: &"kill_strike",
 }
 
-## Корень дерева — AnimationNodeStateMachine с состояниями из STATE_NAMES. У заглушки пусто.
+## Корень дерева — AnimationNodeStateMachine с состояниями из STATE_NAMES.
 @export var animation_tree: AnimationTree
-## Точка в правой ладони, за которую держится колокол. У скелетной модели лежит в BoneAttachment3D.
+## Точка в правой ладони, за которую держится колокол. Лежит в BoneAttachment3D.
 @export var bell_socket: Marker3D
 ## Ручной колокол: начало координат — на оси качания.
 @export var bell: Node3D

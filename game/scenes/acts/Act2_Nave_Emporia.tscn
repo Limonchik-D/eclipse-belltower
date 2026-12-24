@@ -16,6 +16,10 @@
 [ext_resource type="PackedScene" uid="uid://csnxf38phn3fm" path="res://assets/models/cobweb_corner.glb" id="26"]
 [ext_resource type="PackedScene" uid="uid://ygl1ib8at827" path="res://assets/models/slumped_skeleton.glb" id="27"]
 [ext_resource type="Script" path="res://scripts/acts/act2_nave_emporia.gd" id="act"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_pier.glb" id="nave_pier"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_arcade.glb" id="nave_arcade"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_vault.glb" id="nave_vault"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/NaveAisleWall.tscn" id="nave_aisle_wall"]
 [ext_resource type="Script" path="res://scripts/swinging_bell.gd" id="bell_script"]
 [ext_resource type="PackedScene" uid="uid://cc56tst4m32yy" path="res://assets/models/cathedral_bell_clapper.glb" id="bell_clapper"]
 [ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
@@ -37,8 +41,11 @@ size = Vector3(24, 0.4, 38)
 [sub_resource type="BoxShape3D" id="BoxShape_nave_floor"]
 size = Vector3(24, 0.4, 38)
 
-[sub_resource type="BoxMesh" id="BoxMesh_nave_wall_side"]
-size = Vector3(0.6, 14, 38.4)
+[sub_resource type="BoxMesh" id="BoxMesh_nave_wall_south"]
+size = Vector3(0.6, 14, 7.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nave_wall_north"]
+size = Vector3(0.6, 14, 23.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape_nave_wall_side"]
 size = Vector3(0.6, 14, 38.4)
@@ -186,9 +193,15 @@ shape = SubResource("BoxShape_nave_floor")
 [node name="NaveWallL" type="StaticBody3D" parent="CathedralNave" unique_id=849520303]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 9.55, -41)
 
-[node name="Mesh" type="MeshInstance3D" parent="CathedralNave/NaveWallL" unique_id=1301189801]
+[node name="MeshSouth" type="MeshInstance3D" parent="CathedralNave/NaveWallL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.6)
 material_override = ExtResource("13")
-mesh = SubResource("BoxMesh_nave_wall_side")
+mesh = SubResource("BoxMesh_nave_wall_south")
+
+[node name="MeshNorth" type="MeshInstance3D" parent="CathedralNave/NaveWallL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.6)
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_nave_wall_north")
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/NaveWallL" unique_id=85618171]
 shape = SubResource("BoxShape_nave_wall_side")
@@ -196,9 +209,15 @@ shape = SubResource("BoxShape_nave_wall_side")
 [node name="NaveWallR" type="StaticBody3D" parent="CathedralNave" unique_id=1042129675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 9.55, -41)
 
-[node name="Mesh" type="MeshInstance3D" parent="CathedralNave/NaveWallR" unique_id=808321573]
+[node name="MeshSouth" type="MeshInstance3D" parent="CathedralNave/NaveWallR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15.6)
 material_override = ExtResource("13")
-mesh = SubResource("BoxMesh_nave_wall_side")
+mesh = SubResource("BoxMesh_nave_wall_south")
+
+[node name="MeshNorth" type="MeshInstance3D" parent="CathedralNave/NaveWallR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.6)
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_nave_wall_north")
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/NaveWallR" unique_id=1474831145]
 shape = SubResource("BoxShape_nave_wall_side")
@@ -273,12 +292,6 @@ transform = Transform3D(0.92, 0.39, 0, -0.39, 0.92, 0, 0, 0, 1, 6.2, 17, -41)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_nave_roof")
 
-[node name="NaveVaultArch1" parent="CathedralNave" unique_id=940490229 instance=ExtResource("7")]
-transform = Transform3D(2.3, 0, 0, 0, 2.35, 0, 0, 0, 1.8, 0, 2.55, -29)
-
-[node name="NaveVaultArch2" parent="CathedralNave" unique_id=1078221840 instance=ExtResource("7")]
-transform = Transform3D(2.3, 0, 0, 0, 2.35, 0, 0, 0, 1.8, 0, 2.55, -37)
-
 [node name="NaveVaultArch3" parent="CathedralNave" unique_id=1495687690 instance=ExtResource("7")]
 transform = Transform3D(2.3, 0, 0, 0, 2.35, 0, 0, 0, 1.8, 0, 2.55, -45)
 
@@ -306,13 +319,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 [node name="NavePillarL1" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=147894665 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -29)
 
-[node name="Model" parent="CathedralNave/Pillars/NavePillarL1" unique_id=1848953971 instance=ExtResource("6")]
-transform = Transform3D(1.85, 0, 0, 0, 2.25, 0, 0, 0, 1.85, 0, 0, 0)
-
-[node name="Plinth" type="MeshInstance3D" parent="CathedralNave/Pillars/NavePillarL1" unique_id=737313156]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
-material_override = ExtResource("15")
-mesh = SubResource("BoxMesh_pillar_plinth")
+[node name="Model" parent="CathedralNave/Pillars/NavePillarL1" unique_id=1848953971 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL1" unique_id=1761366421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
@@ -321,13 +328,7 @@ shape = SubResource("BoxShape_nave_pillar")
 [node name="NavePillarL2" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1697533427 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.55, -37)
 
-[node name="Model" parent="CathedralNave/Pillars/NavePillarL2" unique_id=2049491102 instance=ExtResource("6")]
-transform = Transform3D(1.85, 0, 0, 0, 2.25, 0, 0, 0, 1.85, 0, 0, 0)
-
-[node name="Plinth" type="MeshInstance3D" parent="CathedralNave/Pillars/NavePillarL2" unique_id=1551733871]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
-material_override = ExtResource("15")
-mesh = SubResource("BoxMesh_pillar_plinth")
+[node name="Model" parent="CathedralNave/Pillars/NavePillarL2" unique_id=2049491102 instance=ExtResource("nave_pier")]
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarL2" unique_id=1838834277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
@@ -366,13 +367,8 @@ shape = SubResource("BoxShape_nave_pillar")
 [node name="NavePillarR1" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=1572951955 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -29)
 
-[node name="Model" parent="CathedralNave/Pillars/NavePillarR1" unique_id=1684968254 instance=ExtResource("6")]
-transform = Transform3D(1.85, 0, 0, 0, 2.25, 0, 0, 0, 1.85, 0, 0, 0)
-
-[node name="Plinth" type="MeshInstance3D" parent="CathedralNave/Pillars/NavePillarR1" unique_id=1582573358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
-material_override = ExtResource("15")
-mesh = SubResource("BoxMesh_pillar_plinth")
+[node name="Model" parent="CathedralNave/Pillars/NavePillarR1" unique_id=1684968254 instance=ExtResource("nave_pier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR1" unique_id=1993975854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
@@ -381,13 +377,8 @@ shape = SubResource("BoxShape_nave_pillar")
 [node name="NavePillarR2" type="StaticBody3D" parent="CathedralNave/Pillars" unique_id=107532240 groups=["pf_entity"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 2.55, -37)
 
-[node name="Model" parent="CathedralNave/Pillars/NavePillarR2" unique_id=431261981 instance=ExtResource("6")]
-transform = Transform3D(1.85, 0, 0, 0, 2.25, 0, 0, 0, 1.85, 0, 0, 0)
-
-[node name="Plinth" type="MeshInstance3D" parent="CathedralNave/Pillars/NavePillarR2" unique_id=402987724]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
-material_override = ExtResource("15")
-mesh = SubResource("BoxMesh_pillar_plinth")
+[node name="Model" parent="CathedralNave/Pillars/NavePillarR2" unique_id=431261981 instance=ExtResource("nave_pier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Col" type="CollisionShape3D" parent="CathedralNave/Pillars/NavePillarR2" unique_id=2098215911]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
@@ -423,10 +414,28 @@ mesh = SubResource("BoxMesh_pillar_plinth")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, 0)
 shape = SubResource("BoxShape_nave_pillar")
 
+[node name="GothicBay1" type="Node3D" parent="CathedralNave"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -33)
+editor_description = "Образцовая травея, шаг 8 м: свод, две аркады и две стены боковых нефов. Её колонны — NavePillarL1, L2, R1, R2 в узле Pillars, там же их коллайдеры."
+
+[node name="Vault" parent="CathedralNave/GothicBay1" instance=ExtResource("nave_vault")]
+
+[node name="ArcadeL" parent="CathedralNave/GothicBay1" instance=ExtResource("nave_arcade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 0)
+
+[node name="ArcadeR" parent="CathedralNave/GothicBay1" instance=ExtResource("nave_arcade")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 0)
+
+[node name="AisleWallL" parent="CathedralNave/GothicBay1" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 0)
+
+[node name="AisleWallR" parent="CathedralNave/GothicBay1" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.7, 0, 0)
+
 [node name="AlcoveButtresses" type="Node3D" parent="CathedralNave" unique_id=667003753]
 
 [node name="ButtressL1" type="StaticBody3D" parent="CathedralNave/AlcoveButtresses" unique_id=340938230]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 9.3, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 9.3, -29)
 
 [node name="Mesh" type="MeshInstance3D" parent="CathedralNave/AlcoveButtresses/ButtressL1" unique_id=2020981427]
 material_override = ExtResource("13")
@@ -436,7 +445,7 @@ mesh = SubResource("BoxMesh_nave_buttress")
 shape = SubResource("BoxShape_nave_buttress")
 
 [node name="ButtressL2" type="StaticBody3D" parent="CathedralNave/AlcoveButtresses" unique_id=710221948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 9.3, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 9.3, -37)
 
 [node name="Mesh" type="MeshInstance3D" parent="CathedralNave/AlcoveButtresses/ButtressL2" unique_id=240469917]
 material_override = ExtResource("13")
@@ -466,7 +475,7 @@ mesh = SubResource("BoxMesh_nave_buttress")
 shape = SubResource("BoxShape_nave_buttress")
 
 [node name="ButtressR1" type="StaticBody3D" parent="CathedralNave/AlcoveButtresses" unique_id=638352183]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 9.3, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 9.3, -29)
 
 [node name="Mesh" type="MeshInstance3D" parent="CathedralNave/AlcoveButtresses/ButtressR1" unique_id=514999814]
 material_override = ExtResource("13")
@@ -476,7 +485,7 @@ mesh = SubResource("BoxMesh_nave_buttress")
 shape = SubResource("BoxShape_nave_buttress")
 
 [node name="ButtressR2" type="StaticBody3D" parent="CathedralNave/AlcoveButtresses" unique_id=1944726370]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 9.3, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 9.3, -37)
 
 [node name="Mesh" type="MeshInstance3D" parent="CathedralNave/AlcoveButtresses/ButtressR2" unique_id=1231565301]
 material_override = ExtResource("13")
@@ -507,17 +516,11 @@ shape = SubResource("BoxShape_nave_buttress")
 
 [node name="NaveWindowPanes" type="Node3D" parent="CathedralNave" unique_id=1520033589]
 
-[node name="NaveWindowL1" parent="CathedralNave/NaveWindowPanes" unique_id=1974810782 instance=ExtResource("23")]
-transform = Transform3D(1.45, 0, 0, 0, 2.05, 0, 0, 0, 1.65, -11.7, 10.6, -32)
-
 [node name="NaveWindowL2" parent="CathedralNave/NaveWindowPanes" unique_id=524027235 instance=ExtResource("23")]
 transform = Transform3D(1.45, 0, 0, 0, 2.05, 0, 0, 0, 1.65, -11.7, 10.6, -40)
 
 [node name="NaveWindowL3" parent="CathedralNave/NaveWindowPanes" unique_id=2034541992 instance=ExtResource("23")]
 transform = Transform3D(1.45, 0, 0, 0, 2.05, 0, 0, 0, 1.65, -11.7, 10.6, -48)
-
-[node name="NaveWindowR1" parent="CathedralNave/NaveWindowPanes" unique_id=317528618 instance=ExtResource("23")]
-transform = Transform3D(-1.45, 0, 0, 0, 2.05, 0, 0, 0, -1.65, 11.7, 10.6, -32)
 
 [node name="NaveWindowR2" parent="CathedralNave/NaveWindowPanes" unique_id=2061215987 instance=ExtResource("23")]
 transform = Transform3D(-1.45, 0, 0, 0, 2.05, 0, 0, 0, -1.65, 11.7, 10.6, -40)
@@ -725,16 +728,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 shape = SubResource("BoxShape_tomb")
 
 [node name="AltarCandleL" parent="CathedralNave/NaveProps" unique_id=1838260502 instance=ExtResource("9")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2.4, 2.55, -52.5)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2.84, 2.55, -52.1)
 
 [node name="AltarCandleR" parent="CathedralNave/NaveProps" unique_id=802353027 instance=ExtResource("9")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2.4, 2.55, -52.5)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 2.84, 2.55, -52.1)
 
 [node name="NaveCandleL1" parent="CathedralNave/NaveProps" unique_id=1982392983 instance=ExtResource("9")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -3.5, 2.55, -28)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -3.44, 2.55, -27.64)
 
 [node name="NaveCandleR1" parent="CathedralNave/NaveProps" unique_id=1688571390 instance=ExtResource("9")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 3.5, 2.55, -28)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 3.44, 2.55, -27.64)
 
 [node name="NaveDebris1" parent="CathedralNave/NaveProps" unique_id=174409832 instance=ExtResource("11")]
 transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -3.4, 2.55, -34.2)
@@ -767,31 +770,31 @@ transform = Transform3D(1.4, 0, 0, 0, 2.98, 0, 0, 0, 1.4, -2.8, 18.35, -49)
 transform = Transform3D(1.4, 0, 0, 0, 2.98, 0, 0, 0, 1.4, 2.8, 18.35, -49)
 
 [node name="NaveCobweb1" parent="CathedralNave/NaveProps" unique_id=1300741892 instance=ExtResource("26")]
-transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, -5.65, 8.2, -29)
+transform = Transform3D(1.2003, 0, 1.1423, -1.4404, 1.4404, 0.9519, 0, -1.2003, 1.1423, -11.7, 6.6, -28.5)
 
 [node name="NaveCobweb2" parent="CathedralNave/NaveProps" unique_id=1304720957 instance=ExtResource("26")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5.65, 8.2, -29)
+transform = Transform3D(-1.2003, 0, -1.1423, -1.4404, 1.4404, 0.9519, 0, 1.2003, -1.1423, 11.7, 7, -22.6)
 
 [node name="NaveCobweb3" parent="CathedralNave/NaveProps" unique_id=1031392643 instance=ExtResource("26")]
-transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, -3.95, 9.2, -37)
+transform = Transform3D(1.2804, 0, -1.2184, -1.5364, 1.5364, -1.0153, 0, 1.2804, 1.2184, -11.7, 7.2, -52.5)
 
 [node name="NaveCobweb4" parent="CathedralNave/NaveProps" unique_id=2119262338 instance=ExtResource("26")]
-transform = Transform3D(-2.1, 0, 0, 0, 2.1, 0, 0, 0, -2.1, 3.95, 9.2, -45)
+transform = Transform3D(-1.2804, 0, 1.2184, -1.5364, 1.5364, -1.0153, 0, -1.2804, -1.2184, 11.7, 6.8, -59.6)
 
 [node name="NaveCobweb5" parent="CathedralNave/NaveProps" unique_id=1708203945 instance=ExtResource("26")]
-transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, -11.6, 7.6, -32)
+transform = Transform3D(0.8002, 0, -0.7615, -0.9603, 0.9603, -0.6346, 0, 0.8002, 0.7615, -11.7, 6, -44.5)
 
 [node name="NaveCobweb6" parent="CathedralNave/NaveProps" unique_id=1840811161 instance=ExtResource("26")]
-transform = Transform3D(-1.9, 0, 0, 0, 1.9, 0, 0, 0, -1.9, 11.6, 7.6, -48)
+transform = Transform3D(-0.8402, 0, 0.7996, -1.0083, 1.0083, -0.6663, 0, -0.8402, -0.7996, 11.7, 6.4, -51.5)
 
 [node name="NaveCobweb7" parent="CathedralNave/NaveProps" unique_id=485352943 instance=ExtResource("26")]
-transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, -2.55, 8.95, -59.4)
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -2.505, 8.745, -59.33)
 
 [node name="NaveCobweb8" parent="CathedralNave/NaveProps" unique_id=1439543753 instance=ExtResource("26")]
-transform = Transform3D(-1.6, 0, 0, 0, 1.6, 0, 0, 0, -1.6, 2.55, 8.95, -59.4)
+transform = Transform3D(-1.4, 0, 0, 0, 1.4, 0, 0, 0, -1.4, 2.505, 8.745, -59.33)
 
 [node name="NaveSkeleton1" parent="CathedralNave/NaveProps" unique_id=2011016354 instance=ExtResource("27")]
-transform = Transform3D(0.25, 0, -0.968, 0, 1, 0, 0.968, 0, 0.25, -10.8, 2.55, -29.8)
+transform = Transform3D(0.25, 0, -0.968, 0, 1, 0, 0.968, 0, 0.25, -10.8, 2.55, -30.15)
 
 [node name="NaveSkeleton2" parent="CathedralNave/NaveProps" unique_id=999172018 instance=ExtResource("27")]
 transform = Transform3D(-0.2, 0, 0.98, 0, 1, 0, -0.98, 0, -0.2, 10.8, 2.55, -34.2)

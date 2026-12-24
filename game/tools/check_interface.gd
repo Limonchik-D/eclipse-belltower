@@ -300,6 +300,8 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 
 func _check_seals() -> void:
 	var act: Node3D = _shell.act_level
+	# Здесь проверяется интерфейс. На срыв печати Звонарь идёт к игроку и мог бы поймать его посреди проверки
+	act.get_node("FacelessBellringer").set_physics_process(false)
 	var seal: Node3D = act.get_node("Interactables/IronSealAltar")
 	var strain: AudioStreamPlayer3D = seal.get_node("StrainSfx")
 	var target := seal.global_position + Vector3.UP * 1.3

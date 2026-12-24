@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 24.12.2026, фаза 2В.2. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 24.12.2026, фаза 2В.3. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -34,11 +34,14 @@
 | `assets/models/chain_port.glb` | Проём для цепи в стене | 180 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
 | `assets/models/chain_link.glb` → `chain_link.res` | Звено цепи. В `.res` меш для MultiMesh | 120 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
 | `assets/models/stair_door.glb` | Дверь из крипты в неф. С одной стороны видно ~15 000 | 28 130 | Blender MCP, `tools/build_stair_door.py` | ✅ Своя работа |
+| `assets/models/nave_pier.glb` | Образцовая травея нефа: пучковая колонна | 1 446 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_arcade.glb` | Образцовая травея: стрельчатая арка аркады с архивольтом | 1 804 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_vault.glb` | Образцовая травея: ячейка нервюрного свода с замковым камнем | 3 038 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
+| `assets/models/nave_aisle_wall.glb` | Образцовая травея: стена бокового нефа, окно с масверком, глухая аркада | 2 212 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell.glb` | Погребальный колокол | 1 676 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/cathedral_bell_clapper.glb` | Язык колокола, отделён от него | 704 | Claude Code, `tools/build_bell.py` | ✅ Своя работа |
 | `assets/models/bellringer.glb` | Безликий Звонарь: скелет 53 кости, 5 клипов, отдельный материал пустоты в капюшоне | 21 000 | Hi3D Pro, авториг Mixamo. Сборка и кисти: `tools/build_bellringer_model.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
 | `assets/models/bellringer_handbell.glb` | Ручной колокол Звонаря | 3 704 | Hi3D Pro, чистая сетка по нему: `tools/build_handbell.py` | 🟡 Лицензия «Частная»: проверить коммерческие права |
-| `assets/models/faceless_bellringer.glb` | Прежний Звонарь. Резерв до приёмки, в игре не стоит (`scenes/BellringerPlaceholder.tscn`) | 3 806 | Pillowfort, `tools/build_bellringer.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/slumped_skeleton.glb` | Скелет узника | 3 332 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/cobweb_corner.glb` | Паутина в углу | 2 416 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b11v6osfxa1ei"
-path="res://.godot/imported/faceless_bellringer.glb-c35449b58a0adc9f1f4bbee71db2a219.scn"
+uid="uid://bp0b80byvbtbc"
+path="res://.godot/imported/nave_arcade.glb-7e24316c84d35af5502f14869caa303a.scn"
 
 [deps]
 
-source_file="res://assets/models/faceless_bellringer.glb"
-dest_files=["res://.godot/imported/faceless_bellringer.glb-c35449b58a0adc9f1f4bbee71db2a219.scn"]
+source_file="res://assets/models/nave_arcade.glb"
+dest_files=["res://.godot/imported/nave_arcade.glb-7e24316c84d35af5502f14869caa303a.scn"]
 
 [params]
 
@@ -42,23 +42,28 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"BellringerIron": {
+"Moulding": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_bellringer_iron.tres",
-"use_external/path": "uid://smp1ehm7kj77"
+"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
+"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
 },
-"BellringerRobe": {
+"Stone": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_bellringer_robe.tres",
-"use_external/path": "uid://bhekle273ikbp"
+"use_external/fallback_path": "res://assets/shaders/mat_stone.tres",
+"use_external/path": "uid://cwhxcr4pjoj3x"
 },
-"BellringerVoid": {
+"StoneShade": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_void.tres",
-"use_external/path": "res://assets/shaders/mat_void.tres"
+"use_external/fallback_path": "res://assets/shaders/mat_stone_recess.tres",
+"use_external/path": "res://assets/shaders/mat_stone_recess.tres"
+}
+},
+"nodes": {
+"PATH:ArcadeDetail": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/texture_map_mode=1

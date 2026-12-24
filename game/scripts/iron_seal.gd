@@ -4,6 +4,8 @@ extends StaticBody3D
 ## Сама не светится: её видно в свете фонаря, при вспышке молнии или контуром вблизи.
 
 signal seal_broken(seal_index: int)
+## Лязг натянутых цепей, который могут услышать враги. Радиус в метрах.
+signal noise_made(world_position: Vector3, radius: float)
 
 @export var seal_index: int = 0
 @export var prompt_intact: String = "E — сорвать печать"
@@ -11,6 +13,12 @@ signal seal_broken(seal_index: int)
 @export var hold_duration: float = 2.2
 ## За сколько секунд смолкают цепи, если E отпустили.
 @export var strain_fade: float = 0.08
+@export_group("Шум для врагов")
+## Как далеко слышно, как натягиваются цепи. Тише бега (14 м) и срыва печати (60 м).
+@export var seal_strain_noise_radius: float = 7.5
+## Раз в сколько секунд цепи лязгают, пока игрок держит E. Первый раз — сразу.
+@export var seal_strain_noise_interval: float = 0.6
+@export_group("")
 @export var intact_rune_material: Material
 @export var broken_rune_material: Material
 
@@ -18,6 +26,7 @@ var is_broken: bool = false
 
 var _chains_tween: Tween
 var _strain_tween: Tween
+var _strain_noise_left: float = 0.0
 
 @onready var _chains: Node3D = $ChainsVisuals
 @onready var _runes: Node3D = $RuneVisuals
@@ -26,6 +35,17 @@ var _strain_tween: Tween
 @onready var _shatter_particles: GPUParticles3D = $ShatterParticles
 @onready var _strain_volume_db: float = _strain_sfx.volume_db
 @onready var _chains_transform: Transform3D = _chains.transform
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+## Работает, только пока игрок держит E.
+func _physics_process(delta: float) -> void:
+	_strain_noise_left -= delta
+	if _strain_noise_left <= 0.0:
+		_make_strain_noise()
 
 
 func get_interact_prompt() -> String:
@@ -41,9 +61,12 @@ func begin_hold() -> void:
 		_strain_tween.kill()
 	_strain_sfx.volume_db = _strain_volume_db
 	_strain_sfx.play()
+	_make_strain_noise()
+	set_physics_process(true)
 
 
 func cancel_hold() -> void:
+	set_physics_process(false)
 	_strain_tween = create_tween()
 	_strain_tween.tween_property(_strain_sfx, "volume_db", -60.0, strain_fade)
 	_strain_tween.tween_callback(_strain_sfx.stop)
@@ -54,6 +77,7 @@ func interact() -> void:
 	if is_broken:
 		return
 	is_broken = true
+	set_physics_process(false)
 	_strain_sfx.stop()
 	_snap_sfx.play()
 	_shatter_particles.emitting = true
@@ -71,7 +95,13 @@ func reset_seal() -> void:
 	if _chains_tween != null:
 		_chains_tween.kill()
 	is_broken = false
+	set_physics_process(false)
 	_strain_sfx.stop()
 	MangaStyle.apply_material_recursive(_runes, intact_rune_material)
 	_chains.transform = _chains_transform
 	_shatter_particles.emitting = false
+
+
+func _make_strain_noise() -> void:
+	_strain_noise_left = seal_strain_noise_interval
+	noise_made.emit(global_position, seal_strain_noise_radius)

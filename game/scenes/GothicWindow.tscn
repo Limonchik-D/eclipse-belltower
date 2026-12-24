@@ -46,9 +46,10 @@ size = Vector3(0.06, 1.68, 0.06)
 [sub_resource type="BoxMesh" id="BoxMesh_transom"]
 size = Vector3(0.05, 0.06, 1.52)
 
-[node name="GothicWindow" type="Node3D" unique_id=1796198420 groups=["lightning_receiver"]]
+[node name="GothicWindow" type="Node3D" unique_id=1796198420 node_paths=PackedStringArray("panes") groups=["lightning_receiver"]]
 script = ExtResource("4")
 flash_material = ExtResource("5")
+panes = [NodePath("WindowPaneMain"), NodePath("WindowPaneArch")]
 
 [node name="WindowPaneMain" type="MeshInstance3D" parent="." unique_id=1547701090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, -0.16, 0)
