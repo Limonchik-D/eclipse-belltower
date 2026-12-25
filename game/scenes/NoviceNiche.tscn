@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/novice_lock.glb" id="lock"]
 [ext_resource type="PackedScene" path="res://assets/models/novice_cell_grille.glb" id="grille"]
 [ext_resource type="PackedScene" path="res://assets/models/novice_cell_relics.glb" id="relics"]
+[ext_resource type="PackedScene" path="res://assets/models/iron_prybar.glb" id="prybar"]
 [ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBreath.tres" id="NoviceBreath"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainRattle.tres" id="NoviceChainRattle"]
@@ -19,6 +20,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceDeathCry.tres" id="NoviceDeathCry"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceGrilleBreak.tres" id="NoviceGrilleBreak"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceSpeechAccent.tres" id="NoviceSpeechAccent"]
 
 [sub_resource type="Curve3D" id="Curve_taut"]
 resource_local_to_scene = true
@@ -79,6 +81,7 @@ script = ExtResource("1")
 cold_thought = "Камень забирает тепло слишком быстро."
 plea_line = "Помоги… нога под балкой… замок ржавый, я не дотянусь…"
 lock_thought = "Если собью замок — звон разнесётся по всему нефу. Он услышит."
+no_tool_thought = "Ржавый замок не поддастся голым рукам. Нужно что-то железное."
 whisper_line = "Пожалуйста… хоть кто-нибудь…"
 parting_line = "Он поднимается! Беги через карниз — я лазом, к дренажной арке!"
 parting_line_close = "Он уже наверху! Беги через карниз — я лазом, к дренажной арке!"
@@ -211,6 +214,20 @@ layers = 16
 [node name="FallenPoint" type="Marker3D" parent="Lock"]
 transform = Transform3D(0.94, -0.342, 0, 0, 0, 1, -0.342, -0.94, 0, 0.2, -1.162, -0.06)
 
+[node name="Prybar" parent="Lock" instance=ExtResource("prybar")]
+transform = Transform3D(-0.58976, -0.03399, 0.806863, -0.057538, 0.998343, 0, -0.805526, -0.046425, -0.590739, 0.09231, 0.054494, 0.132912)
+editor_description = "Прут, заведённый в дужку. rusty_lock.gd показывает его, пока игрок держит E, а после срыва меняет на погнутый и роняет в PrybarFallenPoint."
+
+[node name="Prybar" parent="Lock/Prybar"]
+layers = 16
+
+[node name="PrybarBent" parent="Lock/Prybar"]
+visible = false
+layers = 16
+
+[node name="PrybarFallenPoint" type="Marker3D" parent="Lock"]
+transform = Transform3D(0.882948, 0.469472, 0, 0, 0, -1, -0.469472, 0.882948, 0, 0.4, -1.168, -0.13)
+
 [node name="InteractZone" type="Area3D" parent="Lock"]
 collision_layer = 4
 collision_mask = 0
@@ -250,6 +267,15 @@ volume_db = 2.0
 autoplay = true
 unit_size = 3.0
 max_distance = 12.0
+bus = &"SFX"
+
+[node name="SpeechSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 1.1, -2.4)
+editor_description = "Всхлип под каждой репликой Послушника: слышно, откуда голос."
+stream = ExtResource("NoviceSpeechAccent")
+volume_db = 3.0
+unit_size = 10.0
+max_distance = 40.0
 bus = &"SFX"
 
 [node name="BeamSfx" type="AudioStreamPlayer3D" parent="."]
@@ -304,3 +330,4 @@ bus = &"SFX"
 [editable path="FallenBeam"]
 [editable path="EmptyShackle"]
 [editable path="Lock/Model"]
+[editable path="Lock/Prybar"]

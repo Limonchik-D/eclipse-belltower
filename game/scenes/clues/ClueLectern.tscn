@@ -38,4 +38,5 @@ shape = SubResource("desk")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-caption = "Покорные сгнили на коленях под своим знаком. Судья отвернулся от него ровно на полкруга."
+title = "О СУДЬЕ"
+caption = "Покорные сгнили на коленях под своим знаком. Судья отвернулся от него — прямо напротив на круге."

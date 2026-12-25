@@ -18,7 +18,7 @@ const STEP: float = TAU / 6.0
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var start_sign: int = 0
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var target_sign: int = 0
 @export var turn_duration: float = 0.35
-@export var wheel_turn_noise_radius: float = 12.0
+@export var wheel_turn_noise_radius: float = 17.5
 @export_group("Привод заслонки")
 @export var ring: Node3D
 @export var rod: Node3D

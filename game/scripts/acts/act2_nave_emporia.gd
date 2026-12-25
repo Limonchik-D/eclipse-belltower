@@ -9,6 +9,8 @@ const TOTAL_SEALS: int = 3
 @export var act_title_delay: float = 0.9
 ## Как далеко слышен срыв печати. Больше диагонали нефа: Звонарь слышит его отовсюду.
 @export var seal_noise_radius: float = 60.0
+## «Тихий чекпоинт»: печать закреплена, когда Звонарь вернулся в патруль и столько секунд ничего не замечал.
+@export var seal_checkpoint_calm_sec: float = 10.0
 @export_group("Врата Средокрестия")
 ## Пауза между последним препятствием и движением створок.
 @export var gates_open_delay: float = 1.15
@@ -17,12 +19,17 @@ const TOTAL_SEALS: int = 3
 @export var thought_bolt_holds: String = "Цепи упали. Засов ещё держит."
 ## Код набран, печати ещё целы.
 @export var thought_chains_hold: String = "Засов отошёл. Остались цепи."
+@export_group("Свет Окна-Розы")
+## Игрок крутит штурвалы наугад, не прочитав ни одной улики.
+@export var thought_clues_unread: String = "Три имени на стойках. Ответы должны быть где-то на галереях."
 @export_group("Осмотр")
 ## Ближе этого Звонарь обрывает осмотр записки или засова. Погоня обрывает его на любом расстоянии.
 @export var panel_threat_distance: float = 6.0
 
 var _seals_broken: int = 0
 var _unlock_tween: Tween
+var _has_read_clue: bool = false
+var _has_thought_of_clues: bool = false
 ## Открытая карточка или окно засова. Мир за ними не стоит, поэтому закрыть их может и Звонарь.
 var _open_panel: CanvasLayer
 
@@ -33,6 +40,9 @@ var _open_panel: CanvasLayer
 @onready var _siege: TriforiumSiege = $TriforiumSiege
 @onready var _novice: NoviceNiche = $NoviceNiche
 @onready var _rose: RosePuzzle = $RosePuzzle
+@onready var _prybar: IronPrybar = $SecondFloorPoints/Struggler_S3/IronPrybar
+@onready var _sighting: BellringerSighting = $BellringerSighting
+@onready var _rose_tablet: Engraving = $SecondFloorPoints/RoseTablet
 @onready var _engravings: Array[Engraving] = [
 	$SecondFloorPoints/RoseTablet,
 	$SecondFloorPoints/Clue_Lectern_N3,
@@ -58,11 +68,17 @@ func _ready() -> void:
 	_crossing_gates.reading_changed.connect(_on_reading_changed.bind(_crossing_gates.code_lock))
 	for engraving: Engraving in _engravings:
 		engraving.reading_changed.connect(_on_reading_changed.bind(engraving.card))
+		if engraving != _rose_tablet:
+			engraving.reading_changed.connect(func(_is_reading: bool) -> void: _has_read_clue = true)
+	for wheel: RoseWheel in _rose.wheels:
+		wheel.turned.connect(_on_wheel_turned)
+	_prybar.taken.connect(_on_prybar_taken)
 	_rose.first_projection_finished.connect(_on_first_projection_finished)
 	_bellringer.player_caught.connect(_on_player_caught)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_update_seal_checkpoint(delta)
 	if _open_panel != null and _is_threatened():
 		_open_panel.call(&"close")
 
@@ -79,22 +95,41 @@ func start() -> void:
 	_rose.begin(lightning)
 	_siege.begin(player, _bellringer)
 	_novice.begin(player, hud, _bellringer)
+	_sighting.begin(player, hud, _bellringer, lightning)
 	player.look_target_changed.connect(_on_look_target_changed)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
 	tween.tween_callback(_strike_entrance_flash)
 
 
-## Печати, осада и Послушник начинаются заново. Решённая Роза и отодвинутый засов остаются: ответ игрок уже знает.
+## Осада и незакреплённые печати начинаются заново. Закреплённые печати, решённая Роза, отодвинутый засов и взятый прут остаются.
 func reset_to_checkpoint() -> void:
 	_kill_unlock_tween()
 	_seals_broken = 0
 	for seal: IronSeal in _seals:
 		seal.reset_seal()
-	_crossing_gates.reset_gates()
+		if seal.is_broken:
+			_seals_broken += 1
+	_crossing_gates.reset_gates(_seals_broken)
 	_siege.reset()
 	_novice.reset_to_checkpoint()
+	if _seals_broken >= TOTAL_SEALS and _crossing_gates.is_bolt_drawn:
+		_crossing_gates.open_silently()
+		_novice.abandonment.on_gates_opening()
 	_bellringer.set_active(true)
+
+
+## Игроку ничего не показывают. Поиск и расследование держат отсчёт на месте, погоня и осада начинают его заново.
+func _update_seal_checkpoint(delta: float) -> void:
+	for seal: IronSeal in _seals:
+		if not seal.is_broken or seal.sealed_confirmed or not player.controls_enabled:
+			continue
+		match _bellringer.ai_state:
+			FacelessBellringer.AIState.PATROL:
+				seal.calm_time += delta
+				seal.sealed_confirmed = seal.calm_time >= seal_checkpoint_calm_sec
+			FacelessBellringer.AIState.CHASE, FacelessBellringer.AIState.SIEGE:
+				seal.calm_time = 0.0
 
 
 ## Первая вспышка только показывает зал. Со следующей молния выдаёт игрока Звонарю.
@@ -155,6 +190,18 @@ func _open_gates() -> void:
 	_unlock_tween = create_tween()
 	_unlock_tween.tween_interval(gates_open_delay)
 	_unlock_tween.tween_callback(_crossing_gates.unlock_and_open)
+
+
+func _on_wheel_turned() -> void:
+	if _has_read_clue or _has_thought_of_clues or _rose.is_solved or hud.is_line_shown() or not player.controls_enabled:
+		return
+	_has_thought_of_clues = true
+	hud.show_thought(thought_clues_unread)
+
+
+func _on_prybar_taken() -> void:
+	_novice.lock.has_prybar = true
+	hud.show_item(_prybar.item_name, _prybar.icon)
 
 
 func _on_first_projection_finished() -> void:

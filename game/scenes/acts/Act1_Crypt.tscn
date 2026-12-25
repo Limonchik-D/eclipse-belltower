@@ -486,7 +486,7 @@ transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -9.3)
 transform = Transform3D(-0.9959, 0, 0, 0.575, 1.15, 0, 0, 0, -1.15, 5, 4.412, 9.6)
 
 [node name="PilgrimKneeling1" parent="Props" instance=ExtResource("pilgrim_kneeling")]
-transform = Transform3D(-0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, -0.104528, 3.02, 0, -5.1)
+transform = Transform3D(-0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, -0.104528, 2.96033, 0, -5.09373)
 
 [node name="PilgrimCrawling1" parent="Props" instance=ExtResource("pilgrim_crawling")]
 transform = Transform3D(-0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, -0.994522, 1.25, 0, -8.8)

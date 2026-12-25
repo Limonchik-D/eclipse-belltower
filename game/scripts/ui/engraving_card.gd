@@ -16,6 +16,12 @@ signal closed
 		caption = value
 		if is_node_ready():
 			_caption_label.text = value
+## Готический заголовок на нижнем крае картинки. Пустой — плашки нет.
+@export var title: String = "":
+	set(value):
+		title = value
+		if is_node_ready():
+			_show_title()
 @export var open_duration: float = 0.45
 @export var close_duration: float = 0.25
 ## С какого масштаба карточка вырастает при открытии.
@@ -29,11 +35,14 @@ var _tween: Tween
 @onready var _card: Control = %Card
 @onready var _picture: TextureRect = %Picture
 @onready var _caption_label: Label = %Caption
+@onready var _title_plate: Control = %TitlePlate
+@onready var _title_label: Label = %Title
 
 
 func _ready() -> void:
 	_picture.texture = texture
 	_caption_label.text = caption
+	_show_title()
 	hide()
 	set_process_input(false)
 
@@ -64,6 +73,11 @@ func close() -> void:
 	_animate(0.0, open_scale, close_duration)
 	_tween.tween_callback(hide)
 	closed.emit()
+
+
+func _show_title() -> void:
+	_title_label.text = title
+	_title_plate.visible = not title.is_empty()
 
 
 func _animate(alpha: float, card_scale: float, duration: float) -> void:

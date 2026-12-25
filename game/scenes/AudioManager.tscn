@@ -88,5 +88,5 @@ bus = &"SFX"
 [node name="ThoughtAccent" type="AudioStreamPlayer" parent="Events"]
 editor_description = "Тихий выдох под каждой мыслью героя. Громкость менять здесь."
 stream = ExtResource("ThoughtAccent")
-volume_db = -4.0
+volume_db = 2.0
 bus = &"SFX"

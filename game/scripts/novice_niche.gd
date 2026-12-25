@@ -14,6 +14,8 @@ enum State { UNMET, MET, LEFT, FREED, DEAD }
 @export_multiline var cold_thought: String = ""
 @export_multiline var plea_line: String = ""
 @export_multiline var lock_thought: String = ""
+## Замок под рукой, а прута нет.
+@export_multiline var no_tool_thought: String = ""
 @export_multiline var whisper_line: String = ""
 @export_multiline var parting_line: String = ""
 ## То же, если Звонарь к этому времени уже на эмпорах.
@@ -55,7 +57,11 @@ var _has_thought_of_cold: bool = false
 var _has_pleaded: bool = false
 var _has_whispered: bool = false
 var _has_thought_of_lock: bool = false
+var _has_thought_of_tool: bool = false
 var _is_looking_at_lock: bool = false
+## Игрок нажал E у замка без прута и ждёт ответа.
+var _is_lock_tried: bool = false
+var _is_grille_broken: bool = false
 var _exit_index: int = -1
 
 @onready var lock: RustyLock = $Lock
@@ -76,6 +82,8 @@ var _exit_index: int = -1
 @onready var _cell_region: NavigationRegion3D = $CellRegion
 @onready var _breath_sfx: AudioStreamPlayer3D = $BreathSfx
 @onready var _beam_sfx: AudioStreamPlayer3D = $BeamSfx
+## Короткий всхлип под каждой репликой: слышно, откуда она.
+@onready var _speech_sfx: AudioStreamPlayer3D = $SpeechSfx
 
 
 func _ready() -> void:
@@ -90,6 +98,7 @@ func begin(player: PlayerController, hud: GameHud, bellringer: FacelessBellringe
 	_hud = hud
 	_bellringer = bellringer
 	_player.look_target_changed.connect(func(target: Node) -> void: _is_looking_at_lock = target == lock)
+	lock.tool_missing.connect(_on_tool_missing)
 	lock.strained.connect(_player.add_camera_shake.bind(strain_shake))
 	abandonment.begin(self, player, bellringer)
 	set_physics_process(true)
@@ -100,6 +109,7 @@ func reset_to_checkpoint() -> void:
 	abandonment.reset()
 	_line_left = 0.0
 	_away_time = 0.0
+	_is_lock_tried = false
 	if state == State.MET:
 		# Возрождение у входа — не уход: шептать вслед некому
 		state = State.LEFT
@@ -130,24 +140,42 @@ func _talk_to_player(delta: float) -> void:
 	_near_time += delta
 	if _near_time >= meet_sec:
 		state = State.MET
-	if _is_looking_at_lock and not _has_thought_of_lock:
+	if _is_looking_at_lock and lock.has_prybar and not _has_thought_of_lock:
 		_has_thought_of_lock = true
 		_think(lock_thought)
-	if _line_left > 0.0:
+	# Отвернулся, не дождавшись ответа, — отвечать уже не на что
+	_is_lock_tried = _is_lock_tried and _is_looking_at_lock
+	if _line_left > 0.0 or _hud.is_line_shown():
 		return
-	if not _has_thought_of_cold:
+	if _is_lock_tried and not lock.has_prybar:
+		_think_of_tool()
+	elif not _has_thought_of_cold:
 		_has_thought_of_cold = true
 		_think(cold_thought)
 	elif not _has_pleaded:
 		_has_pleaded = true
 		_say(plea_line)
+	elif _is_looking_at_lock and not lock.has_prybar and not _has_thought_of_tool:
+		_think_of_tool()
+
+
+## Повторное E, пока ответ ещё на экране, второго ответа не просит.
+func _on_tool_missing() -> void:
+	_is_lock_tried = not (_hud.is_line_shown() and _hud.line_label.text.contains(no_tool_thought))
+
+
+## Сама приходит один раз, после мольбы. На E отвечает всегда.
+func _think_of_tool() -> void:
+	_has_thought_of_tool = true
+	_is_lock_tried = false
+	_think(no_tool_thought)
 
 
 func _watch_leaving(delta: float) -> void:
 	if state != State.MET:
 		return
 	_away_time += delta
-	if _away_time < leave_sec or _line_left > 0.0:
+	if _away_time < leave_sec or _line_left > 0.0 or _hud.is_line_shown():
 		return
 	state = State.LEFT
 	if not _has_whispered:
@@ -162,6 +190,7 @@ func _think(text: String) -> void:
 
 func _say(text: String) -> void:
 	_hud.show_speech(text)
+	_speech_sfx.play()
 	_line_left = _hud.line_fade_in + _hud.get_line_time(text) + _hud.line_fade_out
 
 
@@ -204,7 +233,18 @@ func take_novice() -> void:
 	_drop_beam_and_chain(0.0)
 	_novice.hide()
 	_empty_shackle.show()
-	_set_grille_broken(true)
+	break_grille()
+
+
+## Звонарь срывает створку. Обратно она не встаёт, даже если он отвлёкся и Послушник ещё жив.
+func break_grille() -> void:
+	if not _is_grille_broken:
+		_is_grille_broken = true
+		_set_grille_broken(true)
+
+
+func is_grille_broken() -> bool:
+	return _is_grille_broken
 
 
 ## Выломанная решётка открывает камеру обоим: и игроку, и Звонарю.

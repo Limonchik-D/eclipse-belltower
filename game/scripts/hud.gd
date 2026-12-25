@@ -9,6 +9,8 @@ signal retry_requested
 ## Сколько секунд счётчик виден, прежде чем погаснуть.
 @export var seal_counter_duration: float = 3.5
 @export var seal_counter_fade: float = 0.4
+@export_group("Взятый предмет")
+@export var item_notice_duration: float = 3.5
 @export_group("Мысли и речь")
 ## Сколько секунд строка держится на экране, самое меньшее.
 @export var line_duration: float = 4.5
@@ -30,6 +32,7 @@ var _hint_text: String = ""
 var _is_caught_input_ready: bool = false
 var _stamina_tween: Tween
 var _counter_tween: Tween
+var _item_tween: Tween
 var _line_tween: Tween
 var _act_title_tween: Tween
 var _caught_tween: Tween
@@ -37,6 +40,9 @@ var _caught_tween: Tween
 @onready var hud_root: Control = $HudRoot
 @onready var seal_counter: PanelContainer = $HudRoot/SealCounter
 @onready var seal_counter_label: Label = $HudRoot/SealCounter/Label
+@onready var item_notice: PanelContainer = $HudRoot/ItemNotice
+@onready var item_icon: TextureRect = $HudRoot/ItemNotice/Row/Icon
+@onready var item_label: Label = $HudRoot/ItemNotice/Row/Label
 @onready var reticle_dot: ColorRect = $HudRoot/ReticleDot
 @onready var hold_ring: HoldRing = $HudRoot/HoldRing
 @onready var prompt_panel: PanelContainer = $HudRoot/PromptPanel
@@ -78,10 +84,11 @@ func show_gameplay_hud() -> void:
 
 ## Убрать всё временное: счётчик, подсказку, реплику и титр. Вызывается и при смене акта, и при смерти.
 func clear() -> void:
-	for tween: Tween in [_counter_tween, _line_tween, _act_title_tween]:
+	for tween: Tween in [_counter_tween, _item_tween, _line_tween, _act_title_tween]:
 		if tween != null:
 			tween.kill()
 	seal_counter.hide()
+	item_notice.hide()
 	line_panel.hide()
 	act_title.hide()
 	stamina_line.visible = stamina_fill.scale.x < 1.0
@@ -142,6 +149,13 @@ func show_seal_counter(broken: int, total: int) -> void:
 	_counter_tween = _show_for(seal_counter, _counter_tween, seal_counter_fade, seal_counter_duration)
 
 
+## Взятый предмет: иконка и название под счётчиком печатей. Инвентаря в игре нет, это только весть.
+func show_item(text: String, icon: Texture2D) -> void:
+	item_label.text = text
+	item_icon.texture = icon
+	_item_tween = _show_for(item_notice, _item_tween, seal_counter_fade, item_notice_duration)
+
+
 ## Мысль героя.
 func show_thought(text: String) -> void:
 	_show_line(thought_format % text, get_line_time(text))
@@ -151,6 +165,10 @@ func show_thought(text: String) -> void:
 ## Слышная речь другого персонажа.
 func show_speech(text: String) -> void:
 	_show_line(text, get_line_time(text))
+
+
+func is_line_shown() -> bool:
+	return line_panel.visible
 
 
 ## Сколько секунд строка стоит на экране, не считая появления и угасания.

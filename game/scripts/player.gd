@@ -465,6 +465,8 @@ func _try_interact() -> void:
 		_hold_time = 0.0
 		_hold_start = global_position
 		_hold_target.call("begin_hold")
+	elif target.has_method("inspect"):
+		target.call("inspect")
 
 
 ## Удержание срывается, если отпустить E, отвести взгляд, отойти, побежать или если цель уже не достать.

@@ -38,4 +38,5 @@ shape = SubResource("shelf")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
+title = "О СВИДЕТЕЛЕ"
 caption = "Свидетель не служит ни звону, ни оковам. И не стоит на одной оси с Судьёй."

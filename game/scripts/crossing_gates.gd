@@ -83,10 +83,7 @@ func release_chain(broken_count: int) -> void:
 func unlock_and_open() -> void:
 	if is_open:
 		return
-	is_open = true
-	code_lock.close()
-	for chain: Node3D in _chain_initial_transforms:
-		chain.hide()
+	_mark_open()
 	gates_opening.emit()
 	grind_sfx.play()
 	door_dust.emitting = true
@@ -98,8 +95,22 @@ func unlock_and_open() -> void:
 	_door_tween.tween_property(right_pivot, "rotation:y", -angle, open_duration)
 
 
-## Цепи возвращаются вместе с печатями. Отодвинутый засов остаётся отодвинутым: код игрок уже знает.
-func reset_gates() -> void:
+## Створки сразу распахнуты, без грохота и молнии: так Врата встречают игрока, который умер уже после их открытия.
+func open_silently() -> void:
+	_mark_open()
+	left_pivot.rotation.y = deg_to_rad(open_angle_deg)
+	right_pivot.rotation.y = -deg_to_rad(open_angle_deg)
+
+
+func _mark_open() -> void:
+	is_open = true
+	code_lock.close()
+	for chain: Node3D in _chain_initial_transforms:
+		chain.hide()
+
+
+## Возвращаются цепи всех печатей, кроме закреплённых: их released_count, и они уже упали. Отодвинутый засов остаётся отодвинутым: код игрок уже знает.
+func reset_gates(released_count: int = 0) -> void:
 	if _door_tween != null:
 		_door_tween.kill()
 	for tween: Tween in _chain_tweens:
@@ -113,6 +124,8 @@ func reset_gates() -> void:
 	for chain: Node3D in _chain_initial_transforms:
 		chain.transform = _chain_initial_transforms[chain]
 		chain.show()
+	for index: int in range(1, released_count + 1):
+		(chains_container.get_node("SealChain%d" % index) as Node3D).hide()
 
 
 ## Диск на створке крутится вместе с диском в окне.

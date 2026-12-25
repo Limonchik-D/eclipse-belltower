@@ -13,6 +13,18 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.88, 0.88, 0.88, 1)
 
+[sub_resource type="StyleBoxFlat" id="title_plate"]
+content_margin_left = 26.0
+content_margin_top = 3.0
+content_margin_right = 26.0
+content_margin_bottom = 3.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.88, 0.88, 1)
+
 [node name="EngravingCard" type="CanvasLayer"]
 layer = 22
 script = ExtResource("1")
@@ -45,9 +57,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -225.0
-offset_top = -325.0
+offset_top = -338.0
 offset_right = 225.0
-offset_bottom = 325.0
+offset_bottom = 338.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -78,6 +90,29 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("picture_border")
+
+[node name="TitlePlate" type="CenterContainer" parent="Root/Card"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 478.0
+offset_bottom = 530.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Card/TitlePlate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("title_plate")
+
+[node name="Title" type="Label" parent="Root/Card/TitlePlate/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
+text = "ЗАГОЛОВОК"
+horizontal_alignment = 1
 
 [node name="Rule" type="TextureRect" parent="Root/Card"]
 layout_mode = 1

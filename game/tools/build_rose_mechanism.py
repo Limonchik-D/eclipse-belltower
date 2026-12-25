@@ -282,13 +282,15 @@ def build_tablet(stone, dark, light, iron, rng):
     sigils.disc(dark, center, 0.435, face, 0.002, 0, 36)
     sigils.ring(light, center, [(0.450, 0.0), (0.445, 0.026), (0.425, 0.026), (0.415, 0.002)], face, 0, 40)
     around = lambda r, k: (center[0] + r * math.sin(math.radians(60 * k)), center[1] + r * math.cos(math.radians(60 * k)))
-    for k in range(3):
-        bar(light, [around(0.215, k), around(0.215, k + 3)], 0.013, 0.002, 0.012, face, 0)
+    # Три круга Розы: тонкие, чтобы не спорить с осями
+    for r in (0.150, 0.100, 0.050):
+        bar(light, circle_path(center, r, 24), 0.007, 0.002, 0.005, face, 0, closed=True)
+    # Оси противоположных знаков: штрихпунктир через центр, шире и выше кругов. Доли — от середины к знаку
+    for k in range(6):
+        for start, end in ((0.0, 0.052), (0.070, 0.084), (0.102, 0.152), (0.170, 0.208)):
+            bar(light, [around(start, k), around(end, k)], 0.026, 0.003, 0.010, face, 0)
     for k, sign in enumerate(sigils.ROSE_SIGNS):
         sigils.roundel_parts(light, dark, sign, around(0.310, k), 0.098, face, 0.003, 14)
-    # Три круга Розы
-    for r in (0.150, 0.100, 0.050):
-        bar(light, circle_path(center, r, 20), 0.014, 0.002, 0.018, face, 0, closed=True)
     # Углы: трилистники, понизу — строка, стёртая до засечек
     for u, w in ((-0.38, -0.44), (0.38, -0.44), (0.0, 0.525)):
         bar(light, foil_path((u, w), 0.026, 0.028, [90, 210, 330], 3), 0.014, 0.0, 0.018, face, 0, closed=True)

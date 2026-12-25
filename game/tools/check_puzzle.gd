@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка «Света Окна-Розы» и засова Врат: улики, штурвалы, лучи, окно засова, оба порядка открытия, звуки и утварь Послушника.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_puzzle.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- clues, -- rose, -- lock и -- novice в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- clues, -- rose, -- lock, -- novice и -- props в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Проход за Вратами: сюда Звонарь не заходит и не видит.
@@ -24,6 +24,7 @@ var _rose: Node3D
 var _gates: Node3D
 var _lock: CanvasLayer
 var _heard: Array[float] = []
+var _triangles: Dictionary[Mesh, TriangleMesh] = {}
 
 
 func _initialize() -> void:
@@ -53,6 +54,8 @@ func _run() -> void:
 	if parts.is_empty() or "novice" in parts:
 		await _load_act()
 		_check_novice()
+	if parts.is_empty() or "props" in parts:
+		await _check_props()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -93,10 +96,10 @@ func _load_act() -> void:
 func _check_clues() -> void:
 	var points := "SecondFloorPoints/"
 	for step: Array in [
-		["RoseTablet", "E — осмотреть табличку", Vector3(1.35, 14.2, -16.4), Vector3(1.35, 15.3, -15.2), ["Страж", "Судья", "Свидетель", "Ни один знак не повторяется", "три плиты"]],
-		["Clue_Lectern_N3", "E — ", Vector3(-6.9, 14.2, -41.0), Vector3(-5.7, 15.2, -41.0), ["Покорные", "Судья", "полкруга"]],
-		["Clue_Crawling_N5", "E — ", Vector3(-9.6, 14.2, -59.2), Vector3(-11.7, 15.3, -59.6), ["Страж смотрит туда же", "несломленный"]],
-		["Clue_Relief_S5", "E — ", Vector3(9.8, 14.2, -59.6), Vector3(11.7, 15.5, -59.6), ["Свидетель", "на одной оси с Судьёй"]],
+		["RoseTablet", "E — осмотреть табличку", Vector3(1.35, 14.2, -16.4), Vector3(1.35, 15.3, -15.2), ["Страж", "Судья", "Свидетель", "Ни один знак не повторяется", "три плиты"], ""],
+		["Clue_Lectern_N3", "E — ", Vector3(-6.9, 14.2, -41.0), Vector3(-5.7, 15.2, -41.0), ["Покорные", "Судья", "прямо напротив на круге"], "О СУДЬЕ"],
+		["Clue_Crawling_N5", "E — ", Vector3(-9.6, 14.2, -59.2), Vector3(-11.7, 15.3, -59.6), ["Страж смотрит туда же", "несломленный"], "О СТРАЖЕ"],
+		["Clue_Relief_S5", "E — ", Vector3(9.8, 14.2, -59.6), Vector3(11.7, 15.5, -59.6), ["Свидетель", "на одной оси с Судьёй"], "О СВИДЕТЕЛЕ"],
 	]:
 		var clue: Node3D = _act.get_node(points + step[0])
 		await _stand(step[2], step[3])
@@ -107,6 +110,10 @@ func _check_clues() -> void:
 		var caption: String = card.caption
 		_check("%s: карточка держит игрока на месте" % step[0], _player.is_reading)
 		_check("%s: карточка открыта, текст на месте" % step[0], card.visible and step[4].all(func(part: String) -> bool: return caption.contains(part)), caption)
+		_check("%s: заголовок «%s»" % [step[0], step[5]], card.title == step[5] and card.get_node("%TitlePlate").is_visible_in_tree() == (step[5] != "") and card.get_node("%Title").text == step[5])
+		var label: Label = card.get_node("%Caption")
+		var text_height := label.get_line_count() * label.get_line_height() + (label.get_line_count() - 1) * label.get_theme_constant("line_spacing")
+		_check("%s: подпись помещается в рамку" % step[0], text_height <= label.size.y, "строк %d, %.0f из %.0f px" % [label.get_line_count(), text_height, label.size.y])
 		_check("%s: не длиннее 25 слов" % step[0], _word_count(caption) <= 25, "%d" % _word_count(caption))
 		var image: Image = card.texture.get_image()
 		_check("%s: картинка серая и не пустая" % step[0], image.get_format() == Image.FORMAT_L8 and _is_drawn(image), "%d × %d" % [image.get_width(), image.get_height()])
@@ -123,6 +130,10 @@ func _check_clues() -> void:
 		if medallion != null:
 			await _stand(step[1], step[3])
 			_check("%s: имя знака видно под прицелом" % step[0], _prompt().contains(step[2]), _prompt())
+	_hud.clear()
+	_rose.wheels[0].interact()
+	await _wait(0.6)
+	_check("Улики прочитаны: у штурвала подсказки нет", not _hud.line_panel.visible, _hud.line_label.text)
 	# Из соседней оконной ниши улики не видно: сквозь простенок её не осмотреть
 	for step: Array in [["Clue_Relief_S5", Vector3(12.0, 14.2, -57.6)], ["Clue_Crawling_N5", Vector3(-12.0, 14.2, -57.6)], ["Clue_Kneeling_N1", Vector3(-12.0, 14.2, -25.6)]]:
 		await _stand(step[1], (_act.get_node(points + step[0]) as Node3D).global_position + Vector3.UP * 1.4)
@@ -151,13 +162,13 @@ func _check_optimization() -> void:
 
 func _is_pilgrim(node: Node) -> bool:
 	while node != null and node != _act:
-		if node.name.begins_with("Pilgrim"):
+		if node.scene_file_path.get_file().begins_with("pilgrim_"):
 			return true
 		node = node.get_parent()
 	return false
 
 
-## Штурвалы: подсказка, шаг 60° за 0.35 с, шум 12 м, полный круг, заслонка идёт следом. Неверная комбинация ничего не даёт.
+## Штурвалы: подсказка, шаг 60° за 0.35 с, шум 17.5 м, полный круг, заслонка идёт следом. Неверная комбинация ничего не даёт.
 func _check_wheels() -> void:
 	_check("Старт Розы неверный", not _rose.is_solved and _rose.wheels.any(func(wheel: Node3D) -> bool: return not wheel.is_aligned()))
 	_check("Ответ: Шаг, Глаз, Ладонь", _rose.wheels.map(func(wheel: Node3D) -> int: return wheel.target_sign) == ANSWER)
@@ -168,12 +179,15 @@ func _check_wheels() -> void:
 		var start: int = wheel.start_sign
 		_check("Штурвал %d: подсказка" % (i + 1), _prompt() == "E — повернуть «%s» [%s]" % [["Стража", "Судью", "Свидетеля"][i], SIGNS[start]], _prompt())
 		_heard.clear()
+		_hud.clear()
 		var ring_from: float = wheel.ring.rotation.z
 		var wheel_from: float = wheel.get_node("Model/Wheel").rotation.z
 		_tap("interact")
 		await _wait(0.1)
 		_tap("interact")
 		await _wait(wheel.turn_duration)
+		var is_hinted: bool = _hud.line_panel.visible and _hud.line_label.text.contains("Три имени на стойках. Ответы должны быть где-то на галереях.")
+		_check("Штурвал %d: мысль об уликах — только на первом повороте" % (i + 1), is_hinted == (i == 0), _hud.line_label.text)
 		var turned: float = angle_difference(wheel.get_node("Model/Wheel").rotation.z, wheel_from)
 		_check("Штурвал %d: один знак за раз, 60° по часовой, кольцо вместе с колесом" % (i + 1), wheel.current_sign == (start + 1) % 6 and absf(rad_to_deg(turned) - 60.0) < 0.5
 			and absf(angle_difference(wheel.ring.rotation.z, ring_from) - turned) < 0.01, "%.1f°" % rad_to_deg(turned))
@@ -181,9 +195,9 @@ func _check_wheels() -> void:
 		_check("Штурвал %d: подсказка сменилась" % (i + 1), _prompt().contains(SIGNS[(start + 1) % 6]), _prompt())
 	_heard.clear()
 	_bellringer.reset_patrol()
-	_bellringer.global_position = _rose.wheels[0].get_node("StandPoint").global_position + Vector3(0.0, 0.0, -8.0)
+	_bellringer.global_position = _rose.wheels[0].get_node("StandPoint").global_position + Vector3(0.0, 0.0, -16.0)
 	_rose.wheels[0].interact()
-	_check("Скрежет слышит Звонарь в 8 м: радиус 12 м", _heard == [12.0], str(_heard))
+	_check("Скрежет слышит Звонарь в 16 м: радиус 17.5 м", _heard == [17.5], str(_heard))
 	_bellringer.global_position = SAFE_SPOT
 	_heard.clear()
 	await _wait(0.5)
@@ -447,6 +461,77 @@ func _check_novice() -> void:
 	_check("Ветка Б: крик → решётка → звон → крик → удар", 0.0 < branch.grille_time and branch.grille_time < branch.alert_time and branch.alert_time < branch.cry_time and branch.cry_time < branch.strike_time,
 		"%.1f, %.1f, %.1f, %.1f с" % [branch.grille_time, branch.alert_time, branch.cry_time, branch.strike_time])
 	_check("Ветка Б: у решётки есть звук", branch.get_node("GrilleSfx").stream != null)
+
+
+## Цепи «Покорных» и нити паутины держатся за камень, а не за воздух. Оба акта, по видимой геометрии.
+func _check_props() -> void:
+	for path: String in ["res://scenes/acts/Act1_Crypt.tscn", "res://scenes/acts/Act2_Nave_Emporia.tscn"]:
+		var act: Node3D = (load(path) as PackedScene).instantiate()
+		act.set_script(null)
+		root.add_child(act)
+		await _frames(3)
+		var loose: Array[String] = []
+		var pilgrims := 0
+		var webs := 0
+		for node: Node in act.find_children("*", "Node3D", true, false):
+			var place := node as Node3D
+			if node.scene_file_path.ends_with("PilgrimKneeling.tscn"):
+				pilgrims += 1
+				# Плита 10 × 11 см утоплена на 2 см: за её углами камень не глубже 3 см
+				for corner: Vector2 in [Vector2(-0.034, 0.036), Vector2(0.034, 0.036), Vector2(0.0, -0.036)]:
+					var from := place.to_global(Vector3(-0.3 + corner.x, 0.312 + corner.y, 0.56))
+					var depth := _distance_to_stone(act, place, from, place.global_basis.z) - 0.08
+					if absf(depth) > 0.03:
+						loose.append("%s: плита %.3f м" % [act.get_path_to(node), depth])
+			elif node.scene_file_path.ends_with("cobweb_corner.glb"):
+				webs += 1
+				# Крайние и средние крепления на обеих осях
+				for point: Vector3 in [Vector3(0.66, 0.0, 0.0), Vector3(1.47, 0.0, 0.0), Vector3(0.0, -0.63, 0.0), Vector3(0.0, -1.4, 0.0)]:
+					var gap := _gap_to_stone(act, place, place.to_global(point))
+					if gap > 0.05:
+						loose.append("%s: нить %s, %.3f м" % [act.get_path_to(node), point, gap])
+				for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+					if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or mesh.visibility_range_end < 28.0 or mesh.visibility_range_end > 30.0:
+						loose.append("%s: тень или дальность" % act.get_path_to(node))
+		_check("%s: цепи и паутина держатся за камень" % path.get_file(), loose.is_empty() and pilgrims > 0 and webs > 0, "«Покорных» %d, паутин %d %s" % [pilgrims, webs, loose])
+		act.queue_free()
+		await _frames(3)
+	for step: Array in [["penitent_collar", 700], ["iron_prybar", 600], ["cobweb_corner", 1800]]:
+		var model: Node = (load("res://assets/models/%s.glb" % step[0]) as PackedScene).instantiate()
+		var triangles := 0
+		var is_shadowless := true
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			is_shadowless = is_shadowless and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for surface: int in mesh.mesh.get_surface_count():
+				triangles += (mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		_check("%s: не больше %d треугольников, без теней" % step, triangles <= step[1] and is_shadowless, "%d" % triangles)
+		model.free()
+
+
+## Самый короткий путь до камня вдоль осей и диагоналей.
+func _gap_to_stone(act: Node3D, own: Node3D, point: Vector3) -> float:
+	var gap := INF
+	for x: int in [-1, 0, 1]:
+		for y: int in [-1, 0, 1]:
+			for z: int in [-1, 0, 1]:
+				var side := Vector3(x, y, z)
+				if side != Vector3.ZERO:
+					gap = minf(gap, absf(_distance_to_stone(act, own, point - side.normalized() * 0.1, side.normalized()) - 0.1))
+	return gap
+
+
+func _distance_to_stone(act: Node3D, own: Node3D, from: Vector3, direction: Vector3) -> float:
+	var nearest := INF
+	for mesh: MeshInstance3D in act.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or own.is_ancestor_of(mesh) or not mesh.is_visible_in_tree() or not (mesh.global_transform * mesh.get_aabb()).grow(0.01).intersects_ray(from, direction):
+			continue
+		if not _triangles.has(mesh.mesh):
+			_triangles[mesh.mesh] = mesh.mesh.generate_triangle_mesh()
+		var to_local := mesh.global_transform.affine_inverse()
+		var hit: Dictionary = _triangles[mesh.mesh].intersect_ray(to_local * from, to_local.basis * direction)
+		if not hit.is_empty():
+			nearest = minf(nearest, from.distance_to(mesh.global_transform * (hit.position as Vector3)))
+	return nearest
 
 
 func _solve_rose() -> void:

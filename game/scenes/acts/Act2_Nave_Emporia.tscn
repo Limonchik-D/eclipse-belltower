@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://csnxf38phn3fm" path="res://assets/models/cobweb_corner.glb" id="26"]
 [ext_resource type="PackedScene" path="res://scenes/PilgrimKneeling.tscn" id="pilgrim_kneeling"]
 [ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="pilgrim_crawling"]
+[ext_resource type="PackedScene" path="res://scenes/IronPrybar.tscn" id="iron_prybar"]
+[ext_resource type="Script" path="res://scripts/bellringer_sighting.gd" id="sighting"]
 [ext_resource type="Script" path="res://scripts/acts/act2_nave_emporia.gd" id="act"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_pier.glb" id="nave_pier"]
 [ext_resource type="Script" path="res://scripts/swinging_bell.gd" id="bell_script"]
@@ -937,19 +939,20 @@ transform = Transform3D(0.96024, 0, -0.91384, -1.15232, 1.15232, -0.76152, 0, 0.
 transform = Transform3D(-0.96024, 0, 0.91384, -1.15232, 1.15232, -0.76152, 0, -0.96024, -0.91384, 11.7, 6.85, -61)
 
 [node name="NaveCobweb5" parent="CathedralNave/NaveProps" instance=ExtResource("26")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.75, -61.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 8.75, -61.44)
 
 [node name="NaveCobweb6" parent="CathedralNave/NaveProps" instance=ExtResource("26")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 8.75, -61.44)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.55, 8.75, -61.44)
 
 [node name="PilgrimKneeling1" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
 transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, 10.85, 2.55, -55.3)
 
 [node name="PilgrimKneeling3" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
-transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, -10.7, 2.55, -31.34)
+transform = Transform3D(-0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, -0.997564, -10.6986, 2.55, -31.36)
 
 [node name="PilgrimKneeling4" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_kneeling")]
-transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, 1.2, 2.55, -50.53)
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 1.4, 2.61, -50.185)
+editor_description = "Стоит коленями на ступени престола, поэтому наклонён."
 
 [node name="PilgrimCrawling1" parent="CathedralNave/NaveProps" instance=ExtResource("pilgrim_crawling")]
 transform = Transform3D(-0.997564, 0, -0.069756, 0, 1, 0, 0.069756, 0, -0.997564, 1.85, 2.55, -60.4)
@@ -1092,6 +1095,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -61)
 [node name="NoviceNiche" parent="." instance=ExtResource("novice_niche")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 14.15, -49)
 
+[node name="BellringerSighting" type="Node" parent="."]
+editor_description = "Мысль героя при первой встрече со Звонарём."
+script = ExtResource("sighting")
+thought = "Он даже не дышит. Только слушает чужой шаг."
+
 [node name="SecondFloorPoints" type="Node3D" parent="." groups=["navmesh_source"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, 0)
 editor_description = "Головоломка «Свет Окна-Розы» на втором этаже: улики на эмпорах, табличка и три штурвала на трибуне. Если сдвинуть предмет, перезапечь навмеш: tools/bake_navmesh.gd."
@@ -1107,6 +1115,13 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.7, 0, -59.6)
 
 [node name="Clue_Relief_S5" parent="SecondFloorPoints" instance=ExtResource("clue_s5")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 0, -59.6)
+
+[node name="Struggler_S3" parent="SecondFloorPoints" instance=ExtResource("pilgrim_crawling")]
+transform = Transform3D(-0.987688, 0, 0.156434, 0, 1, 0, -0.156434, 0, -0.987688, 10.5, 0, -43.4)
+editor_description = "«Боровшийся» с прутом: полз к камере Послушника и не дополз."
+
+[node name="IronPrybar" parent="SecondFloorPoints/Struggler_S3" instance=ExtResource("iron_prybar")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, -0.24, 0.016, 1)
 
 [node name="RoseTablet" parent="SecondFloorPoints" instance=ExtResource("rose_tablet")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.35, 0, -15.2)

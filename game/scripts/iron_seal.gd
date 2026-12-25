@@ -26,6 +26,10 @@ signal noise_made(world_position: Vector3, radius: float)
 @export var broken_rune_material: Material
 
 var is_broken: bool = false
+## «Тихий чекпоинт»: печать сорвана, и Звонарь успел успокоиться. Такая печать переживает смерть игрока.
+var sealed_confirmed: bool = false
+## Сколько секунд прошло спокойно после срыва. Отсчёт ведёт акт.
+var calm_time: float = 0.0
 
 var _chains_tween: Tween
 var _strain_tween: Tween
@@ -94,7 +98,11 @@ func interact() -> void:
 	seal_broken.emit(seal_index)
 
 
+## Возрождение игрока: незакреплённая печать снова цела, закреплённая остаётся сорванной.
 func reset_seal() -> void:
+	calm_time = 0.0
+	if sealed_confirmed:
+		return
 	if _chains_tween != null:
 		_chains_tween.kill()
 	is_broken = false

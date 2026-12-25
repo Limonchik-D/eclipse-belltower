@@ -7,7 +7,7 @@ enum Step { WAITING, CALLING, DYING }
 
 @export_group("Когда")
 ## Сколько секунд Врата уже открыты и сколько секунд подряд игрок внизу.
-@export var gates_open_sec: float = 5.0
+@export var gates_open_sec: float = 1.5
 @export var player_below_sec: float = 8.0
 @export var player_below_height: float = 5.0
 @export_group("Звонарь идёт")
@@ -15,7 +15,7 @@ enum Step { WAITING, CALLING, DYING }
 @export var rattle_interval: Vector2 = Vector2(2.0, 3.0)
 @export var rattle_noise_radius: float = 60.0
 ## Не раньше стольких секунд и не дальше стольких метров его пути — крик.
-@export var plea_min_sec: float = 6.0
+@export var plea_min_sec: float = 3.0
 @export var plea_path_distance: float = 12.0
 ## Звонарь отошёл от ниши дальше этого — развязка откладывается.
 @export var strike_distance: float = 16.0
@@ -116,12 +116,20 @@ func _call_bellringer(delta: float) -> void:
 		_bellringer.perception.hear_noise(global_position, rattle_noise_radius)
 
 
+## Створка вылетает в тот же миг, когда слышен срыв. Второй раз рвать уже нечего.
+func _tear_grille() -> void:
+	if _niche.is_grille_broken():
+		return
+	_grille_sfx.play()
+	_niche.break_grille()
+
+
 func _take_novice() -> void:
 	step = Step.DYING
 	_plea_sfx.play()
 	_bellringer.perception.hear_noise(global_position, rattle_noise_radius)
 	_tween = create_tween().set_parallel()
-	_tween.tween_callback(_grille_sfx.play).set_delay(grille_time)
+	_tween.tween_callback(_tear_grille).set_delay(grille_time)
 	_tween.tween_callback(_bellringer.toll).set_delay(alert_time)
 	_tween.tween_callback(_cry_sfx.play).set_delay(cry_time)
 	_tween.tween_callback(func() -> void:

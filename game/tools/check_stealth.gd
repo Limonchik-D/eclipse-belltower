@@ -1,9 +1,9 @@
 extends SceneTree
 ## Автопроверка стелса Звонаря: погоня у колонны, вокруг канделябров и паломников, что он замечает за спиной и сбоку, лязг цепей на печати, вспышки молнии,
-## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням, вспышка сквозь аркады эмпор, верхний патруль, осада трифория и обе ветки Послушника. Запуск из корня репозитория:
+## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням, вспышка сквозь аркады эмпор, верхний патруль, осада трифория, обе ветки Послушника, прут, «тихий чекпоинт» печатей и мысль о Звонаре. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- nave, -- gallery, -- upper, -- novice и -- stairs в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- nave, -- gallery, -- upper, -- novice, -- checkpoint и -- stairs в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Колонна NavePillarL2 нефа, сечение 1.9 × 1.9 м.
@@ -104,6 +104,9 @@ func _run() -> void:
 		await _check_novice_abandoned()
 		await _check_novice_passed_by()
 		await _check_novice_saved()
+	if parts.is_empty() or "checkpoint" in parts:
+		await _check_seal_checkpoint()
+		await _check_sighting()
 	if parts.is_empty() or "stairs" in parts:
 		await _check_player_on_stairs()
 	_check("Канделябры и паломники: в патруле, погоне и у печатей не прошёл насквозь", _narrowest_gap > -0.02, "самый узкий зазор %.2f м" % _narrowest_gap)
@@ -731,10 +734,15 @@ func _check_novice_abandoned() -> void:
 	await _frames(20)
 	_check("Послушник: мысль о холоде", hud.line_label.text.contains(niche.cold_thought) and hud.line_panel.visible, hud.line_label.text)
 	await _run_until(func() -> bool: return hud.line_label.text == niche.plea_line, 15.0)
+	_check("Послушник: под мольбой слышен всхлип от ниши", niche.get_node("SpeechSfx").playing)
 	_check("Послушник: мольба услышана", hud.line_label.text == niche.plea_line and niche.state == states["MET"], hud.line_label.text)
 	_player.global_position = Vector3(6.0, GALLERY_Y, -26.0)
+	await _run_until(func() -> bool: return niche._line_left < 0.5, 12.0)
+	hud.show_thought("Чужая строка")
+	await _frames(roundi(1.5 / FRAME))
+	_check("Послушник: шёпот не обрывает чужую строку", hud.line_label.text.contains("Чужая строка"), hud.line_label.text)
 	await _run_until(func() -> bool: return niche.state == states["LEFT"], 12.0)
-	_check("Послушник: шёпот вслед", hud.line_label.text == niche.whisper_line, hud.line_label.text)
+	_check("Послушник: шёпот вслед, слышно, откуда он", hud.line_label.text == niche.whisper_line and niche.get_node("SpeechSfx").playing and niche.get_node("SpeechSfx").max_distance > 24.0, hud.line_label.text)
 
 	# Наверху ничего не случится, сколько ни жди
 	await _frames(roundi(15.0 / FRAME))
@@ -764,7 +772,20 @@ func _check_novice_abandoned() -> void:
 	await _run_until(func() -> bool: return branch.step == 2, 60.0)
 	var tear := await _run_until(func() -> bool: return branch.get_node("GrilleSfx").playing, 10.0)
 	_check("Ветка Б: срыв решётки слышен после крика", absf(tear - branch.grille_time) < 0.2, "через %.1f с" % tear)
-	var strike := tear + await _run_until(func() -> bool: return niche.state == states["DEAD"], 10.0)
+	await _frames(2)
+	_check("Ветка Б: створка вылетает вместе со звуком, проход открыт", _is_grille_broken(niche) and niche.get_node("CellRegion").enabled and niche.state == states["LEFT"])
+	# Отвлёкся уже после срыва: решётка обратно не встаёт, второго срыва нет
+	beside = _bellringer.global_position
+	_bellringer.global_position = Vector3(6.0, GALLERY_Y, -24.0)
+	await _frames(3)
+	_check("Ветка Б: отвлёкся после срыва — решётка открыта, Послушник жив", branch.step == 0 and _is_grille_broken(niche) and niche.state == states["LEFT"])
+	_bellringer.global_position = beside
+	await _run_until(func() -> bool: return branch.step == 2, 60.0)
+	var repeated := {"is_torn_again": false}
+	var strike := await _run_until(func() -> bool:
+		repeated.is_torn_again = repeated.is_torn_again or branch.get_node("GrilleSfx").playing
+		return niche.state == states["DEAD"], 10.0)
+	_check("Ветка Б: второй раз решётку не рвут", not repeated.is_torn_again)
 	_check("Ветка Б: удар и тишина", absf(strike - branch.strike_time) < 0.2 and branch.get_node("StrikeSfx").playing and not niche.get_node("BreathSfx").playing, "через %.1f с" % strike)
 	_check("Ветка Б: ABANDONED запомнено", chapters.novice_fate == fates["ABANDONED"])
 	await _frames(60)
@@ -836,6 +857,7 @@ func _check_novice_saved() -> void:
 	var depth := await _walk_into_cell(niche)
 	_check("Ветка А: решётка не пускает в камеру", depth > 0.2, "Z = %.2f" % depth)
 	_player.set_physics_process(true)
+	await _check_prybar(niche)
 	# Издали замок видно, но рука не дотянется
 	_player.global_position = niche.to_global(Vector3(-0.9, 0.05, 1.35))
 	_look_at_point(lock.global_position)
@@ -883,6 +905,10 @@ func _check_novice_saved() -> void:
 	var held := await _run_until(func() -> bool: return lock.is_broken, 5.0)
 	Input.action_release("interact")
 	_check("Замок сбит удержанием", lock.is_broken and absf(held - lock.hold_duration) < 0.1 and lock.get_node("BreakSfx").playing, "%.2f с" % held)
+	await _frames(roundi(lock.fall_duration / FRAME) + 5)
+	var prybar: Node3D = lock.get_node("Prybar")
+	var fallen: Vector3 = niche.to_local(prybar.global_position)
+	_check("Погнутый прут лежит на полу камеры и больше не в руках", prybar.visible and prybar.get_node("PrybarBent").visible and not prybar.get_node("Prybar").visible and not lock.has_prybar and fallen.y < 0.05 and fallen.z < -0.4, "%s" % fallen)
 	_check("Ветка А: Звонарь услышал срыв", heard.has(niche.break_noise_radius), "радиусы %s" % [heard])
 	_check("Ветка А: SAVED запомнено", niche.state == states["FREED"] and chapters.novice_fate == fates["SAVED"])
 	# Игрок убегает: Звонарю остаётся сам шум
@@ -904,6 +930,163 @@ func _check_novice_saved() -> void:
 	_check("Ветка А: решётка осталась заклиненной", not _is_grille_broken(niche))
 	_check("Ветка А: смерть игрока её не отменяет", niche.state == states["FREED"] and chapters.novice_fate == fates["SAVED"])
 	_bellringer.set_physics_process(false)
+
+
+## Без прута замок не поддаётся. Прут берут из-под руки «Боровшегося», плашка гаснет сама, смерть его не отнимает.
+func _check_prybar(niche: Node3D) -> void:
+	var hud: Node = _shell.hud
+	var lock: Node3D = niche.lock
+	var act: Node3D = _shell.act_level
+	var prybar: Node3D = act.get_node("SecondFloorPoints/Struggler_S3/IronPrybar")
+	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
+	_look_at_point(lock.global_position)
+	await _frames(20)
+	_check("Замок без прута: подсказка осмотра", hud.prompt_label.text == lock.prompt_no_tool and not lock.can_hold(), hud.prompt_label.text)
+	_player._try_interact()
+	Input.action_press("interact")
+	await _frames(roundi(3.0 / FRAME))
+	Input.action_release("interact")
+	_check("Замок без прута: удержанием не сбить", not lock.is_broken and not hud.hold_ring.visible and not lock.get_node("StrainSfx").playing)
+	await _run_until(func() -> bool: return hud.line_label.text.contains(niche.no_tool_thought), 20.0)
+	_check("Замок без прута: мысль", hud.line_label.text.contains(niche.no_tool_thought) and not hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
+	_player._try_interact()
+	await _run_until(func() -> bool: return not hud.is_line_shown(), 10.0)
+	await _run_until(func() -> bool: return hud.is_line_shown() and hud.line_label.text.contains(niche.no_tool_thought), 4.0)
+	_check("Замок без прута: второе E при той же мысли её не повторяет", not (hud.is_line_shown() and hud.line_label.text.contains(niche.no_tool_thought)), hud.line_label.text)
+
+	_player.global_position = prybar.global_position + Vector3(-1.1, 0.05, 0.3)
+	_look_at_point(prybar.global_position)
+	await _frames(20)
+	_check("Прут: подсказка", hud.prompt_label.text == "E — взять железный прут", hud.prompt_label.text)
+	_player._try_interact()
+	await _frames(30)
+	_check("Прут взят: лязг, плашка с иконкой, под рукой пусто", prybar.get_node("TakeSfx").playing and hud.item_notice.visible and hud.item_label.text == "Железный прут" and hud.item_icon.texture != null
+		and not prybar.get_node("Model").visible and lock.has_prybar, hud.item_label.text)
+	_check("Прут взят: подсказки больше нет", not hud.prompt_panel.visible, hud.prompt_label.text)
+	await _frames(roundi((hud.item_notice_duration + hud.seal_counter_fade * 3.0) / FRAME))
+	_check("Плашка погасла сама через 3.5 с", not hud.item_notice.visible and is_equal_approx(hud.item_notice_duration, 3.5))
+	act.reset_to_checkpoint()
+	_bellringer.set_physics_process(false)
+	_check("Смерть игрока прут не отнимает", lock.has_prybar and not prybar.get_node("Model").visible)
+
+
+## «Тихий чекпоинт»: печать закреплена после 10 с спокойного патруля. Расследование держит отсчёт, погоня начинает заново.
+func _check_seal_checkpoint() -> void:
+	await _reload_act()
+	var act: Node3D = _shell.act_level
+	var hud: Node = _shell.hud
+	var seals: Array = act._seals
+	var gates: Node3D = act.get_node("Interactables/CrossingGates")
+	var calm: float = act.seal_checkpoint_calm_sec
+	_player.global_position = SAFE_SPOT
+	_check("Чекпоинт: 10 с спокойствия", is_equal_approx(calm, 10.0))
+	seals[0].interact()
+	_check("Чекпоинт: срыв печати поднял Звонаря", _bellringer.ai_state == _ai_states["INVESTIGATE"])
+	await _stay("INVESTIGATE", calm + 2.0)
+	_check("Чекпоинт: пока он ищет, печать не закреплена", not seals[0].sealed_confirmed and is_zero_approx(seals[0].calm_time))
+	await _stay("PATROL", calm - 1.0)
+	await _stay("SEARCH", 3.0)
+	_check("Чекпоинт: поиск держит отсчёт на месте", not seals[0].sealed_confirmed and seals[0].calm_time > calm - 1.2, "%.1f с" % seals[0].calm_time)
+	await _stay("CHASE", 0.1)
+	_check("Чекпоинт: погоня начинает отсчёт заново", is_zero_approx(seals[0].calm_time))
+	await _stay("PATROL", calm - 0.5)
+	var is_early: bool = seals[0].sealed_confirmed
+	hud.clear()
+	await _stay("PATROL", 0.8)
+	_check("Чекпоинт: закреплена через 10 с патруля, на экране ничего", not is_early and seals[0].sealed_confirmed and not hud.line_panel.visible and not hud.seal_counter.visible and not hud.item_notice.visible)
+
+	# Вторая сорвана, игрока поймали во время побега
+	seals[1].interact()
+	await _stay("CHASE", 1.0)
+	act.reset_to_checkpoint()
+	_bellringer.set_physics_process(false)
+	await _frames(3)
+	_check("Смерть в побеге: закреплённая сорвана, свежая снова цела", seals[0].is_broken and not seals[1].is_broken and not seals[2].is_broken and act._seals_broken == 1)
+	_check("Смерть в побеге: на Вратах две цепи", _visible_chains(gates) == 2, "%d" % _visible_chains(gates))
+	act._on_look_target_changed(gates)
+	_check("Смерть в побеге: счётчик 1 / 3", hud.seal_counter_label.text == "Печати: 1 / 3", hud.seal_counter_label.text)
+	_check("Смерть в побеге: целая печать снова срывается, сорванная — нет", seals[1].can_hold() and not seals[0].can_hold())
+
+	seals[1].interact()
+	await _stay("INVESTIGATE", 1.0)
+	_check("Вторая печать: упала ровно одна цепь", _visible_chains(gates) == 1 and act._seals_broken == 2, "%d" % _visible_chains(gates))
+	seals[2].interact()
+	await _stay("INVESTIGATE", 1.0)
+	_check("Три печати, засов держит", _visible_chains(gates) == 0 and not gates.is_open)
+	await _stay("PATROL", calm + 0.2)
+	act.reset_to_checkpoint()
+	_bellringer.set_physics_process(false)
+	_check("Три закреплённые печати пережили смерть, Врата держит засов", act._seals_broken == 3 and _visible_chains(gates) == 0 and not gates.is_open)
+	# Код набран, Врата открылись, и игрока поймали уже после
+	gates.is_bolt_drawn = true
+	gates.unlock_and_open()
+	await _frames(30)
+	var flashes := {"count": 0}
+	_shell.lightning.flashed.connect(func(_strength: float = 0.0) -> void: flashes.count += 1)
+	act.reset_to_checkpoint()
+	_bellringer.set_physics_process(false)
+	await _frames(30)
+	_check("Смерть после открытия Врат: створки распахнуты без грохота и молнии", gates.is_open and rad_to_deg(gates.left_pivot.rotation.y) > 90.0 and not gates.grind_sfx.playing and flashes.count == 0)
+	_check("Смерть после открытия Врат: ветка Б взведена", act.get_node("NoviceNiche").abandonment._are_gates_open)
+
+	# То же с живым Звонарём: сам пришёл, поискал, вернулся в патруль
+	await _reload_act()
+	act = _shell.act_level
+	_check("«Начать заново»: печати целы, прута нет", act._seals.all(func(seal: Node3D) -> bool: return not seal.is_broken and not seal.sealed_confirmed) and not act.get_node("NoviceNiche").lock.has_prybar)
+	_player.global_position = SAFE_SPOT
+	_player.set_lantern_open(false)
+	_place_bellringer(Vector3(0.0, 2.55, -30.0), 0.0)
+	_bellringer.set_physics_process(true)
+	act._seals[0].interact()
+	var patrol := await _run_until(func() -> bool: return _bellringer.ai_state == _ai_states["PATROL"], 60.0)
+	var confirmed := await _run_until(func() -> bool: return act._seals[0].sealed_confirmed, 60.0)
+	_check("Живой Звонарь: печать закрепилась через 10 с после возврата в патруль", absf(confirmed - calm) < 0.2, "патруль через %.1f с, ещё %.1f с" % [patrol, confirmed])
+	_bellringer.set_physics_process(false)
+
+
+## Звонарь стоит на месте и держит состояние: проверяется только отсчёт акта.
+func _stay(state: String, seconds: float) -> void:
+	_bellringer._set_state(_ai_states[state])
+	await _frames(roundi(seconds / FRAME))
+
+
+func _visible_chains(gates: Node3D) -> int:
+	return gates.chains_container.get_children().filter(func(chain: Node3D) -> bool: return chain.visible).size()
+
+
+## Мысль о Звонаре: встреча взглядом, вспышкой или вплотную. Звучит, когда он спокоен, и один раз.
+func _check_sighting() -> void:
+	for step: Array in [
+		["взглядом с 9 м", Vector3(0.0, 0.0, -9.0), false, true],
+		["за спиной в 9 м", Vector3(0.0, 0.0, 9.0), false, false],
+		["в темноте, 14 м", Vector3(2.5, 0.0, -14.0), false, false],
+		["вспышкой с 14 м", Vector3(2.5, 0.0, -14.0), true, true],
+		["за спиной в 5 м", Vector3(0.0, 0.0, 5.0), false, true],
+	]:
+		await _reload_act()
+		var sighting: Node = _shell.act_level.get_node("BellringerSighting")
+		var hud: Node = _shell.hud
+		_player.global_position = OPEN_SPOT
+		_look_at_point(OPEN_SPOT + Vector3(0.0, 1.4, -10.0))
+		_place_bellringer(SAFE_SPOT, 0.0)
+		await _run_until(func() -> bool: return sighting._time > sighting.start_delay, 12.0)
+		var is_met_early: bool = sighting.is_met
+		hud.clear()
+		_bellringer.global_position = OPEN_SPOT + step[1]
+		_bellringer._set_state(_ai_states["CHASE"])
+		if step[2]:
+			_shell.lightning.strike()
+		await _frames(roundi(2.0 / FRAME))
+		await _stay("SEARCH", sighting.calm_sec + 1.0)
+		_check("Встреча %s: %s, в погоне и поиске мысль молчит" % [step[0], "замечен" if step[3] else "не замечен"], not is_met_early and sighting.is_met == step[3] and not hud.line_panel.visible)
+		await _stay("PATROL", sighting.calm_sec + 0.3)
+		_check("Встреча %s: мысль %s" % [step[0], "звучит" if step[3] else "не звучит"], (hud.line_panel.visible and hud.line_label.text.contains("Он даже не дышит. Только слушает чужой шаг.")) == step[3], hud.line_label.text)
+		if step[3]:
+			hud.clear()
+			_shell.act_level.reset_to_checkpoint()
+			_bellringer.set_physics_process(false)
+			await _stay("PATROL", 3.0)
+			_check("Встреча %s: второй раз не звучит" % step[0], not hud.line_panel.visible)
 
 
 func _is_grille_broken(niche: Node3D) -> bool:

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/pilgrim_kneeling.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/penitent_collar.glb" id="2"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_base"]
 height = 1.2
@@ -9,6 +10,9 @@ radius = 0.33
 [node name="PilgrimKneeling" type="Node3D"]
 
 [node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Collar" parent="." instance=ExtResource("2")]
+editor_description = "Покаянный ошейник. Кованая плита цепи — в точке (-0.3, 0.312, 0.64): за ней должен быть камень. Если сдвинуть «Покорного», check_puzzle.gd покажет, что плита повисла."
 
 [node name="Base" type="StaticBody3D" parent="."]
 editor_description = "Тело «Покорного». Слой 5 «мебель»: упираются игрок и Звонарь, взгляду и вспышке не мешает. Если сдвинуть в Акте II, перезапечь навмеш: tools/bake_navmesh.gd."

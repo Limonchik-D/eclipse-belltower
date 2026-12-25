@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/iron_prybar.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/iron_prybar.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/ui/items/iron_prybar.svg" id="icon"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PrybarTake.tres" id="PrybarTake"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.75, 0.5, 0.55)
+
+[node name="IronPrybar" type="Node3D"]
+editor_description = "Железный прут: E берёт его. Прут лежит вдоль X, рычаг на +X отогнут вверх."
+script = ExtResource("1")
+icon = ExtResource("icon")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="PrybarBent" parent="Model"]
+visible = false
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("zone")
+
+[node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("PrybarTake")
+unit_size = 6.0
+max_distance = 20.0
+bus = &"SFX"
+
+[editable path="Model"]
