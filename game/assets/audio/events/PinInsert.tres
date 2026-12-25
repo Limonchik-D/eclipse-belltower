@@ -1,0 +1,8 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/gate_lock_jam.ogg" id="1_gate_lock_jam"]
+
+[resource]
+random_pitch = 1.02
+streams_count = 1
+stream_0/stream = ExtResource("1_gate_lock_jam")

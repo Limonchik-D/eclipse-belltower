@@ -21,6 +21,8 @@ signal player_caught(killer: FacelessBellringer)
 var player: PlayerController
 var hud: GameHud
 var lightning: LightningController
+## Идёт вступительная сцена: управление игроку вернёт сам акт.
+var is_intro_playing: bool = false
 
 
 func _ready() -> void:

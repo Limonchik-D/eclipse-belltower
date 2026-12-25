@@ -20,6 +20,8 @@ enum State { UNMET, MET, LEFT, FREED, DEAD }
 @export_multiline var parting_line: String = ""
 ## То же, если Звонарь к этому времени уже на эмпорах.
 @export_multiline var parting_line_close: String = ""
+## Ветка Б: крик сверху, когда Врата открылись без него.
+@export_multiline var call_out_line: String = ""
 @export_group("Встреча")
 ## Ближе этого Послушник слышит шаги и начинает молить.
 @export var notice_distance: float = 7.0
@@ -100,6 +102,7 @@ func begin(player: PlayerController, hud: GameHud, bellringer: FacelessBellringe
 	_player.look_target_changed.connect(func(target: Node) -> void: _is_looking_at_lock = target == lock)
 	lock.tool_missing.connect(_on_tool_missing)
 	lock.strained.connect(_player.add_camera_shake.bind(strain_shake))
+	abandonment.called_out.connect(func() -> void: _hud.show_speech(call_out_line))
 	abandonment.begin(self, player, bellringer)
 	set_physics_process(true)
 

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/iron_prybar.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/iron_prybar.glb" id="model"]
 [ext_resource type="Texture2D" path="res://assets/ui/items/iron_prybar.svg" id="icon"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PrybarTake.tres" id="PrybarTake"]
@@ -11,6 +11,8 @@ size = Vector3(0.75, 0.5, 0.55)
 [node name="IronPrybar" type="Node3D"]
 editor_description = "Железный прут: E берёт его. Прут лежит вдоль X, рычаг на +X отогнут вверх."
 script = ExtResource("1")
+prompt = "E — взять железный прут"
+item_name = "Железный прут"
 icon = ExtResource("icon")
 
 [node name="Model" parent="." instance=ExtResource("model")]

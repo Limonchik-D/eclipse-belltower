@@ -96,7 +96,7 @@ func start_act() -> void:
 func resume_after_cover() -> void:
 	state = State.PLAYING
 	hud.show_gameplay_hud()
-	player.set_controls_enabled(true)
+	player.set_controls_enabled(not act_level.is_intro_playing)
 
 
 ## Затемнение. Игрок идёт дальше, пока экран не станет чёрным: переход без рывка.

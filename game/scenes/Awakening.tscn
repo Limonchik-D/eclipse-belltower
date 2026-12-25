@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/awakening.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="2"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_eyelids.gdshader" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash_01_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash_02_gates.png" id="gates"]
+
+[sub_resource type="ShaderMaterial" id="eyelids"]
+shader = ExtResource("3")
+shader_parameter/openness = 1.0
+
+[node name="Awakening" type="Node"]
+editor_description = "Пробуждение героя: монтаж и поза на полу настраиваются в инспекторе. Чтобы посмотреть веки, включите слой Sight и двигайте openness."
+script = ExtResource("1")
+road_frame = ExtResource("road")
+gates_frame = ExtResource("gates")
+
+[node name="Sight" type="CanvasLayer" parent="."]
+layer = 23
+visible = false
+
+[node name="Eyelids" type="ColorRect" parent="Sight"]
+material = SubResource("eyelids")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="PanicFlashOverlay" parent="." instance=ExtResource("2")]

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/inscription.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_memorial.glb" id="crypt_memorial"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_skeleton.glb" id="crypt_skeleton"]
+[ext_resource type="Material" path="res://assets/shaders/mat_crypt_plinth_scratches.tres" id="scratches"]
+
+[sub_resource type="BoxShape3D" id="stone"]
+size = Vector3(2.2, 0.85, 0.55)
+
+[sub_resource type="BoxShape3D" id="bones"]
+size = Vector3(0.75, 0.7, 0.6)
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.72, 0.52, 0.1)
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.6, 0.4125)
+
+[node name="CryptMemorial" type="Node3D"]
+editor_description = "Надгробие, у которого очнулся герой: скелет тянется к фонарю, на гладком поле выцарапана строка. Начало координат на полу у лица камня, лицо в +Z. Скелет — отдельная модель crypt_skeleton.glb, её можно заменить."
+
+[node name="Memorial" parent="." instance=ExtResource("crypt_memorial")]
+
+[node name="Skeleton" parent="." instance=ExtResource("crypt_skeleton")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+editor_description = "Слой 5 «мебель»: упирается игрок, взгляд проходит."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Stone" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.42, -0.24)
+shape = SubResource("stone")
+
+[node name="Bones" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.35, 0.38)
+shape = SubResource("bones")
+
+[node name="Inscription" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.585, 0.435, 0)
+script = ExtResource("1")
+line = "Не жди, пока позовут. Выходи сам."
+
+[node name="Scratches" type="MeshInstance3D" parent="Inscription"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+layers = 8
+material_override = ExtResource("scratches")
+cast_shadow = 0
+mesh = SubResource("quad")
+
+[node name="InteractZone" type="Area3D" parent="Inscription"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Inscription/InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
+shape = SubResource("zone")

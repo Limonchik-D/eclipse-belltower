@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://d11a802xyk5x1" path="res://scripts/winch_lever.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://opd7ath26lvy" path="res://assets/models/winch_lever.glb" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/WinchLever.tres" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/WinchSlip.tres" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PinInsert.tres" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/winch_pin.glb" id="6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_winch"]
 size = Vector3(1.15, 2, 1.15)
@@ -26,3 +29,29 @@ unit_size = 6.5
 max_distance = 22.0
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
+
+[node name="SlipSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+stream = ExtResource("4")
+volume_db = 2.0
+unit_size = 6.5
+max_distance = 30.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="PinSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 1.44, -0.145)
+stream = ExtResource("5")
+unit_size = 6.5
+max_distance = 22.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="Pin" parent="." instance=ExtResource("6")]
+editor_description = "Клин на своём месте, вместо сорванной оси храповика. В игре скрыт, пока игрок его не вставит."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 1.44, -0.145)
+
+[node name="PinStart" type="Marker3D" parent="."]
+editor_description = "Откуда рука заводит клин."
+transform = Transform3D(1, 0, 0, 0, 0.94, -0.342, 0, 0.342, 0.94, 0.72, 1.5, 0.02)
+gizmo_extents = 0.1

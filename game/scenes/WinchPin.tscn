@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/winch_pin.glb" id="winch_pin"]
+[ext_resource type="Texture2D" path="res://assets/ui/items/winch_pin.svg" id="icon"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PinTake.tres" id="take"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.7, 0.36, 0.45)
+
+[node name="WinchPin" type="Node3D"]
+editor_description = "Железный клин для лебёдки: E берёт его. Клин лежит вдоль X, кольцо на +X."
+script = ExtResource("1")
+prompt = "E — взять железный клин"
+item_name = "Железный клин"
+icon = ExtResource("icon")
+
+[node name="Model" parent="." instance=ExtResource("winch_pin")]
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("zone")
+
+[node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("take")
+volume_db = 1.0
+unit_size = 6.0
+max_distance = 20.0
+bus = &"SFX"

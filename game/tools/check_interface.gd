@@ -112,20 +112,27 @@ func _check_act1() -> void:
 	await _wait(_shell.fade_out_duration + 0.2)
 	_check("Старт: меню закрыто, 3D включено", not _shell.get_node("MenuLayer/InteractiveMenu").visible and not root.disable_3d)
 	await _wait(1.0)
-	_check("Акт I: на экране только титр", _hud_items() == ["ActTitle"], str(_hud_items()))
-	await _wait(1.5)
-	_check("Подсказка движения: раньше 4 с её нет", not _hud.prompt_panel.visible)
-	await _wait(1.6)
-	_check("Подсказка движения: через 4 с без движения", _prompt() == "WASD — идти", _prompt())
+	_check("Акт I: пока герой приходит в себя, экран пуст", _hud_items().is_empty(), str(_hud_items()))
+	var act: Node3D = _shell.act_level
+	act._awakening.skip()
+	await _wait(1.8)
+	_check("Подсказка движения: раньше 2 с её нет", not _hud.prompt_panel.visible)
+	await _wait(0.4)
+	_check("Подсказка движения: через 2 с без движения", _prompt() == "WASD — идти", _prompt())
 	await _press("move_back", 0.2)
 	_check("Подсказка движения: пропала с первым шагом", _prompt() == "", _prompt())
-	await _wait(1.5)
+	act._floor_lantern.interact()
+	await _stand(Vector3(0.0, 0.05, 0.0), Vector3(0.0, 1.5, -8.0))
+	await _wait(0.3)
+	_check("Акт I: отошёл с фонарём — на экране только титр", _hud_items() == ["ActTitle"], str(_hud_items()))
+	await _wait(5.5)
 	_check("Акт I: экран пуст", _hud_items().is_empty(), str(_hud_items()))
 
-	var act: Node3D = _shell.act_level
+	# Поиск клина и Звонаря над решёткой проверяет check_prologue.gd
 	var lever: Node3D = act.get_node("Interactables/WinchLever")
+	lever.has_pin = true
 	await _stand(Vector3(1.9, 0.05, -6.6), lever.global_position + Vector3.UP)
-	_check("Рычаг: подсказка и прицел", _prompt() == "E — потянуть рычаг" and _hud.reticle_dot.visible, _prompt())
+	_check("Рычаг: подсказка и прицел", _prompt() == "E — вставить клин и поднять решётку" and _hud.reticle_dot.visible, _prompt())
 	_tap("interact")
 	await _wait(1.0)
 	_look_at(Vector3(0.0, 1.5, 5.0))
@@ -135,7 +142,7 @@ func _check_act1() -> void:
 	await _frames(3)
 	_check("Фонарь закрыт: подсказка пропала", _prompt() == "" and not _player.lantern_open, _prompt())
 	_tap("toggle_lantern")
-	await _wait(3.0)
+	await _wait(3.8)
 	_check_winch(act)
 	await _stand(Vector3(0.0, 0.05, -11.8), Vector3(0.0, 1.5, -20.0))
 	_check("За решёткой: подсказка бега", _prompt() == "Shift — бежать (шумно)", _prompt())
@@ -296,7 +303,8 @@ func _check_pause_exits() -> void:
 	_check("Начать заново: сразу Акт I, меню нет", _shell != old_shell and not paused and _chapters.current_act == 1 and _shell.state == 1
 		and not _shell.get_node("MenuLayer/InteractiveMenu").visible and not root.disable_3d)
 	await _wait(_shell.fade_in_duration + 0.5)
-	_check("Начать заново: экран открылся, титр акта, игрок идёт", not _shell._fade_rect.visible and _hud.act_title.visible and _player.controls_enabled and _player.lantern_open)
+	_check("Начать заново: герой снова приходит в себя, без фонаря", not _shell._fade_rect.visible and _hud_items().is_empty() and _shell.act_level._awakening.is_playing
+		and not _player.controls_enabled and not _player.has_lantern)
 	old_shell = _shell
 	await _key(KEY_ESCAPE)
 	_shell.get_node("MenuLayer/PauseMenu/%MainMenuButton").pressed.emit()
@@ -311,6 +319,10 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 	if _shell.state == 0:
 		_shell.start_play()
 		await _wait(0.3)
+		_shell.act_level._awakening.skip()
+		_shell.act_level._floor_lantern.interact()
+		_shell.act_level._is_title_pending = false
+		await _wait(1.0)
 	var act: Node3D = _shell.act_level
 	_player.set_lantern_open(lantern_open)
 	var door: Node3D = act.get_node("NaveThreshold/StairDoor")

@@ -14,6 +14,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorOpen.tres" id="StairDoorOpen"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/ThoughtAccent.tres" id="ThoughtAccent"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/WakeBreath.tres" id="WakeBreath"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/FlashPulse.tres" id="FlashPulse"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBellFar.tres" id="FuneralBellFar"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -89,4 +93,29 @@ bus = &"SFX"
 editor_description = "Тихий выдох под каждой мыслью героя. Громкость менять здесь."
 stream = ExtResource("ThoughtAccent")
 volume_db = 2.0
+bus = &"SFX"
+
+[node name="WakeBreath" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Тяжёлый вдох в темноте: пробуждение в Крипте."
+stream = ExtResource("WakeBreath")
+volume_db = 0.0
+bus = &"SFX"
+
+[node name="FlashPulse" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Глухой удар сердца под кадром-вспышкой."
+stream = ExtResource("FlashPulse")
+volume_db = 2.0
+bus = &"SFX"
+
+[node name="GateSlam" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Врата захлопнулись: вторая вспышка пробуждения."
+stream = ExtResource("GateSlam")
+volume_db = 1.0
+pitch_scale = 0.78
+bus = &"SFX"
+
+[node name="FuneralBellFar" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Погребальный колокол сквозь камень: пробуждение. Редкие удары во время игры — узел FarBell в Act1_Crypt.tscn."
+stream = ExtResource("FuneralBellFar")
+volume_db = -3.0
 bus = &"SFX"

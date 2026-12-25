@@ -1,0 +1,499 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/crypt_columbarium.glb" id="crypt_columbarium"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_tomb.glb" id="nave_tomb"]
+[ext_resource type="PackedScene" path="res://assets/models/cobweb_corner.glb" id="cobweb_corner"]
+[ext_resource type="PackedScene" path="res://assets/models/stone_debris.glb" id="stone_debris"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_aisle_wall.glb" id="nave_aisle_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_aisle_vault.glb" id="nave_aisle_vault"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_ceiling_grate.glb" id="crypt_ceiling_grate"]
+[ext_resource type="PackedScene" path="res://scenes/Candelabra.tscn" id="candelabra"]
+[ext_resource type="PackedScene" path="res://scenes/WinchPin.tscn" id="pin"]
+[ext_resource type="PackedScene" path="res://scenes/BellringerModel.tscn" id="bellringer"]
+[ext_resource type="Material" path="res://assets/shaders/mat_bellringer_cloth_above.tres" id="cloth_above"]
+[ext_resource type="Script" path="res://scripts/inscription.gd" id="inscription"]
+[ext_resource type="Script" path="res://scripts/carved_sign.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/grate_omen.gd" id="omen"]
+[ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="stone"]
+[ext_resource type="Material" path="res://assets/shaders/mat_crypt_epitaph_scratches.tres" id="scratches"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerSteps.tres" id="BellringerSteps"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerChime.tres" id="BellringerChime"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellringerAlert.tres" id="BellringerAlert"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GrateStep.tres" id="GrateStep"]
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+size = Vector3(12.9, 0.4, 5)
+
+[sub_resource type="BoxShape3D" id="floor"]
+size = Vector3(12.9, 0.4, 5)
+
+[sub_resource type="BoxShape3D" id="side"]
+size = Vector3(12.6, 4.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="end"]
+size = Vector3(0.6, 4.4, 5.2)
+
+[sub_resource type="BoxShape3D" id="jamb"]
+size = Vector3(0.6, 7.6, 1.1)
+
+[sub_resource type="BoxShape3D" id="lintel"]
+size = Vector3(0.6, 4.2, 2.2)
+
+[sub_resource type="BoxShape3D" id="respond"]
+size = Vector3(0.62, 1.8, 0.36)
+
+[sub_resource type="BoxShape3D" id="slab"]
+size = Vector3(0.24, 1.7, 0.9)
+
+[sub_resource type="BoxShape3D" id="tomb"]
+size = Vector3(1.2, 1.18, 2.32)
+
+[sub_resource type="BoxShape3D" id="slab_zone"]
+size = Vector3(0.1, 1.25, 0.84)
+
+[sub_resource type="BoxShape3D" id="niche_zone"]
+size = Vector3(0.56, 0.6, 0.16)
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.7, 1.05)
+
+[sub_resource type="BoxOccluder3D" id="occ_wall"]
+size = Vector3(0.5, 7.4, 8.1)
+
+[sub_resource type="BoxOccluder3D" id="occ_lintel"]
+size = Vector3(0.4, 3.7, 4.2)
+
+[sub_resource type="BoxOccluder3D" id="occ_vault_near"]
+size = Vector3(4.6, 0.1, 4.2)
+
+[sub_resource type="BoxOccluder3D" id="occ_vault_far"]
+size = Vector3(4.2, 0.1, 4.2)
+
+[sub_resource type="ParticleProcessMaterial" id="dust_move"]
+emission_shape = 3
+emission_box_extents = Vector3(1.4, 0.03, 0.75)
+direction = Vector3(0, -1, 0)
+spread = 22.0
+initial_velocity_min = 0.2
+initial_velocity_max = 0.9
+gravity = Vector3(0, -2.2, 0)
+scale_min = 0.5
+scale_max = 1.5
+
+[sub_resource type="StandardMaterial3D" id="dust_white"]
+shading_mode = 0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="dust"]
+material = SubResource("dust_white")
+size = Vector2(0.026, 0.026)
+
+[node name="Columbarium" type="Node3D"]
+editor_description = "Крыло-колумбарий Крипты: ниши с прахом, продух с решёткой и клин лебёдки в глубине. Тянется вдоль +X, ноль — внутренняя грань стены Крипты. Модель на слое рендера 2: лампы молнии Крипты её не светят, иначе вспышка прошла бы сквозь стену."
+
+[node name="Model" parent="." instance=ExtResource("crypt_columbarium")]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+layers = 2
+material_override = ExtResource("stone")
+mesh = SubResource("floor_mesh")
+cast_shadow = 0
+
+[node name="Col" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor")
+
+[node name="Masonry" type="StaticBody3D" parent="."]
+
+[node name="SideNorth" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 2.2, -2.3)
+shape = SubResource("side")
+
+[node name="SideSouth" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 2.2, 2.3)
+shape = SubResource("side")
+
+[node name="End" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.2, 0)
+shape = SubResource("end")
+
+[node name="JambNorth" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.8, -1.65)
+shape = SubResource("jamb")
+
+[node name="JambSouth" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.8, 1.65)
+shape = SubResource("jamb")
+
+[node name="Lintel" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 5.6, 0)
+shape = SubResource("lintel")
+
+[node name="RespondN1" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.9, -1.84)
+shape = SubResource("respond")
+
+[node name="RespondS1" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.9, 1.84)
+shape = SubResource("respond")
+
+[node name="RespondN2" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.9, -1.84)
+shape = SubResource("respond")
+
+[node name="RespondS2" type="CollisionShape3D" parent="Masonry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.9, 1.84)
+shape = SubResource("respond")
+
+[node name="Occluders" type="Node3D" parent="."]
+editor_description = "Глухая стена между залом Крипты и крылом и спина сводов: из зала крыло не рисуется, из крыла не рисуется то, что над сводом."
+
+[node name="WallNorth" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.75, -6.35)
+occluder = SubResource("occ_wall")
+
+[node name="WallSouth" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3.75, 6.35)
+occluder = SubResource("occ_wall")
+
+[node name="Lintel" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 5.7, 0)
+occluder = SubResource("occ_lintel")
+
+[node name="VaultNear" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 4.3, 0)
+occluder = SubResource("occ_vault_near")
+
+[node name="VaultFar" type="OccluderInstance3D" parent="Occluders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4.3, 0)
+occluder = SubResource("occ_vault_far")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="OldTomb" type="StaticBody3D" parent="Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.3, 0, 0.1)
+collision_layer = 16
+collision_mask = 0
+
+[node name="Model" parent="Props/OldTomb" instance=ExtResource("nave_tomb")]
+
+[node name="TombLid" parent="Props/OldTomb/Model"]
+transform = Transform3D(0.98769, 0, 0.15643, 0, 1, 0, -0.15643, 0, 0.98769, -0.16, 0, 0.14)
+
+[node name="Col" type="CollisionShape3D" parent="Props/OldTomb"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.59, 0)
+shape = SubResource("tomb")
+
+[node name="CandelabraEnd" parent="Props" instance=ExtResource("candelabra")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, 11.15, 0, -1.4)
+
+[node name="CandelabraMiddle" parent="Props" instance=ExtResource("candelabra")]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 8.35, 0, 1.38)
+
+[node name="DebrisSlab" parent="Props" instance=ExtResource("stone_debris")]
+transform = Transform3D(0.47495, 0, 0.39853, 0, 0.62, 0, -0.39853, 0, 0.47495, 3.65, 0, -1.45)
+
+[node name="DebrisNiche" parent="Props" instance=ExtResource("stone_debris")]
+transform = Transform3D(-0.47631, 0, 0.275, 0, 0.55, 0, -0.275, 0, -0.47631, 9.95, 0, 1.5)
+
+[node name="Cobweb1" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0.0028782, -0.10379, -0.44813, 0.019983, 0.44774, -0.10357, 0.45956, -0.018819, 0.0073101, 0.6255, 2.19, -1.7676)
+
+[node name="Cobweb2" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0.065342, -0.30586, 0.68167, 0.098588, 0.68182, 0.29648, -0.74062, 0.063776, 0.099608, 5.5376, 3.1376, 2.0694)
+
+[node name="Cobweb3" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0.51496, 0.067969, 0.024361, -0.0057217, -0.13648, 0.50174, 0.071976, -0.49715, -0.13441, 9.163, 3.1523, -1.3227)
+
+[node name="Cobweb4" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(-0.67961, -0.065259, -0.15452, -0.098656, 0.67703, 0.14798, 0.13565, 0.16544, -0.6665, 12.919, 2.5041, 1.8909)
+
+[node name="Cobweb5" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0.049886, 0.15101, -0.6096, -0.13489, 0.59982, 0.13755, 0.61337, 0.11963, 0.079828, 13.076, 2.3675, -1.7356)
+
+[node name="Epitaph" type="Node3D" parent="."]
+editor_description = "Плита выпала из ниши и стоит у пилястры перед решёткой: улика о Звонаре. Повторяет поворот EpitaphSlab в модели."
+transform = Transform3D(0.97808, 0.15491, 0.13917, -0.15643, 0.98769, 0, -0.13746, -0.02177, 0.99027, 4.3, 0.98, -1.22)
+script = ExtResource("inscription")
+line = "Сверху снова ходит. Решётка задрожала — мы задули огонь. Брат Матис не успел."
+
+[node name="Scratches" type="MeshInstance3D" parent="Epitaph"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, -0.19, 0)
+layers = 2
+material_override = ExtResource("scratches")
+cast_shadow = 0
+mesh = SubResource("quad")
+
+[node name="Body" type="StaticBody3D" parent="Epitaph"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Epitaph/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, -0.1, 0)
+shape = SubResource("slab")
+
+[node name="InteractZone" type="Area3D" parent="Epitaph"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Epitaph/InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, -0.17, 0)
+shape = SubResource("slab_zone")
+
+[node name="Niches" type="Node3D" parent="."]
+editor_description = "Ниши с номерами на южной стене: под прицелом видно, что на них записано."
+
+[node name="Niche31" type="Node3D" parent="Niches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 1.43, 1.96)
+script = ExtResource("sign")
+prompt = "Тридцать первый. Пришёл сам."
+
+[node name="InteractZone" type="Area3D" parent="Niches/Niche31"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Niches/Niche31/InteractZone"]
+shape = SubResource("niche_zone")
+
+[node name="Niche32" type="Node3D" parent="Niches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.43, 1.96)
+script = ExtResource("sign")
+prompt = "Тридцать второй. Пришёл сам."
+
+[node name="InteractZone" type="Area3D" parent="Niches/Niche32"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Niches/Niche32/InteractZone"]
+shape = SubResource("niche_zone")
+
+[node name="Niche33" type="Node3D" parent="Niches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.43, 1.96)
+script = ExtResource("sign")
+prompt = "Тридцать третий. Привели."
+
+[node name="InteractZone" type="Area3D" parent="Niches/Niche33"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Niches/Niche33/InteractZone"]
+shape = SubResource("niche_zone")
+
+[node name="Niche34" type="Node3D" parent="Niches"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 1.43, 1.96)
+script = ExtResource("sign")
+prompt = "Тридцать четвёртый."
+
+[node name="InteractZone" type="Area3D" parent="Niches/Niche34"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="Niches/Niche34/InteractZone"]
+shape = SubResource("niche_zone")
+
+[node name="WinchPin" parent="." instance=ExtResource("pin")]
+transform = Transform3D(0.37461, 0, 0.92718, 0, 1, 0, -0.92718, 0, 0.37461, 11.95, 1.205, 0.2)
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="NaveLight" type="SpotLight3D" parent="Lighting"]
+editor_description = "Холодный свет Нефа сквозь решётку. Светит из-за спины Звонаря: его тень падает в крыло раньше, чем видно его самого. Его самого не освещает (слой 5): против стены Нефа он чёрный силуэт."
+transform = Transform3D(0, 0.72562, -0.68809, 0, 0.68809, 0.72562, 1, 0, 0, 3, 9, 0)
+light_energy = 5.0
+light_cull_mask = 4294967275
+shadow_enabled = true
+shadow_bias = 0.05
+spot_range = 15.0
+spot_attenuation = 0.8
+spot_angle = 27.0
+spot_angle_attenuation = 0.6
+
+[node name="BackdropLight" type="SpotLight3D" parent="Lighting"]
+editor_description = "Свет на стене Нефа за решёткой: на его фоне читается силуэт Звонаря. Освещает только слой 3 и смотрит прочь от крыла: так его конус не удорожает проход."
+transform = Transform3D(0.05121, 0.0765, 0.99575, 0, 0.99706, -0.0766, -0.99869, 0.00392, 0.05106, 9.5, 7, 0.4)
+light_energy = 14.0
+light_cull_mask = 4
+spot_range = 12.0
+spot_attenuation = 0.9
+spot_angle = 38.0
+spot_angle_attenuation = 0.5
+
+[node name="CandleGlow" type="OmniLight3D" parent="Lighting"]
+editor_description = "Свечи у старой гробницы: видно, где лежит клин."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 1.95, -1.05)
+light_energy = 0.7
+omni_range = 3.4
+omni_attenuation = 1.2
+
+[node name="NaveBackdrop" type="Node3D" parent="."]
+editor_description = "Кусок Нефа над решёткой: стена бокового нефа между двух окон и своды над ней. Виден только снизу сквозь прутья. Слой рендера 3."
+
+[node name="WallNorth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, -4)
+
+[node name="VaultNorth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, -4)
+
+[node name="Glass" parent="NaveBackdrop/WallNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Reveal" parent="NaveBackdrop/WallNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Tracery" parent="NaveBackdrop/WallNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Wall" parent="NaveBackdrop/WallNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="WallDetail" parent="NaveBackdrop/WallNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleRibs" parent="NaveBackdrop/VaultNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleWeb" parent="NaveBackdrop/VaultNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="WallSouth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, 4)
+
+[node name="VaultSouth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, 4)
+
+[node name="Glass" parent="NaveBackdrop/WallSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Reveal" parent="NaveBackdrop/WallSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Tracery" parent="NaveBackdrop/WallSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="Wall" parent="NaveBackdrop/WallSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="WallDetail" parent="NaveBackdrop/WallSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleRibs" parent="NaveBackdrop/VaultSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleWeb" parent="NaveBackdrop/VaultSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="GrateOmen" type="Node3D" parent="."]
+editor_description = "Предзнаменование: Звонарь проходит по решётке. Точки пути — в Points. Начинается, когда игрок взял клин."
+script = ExtResource("omen")
+
+[node name="Grate" parent="GrateOmen" instance=ExtResource("crypt_ceiling_grate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 3.95, 0)
+
+[node name="Dust" type="GPUParticles3D" parent="GrateOmen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 3.86, 0)
+emitting = false
+amount = 46
+lifetime = 1.7
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("dust_move")
+draw_pass_1 = SubResource("dust")
+
+[node name="Points" type="Node3D" parent="GrateOmen"]
+
+[node name="Start" type="Marker3D" parent="GrateOmen/Points"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.2, 3.98, 0)
+
+[node name="Edge" type="Marker3D" parent="GrateOmen/Points"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 3.98, 0)
+
+[node name="Stop" type="Marker3D" parent="GrateOmen/Points"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.95, 3.98, 0)
+
+[node name="FarEdge" type="Marker3D" parent="GrateOmen/Points"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.3, 3.98, 0)
+
+[node name="End" type="Marker3D" parent="GrateOmen/Points"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.2, 3.98, 0)
+
+[node name="Walker" type="Node3D" parent="GrateOmen"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.2, 3.98, 0)
+
+[node name="BellringerModel" parent="GrateOmen/Walker" instance=ExtResource("bellringer")]
+
+[node name="Bellringer" parent="GrateOmen/Walker/BellringerModel/Model/Armature/Skeleton3D"]
+layers = 16
+material_override = ExtResource("cloth_above")
+
+[node name="Handbell" parent="GrateOmen/Walker/BellringerModel/Model/Armature/Skeleton3D/RightHandAttachment/BellSocket/Handbell"]
+layers = 16
+
+[node name="HeadPoint" type="Marker3D" parent="GrateOmen/Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+
+[node name="StepSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+stream = ExtResource("BellringerSteps")
+volume_db = 0.0
+unit_size = 7.5
+max_distance = 40.0
+bus = &"BellringerSteps"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="IronSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("GrateStep")
+volume_db = -6.0
+unit_size = 6.0
+max_distance = 40.0
+bus = &"Bellringer"
+attenuation_filter_cutoff_hz = 20500.0
+pitch_scale = 0.72
+
+[node name="ChimeSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+stream = ExtResource("BellringerChime")
+volume_db = -9.0
+unit_size = 8.5
+max_distance = 40.0
+bus = &"Bellringer"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="AlertSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+stream = ExtResource("BellringerAlert")
+volume_db = -4.0
+unit_size = 12.0
+max_distance = 40.0
+bus = &"Bellringer"
+attenuation_filter_cutoff_hz = 20500.0
+
+[editable path="Props/OldTomb/Model"]
+[editable path="GrateOmen/Walker/BellringerModel"]
+[editable path="GrateOmen/Walker/BellringerModel/Model"]
+[editable path="GrateOmen/Walker/BellringerModel/Model/Armature/Skeleton3D/RightHandAttachment/BellSocket/Handbell"]
+[editable path="NaveBackdrop/WallNorth"]
+[editable path="NaveBackdrop/WallSouth"]
+[editable path="NaveBackdrop/VaultNorth"]
+[editable path="NaveBackdrop/VaultSouth"]

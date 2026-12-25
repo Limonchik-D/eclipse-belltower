@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/gothic_lantern.glb" id="gothic_lantern"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PinTake.tres" id="take"]
+[ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="iron"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="ember"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="Animation" id="smoulder"]
+resource_name = "smoulder"
+length = 10.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Model/Ember:light_energy")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.1, 2.3, 3.6, 5.0, 6.4, 7.6, 8.1, 8.4, 9.1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.85, 0.7, 0.9, 0.68, 0.84, 0.66, 0.5, 1.5, 1.2, 0.9]
+}
+
+[sub_resource type="AnimationLibrary" id="lib"]
+_data = {
+&"smoulder": SubResource("smoulder")
+}
+
+[node name="FloorLantern" type="Node3D"]
+editor_description = "Тлеющий фонарь на полу Крипты: маяк после пробуждения. E поднимает его. Надгробие тлеющий свет не достаёт (слой 4): надпись открывается только в луче поднятого фонаря. Свет настраивается в Model/Ember и в анимации smoulder."
+script = ExtResource("1")
+prompt = "E — поднять фонарь"
+item_name = "Фонарь"
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Lantern" parent="Model" instance=ExtResource("gothic_lantern")]
+transform = Transform3D(-0.72505, 0, -0.33809, 0, 0.8, 0, 0.33809, 0, -0.72505, 0, 0.335, 0)
+
+[node name="LanternBody" parent="Model/Lantern/LanternRoot"]
+material_override = ExtResource("iron")
+
+[node name="LanternChain" parent="Model/Lantern/LanternRoot"]
+material_override = ExtResource("iron")
+
+[node name="LanternCore" parent="Model/Lantern/LanternRoot"]
+material_override = ExtResource("ember")
+
+[node name="ShutterPivot" parent="Model/Lantern/LanternRoot"]
+transform = Transform3D(0.852525, 0, -0.522687, 0, 1, 0, 0.522687, 0, 0.852525, -0.068, -0.225, 0.039)
+
+[node name="LanternShutter" parent="Model/Lantern/LanternRoot/ShutterPivot"]
+material_override = ExtResource("iron")
+
+[node name="Ember" type="OmniLight3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.26, 0.12)
+light_energy = 0.85
+light_cull_mask = 4294967287
+omni_range = 2.8
+omni_attenuation = 1.3
+
+[node name="Smoulder" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("lib")
+autoplay = &"smoulder"
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+shape = SubResource("zone")
+
+[node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("take")
+volume_db = -10.0
+unit_size = 6.0
+max_distance = 20.0
+bus = &"SFX"
+
+[editable path="Model/Lantern"]

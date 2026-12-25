@@ -30,6 +30,9 @@ signal hold_progress_changed(ratio: float)
 @export_group("Фонарь")
 ## Как далеко слышен щелчок шторки фонаря.
 @export var lantern_toggle_noise_radius: float = 5.5
+## Подобранный фонарь поднимается в кадр: за сколько секунд и с какой глубины, м.
+@export var lantern_raise_duration: float = 0.8
+@export var lantern_raise_depth: float = 0.6
 @export_group("Удержание E")
 ## На сколько метров можно сдвинуться, пока держишь E. Дальше удержание срывается.
 @export var hold_move_tolerance: float = 0.5
@@ -61,6 +64,8 @@ var controls_enabled: bool = false
 ## Игрок рассматривает гравюру: стоит на месте и не отвечает на ввод, но враги видят его как обычно.
 var is_reading: bool = false
 var lantern_open: bool = true
+## В Крипте герой приходит в себя без фонаря.
+var has_lantern: bool = true
 ## Запас сил от 0 до 1.
 var stamina: float = 1.0
 var is_sprinting: bool = false
@@ -101,6 +106,8 @@ var _current_sway := Vector2.ZERO
 var _current_bob_offset := Vector3.ZERO
 
 var _vm_open_factor: float = 1.0
+## Насколько рука с фонарём ещё ниже кадра, м.
+var _rig_drop: float = 0.0
 
 
 func _ready() -> void:
@@ -142,7 +149,31 @@ func set_reading(enabled: bool) -> void:
 
 func set_lantern_viewmodel_visible(is_visible: bool) -> void:
 	if lantern_rig != null:
-		lantern_rig.visible = is_visible
+		lantern_rig.visible = is_visible and has_lantern
+
+
+## Герой остаётся без фонаря: рука пуста, света нет, F молчит.
+func drop_lantern() -> void:
+	has_lantern = false
+	lantern_rig.hide()
+	set_lantern_open(false)
+
+
+## Фонарь поднят с пола: рука входит в кадр, шторка открывается сама.
+func take_lantern() -> void:
+	has_lantern = true
+	lantern_rig.show()
+	_rig_drop = lantern_raise_depth
+	create_tween().tween_property(self, "_rig_drop", 0.0, lantern_raise_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	toggle_lantern()
+
+
+## Поза головы в сценах: высота глаз, наклон взгляда и крен, рад. С наклона взгляда игрок продолжит смотреть сам.
+func set_head_pose(height: float, pitch: float, roll: float) -> void:
+	head.position.y = height
+	_pitch = pitch
+	head.rotation.x = pitch
+	camera.rotation.z = roll
 
 
 func set_kill_tremble(amount: float) -> void:
@@ -183,7 +214,7 @@ func place_at(point: Transform3D) -> void:
 	_shake_trauma = 0.0
 	_kill_tremble = 0.0
 	_kill_light_dimmed = false
-	lantern_rig.visible = true
+	lantern_rig.visible = has_lantern
 	lantern_rig.position = _rig_base_pos
 	lantern_rig.rotation = _rig_base_rot
 	_set_prompt("")
@@ -255,10 +286,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
 				Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-			toggle_lantern()
+			if has_lantern:
+				toggle_lantern()
 			return
 
-	if event.is_action_pressed("toggle_lantern"):
+	if event.is_action_pressed("toggle_lantern") and has_lantern:
 		toggle_lantern()
 		return
 
@@ -393,7 +425,7 @@ func _process(delta: float) -> void:
 	_current_sway = _current_sway.lerp(target_sway, 1.0 - exp(-lantern_sway_damping * delta))
 	_current_bob_offset = _current_bob_offset.lerp(target_pos_offset, 1.0 - exp(-lantern_bob_damping * delta))
 
-	lantern_rig.position = _rig_base_pos + _current_bob_offset
+	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * _rig_drop
 	lantern_rig.rotation = Vector3(
 		_rig_base_rot.x + _current_sway.y,
 		_rig_base_rot.y,

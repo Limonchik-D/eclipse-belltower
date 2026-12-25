@@ -40,7 +40,7 @@ var _open_panel: CanvasLayer
 @onready var _siege: TriforiumSiege = $TriforiumSiege
 @onready var _novice: NoviceNiche = $NoviceNiche
 @onready var _rose: RosePuzzle = $RosePuzzle
-@onready var _prybar: IronPrybar = $SecondFloorPoints/Struggler_S3/IronPrybar
+@onready var _prybar: PickupItem = $SecondFloorPoints/Struggler_S3/IronPrybar
 @onready var _sighting: BellringerSighting = $BellringerSighting
 @onready var _rose_tablet: Engraving = $SecondFloorPoints/RoseTablet
 @onready var _engravings: Array[Engraving] = [

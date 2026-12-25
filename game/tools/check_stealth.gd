@@ -55,6 +55,8 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/Game.tscn")
 	await _frames(30)
 	current_scene.start_play()
+	current_scene.act_level._awakening.skip()
+	current_scene.act_level._floor_lantern.interact()
 	await root.get_node("ChapterManager").change_act(2)
 	await _frames(30)
 	_shell = current_scene
@@ -760,6 +762,13 @@ func _check_novice_abandoned() -> void:
 	niche.reset_to_checkpoint()
 	_check("Ветка Б: смерть игрока до удара — Послушник жив", niche.state == states["LEFT"] and branch.step == 0 and chapters.novice_fate == fates["UNDECIDED"])
 	branch.on_gates_opening()
+	var calls := {"count": 0}
+	branch.called_out.connect(func() -> void: calls.count += 1)
+	await _run_until(func() -> bool: return branch.step == 1, 20.0)
+	var call_out := await _run_until(func() -> bool: return calls.count > 0, 6.0)
+	await _frames(3)
+	_check("Ветка Б: зов сверху через 3.5–4 с, Звонарь ещё не добежал", call_out >= 3.5 and call_out <= 4.0 and branch.step == 1 and branch.get_node("CallOutSfx").playing
+		and hud.line_label.text == niche.call_out_line and hud.line_panel.visible and not branch.get_node("RattleSfx").playing, "через %.1f с: %s" % [call_out, hud.line_label.text])
 	var plea := await _run_until(func() -> bool: return branch.step == 2, 60.0)
 	_check("Ветка Б: крик, когда Звонарь уже рядом", branch.step == 2 and branch.get_node("PleaSfx").playing and _bellringer.global_position.y > 13.0, "через %.1f с" % plea)
 	# Игрок отвлёк Звонаря после крика: удара не будет, пока тот не вернётся
@@ -786,6 +795,7 @@ func _check_novice_abandoned() -> void:
 		repeated.is_torn_again = repeated.is_torn_again or branch.get_node("GrilleSfx").playing
 		return niche.state == states["DEAD"], 10.0)
 	_check("Ветка Б: второй раз решётку не рвут", not repeated.is_torn_again)
+	_check("Ветка Б: зовёт один раз за игру", calls.count == 1, "%d" % calls.count)
 	_check("Ветка Б: удар и тишина", absf(strike - branch.strike_time) < 0.2 and branch.get_node("StrikeSfx").playing and not niche.get_node("BreathSfx").playing, "через %.1f с" % strike)
 	_check("Ветка Б: ABANDONED запомнено", chapters.novice_fate == fates["ABANDONED"])
 	await _frames(60)

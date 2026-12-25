@@ -82,6 +82,8 @@ func _check_game() -> void:
 	var drip := current_scene.act_level.find_child("WaterDrip", true, false) as AudioStreamPlayer
 	_check("Акт I: капли в сцене крипты", drip != null and drip.bus == &"Ambience")
 	current_scene.start_play()
+	current_scene.act_level._awakening.skip()
+	current_scene.act_level._floor_lantern.interact()
 	await _chapters.change_act(2)
 	await _wait(_audio.ambience_fade_duration + 0.2)
 	_check("Акт II: ветер вместо крипты", _playing("NaveWind") and not _playing("CryptAmbience"))
@@ -166,7 +168,9 @@ func _check_game() -> void:
 	shell._pause()
 	_chapters.start_new_game()
 	await _wait(0.6)
-	_check("Новая игра: всё сброшено", _is_clean() and current_scene != shell)
+	# В начале Крипты у героя нет фонаря, поэтому окружение глухое, как при закрытом
+	_check("Новая игра: всё сброшено, окружение глухое без фонаря", current_scene != shell and not _playing("Heartbeat") and not _playing("PlayerBreath") and not _audio.is_breathing
+		and is_equal_approx(_filter.cutoff_hz, _audio.muffle_cutoff_hz) and is_equal_approx(_steps_filter.cutoff_hz, 20500.0))
 	_check("Новая игра: крипта вместо ветра", _playing("CryptAmbience") and not _playing("NaveWind"))
 
 

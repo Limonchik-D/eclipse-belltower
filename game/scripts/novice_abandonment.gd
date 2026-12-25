@@ -3,6 +3,9 @@ extends Node3D
 ## Ветка Б: игрок слышал мольбу и ушёл. Когда Врата открыты и он давно внизу, Звонарь поднимается к нише.
 ## Всё слышно издалека, смотреть не заставляют. Удар прозвучит, только если Звонарь всё это время рядом с нишей: отвлёкся на игрока — Послушник пока жив.
 
+## Послушник услышал, что Врата открылись, и зовёт. Один раз за игру.
+signal called_out
+
 enum Step { WAITING, CALLING, DYING }
 
 @export_group("Когда")
@@ -15,7 +18,11 @@ enum Step { WAITING, CALLING, DYING }
 @export var rattle_interval: Vector2 = Vector2(2.0, 3.0)
 @export var rattle_noise_radius: float = 60.0
 ## Не раньше стольких секунд и не дальше стольких метров его пути — крик.
-@export var plea_min_sec: float = 3.0
+@export var plea_min_sec: float = 5.0
+## Когда раздаётся зов, секунды от первого лязга: Звонарь ещё бежит наверх, а игрок успевает обернуться.
+@export var call_out_sec: float = 3.6
+## После зова цепь молчит столько секунд: слова должны быть слышны.
+@export var call_out_quiet_sec: float = 1.2
 @export var plea_path_distance: float = 12.0
 ## Звонарь отошёл от ниши дальше этого — развязка откладывается.
 @export var strike_distance: float = 16.0
@@ -37,7 +44,9 @@ var _below_time: float = 0.0
 var _calling_time: float = 0.0
 var _rattle_left: float = 0.0
 var _tween: Tween
+var _has_called_out: bool = false
 
+@onready var _call_out_sfx: AudioStreamPlayer3D = $CallOutSfx
 @onready var _rattle_sfx: AudioStreamPlayer3D = $RattleSfx
 @onready var _plea_sfx: AudioStreamPlayer3D = $PleaSfx
 @onready var _grille_sfx: AudioStreamPlayer3D = $GrilleSfx
@@ -64,6 +73,7 @@ func on_gates_opening() -> void:
 func _postpone() -> void:
 	if _tween != null:
 		_tween.kill()
+	_call_out_sfx.stop()
 	_plea_sfx.stop()
 	_grille_sfx.stop()
 	_cry_sfx.stop()
@@ -106,6 +116,12 @@ func _physics_process(delta: float) -> void:
 
 func _call_bellringer(delta: float) -> void:
 	_calling_time += delta
+	if _calling_time >= call_out_sec and not _has_called_out:
+		_has_called_out = true
+		_rattle_left = maxf(_rattle_left, call_out_quiet_sec)
+		_rattle_sfx.stop()
+		_call_out_sfx.play()
+		called_out.emit()
 	if _calling_time >= plea_min_sec and _bellringer.get_path_length_to(global_position) <= plea_path_distance:
 		_take_novice()
 		return

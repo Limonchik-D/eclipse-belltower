@@ -96,6 +96,10 @@ ONE_SHOTS = [
     ("novice_gasp_2", "novice_breath_loop.wav", 1, 3.62, 4.70, 12, 300, -15.0),
     # Мысль ГГ: один выдох
     ("thought_breath", BREATH, 1, 3.180, 4.150, 60, 350, -24.0),
+    # Пробуждение в Крипте: самый тяжёлый вдох записи
+    ("wake_breath", BREATH, 1, 8.550, 9.450, 25, 260, -16.0),
+    # Крик Послушника вслед: первый всплеск, до лязга цепи
+    ("novice_call_out", "novice_plea_chains.wav", 1, 1.480, 2.620, 6, 220, -11.0),
 ]
 
 # Звуки под длину действия в игре, склеенные из кусков одной записи.
@@ -103,6 +107,8 @@ ONE_SHOTS = [
 JOINED = [
     # Решётка идёт вверх 3.6 с, исходник короче. Громкий лязг с 2.64 с приходится на упор решётки
     ("portcullis_raise", PORTCULLIS, [(0.00, 2.30), (1.04, 2.88)], 0.30, 40, 220, -12.5),
+    # Лебёдка Крипты без клина: барабан провернулся и сорвался назад
+    ("winch_slip", PORTCULLIS, [(1.04, 1.36), (2.50, 2.88)], 0.05, 4, 160, -9.0),
     # Брус засова ползёт и бьёт в упор
     ("gate_lock_open", PORTCULLIS, [(0.04, 0.60), (2.52, 2.88)], 0.05, 5, 140, -9.0),
     # Печать держат 2.2 с. Первым звякает хвост записи, рывок с 1.77 с приходится на срыв печати
@@ -121,6 +127,14 @@ LOOPS = [
 # Ветер за закрытой дверью: та же петля нефа, у которой толстый дуб срезал всё выше этой частоты
 DOOR_WIND_CUTOFF_HZ = 320
 DOOR_WIND_DB = -20.0
+
+# Погребальный колокол, каким его слышно из Крипты: камень срезал верх, остался гул
+FAR_BELL_CUTOFF_HZ = 600
+FAR_BELL_DB = -15.0
+
+# Удар сердца под кадром-вспышкой: один такт петли пульса
+FLASH_PULSE_SEC = 0.72
+FLASH_PULSE_DB = -9.0
 
 
 def load(name: str, channels: int) -> np.ndarray:
@@ -215,6 +229,28 @@ def cut_door_wind() -> None:
     save("stair_door_wind", gain_to(loop, DOOR_WIND_DB, 10 * np.log10((loop ** 2).mean())), 8)
 
 
+def cut_far_bell() -> None:
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(OUT / "funeral_bell.ogg"),
+         "-af", f"apad=pad_dur=1.6,lowpass=f={FAR_BELL_CUTOFF_HZ},lowpass=f={FAR_BELL_CUTOFF_HZ},aecho=0.8:0.5:210|470|830:0.42|0.28|0.17",
+         "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+        capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 1).astype(np.float64)
+    shape_ends(x, 12, 1400)
+    save("funeral_bell_far", gain_to(x, FAR_BELL_DB, loudest_db(x)))
+
+
+def cut_flash_pulse() -> None:
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(OUT.parent / "heartbeat_pulse.wav"),
+         "-af", f"highpass=f=28,lowpass=f=240,atrim=0:{FLASH_PULSE_SEC}",
+         "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+        capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 1).astype(np.float64)
+    shape_ends(x, 3, 260)
+    save("flash_pulse", gain_to(x, FLASH_PULSE_DB, loudest_db(x)))
+
+
 if __name__ == "__main__":
     for item in ONE_SHOTS:
         cut_one_shot(*item)
@@ -223,3 +259,5 @@ if __name__ == "__main__":
     for item in JOINED:
         cut_joined(*item)
     cut_door_wind()
+    cut_far_bell()
+    cut_flash_pulse()

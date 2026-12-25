@@ -46,6 +46,8 @@ const STATE_NAMES: Dictionary[State, StringName] = {
 var state: State = State.IDLE
 ## Поворот головы относительно корпуса, рад. Задаёт ИИ: взгляд главнее анимации.
 var head_yaw: float = 0.0
+## Наклон капюшона вниз сверх анимации, рад.
+var head_pitch: float = 0.0
 
 var _bell_phase: float = 0.0
 var _bell_shake: float = 0.0
@@ -95,6 +97,7 @@ func play_kill_strike() -> void:
 ## Вернуть модель в исходную позу после сцены смерти.
 func reset_pose() -> void:
 	head_yaw = 0.0
+	head_pitch = 0.0
 	bell.rotation = Vector3.ZERO
 	set_state(State.IDLE)
 

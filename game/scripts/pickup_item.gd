@@ -1,11 +1,11 @@
-class_name IronPrybar
+class_name PickupItem
 extends Node3D
-## Обломок кованого прута под рукой «Боровшегося». E берёт его: им сбивают ржавый замок камеры Послушника.
+## Предмет, который берут с собой по E: железный прут, клин лебёдки, фонарь. Что он даёт, решает акт.
 
 signal taken
 
-@export var prompt: String = "E — взять железный прут"
-@export var item_name: String = "Железный прут"
+@export var prompt: String = ""
+@export var item_name: String = ""
 @export var icon: Texture2D
 
 var is_taken: bool = false

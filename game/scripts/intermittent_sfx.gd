@@ -1,5 +1,6 @@
+class_name IntermittentSfx
 extends AudioStreamPlayer
-## Звук, который повторяется через случайные промежутки, например капли воды.
+## Звук, который повторяется через случайные промежутки: капли воды, далёкий колокол. Отсчёт останавливает set_process(false).
 
 @export var min_interval: float = 3.5
 @export var max_interval: float = 8.2
@@ -25,3 +26,8 @@ func _process(delta: float) -> void:
 	pitch_scale = _rng.randf_range(min_pitch, max_pitch)
 	volume_db = _rng.randf_range(min_volume_db, max_volume_db)
 	play()
+
+
+## Следующий раз — не раньше чем через столько секунд.
+func postpone(seconds: float) -> void:
+	_time_left = maxf(_time_left, seconds)

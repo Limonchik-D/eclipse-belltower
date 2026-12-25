@@ -27,6 +27,11 @@
 [ext_resource type="Script" uid="uid://bie5bayruboln" path="res://scripts/winch_rigging.gd" id="rigging"]
 [ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="stair_door"]
 [ext_resource type="PackedScene" path="res://scenes/CryptEngraving.tscn" id="engraving"]
+[ext_resource type="PackedScene" path="res://scenes/Awakening.tscn" id="awakening"]
+[ext_resource type="PackedScene" path="res://scenes/CryptMemorial.tscn" id="memorial"]
+[ext_resource type="PackedScene" path="res://scenes/FloorLantern.tscn" id="floor_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/Columbarium.tscn" id="columbarium"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBellFar.tres" id="far_bell"]
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -45,6 +50,12 @@ size = Vector3(0.6, 7.6, 20.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape_wall_side"]
 size = Vector3(0.6, 7.6, 20.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_half"]
+size = Vector3(0.6, 7.6, 8.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_wall_half"]
+size = Vector3(0.6, 7.6, 8.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_south"]
 size = Vector3(11.2, 7.8, 0.6)
@@ -159,6 +170,9 @@ size = Vector3(4.2, 3, 2.8)
 [sub_resource type="BoxShape3D" id="BoxShape_sprint_hint"]
 size = Vector3(4.2, 3, 1.2)
 
+[sub_resource type="BoxShape3D" id="BoxShape_lantern_hint"]
+size = Vector3(1.6, 3, 3.6)
+
 [node name="Act1_Crypt" type="Node3D" unique_id=1285413554 node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
 landing_line = "Если здесь кто-то и отвечает на молитвы — он давно оглох."
@@ -192,15 +206,25 @@ mesh = SubResource("BoxMesh_wall_side")
 [node name="Col" type="CollisionShape3D" parent="CryptGeometry/WallLeft" unique_id=1200643028]
 shape = SubResource("BoxShape_wall_side")
 
-[node name="WallRight" type="StaticBody3D" parent="CryptGeometry" unique_id=1963487737]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 3.8, 0)
+[node name="WallRightNorth" type="StaticBody3D" parent="CryptGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 3.8, -6.3)
 
-[node name="Mesh" type="MeshInstance3D" parent="CryptGeometry/WallRight" unique_id=216746477]
+[node name="Mesh" type="MeshInstance3D" parent="CryptGeometry/WallRightNorth"]
 material_override = ExtResource("13")
-mesh = SubResource("BoxMesh_wall_side")
+mesh = SubResource("BoxMesh_wall_half")
 
-[node name="Col" type="CollisionShape3D" parent="CryptGeometry/WallRight" unique_id=1883923301]
-shape = SubResource("BoxShape_wall_side")
+[node name="Col" type="CollisionShape3D" parent="CryptGeometry/WallRightNorth"]
+shape = SubResource("BoxShape_wall_half")
+
+[node name="WallRightSouth" type="StaticBody3D" parent="CryptGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 3.8, 6.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="CryptGeometry/WallRightSouth"]
+material_override = ExtResource("13")
+mesh = SubResource("BoxMesh_wall_half")
+
+[node name="Col" type="CollisionShape3D" parent="CryptGeometry/WallRightSouth"]
+shape = SubResource("BoxShape_wall_half")
 
 [node name="WallSouth" type="StaticBody3D" parent="CryptGeometry" unique_id=49300485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 10.3)
@@ -459,7 +483,7 @@ transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -1.85, 6.5, -7.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 3.6)
 
 [node name="StoneDebris2" parent="Props" unique_id=984050739 instance=ExtResource("11")]
-transform = Transform3D(0.7, 0, 0.71, 0, 1, 0, -0.71, 0, 0.7, 2.8, 0, -0.4)
+transform = Transform3D(0.7, 0, 0.71, 0, 1, 0, -0.71, 0, 0.7, -4, 0, 8.7)
 
 [node name="StoneDebris3" parent="Props" unique_id=1284036457 instance=ExtResource("11")]
 transform = Transform3D(-0.8, 0, 0.6, 0, 1, 0, -0.6, 0, -0.8, -2.9, 0, -6.2)
@@ -471,7 +495,7 @@ transform = Transform3D(0.5, 0, -0.86, 0, 1, 0, 0.86, 0, 0.5, 3.1, 0, 8.3)
 transform = Transform3D(0.866, 0, 0, 0.5, 1, 0, 0, 0, 1, -5, 4.412, 6.1)
 
 [node name="CryptCobweb2" parent="Props" unique_id=2122990558 instance=ExtResource("26")]
-transform = Transform3D(-0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, -1.1, 5, 4.412, 1)
+transform = Transform3D(-0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, -1.1, 5, 4.412, 3.3)
 
 [node name="CryptCobweb3" parent="Props" unique_id=887104734 instance=ExtResource("26")]
 transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -1.45)
@@ -498,6 +522,12 @@ transform = Transform3D(0.92, 0, -0.38, 0, 1, 0, 0.38, 0, 0.92, 2.55, 0, -8.45)
 
 [node name="CryptEngraving" parent="Interactables" instance=ExtResource("engraving")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 1.97, 0)
+
+[node name="CryptMemorial" parent="Interactables" instance=ExtResource("memorial")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, 4.3)
+
+[node name="FloorLantern" parent="Interactables" instance=ExtResource("floor_lantern")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.88)
 
 [node name="PortcullisGate" parent="Interactables" unique_id=2049435818 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)
@@ -533,6 +563,7 @@ script = ExtResource("rig")
 transform = Transform3D(0, 0.5, -0.866, 0, 0.866, 0.5, 1, 0, 0, -5.293, 5.5, -0.5)
 visible = false
 light_energy = 5.2
+light_cull_mask = 4294967289
 spot_range = 18.8
 spot_angle = 60.0
 
@@ -540,8 +571,14 @@ spot_angle = 60.0
 transform = Transform3D(0, -0.5, 0.866, 0, 0.866, 0.5, -1, 0, 0, 5.293, 5.5, 0.5)
 visible = false
 light_energy = 5.2
+light_cull_mask = 4294967289
 spot_range = 18.8
 spot_angle = 60.0
+
+[node name="Columbarium" parent="." instance=ExtResource("columbarium")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
+
+[node name="Awakening" parent="." instance=ExtResource("awakening")]
 
 [node name="Atmosphere" type="Node3D" parent="." unique_id=1421463247]
 
@@ -576,6 +613,23 @@ stream = ExtResource("drip")
 volume_db = -14.0
 bus = &"Ambience"
 script = ExtResource("drip_script")
+
+[node name="FarBellLimit" type="Marker3D" parent="Atmosphere"]
+editor_description = "Начало лестницы: дальше к двери далёкий колокол молчит."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11)
+
+[node name="FarBell" type="AudioStreamPlayer" parent="Atmosphere"]
+editor_description = "Погребальный колокол сквозь камень: раз в 35–55 с. Молчит, пока игрок читает, пока на экране строка, во время проходки Звонаря и на лестнице."
+stream = ExtResource("far_bell")
+volume_db = -10.0
+bus = &"Ambience"
+script = ExtResource("drip_script")
+min_interval = 35.0
+max_interval = 55.0
+min_volume_db = -13.0
+max_volume_db = -8.0
+min_pitch = 0.94
+max_pitch = 0.98
 
 [node name="EditorWorkLight" type="DirectionalLight3D" parent="." unique_id=1225888895]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
@@ -628,7 +682,7 @@ shape = SubResource("BoxShape_landing_area")
 [node name="MoveHint" type="Node" parent="Hints" unique_id=1709425836]
 script = ExtResource("hint")
 text = "WASD — идти"
-delay = 4.0
+delay = 2.0
 
 [node name="LanternHint" type="Node" parent="Hints" unique_id=1526521959]
 script = ExtResource("hint")
@@ -639,6 +693,15 @@ duration = 8.0
 script = ExtResource("hint")
 text = "Shift — бежать (шумно)"
 duration = 6.0
+
+[node name="LanternHintArea" type="Area3D" parent="Hints"]
+editor_description = "Вход в колумбарий: подсказать, что фонарь закрывается, до встречи со Звонарём."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Col" type="CollisionShape3D" parent="Hints/LanternHintArea"]
+shape = SubResource("BoxShape_lantern_hint")
 
 [node name="SprintHintArea" type="Area3D" parent="Hints" unique_id=1701607714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11.8)

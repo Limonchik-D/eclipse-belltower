@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/panic_flash_overlay.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_panic_flash.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash_01_road.png" id="3"]
+
+[sub_resource type="ShaderMaterial" id="print"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/negative = 0.0
+
+[node name="PanicFlashOverlay" type="CanvasLayer"]
+editor_description = "Кадр-вспышка паники на весь экран. Картинку передаёт тот, кто вызывает flash(). Слой ниже меню паузы (25) и затемнения (30)."
+layer = 24
+script = ExtResource("1")
+
+[node name="Frame" type="TextureRect" parent="."]
+material = SubResource("print")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
