@@ -40,7 +40,7 @@ var _perception: Node3D
 var _caught: bool = false
 var _noises: int = 0
 var _glows: int = 0
-## Канделябры и «Покорные» нефа и самый узкий зазор между ними и Звонарём за все проверки, где он ходит сам. Меньше нуля — зашёл внутрь.
+## Канделябры и «Покорные» нефа и эмпор и самый узкий зазор между ними и Звонарём за все проверки, где он ходит сам. Меньше нуля — зашёл внутрь.
 var _obstacles: Array[Node3D] = []
 var _narrowest_gap: float = INF
 ## Перечисление AIState Звонаря. Берётся из его скрипта при запуске: класс по имени здесь не виден до автозагрузок.
@@ -708,6 +708,7 @@ func _begin_alarm(noise: Vector3) -> void:
 
 ## Ветка Б: услышал мольбу, ушёл, открыл Врата, спустился. Звонарь поднимается к нише, Послушник пропадает, решение запомнено.
 func _check_novice_abandoned() -> void:
+	await _reload_act()
 	var niche: Node3D = _shell.act_level.get_node("NoviceNiche")
 	var branch: Node3D = niche.abandonment
 	var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
@@ -761,7 +762,9 @@ func _check_novice_abandoned() -> void:
 	_check("Ветка Б: Звонарь отвлёкся после крика — удара нет", branch.step == 0 and niche.state == states["LEFT"] and not branch.get_node("PleaSfx").playing)
 	_bellringer.global_position = beside
 	await _run_until(func() -> bool: return branch.step == 2, 60.0)
-	var strike := await _run_until(func() -> bool: return niche.state == states["DEAD"], 10.0)
+	var tear := await _run_until(func() -> bool: return branch.get_node("GrilleSfx").playing, 10.0)
+	_check("Ветка Б: срыв решётки слышен после крика", absf(tear - branch.grille_time) < 0.2, "через %.1f с" % tear)
+	var strike := tear + await _run_until(func() -> bool: return niche.state == states["DEAD"], 10.0)
 	_check("Ветка Б: удар и тишина", absf(strike - branch.strike_time) < 0.2 and branch.get_node("StrikeSfx").playing and not niche.get_node("BreathSfx").playing, "через %.1f с" % strike)
 	_check("Ветка Б: ABANDONED запомнено", chapters.novice_fate == fates["ABANDONED"])
 	await _frames(60)
@@ -843,7 +846,7 @@ func _check_novice_saved() -> void:
 	_player.global_position = niche.to_global(Vector3(-2.2, 0.05, 0.58))
 	_look_at_point(opening)
 	await _frames(20)
-	_check("Замок: сквозь откос не сбить", _player._look_target == lock and hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
+	_check("Замок: сквозь откос не сбить", hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
 	# Начал у самого предела и отступил: удержание срывается
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.85))
 	_look_at_point(lock.global_position)

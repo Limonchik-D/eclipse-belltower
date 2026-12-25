@@ -20,10 +20,11 @@ enum Step { WAITING, CALLING, DYING }
 ## Звонарь отошёл от ниши дальше этого — развязка откладывается.
 @export var strike_distance: float = 16.0
 @export_group("Развязка")
-## Секунды от мольбы: тревожный звон, оборванный крик, удар.
-@export var alert_time: float = 3.5
-@export var cry_time: float = 4.6
-@export var strike_time: float = 5.9
+## Секунды от мольбы: срыв решётки, тревожный звон, оборванный крик, удар.
+@export var grille_time: float = 2.9
+@export var alert_time: float = 4.1
+@export var cry_time: float = 5.2
+@export var strike_time: float = 6.5
 
 var step: Step = Step.WAITING
 
@@ -39,6 +40,7 @@ var _tween: Tween
 
 @onready var _rattle_sfx: AudioStreamPlayer3D = $RattleSfx
 @onready var _plea_sfx: AudioStreamPlayer3D = $PleaSfx
+@onready var _grille_sfx: AudioStreamPlayer3D = $GrilleSfx
 @onready var _cry_sfx: AudioStreamPlayer3D = $CrySfx
 @onready var _strike_sfx: AudioStreamPlayer3D = $StrikeSfx
 
@@ -63,6 +65,7 @@ func _postpone() -> void:
 	if _tween != null:
 		_tween.kill()
 	_plea_sfx.stop()
+	_grille_sfx.stop()
 	_cry_sfx.stop()
 	step = Step.WAITING
 	_below_time = 0.0
@@ -118,6 +121,7 @@ func _take_novice() -> void:
 	_plea_sfx.play()
 	_bellringer.perception.hear_noise(global_position, rattle_noise_radius)
 	_tween = create_tween().set_parallel()
+	_tween.tween_callback(_grille_sfx.play).set_delay(grille_time)
 	_tween.tween_callback(_bellringer.toll).set_delay(alert_time)
 	_tween.tween_callback(_cry_sfx.play).set_delay(cry_time)
 	_tween.tween_callback(func() -> void:

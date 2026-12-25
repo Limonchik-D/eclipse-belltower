@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="card"]
+[ext_resource type="Script" path="res://scripts/carved_sign.gd" id="sign"]
+[ext_resource type="PackedScene" path="res://assets/models/clue_step_medallion.glb" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="pilgrim"]
+[ext_resource type="Material" path="res://assets/shaders/mat_clue_guard_scratches.tres" id="scratches"]
+[ext_resource type="Texture2D" path="res://assets/textures/clue_step.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(1.9, 1.1, 0.2)
+
+[sub_resource type="BoxShape3D" id="medallion"]
+size = Vector3(1.0, 0.12, 1.0)
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(1.9, 1.04)
+
+[node name="ClueCrawling" type="Node3D"]
+editor_description = "Улика «Стража»: рука «Боровшегося» тянется к медальону «Шаг», над ним на стене выцарапана строка. Начало координат на полу у стены, лицо в +Z."
+script = ExtResource("1")
+prompt = "E — прочесть надпись"
+
+[node name="Scratches" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.012)
+layers = 2
+material_override = ExtResource("scratches")
+cast_shadow = 0
+mesh = SubResource("quad")
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.1)
+shape = SubResource("zone")
+
+[node name="StepMedallion" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, 0.85)
+script = ExtResource("sign")
+prompt = "Знак «Шаг»"
+
+[node name="Model" parent="StepMedallion" instance=ExtResource("model")]
+
+[node name="InteractZone" type="Area3D" parent="StepMedallion"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="StepMedallion/InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+shape = SubResource("medallion")
+
+[node name="PilgrimCrawling" parent="." instance=ExtResource("pilgrim")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 0.85)
+
+[node name="Card" parent="." instance=ExtResource("card")]
+texture = ExtResource("picture")
+caption = "Страж смотрит туда же, куда тянулся последний несломленный."

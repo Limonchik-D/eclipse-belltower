@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://assets/models/rose_tablet.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/textures/clue_rose_tablet.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(1.0, 1.2, 0.8)
+
+[sub_resource type="BoxShape3D" id="stele"]
+size = Vector3(0.8, 1.5, 0.6)
+
+[node name="RoseTablet" type="Node3D"]
+editor_description = "Каменная стела с наклонной плитой: круг из шести знаков, оси и три круга Розы. Лицо в +Z."
+script = ExtResource("1")
+prompt = "E — осмотреть табличку"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0.05)
+shape = SubResource("zone")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Стела. Слой 5 «мебель»."
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("stele")
+
+[node name="Card" parent="." instance=ExtResource("card")]
+texture = ExtResource("picture")
+caption = "Три круга Розы: внешний — Страж, средний — Судья, внутренний — Свидетель. Ни один знак не повторяется. Совмести их — и молния укажет три плиты внизу."

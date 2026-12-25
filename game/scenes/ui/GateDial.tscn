@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gate_dial.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/dial_arrow.svg" id="arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_trefoil.svg" id="s1"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_cross_lattice.svg" id="s2"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_split_circle.svg" id="s3"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_double_sickle.svg" id="s4"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_rhomb_point.svg" id="s5"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_star.svg" id="s6"]
+
+[node name="GateDial" type="Control"]
+custom_minimum_size = Vector2(140, 300)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 140.0
+offset_bottom = 300.0
+mouse_filter = 2
+script = ExtResource("1")
+signs = Array[Texture2D]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6")])
+
+[node name="Numeral" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 140.0
+offset_bottom = 34.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UpButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 38.0
+offset_top = 38.0
+offset_right = 102.0
+offset_bottom = 66.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("arrow")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="DownButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 38.0
+offset_top = 268.0
+offset_right = 102.0
+offset_bottom = 296.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("arrow")
+ignore_texture_size = true
+stretch_mode = 5
+flip_v = true
+
+[node name="Window" type="Panel" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 72.0
+offset_right = 128.0
+offset_bottom = 262.0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"Dial"
+
+[node name="Strip" type="Control" parent="Window"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 116.0
+offset_bottom = 190.0
+mouse_filter = 2
+
+[node name="Previous" type="TextureRect" parent="Window/Strip"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.32)
+layout_mode = 0
+offset_left = 12.0
+offset_top = -47.0
+offset_right = 104.0
+offset_bottom = 45.0
+mouse_filter = 2
+texture = ExtResource("s6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Current" type="TextureRect" parent="Window/Strip"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 12.0
+offset_top = 49.0
+offset_right = 104.0
+offset_bottom = 141.0
+mouse_filter = 2
+texture = ExtResource("s1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Next" type="TextureRect" parent="Window/Strip"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.32)
+layout_mode = 0
+offset_left = 12.0
+offset_top = 145.0
+offset_right = 104.0
+offset_bottom = 237.0
+mouse_filter = 2
+texture = ExtResource("s2")
+expand_mode = 1
+stretch_mode = 5

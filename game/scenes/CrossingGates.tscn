@@ -7,6 +7,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
 [ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
 
+[ext_resource type="PackedScene" path="res://assets/models/gate_code_lock.glb" id="code_lock"]
+[ext_resource type="PackedScene" path="res://assets/models/gate_bolt_keeper.glb" id="bolt_keeper"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GateCodeLock.tscn" id="lock_ui"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GateLockJam.tres" id="lock_jam"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GateLockOpen.tres" id="lock_open"]
+
 [sub_resource type="BoxShape3D" id="BoxShape_frame_post"]
 size = Vector3(0.75, 6.8, 1.05)
 
@@ -95,6 +101,9 @@ shape = SubResource("BoxShape_door_leaf")
 
 [node name="Model" parent="LeftDoorPivot/LeftDoorBody" instance=ExtResource("leaf")]
 
+[node name="BoltKeeper" parent="LeftDoorPivot/LeftDoorBody" instance=ExtResource("bolt_keeper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.26, -0.9, 0.18)
+
 [node name="RightDoorPivot" type="Node3D" parent="." unique_id=553675415]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0)
 
@@ -108,6 +117,9 @@ shape = SubResource("BoxShape_door_leaf")
 
 [node name="Model" parent="RightDoorPivot/RightDoorBody" instance=ExtResource("leaf")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="CodeLock" parent="RightDoorPivot/RightDoorBody" instance=ExtResource("code_lock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.26, -0.9, 0.18)
 
 [node name="SealChains" type="Node3D" parent="." unique_id=221474801]
 
@@ -157,6 +169,25 @@ volume_db = 2.5
 max_distance = 56.0
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
+
+[node name="LockJamSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.2, 0.4)
+stream = ExtResource("lock_jam")
+unit_size = 6.0
+max_distance = 24.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="LockOpenSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.2, 0.4)
+stream = ExtResource("lock_open")
+volume_db = 2.0
+unit_size = 8.0
+max_distance = 40.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="GateCodeLock" parent="." instance=ExtResource("lock_ui")]
 
 [node name="DoorDustParticles" type="GPUParticles3D" parent="." unique_id=1753231692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1, 0.35)

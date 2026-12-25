@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/gate_code_lock.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GothicFrame.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GateDial.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="6"]
+
+[node name="GateCodeLock" type="CanvasLayer"]
+editor_description = "Окно кодового засова Врат. Знаки дисков — те же, что на плитах нефа, по порядку номеров 1–6. Верный код приходит из головоломки Розы."
+layer = 22
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Panel" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -285.0
+offset_right = 290.0
+offset_bottom = 285.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" parent="Root/Panel" instance=ExtResource("3")]
+layout_mode = 1
+
+[node name="Title" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 540.0
+offset_bottom = 72.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 26
+text = "Засов Врат"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rule" type="TextureRect" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 76.0
+offset_right = 460.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+
+[node name="Dial1" parent="Root/Panel" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 88.0
+offset_right = 200.0
+offset_bottom = 388.0
+numeral = "I"
+
+[node name="Dial2" parent="Root/Panel" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 220.0
+offset_top = 88.0
+offset_right = 360.0
+offset_bottom = 388.0
+numeral = "II"
+
+[node name="Dial3" parent="Root/Panel" instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 380.0
+offset_top = 88.0
+offset_right = 520.0
+offset_bottom = 388.0
+numeral = "III"
+
+[node name="Status" type="Label" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 396.0
+offset_right = 540.0
+offset_bottom = 424.0
+theme_override_font_sizes/font_size = 18
+text = "Три диска. Три знака."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TurnButton" parent="Root/Panel" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 130.0
+offset_top = 430.0
+offset_right = 450.0
+offset_bottom = 478.0
+text = "Повернуть засов"
+
+[node name="Keys" type="Label" parent="Root/Panel"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 0
+offset_left = 30.0
+offset_top = 490.0
+offset_right = 550.0
+offset_bottom = 528.0
+theme_override_font_sizes/font_size = 15
+text = "A / D — диск    W / S — знак    E — повернуть    Esc — отойти"
+horizontal_alignment = 1
+vertical_alignment = 1

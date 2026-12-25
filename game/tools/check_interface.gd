@@ -328,6 +328,8 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 		await _wait(0.6)
 		_check(title + "сбой загрузки: створки закрыты, можно ещё раз", is_zero_approx(door._leaf_left.rotation.y) and _prompt() == "E — открыть дверь", _prompt())
 
+	# Случайная молния сбила бы отсчёт до вспышки, которую даёт сам акт
+	_shell.lightning.set_process(false)
 	_chapters.debug_load_delay = load_delay
 	var creak := _audio.find_child("StairDoorOpen", true, false) as AudioStreamPlayer
 	_tap("interact")
@@ -364,7 +366,6 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 	await _wait(act.act_title_delay + 0.3)
 	_check(title + "титр после вспышки", _hud.act_title.visible)
 	_check(title + "фонарь не изменился", _player.lantern_open == lantern_open)
-	_shell.lightning.set_process(false)
 	await _wait(5.5)
 	_check(title + "Акт II: экран пуст", _hud_items().is_empty(), str(_hud_items()))
 
@@ -425,13 +426,13 @@ func _check_seals() -> void:
 	var gates: Node3D = act.get_node("Interactables/CrossingGates")
 	await _stand(gates.global_position + Vector3(0.6, 0.05, 2.2), gates.global_position + Vector3(0.6, 1.5, 0.0))
 	await _wait(0.5)
-	_check("Взгляд на Врата: счётчик и подсказка", _hud.seal_counter.visible and _prompt() == "Врата скованы цепями", _prompt())
+	_check("Взгляд на Врата: счётчик и подсказка", _hud.seal_counter.visible and _prompt() == "E — осмотреть засов", _prompt())
 	act.reset_to_checkpoint()
 	_check("Возрождение: печать цела", not seal.is_broken and seal.can_hold())
 	for index: int in 3:
 		act.get_node("Interactables/" + ["IronSealLeft", "IronSealRight", "IronSealAltar"][index]).interact()
 	await _wait(1.6)
-	_check("Три печати: Врата открываются", gates.is_open)
+	_check("Три печати без кода: Врата держит засов", not gates.is_open and _hud.line_label.text.contains(act.thought_bolt_holds), _hud.line_label.text)
 
 
 func _is_hold_reset(seal: Node3D) -> bool:

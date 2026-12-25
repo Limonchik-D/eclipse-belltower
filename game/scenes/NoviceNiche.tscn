@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/novice_shackle.glb" id="shackle"]
 [ext_resource type="PackedScene" path="res://assets/models/novice_lock.glb" id="lock"]
 [ext_resource type="PackedScene" path="res://assets/models/novice_cell_grille.glb" id="grille"]
+[ext_resource type="PackedScene" path="res://assets/models/novice_cell_relics.glb" id="relics"]
 [ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBreath.tres" id="NoviceBreath"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainRattle.tres" id="NoviceChainRattle"]
@@ -17,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/NovicePlea.tres" id="NovicePlea"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceDeathCry.tres" id="NoviceDeathCry"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceGrilleBreak.tres" id="NoviceGrilleBreak"]
 
 [sub_resource type="Curve3D" id="Curve_taut"]
 resource_local_to_scene = true
@@ -78,8 +80,8 @@ cold_thought = "Камень забирает тепло слишком быст
 plea_line = "Помоги… нога под балкой… замок ржавый, я не дотянусь…"
 lock_thought = "Если собью замок — звон разнесётся по всему нефу. Он услышит."
 whisper_line = "Пожалуйста… хоть кто-нибудь…"
-parting_line = "Он поднимается! С моей ногой я погублю нас обоих — беги через карниз! Я уйду старым лазом к дренажной арке и открою её снаружи."
-parting_line_close = "Он уже наверху! С моей ногой я погублю нас обоих — беги через карниз! Я уйду старым лазом к дренажной арке и открою её снаружи."
+parting_line = "Он поднимается! Беги через карниз — я лазом, к дренажной арке!"
+parting_line_close = "Он уже наверху! Беги через карниз — я лазом, к дренажной арке!"
 
 [node name="Grille" parent="." instance=ExtResource("grille")]
 editor_description = "Решётка камеры. Видны либо GrilleLeaf и Wedge, либо GrilleLeafTorn и WedgePushed: их переключает novice_niche.gd."
@@ -100,6 +102,9 @@ layers = 16
 [node name="WedgePushed" parent="Grille"]
 visible = false
 layers = 16
+
+[node name="Relics" parent="." instance=ExtResource("relics")]
+editor_description = "Утварь ризницы на покосившихся полках у левой стены: фолианты, свитки, опрокинутое кадило, обломок подсвечника, тряпьё."
 
 [node name="Cell" type="StaticBody3D" parent="."]
 collision_mask = 0
@@ -271,6 +276,13 @@ bus = &"SFX"
 stream = ExtResource("NovicePlea")
 volume_db = 4.0
 unit_size = 14.0
+max_distance = 80.0
+bus = &"SFX"
+
+[node name="GrilleSfx" type="AudioStreamPlayer3D" parent="Abandonment"]
+stream = ExtResource("NoviceGrilleBreak")
+volume_db = 5.0
+unit_size = 15.0
 max_distance = 80.0
 bus = &"SFX"
 

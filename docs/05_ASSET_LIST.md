@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 25.12.2026, фаза 3Б. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 25.12.2026, фаза 3В. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -8,7 +8,7 @@
 
 | № | Что | Что сделать |
 |---|---|---|
-| 1 | 🔴 12 звуков ElevenLabs: колокол Звонаря, решётка, печать, удар смерти, четыре звука Послушника | требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| 1 | 🔴 18 файлов `.ogg` из записей ElevenLabs: колокол Звонаря, решётка, печать, удар смерти, пять звуков Послушника, штурвалы Розы и засов Врат | требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Указать автора в титрах, текст ниже |
 | 3 | 🟡 7 исходников `.mp3` из `assets_raw/audio/` (на них построены 18 файлов `.ogg`) | Источник не записан. Подтвердить и сохранить ссылки на страницы |
 | 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
@@ -57,7 +57,7 @@
 | `assets/models/gallery_rib.glb` | Эмпоры: подпружная арка между травеями | 352 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/gallery_respond.glb` | Эмпоры: пристенная полуколонна | 482 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/gallery_wall.glb` | Эмпоры: стена с глубокой нишей и окном-окулюсом | 1 144 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
-| `assets/models/gallery_wall_novice.glb` | Эмпоры: камера Послушника: свод с проломом, полки, кольцо под замок, лаз с покосившейся решёткой | 3 841 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
+| `assets/models/gallery_wall_novice.glb` | Эмпоры: камера Послушника: свод с проломом, кольцо под замок, лаз с покосившейся решёткой | 3 005 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/gallery_collapse.glb` | Эмпоры: завал — блоки, балки, нервюры | 1 528 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/gallery_west_end.glb` | Эмпоры: западный торец с порталом башни | 1 544 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/gallery_east_end_n.glb` | Эмпоры: восточный торец с дверью трифория, север | 1 261 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
@@ -93,6 +93,17 @@
 | `assets/models/novice_shackle.glb` | Окова на щиколотке | 304 | Blender, `tools/build_novice_props.py` | ✅ Своя работа |
 | `assets/models/novice_lock.glb` | Ржавый замок Послушника, 15 см | 461 | Blender, `tools/build_novice_props.py` | ✅ Своя работа |
 | `assets/models/novice_cell_grille.glb` | Решётка камеры Послушника: целая и выломанная створки, глыба целая и расколотая | 2 960, в кадре 2 012 (целая) или 2 108 (выломанная) | Blender, `tools/build_novice_props.py` | ✅ Своя работа |
+| `assets/models/novice_cell_relics.glb` | Утварь ризницы в камере Послушника: покосившиеся доски, фолианты, свитки, кадило, тряпьё, обломки | 6 226 | Blender, `tools/build_novice_props.py` | ✅ Своя работа |
+| `assets/models/rose_wheel_stand.glb` | Штурвал Розы: стойка, циферблат с шестью знаками, кованое колесо с указателем | 7 712 | Blender, `tools/build_rose_mechanism.py` | ✅ Своя работа |
+| `assets/models/rose_shutters.glb` | Заслонка в раме Окна-Розы: три кольца и валы от штурвалов | 8 588 | Blender, `tools/build_rose_mechanism.py` | ✅ Своя работа |
+| `assets/models/rose_tablet.glb` | Каменная табличка «Три круга Розы» | 3 135 | Blender, `tools/build_rose_mechanism.py` | ✅ Своя работа |
+| `assets/models/clue_eclipse_shrine.glb` | Улика «Судьи»: киот с медальоном «Затмение» | 2 725 | Blender, `tools/build_rose_clues.py` | ✅ Своя работа |
+| `assets/models/clue_step_medallion.glb` | Улика «Стража»: медальон «Шаг» в полу | 800 | Blender, `tools/build_rose_clues.py` | ✅ Своя работа |
+| `assets/models/gothic_lectern.glb` | Улика «Судьи»: пюпитр с прикованной хроникой | 3 879 | Blender, `tools/build_rose_clues.py` | ✅ Своя работа |
+| `assets/models/gothic_relief_tablet.glb` | Улика «Свидетеля»: барельеф в стене | 2 312 | Blender, `tools/build_rose_clues.py` | ✅ Своя работа |
+| `assets/models/nave_sigil_1…6.glb` | Плиты нефа со знаками: Трилистник, Крест-решётка, Рассечённый круг, Двойной серп, Ромб-остриё, Звезда | 672–833 | Blender, `tools/build_rose_clues.py` | ✅ Своя работа |
+| `assets/models/gate_code_lock.glb` | Кодовый засов Врат: три диска со знаками плит и брус | 5 748 | Blender, `tools/build_gate_code_lock.py` | ✅ Своя работа |
+| `assets/models/gate_bolt_keeper.glb` | Скоба под брус засова на левой створке | 356 | Blender, `tools/build_gate_code_lock.py` | ✅ Своя работа |
 | `assets/models/crypt_engraving_frame.glb` | Готическое ретабло гравюры с полотном внутри, Акт I | 2 807 | Blender, `tools/build_engraving_frame.py` | ✅ Своя работа |
 | `assets/models/cobweb_corner.glb` | Паутина в углу | 2 416 | Pillowfort, `tools/build_horror_props.py` | 🟡 Проверить условия Pillowfort. Арт-долг: заменить своей моделью в Art Polish Pass |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
@@ -104,6 +115,8 @@
 | `assets/models/stone_debris.glb` | Обломки камня | 60 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 
 Цепь Послушника — `chain_link.res` в масштабе 0.42, звено 8 см. Модель Послушника для авторига готовил `tools/prepare_novice_mixamo.py`.
+
+Знаки Розы, плит и засова рисует один модуль `tools/sigils.py`: и на моделях, и на иконках окна они одинаковы.
 
 ## Анимации
 
@@ -144,6 +157,11 @@
 | `novice_chain_break.ogg` | Замок сбит, цепь сорвана | `novice_chain_break.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `novice_plea_chains.ogg` | Ветка Б: крик и лязг сверху | `novice_plea_chains.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `novice_death_cry.ogg` | Ветка Б: оборванный крик | `novice_death_cry.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `novice_grille_break.ogg` | Ветка Б: треск и срыв решётки | `novice_grille_break.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `rose_wheel_turn_1…2.ogg` | Штурвал Розы поворачивается | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `rose_wheel_lock.ogg` | Штурвалы встали на верные знаки | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `gate_lock_jam.ogg` | Засов Врат заклинило: код неверный | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `gate_lock_open.ogg` | Засов Врат отошёл | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
@@ -200,15 +218,20 @@
 | `manga_viewmodel_flame.gdshader` | Пламя фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
 | `manga_viewmodel_outline.gdshader` | Контур руки и фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
 | `ui_vignette.gdshader` | Виньетка HUD | Pillowfort | 🟡 Проверить условия Pillowfort |
-| `manga_scratches.gdshader` | Надпись, выцарапанная на двери | Claude Code | ✅ Своя работа |
+| `manga_scratches.gdshader` | Надписи, выцарапанные на двери и на стене эмпоры | Claude Code | ✅ Своя работа |
+| `rose_beam.gdshader` | Лучи Окна-Розы | Claude Code | ✅ Своя работа |
+| `sigil_glow.gdshader` | Вспышка плиты: белый камень, чёрный знак, гаснет штрихами | Claude Code | ✅ Своя работа |
 
 ## Интерфейс и текстуры
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
-| `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок: 7 файлов | Claude Code | ✅ Своя работа |
+| `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска: 8 файлов | Claude Code | ✅ Своя работа |
 | `assets/ui/menu/crypt_placeholder_01…12.png` | Временный фон меню: кадры самой игры | `tools/render_menu_placeholder.gd` | ✅ Кадры игры. Позже замена на Veo |
+| `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |
+| `assets/textures/clue_guard_scratches.png` | Надпись о Страже на стене эмпоры | `tools/draw_door_scratches.py` | ✅ Своя работа |
+| `assets/textures/clue_rose_tablet.png`, `clue_lectern.png`, `clue_relief.png`, `clue_step.png` | Картинки карточек улик, 960 × 1280, серые `L8` | Кадры самой игры, `tools/render_clue_cards.gd` | ✅ Кадры игры. В `clue_step.png` виден паломник: 🟠 Hi3D в титрах |
 | `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/pilgrim_kneeling_normal.png`, `pilgrim_crawling_normal.png` | Карты нормалей паломников, 1024² | Запечены с моделей Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |

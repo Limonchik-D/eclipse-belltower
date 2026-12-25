@@ -48,6 +48,31 @@
 [ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_n.glb" id="gal_east_n"]
 [ext_resource type="PackedScene" path="res://assets/models/gallery_east_end_s.glb" id="gal_east_s"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_vault.glb" id="nave_vault"]
+[ext_resource type="PackedScene" path="res://scenes/RoseWheel.tscn" id="rose_wheel"]
+[ext_resource type="PackedScene" path="res://scenes/RoseTablet.tscn" id="rose_tablet"]
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueKneeling.tscn" id="clue_n1"]
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueLectern.tscn" id="clue_n3"]
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueCrawling.tscn" id="clue_n5"]
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueRelief.tscn" id="clue_s5"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_1.glb" id="sigil_1"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_2.glb" id="sigil_2"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_3.glb" id="sigil_3"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_4.glb" id="sigil_4"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_5.glb" id="sigil_5"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_sigil_6.glb" id="sigil_6"]
+[ext_resource type="Script" path="res://scripts/rose_puzzle.gd" id="rose_puzzle"]
+[ext_resource type="Material" path="res://assets/shaders/mat_rose_beam.tres" id="rose_beam"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="funeral_bell"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rose_beam"]
+material = ExtResource("rose_beam")
+top_radius = 0.16
+bottom_radius = 0.90
+height = 1.0
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
 
 [sub_resource type="Environment" id="Env_crypt"]
 background_mode = 1
@@ -1044,7 +1069,7 @@ transform = Transform3D(1.13253, 0, 0.199695, 0, 1.15, 0, -0.199695, 0, 1.13253,
 transform = Transform3D(1.11081, 0, -0.297642, 0, 1.15, 0, 0.297642, 0, 1.11081, 10.7, 0, -45.9)
 
 [node name="ReliefCandle" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("9")]
-transform = Transform3D(0.942025, 0, 0.659613, 0, 1.15, 0, -0.659613, 0, 0.942025, 10.6, 0, -60.2)
+transform = Transform3D(0.942025, 0, 0.659613, 0, 1.15, 0, -0.659613, 0, 0.942025, 11.1, 0, -58.1)
 
 [node name="CobwebNW" parent="CathedralNave/SecondFloor/Props" instance=ExtResource("26")]
 transform = Transform3D(0.96024, 0, -0.91384, -1.15232, 1.15232, -0.76152, 0, 0.96024, 0.91384, -11.7, 4.6, -21)
@@ -1067,37 +1092,119 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, -61)
 [node name="NoviceNiche" parent="." instance=ExtResource("novice_niche")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 14.15, -49)
 
-[node name="SecondFloorPoints" type="Node3D" parent="."]
+[node name="SecondFloorPoints" type="Node3D" parent="." groups=["navmesh_source"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.15, 0)
-editor_description = "Пустые точки для следующих фаз: улики и штурвалы Окна-Розы — 3В. −Z каждой точки — куда смотрит предмет."
+editor_description = "Головоломка «Свет Окна-Розы» на втором этаже: улики на эмпорах, табличка и три штурвала на трибуне. Если сдвинуть предмет, перезапечь навмеш: tools/bake_navmesh.gd."
 
-[node name="Clue_Kneeling_N1" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -6.2, 0, -26.5)
-gizmo_extents = 0.4
+[node name="Clue_Kneeling_N1" parent="SecondFloorPoints" instance=ExtResource("clue_n1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.7, 0, -27.6)
 
-[node name="Clue_Lectern_N3" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(6.12323e-17, 0, -1, 0, 1, 0, 1, 0, 6.12323e-17, -7.1, 0, -41)
-gizmo_extents = 0.4
+[node name="Clue_Lectern_N3" parent="SecondFloorPoints" instance=ExtResource("clue_n3")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.7, 0, -41)
 
-[node name="Clue_Crawling_N5" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, -59.3)
-gizmo_extents = 0.4
+[node name="Clue_Crawling_N5" parent="SecondFloorPoints" instance=ExtResource("clue_n5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.7, 0, -59.6)
 
-[node name="Clue_Relief_S5" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 8.9, 1.5, -60.9)
-gizmo_extents = 0.4
+[node name="Clue_Relief_S5" parent="SecondFloorPoints" instance=ExtResource("clue_s5")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.7, 0, -59.6)
 
-[node name="RoseWheel_1" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1.15, -16.2)
-gizmo_extents = 0.4
+[node name="RoseTablet" parent="SecondFloorPoints" instance=ExtResource("rose_tablet")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.35, 0, -15.2)
 
-[node name="RoseWheel_2" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -16.2)
-gizmo_extents = 0.4
+[node name="RoseWheel_1" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.7, 0, -14.6)
+number = 1
+prompt_turn = "E — повернуть «Стража» [%s]"
+prompt_locked = "«Страж» заперт [%s]"
+start_sign = 1
+target_sign = 5
+ring = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Ring1")
+rod = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Rod1")
 
-[node name="RoseWheel_3" type="Marker3D" parent="SecondFloorPoints"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.15, -16.2)
-gizmo_extents = 0.4
+[node name="RoseWheel_2" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -14.6)
+number = 2
+prompt_turn = "E — повернуть «Судью» [%s]"
+prompt_locked = "«Судья» заперт [%s]"
+start_sign = 2
+target_sign = 3
+ring = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Ring2")
+rod = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Rod2")
+
+[node name="RoseWheel_3" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.7, 0, -14.6)
+number = 3
+prompt_turn = "E — повернуть «Свидетеля» [%s]"
+prompt_locked = "«Свидетель» заперт [%s]"
+start_sign = 0
+target_sign = 4
+ring = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Ring3")
+rod = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Rod3")
+
+[node name="RosePuzzle" type="Node3D" parent="." node_paths=PackedStringArray("wheels", "slabs", "beams", "beam_sources")]
+editor_description = "Шесть плит нефа, три луча и их время. Куда бьют лучи — Target Slabs, это же код засова на Вратах. Верные знаки штурвалов — в полях самих штурвалов."
+script = ExtResource("rose_puzzle")
+wheels = [NodePath("../SecondFloorPoints/RoseWheel_1"), NodePath("../SecondFloorPoints/RoseWheel_2"), NodePath("../SecondFloorPoints/RoseWheel_3")]
+slabs = [NodePath("Slabs/Slab1"), NodePath("Slabs/Slab2"), NodePath("Slabs/Slab3"), NodePath("Slabs/Slab4"), NodePath("Slabs/Slab5"), NodePath("Slabs/Slab6")]
+target_slabs = Array[int]([3, 6, 1])
+beams = [NodePath("Beam1"), NodePath("Beam2"), NodePath("Beam3")]
+beam_sources = [NodePath("BeamSource1"), NodePath("BeamSource2"), NodePath("BeamSource3")]
+
+[node name="Slabs" type="Node3D" parent="RosePuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+editor_description = "Плиты вровень с полом, без коллизии. Верх знака — на восток (-Z): с трибуны он читается прямо."
+
+[node name="Slab1" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_1")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, -2.6, 0, -47)
+
+[node name="Slab2" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_2")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, -2.6, 0, -43)
+
+[node name="Slab3" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_3")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0, 0, -41)
+
+[node name="Slab4" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_4")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, 2.6, 0, -47)
+
+[node name="Slab5" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_5")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, 0, 0, -55.5)
+
+[node name="Slab6" parent="RosePuzzle/Slabs" instance=ExtResource("sigil_6")]
+transform = Transform3D(1.0, 0, 0, 0, 1, 0, 0, 0, 1.0, 2.6, 0, -44)
+
+[node name="BeamSource1" type="Marker3D" parent="RosePuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21.5, -13.4)
+
+[node name="Beam1" type="MeshInstance3D" parent="RosePuzzle"]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 18.95000, 0.82439, 0.00000, 27.60000, -0.56602, 0.0, 12.025, -27.2)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rose_beam")
+
+[node name="BeamSource2" type="Marker3D" parent="RosePuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 21.4, -13.4)
+
+[node name="Beam2" type="MeshInstance3D" parent="RosePuzzle"]
+transform = Transform3D(-0.99888, -1.70000, 0.00000, -0.02478, 18.85000, 0.85142, -0.04023, 30.60000, -0.52449, 1.75, 11.975, -28.7)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rose_beam")
+
+[node name="BeamSource3" type="Marker3D" parent="RosePuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 21.4, -13.4)
+
+[node name="Beam3" type="MeshInstance3D" parent="RosePuzzle"]
+transform = Transform3D(-0.99903, 1.70000, 0.00000, 0.02157, 18.85000, 0.87213, 0.03845, 33.60000, -0.48928, -1.75, 11.975, -30.2)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_rose_beam")
+
+[node name="ResonanceSfx" type="AudioStreamPlayer3D" parent="RosePuzzle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.1, -13.4)
+stream = ExtResource("funeral_bell")
+volume_db = 3.0
+unit_size = 14.0
+max_distance = 70.0
+pitch_scale = 0.5
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
 
 [node name="Occluders" type="Node3D" parent="CathedralNave"]
 editor_description = "Глухая кладка торцов, плит эмпор, башен и колонн: всё, что за ней, не рисуется. На проёмы, парапеты и масверк окклюдеры не ставить."

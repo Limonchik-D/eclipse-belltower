@@ -1,13 +1,37 @@
 class_name CrossingGates
 extends Node3D
-## Врата Средокрестия в конце нефа. Скованы тремя цепями, открываются сами, когда сорваны все печати.
+## Врата Средокрестия в конце нефа. Их держат три цепи печатей и кодовый засов, порядок любой.
+## Когда открывать, решает акт: Врата знают только про свой засов.
 
 signal gates_opening
+## Игрок подошёл к засову или отошёл от него: на это время акт останавливает его шаг.
+signal reading_changed(is_reading: bool)
+## Код верный, брус ушёл из скобы.
+signal bolt_drawn
+## Игрок снова осматривает засов, который уже отодвинут.
+signal drawn_bolt_inspected
+## Лязг заклинившего засова, который могут услышать враги. Радиус в метрах.
+signal noise_made(world_position: Vector3, radius: float)
 
-@export var prompt_locked: String = "Врата скованы цепями"
-
+@export var prompt_lock: String = "E — осмотреть засов"
 @export var open_angle_deg: float = 94.0
 @export var open_duration: float = 3.6
+@export_group("Засов")
+## Знаки плит на трёх дисках, от 1 до 6. Акт берёт их из головоломки Розы.
+@export var code: Array[int] = [3, 6, 1]
+@export var jam_noise_radius: float = 8.0
+@export var disc_turn_duration: float = 0.16
+## На сколько метров брус уходит из скобы и за сколько секунд.
+@export var bolt_travel: float = 0.42
+@export var bolt_duration: float = 0.55
+
+var is_open: bool = false
+var is_bolt_drawn: bool = false
+
+var _chain_initial_transforms: Dictionary[Node3D, Transform3D] = {}
+var _door_tween: Tween
+var _chain_tweens: Array[Tween] = []
+var _disc_steps: Array[int] = [0, 0, 0]
 
 @onready var left_pivot: Node3D = $LeftDoorPivot
 @onready var right_pivot: Node3D = $RightDoorPivot
@@ -16,95 +40,96 @@ signal gates_opening
 @onready var chains_container: Node3D = $SealChains
 @onready var grind_sfx: AudioStreamPlayer3D = $DoorGrindSfx
 @onready var door_dust: GPUParticles3D = $DoorDustParticles
-
-var is_open: bool = false
-var _chain_initial_transforms: Dictionary = {}
-var _door_tween: Tween = null
-var _chain_tweens: Array[Tween] = []
+@onready var code_lock: GateCodeLock = $GateCodeLock
+@onready var _lock_model: Node3D = $RightDoorPivot/RightDoorBody/CodeLock
+@onready var _bolt: Node3D = $RightDoorPivot/RightDoorBody/CodeLock/Bolt
+@onready var _jam_sfx: AudioStreamPlayer3D = $LockJamSfx
+@onready var _open_sfx: AudioStreamPlayer3D = $LockOpenSfx
 
 
 func _ready() -> void:
-	if chains_container != null:
-		for child in chains_container.get_children():
-			if child is Node3D:
-				_chain_initial_transforms[child.name] = (child as Node3D).transform
+	for chain: Node3D in chains_container.get_children():
+		_chain_initial_transforms[chain] = chain.transform
+	code_lock.dial_turned.connect(_on_dial_turned)
+	code_lock.code_tried.connect(_on_code_tried)
+	code_lock.closed.connect(reading_changed.emit.bind(false))
 
 
 func get_interact_prompt() -> String:
-	return "" if is_open else prompt_locked
+	return "" if is_open else prompt_lock
 
 
 func interact() -> void:
-	# Руками не открыть: сначала нужно сорвать все печати
-	pass
+	if is_open:
+		return
+	if is_bolt_drawn:
+		drawn_bolt_inspected.emit()
+		return
+	reading_changed.emit(true)
+	code_lock.open()
 
 
 func release_chain(broken_count: int) -> void:
-	var chain_node := chains_container.get_node_or_null("SealChain%d" % broken_count) as Node3D
-	if chain_node != null and chain_node.visible:
-		var tw := create_tween()
-		_chain_tweens.append(tw)
-		tw.set_parallel(true)
-		tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_property(chain_node, "position:y", chain_node.position.y - 2.6, 0.45)
-		tw.tween_property(chain_node, "rotation:z", chain_node.rotation.z + 0.35, 0.45)
-		tw.chain().tween_callback(func():
-			if is_instance_valid(chain_node):
-				chain_node.visible = false
-		)
+	var chain := chains_container.get_node_or_null("SealChain%d" % broken_count) as Node3D
+	if chain == null or not chain.visible:
+		return
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_chain_tweens.append(tween)
+	tween.tween_property(chain, "position:y", chain.position.y - 2.6, 0.45)
+	tween.tween_property(chain, "rotation:z", chain.rotation.z + 0.35, 0.45)
+	tween.chain().tween_callback(chain.hide)
 
 
 func unlock_and_open() -> void:
 	if is_open:
 		return
 	is_open = true
-
-	# Ensure any remaining chains drop away
-	for child in chains_container.get_children():
-		if child is Node3D:
-			(child as Node3D).visible = false
-
+	code_lock.close()
+	for chain: Node3D in _chain_initial_transforms:
+		chain.hide()
 	gates_opening.emit()
+	grind_sfx.play()
+	door_dust.emitting = true
 
-	if grind_sfx != null and is_inside_tree():
-		grind_sfx.play()
-	if door_dust != null:
-		door_dust.emitting = true
-
-	var rad := deg_to_rad(open_angle_deg)
-	if _door_tween != null and _door_tween.is_valid():
-		_door_tween.kill()
-	_door_tween = create_tween()
-	_door_tween.set_parallel(true)
-	_door_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var angle := deg_to_rad(open_angle_deg)
+	_door_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	# Створки уходят внутрь, в проход (-Z): в неф им не дают открыться откосы портала
-	_door_tween.tween_property(left_pivot, "rotation:y", rad, open_duration)
-	_door_tween.tween_property(right_pivot, "rotation:y", -rad, open_duration)
+	_door_tween.tween_property(left_pivot, "rotation:y", angle, open_duration)
+	_door_tween.tween_property(right_pivot, "rotation:y", -angle, open_duration)
 
 
+## Цепи возвращаются вместе с печатями. Отодвинутый засов остаётся отодвинутым: код игрок уже знает.
 func reset_gates() -> void:
-	if _door_tween != null and _door_tween.is_valid():
+	if _door_tween != null:
 		_door_tween.kill()
-	for tw in _chain_tweens:
-		if tw != null and tw.is_valid():
-			tw.kill()
+	for tween: Tween in _chain_tweens:
+		tween.kill()
 	_chain_tweens.clear()
-
 	is_open = false
+	left_pivot.rotation.y = 0.0
+	right_pivot.rotation.y = 0.0
+	door_dust.emitting = false
+	grind_sfx.stop()
+	for chain: Node3D in _chain_initial_transforms:
+		chain.transform = _chain_initial_transforms[chain]
+		chain.show()
 
-	if left_pivot != null:
-		left_pivot.rotation.y = 0.0
-	if right_pivot != null:
-		right_pivot.rotation.y = 0.0
-	if door_dust != null:
-		door_dust.emitting = false
-	if grind_sfx != null and grind_sfx.playing:
-		grind_sfx.stop()
 
-	if chains_container != null:
-		for child in chains_container.get_children():
-			if child is Node3D:
-				var n := child as Node3D
-				if _chain_initial_transforms.has(n.name):
-					n.transform = _chain_initial_transforms[n.name]
-				n.visible = true
+## Диск на створке крутится вместе с диском в окне.
+func _on_dial_turned(dial: int, direction: int) -> void:
+	_disc_steps[dial] += direction
+	var disc := _lock_model.get_node("Disc%d" % (dial + 1)) as Node3D
+	create_tween().tween_property(disc, "rotation:z", _disc_steps[dial] * TAU / 6.0, disc_turn_duration)
+
+
+func _on_code_tried(tried: Array[int]) -> void:
+	if tried != code:
+		_jam_sfx.play()
+		code_lock.show_jammed()
+		noise_made.emit(_lock_model.global_position, jam_noise_radius)
+		return
+	is_bolt_drawn = true
+	_open_sfx.play()
+	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(_bolt, "position:x", _bolt.position.x + bolt_travel, bolt_duration)
+	code_lock.show_accepted()
+	bolt_drawn.emit()

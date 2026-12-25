@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/tribune_balustrade.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/models/tribune_pier.glb" id="8"]
 
+[ext_resource type="PackedScene" path="res://assets/models/rose_shutters.glb" id="9"]
+
 [sub_resource type="BoxShape3D" id="Box_ColFloor"]
 size = Vector3(9.96, 0.5, 8.6)
 
@@ -36,9 +38,13 @@ script = ExtResource("1")
 flash_material = ExtResource("2")
 panes = [NodePath("Model/Glass")]
 silhouette_material = ExtResource("3")
-tracery = [NodePath("Model/Tracery")]
+tracery = [NodePath("Model/Tracery"), NodePath("../Shutters/Ring1"), NodePath("../Shutters/Ring2"), NodePath("../Shutters/Ring3")]
 
 [node name="Model" parent="Rose" instance=ExtResource("4")]
+
+[node name="Shutters" parent="." instance=ExtResource("9")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 4.95, 8)
+editor_description = "Кованая заслонка Розы: три кольца, их валы и короба у стены. Крутят её штурвалы RoseWheel из Акта II."
 
 [node name="SideNorth" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.38, 0, 4)

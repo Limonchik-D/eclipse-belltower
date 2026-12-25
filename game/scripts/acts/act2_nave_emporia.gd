@@ -1,5 +1,5 @@
 extends ActLevel
-## Акт II: неф, три железные печати, Врата Средокрестия и Звонарь.
+## Акт II: неф, три железные печати, «Свет Окна-Розы», кодовый засов Врат Средокрестия и Звонарь.
 
 const TOTAL_SEALS: int = 3
 
@@ -9,9 +9,22 @@ const TOTAL_SEALS: int = 3
 @export var act_title_delay: float = 0.9
 ## Как далеко слышен срыв печати. Больше диагонали нефа: Звонарь слышит его отовсюду.
 @export var seal_noise_radius: float = 60.0
+@export_group("Врата Средокрестия")
+## Пауза между последним препятствием и движением створок.
+@export var gates_open_delay: float = 1.15
+@export var thought_after_projection: String = "Три знака на плитах. Засов на вратах ждёт именно их."
+## Печати сорваны, код ещё не набран.
+@export var thought_bolt_holds: String = "Цепи упали. Засов ещё держит."
+## Код набран, печати ещё целы.
+@export var thought_chains_hold: String = "Засов отошёл. Остались цепи."
+@export_group("Осмотр")
+## Ближе этого Звонарь обрывает осмотр записки или засова. Погоня обрывает его на любом расстоянии.
+@export var panel_threat_distance: float = 6.0
 
 var _seals_broken: int = 0
 var _unlock_tween: Tween
+## Открытая карточка или окно засова. Мир за ними не стоит, поэтому закрыть их может и Звонарь.
+var _open_panel: CanvasLayer
 
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
 @onready var _bell: SwingingBell = $CathedralNave/EclipseBell
@@ -19,6 +32,13 @@ var _unlock_tween: Tween
 @onready var _crossing_gates: CrossingGates = $Interactables/CrossingGates
 @onready var _siege: TriforiumSiege = $TriforiumSiege
 @onready var _novice: NoviceNiche = $NoviceNiche
+@onready var _rose: RosePuzzle = $RosePuzzle
+@onready var _engravings: Array[Engraving] = [
+	$SecondFloorPoints/RoseTablet,
+	$SecondFloorPoints/Clue_Lectern_N3,
+	$SecondFloorPoints/Clue_Crawling_N5,
+	$SecondFloorPoints/Clue_Relief_S5,
+]
 @onready var _seals: Array[IronSeal] = [
 	$Interactables/IronSealLeft,
 	$Interactables/IronSealRight,
@@ -32,7 +52,19 @@ func _ready() -> void:
 		seal.seal_broken.connect(_on_seal_broken)
 	_crossing_gates.gates_opening.connect(_on_crossing_gates_opening)
 	_crossing_gates.gates_opening.connect(_novice.abandonment.on_gates_opening)
+	_crossing_gates.code = _rose.target_slabs
+	_crossing_gates.bolt_drawn.connect(_on_bolt_drawn)
+	_crossing_gates.drawn_bolt_inspected.connect(_on_drawn_bolt_inspected)
+	_crossing_gates.reading_changed.connect(_on_reading_changed.bind(_crossing_gates.code_lock))
+	for engraving: Engraving in _engravings:
+		engraving.reading_changed.connect(_on_reading_changed.bind(engraving.card))
+	_rose.first_projection_finished.connect(_on_first_projection_finished)
 	_bellringer.player_caught.connect(_on_player_caught)
+
+
+func _physics_process(_delta: float) -> void:
+	if _open_panel != null and _is_threatened():
+		_open_panel.call(&"close")
 
 
 func start() -> void:
@@ -42,8 +74,9 @@ func start() -> void:
 	player.noise_made.connect(_bellringer.perception.hear_noise)
 	for seal: IronSeal in _seals:
 		seal.noise_made.connect(_bellringer.perception.hear_noise)
-	for source: Node in [_novice, _novice.lock]:
+	for source: Node in [_novice, _novice.lock, _rose, _crossing_gates]:
 		source.connect(&"noise_made", _bellringer.perception.hear_noise)
+	_rose.begin(lightning)
 	_siege.begin(player, _bellringer)
 	_novice.begin(player, hud, _bellringer)
 	player.look_target_changed.connect(_on_look_target_changed)
@@ -52,6 +85,7 @@ func start() -> void:
 	tween.tween_callback(_strike_entrance_flash)
 
 
+## Печати, осада и Послушник начинаются заново. Решённая Роза и отодвинутый засов остаются: ответ игрок уже знает.
 func reset_to_checkpoint() -> void:
 	_kill_unlock_tween()
 	_seals_broken = 0
@@ -92,15 +126,59 @@ func _on_seal_broken(_seal_index: int) -> void:
 	# Колокол под сводом раскачивается: звук FuneralBell дадут удары языка о юбку
 	_bell.ring()
 
+	if _seals_broken < TOTAL_SEALS:
+		return
+	if _crossing_gates.is_bolt_drawn:
+		_open_gates()
+	else:
+		hud.show_thought(thought_bolt_holds)
+
+
+func _on_bolt_drawn() -> void:
 	if _seals_broken >= TOTAL_SEALS:
-		_kill_unlock_tween()
-		_unlock_tween = create_tween()
-		_unlock_tween.tween_interval(1.15)
-		_unlock_tween.tween_callback(_crossing_gates.unlock_and_open)
+		_open_gates()
+	else:
+		_on_drawn_bolt_inspected()
+
+
+func _on_drawn_bolt_inspected() -> void:
+	# Врата уже вот-вот откроются
+	if _seals_broken >= TOTAL_SEALS:
+		return
+	hud.show_thought(thought_chains_hold)
+	hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
+
+
+## Печати сорваны и код верный: порядок не важен.
+func _open_gates() -> void:
+	_kill_unlock_tween()
+	_unlock_tween = create_tween()
+	_unlock_tween.tween_interval(gates_open_delay)
+	_unlock_tween.tween_callback(_crossing_gates.unlock_and_open)
+
+
+func _on_first_projection_finished() -> void:
+	# Игрока поймали во время проекции: мысль придёт со следующей
+	if not player.controls_enabled:
+		_rose.has_projected = false
+		return
+	hud.show_thought(thought_after_projection)
+
+
+## Пока игрок рассматривает записку или засов, он стоит на месте.
+func _on_reading_changed(is_reading: bool, panel: CanvasLayer) -> void:
+	_open_panel = panel if is_reading else null
+	player.set_reading(is_reading)
+
+
+func _is_threatened() -> bool:
+	return _bellringer.ai_state == FacelessBellringer.AIState.CHASE or _bellringer.global_position.distance_to(player.global_position) < panel_threat_distance
 
 
 func _on_player_caught() -> void:
 	_kill_unlock_tween()
+	if _open_panel != null:
+		_open_panel.call(&"close")
 	player_caught.emit(_bellringer)
 
 

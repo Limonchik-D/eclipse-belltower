@@ -14,7 +14,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 from forge import circle, clear, export, hoop, lathe, material, new_collection, prism, rect, sweep
-from gothic import Arch, finish, rubble, stone_block
+from gothic import Arch, add_face, finish, grid, rubble, stone_block
 
 LENGTH, SIZE = 2.40, 0.28
 UP = Vector((0, 0, 1))
@@ -209,10 +209,176 @@ def build_grille(collection):
     solid(collection, "WedgePushed", pushed, [STONE])
 
 
+# ---------------------------------------------------------------- утварь ризницы на полках камеры
+def shelf(d, w, t):
+    """Точка у левой стены камеры: d — вглубь (как Z в NoviceNiche.tscn, минус — от игрока), w — вверх, t — от стены."""
+    return Vector((-OPENING.curve()[-1][0] + t, -d, w))
+
+
+def plank(bm, a, b, depth, thick, rng):
+    """Старая доска: край щербатый, концы расколоты, середина просела."""
+    steps = 7
+    rows = []
+    for k in range(steps + 1):
+        f = k / steps
+        d, w = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - 0.012 * math.sin(math.pi * f)
+        edge = depth - (rng.uniform(0.0, 0.035) if 0 < k < steps else rng.uniform(0.03, 0.08))
+        jag = rng.uniform(-0.02, 0.02) if k in (0, steps) else 0.0
+        rows.append([shelf(d, w - thick, 0.0), shelf(d + jag, w - thick * 0.8, edge), shelf(d - jag, w, edge - 0.012), shelf(d, w, 0.0)])
+    verts = [[bm.verts.new(p) for p in row] for row in rows]
+    for p, q in zip(verts, verts[1:]):
+        for k in range(4):
+            bm.faces.new((p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k]))
+    bm.faces.new(verts[0])
+    bm.faces.new(verts[-1])
+
+
+def tome(cover, pages, iron, matrix, size):
+    """Фолиант: x — от корешка к обрезу, y — по высоте страницы, z — толщина. Корешок с бинтами, кованые углы и застёжки."""
+    width, height, thick = size
+    board = thick * 0.13
+    put = lambda bm, x0, x1, y0, y1, z0, z1: bmesh.ops.create_cube(
+        bm, size=1.0, matrix=matrix @ Matrix.Translation(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1.0)))
+    put(cover, 0.0, width, -height / 2, height / 2, 0.0, board)
+    put(cover, 0.0, width, -height / 2, height / 2, thick - board, thick)
+    put(pages, 0.012, width - 0.014, -height / 2 + 0.010, height / 2 - 0.010, board, thick - board)
+    # Выпуклый корешок
+    arc = [(-0.016 * math.sin(math.pi * k / 5), thick * k / 5) for k in range(6)]
+    rows = [[cover.verts.new(matrix @ Vector((x, y, z))) for x, z in arc + [(0.012, thick), (0.012, 0.0)]] for y in (-height / 2, height / 2)]
+    for k in range(8):
+        cover.faces.new((rows[0][k], rows[0][(k + 1) % 8], rows[1][(k + 1) % 8], rows[1][k]))
+    cover.faces.new(rows[0])
+    cover.faces.new(rows[1])
+    for y in (-0.32, 0.0, 0.32):
+        put(cover, -0.024, 0.004, y * height - 0.007, y * height + 0.007, thick * 0.12, thick * 0.88)
+    for sy in (-1, 1):
+        y0, y1 = sorted((sy * (height / 2 + 0.003), sy * (height / 2 - 0.045)))
+        put(iron, width - 0.045, width + 0.003, y0, y1, thick - board - 0.002, thick + 0.004)
+        put(iron, width - 0.045, width + 0.003, y0, y1, -0.003, board + 0.002)
+        # Застёжка перекинута через обрез
+        put(iron, width - 0.012, width + 0.006, sy * height * 0.22 - 0.009, sy * height * 0.22 + 0.009, -0.002, thick + 0.002)
+    lathe(iron, matrix @ Matrix.Translation((width * 0.5, 0, thick)), [(0.024, 0.0), (0.020, 0.005), (0.007, 0.012)], 8)
+
+
+def scroll(pages, dark, matrix, length, radius):
+    """Свёрнутый пергамент: на торцах виден завиток, посередине перевязь."""
+    turns = [(radius * (1 - 0.055 * k), math.radians(40 * k)) for k in range(13)]
+    rows = [[matrix @ Vector((x, r * math.cos(a), r * math.sin(a))) for r, a in turns] for x in (-length / 2, length / 2)]
+    grid(pages, rows, 0, lambda c: c - matrix.translation)
+    for x, out in ((-length / 2 + 0.004, -1), (length / 2 - 0.004, 1)):
+        add_face(dark, [matrix @ Vector((x, radius * 0.93 * math.cos(a), radius * 0.93 * math.sin(a))) for a in (math.tau * k / 10 for k in range(10))], matrix.to_3x3() @ Vector((out, 0, 0)), 0)
+    hoop(dark, matrix @ Matrix.Rotation(math.radians(90), 4, "Y"), [(radius * 1.05, -0.012), (radius * 1.05, 0.012), (radius * 0.96, 0.012), (radius * 0.96, -0.012)], 10)
+
+
+def censer(iron, matrix):
+    """Кадило лежит на боку: чаша на ножке, прорезная крышка со щипцами-башенками, три цепочки съехали на доску."""
+    lathe(iron, matrix, [(0.040, -0.085), (0.044, -0.076), (0.016, -0.062), (0.030, -0.048), (0.058, -0.022), (0.066, 0.0), (0.071, 0.004), (0.071, 0.012), (0.060, 0.016)], 10)
+    lathe(iron, matrix, [(0.060, 0.018), (0.056, 0.050), (0.030, 0.066), (0.028, 0.094), (0.036, 0.098), (0.008, 0.150), (0.014, 0.158), (0.0, 0.172)], 6, smooth=False)
+    for k in range(6):
+        a = math.radians(60 * k + 30)
+        turn = matrix @ Matrix.Translation((0.052 * math.cos(a), 0.052 * math.sin(a), 0.018)) @ Matrix.Rotation(a, 4, "Z")
+        lathe(iron, turn, [(0.013, 0.0), (0.011, 0.034), (0.016, 0.037), (0.0, 0.064)], 4, smooth=False)
+
+
+def candlestick(iron, matrix):
+    """Обломок готического подсвечника: кованая розетка, витой ствол с узлом, конец сломан."""
+    for k in range(3):
+        a = math.tau * k / 3
+        out = Vector((math.cos(a), math.sin(a), 0))
+        foot = [out * r + Vector((0, 0, z)) for r, z in ((0.012, 0.040), (0.045, 0.050), (0.075, 0.025), (0.092, 0.0), (0.108, 0.008), (0.102, 0.022))]
+        sweep(iron, [matrix @ p for p in foot], circle(0.009, 6), matrix.to_3x3() @ Vector((-out.y, out.x, 0)), taper=0.6, smooth=True)
+    lathe(iron, matrix, [(0.024, 0.020), (0.012, 0.045)] + [(0.013, 0.050 + 0.022 * k) for k in range(6)] + [(0.013, 0.165)], 4, smooth=False, twist=math.radians(200))
+    lathe(iron, matrix, [(0.013, 0.160), (0.030, 0.175), (0.030, 0.185), (0.012, 0.200), (0.014, 0.236), (0.004, 0.262)], 8)
+
+
+def rag(cloth, rows, rng):
+    """Истлевшая ткань в крупных складках. rows: точки (d, w, t) верхней кромки и свисающего края."""
+    top, bottom = rows
+    columns = []
+    n = 15
+    for k in range(n):
+        f = k / (n - 1)
+        a = Vector(top[0]).lerp(Vector(top[1]), f)
+        b = Vector(bottom[0]).lerp(Vector(bottom[1]), f)
+        fold = 0.020 * math.sin(k * 1.9) + 0.008 * math.sin(k * 4.1)
+        hem = rng.uniform(-0.05, 0.04)
+        column = []
+        for j in range(5):
+            g = j / 4
+            p = a.lerp(b, g)
+            column.append(shelf(p.x, p.y - (hem if j == 4 else 0.0) - 0.012 * (j == 0), p.z + fold * g + 0.004))
+        columns.append(column)
+    grid(cloth, columns, 0, lambda c: Vector((1, 0, 0.3)))
+    grid(cloth, [[p - Vector((0.004, 0, 0)) for p in column] for column in columns], 0, lambda c: Vector((-1, 0, -0.3)))
+
+
+def build_relics(collection):
+    """Утварь ризницы на покосившихся полках у левой стены: фолианты, свитки, опрокинутое кадило, обломок подсвечника, тряпьё и осколки свода."""
+    rng = random.Random(77)
+    wood, cover, pages, iron, cloth, stone = (bmesh.new() for _ in range(6))
+    # Верхняя доска сорвалась с дальней консоли и легла углом, нижняя прогнулась
+    low = lambda d: 1.17 - 0.030 * (d + 2.3)
+    high = lambda d: 1.66 + 0.085 * (d + 2.3)
+    plank(wood, (-2.98, low(-2.98)), (-1.56, low(-1.56)), 0.29, 0.045, rng)
+    plank(wood, (-3.05, high(-3.05)), (-1.50, high(-1.50)), 0.27, 0.042, rng)
+    for d, top in ((-2.80, low), (-1.74, low), (-2.86, high), (-1.68, high)):
+        w = top(d) - 0.044
+        # Каменная консоль с резным клювом и кованая скоба поверх доски
+        prism_points = [(0.0, w), (0.215, w), (0.205, w - 0.035), (0.130, w - 0.060), (0.105, w - 0.115), (0.045, w - 0.150), (0.0, w - 0.215)]
+        for s in (-1, 1):
+            add_face(stone, [shelf(d + s * 0.045, z, t) for t, z in prism_points], Vector((0, -s, 0)), 0)
+        for (t0, z0), (t1, z1) in zip(prism_points[1:], prism_points[2:]):
+            add_face(stone, [shelf(d - 0.045, z0, t0), shelf(d + 0.045, z0, t0), shelf(d + 0.045, z1, t1), shelf(d - 0.045, z1, t1)], Vector((1, 0, -0.4)), 0)
+        sweep(iron, [shelf(d + 0.075, z, t) for t, z in ((0.0, w + 0.054), (0.262, w + 0.052), (0.272, w - 0.030))], rect(0.007, 0.026), Vector((0, 1, 0)))
+    # Место предмета на доске: d, отступ от стены, поворот вокруг отвеса
+    def on(level, d, t, turn=0.0, lift=0.0):
+        slope = math.atan(0.030 if level is low else -0.085)
+        return Matrix.Translation(shelf(d, level(d) + lift, t)) @ Matrix.Rotation(-slope, 4, "X") @ Matrix.Rotation(math.radians(turn), 4, "Z")
+
+    # Нижняя полка: стопка фолиантов лёжа, корешками к проходу
+    height = 0.0
+    for size, turn, shift in (((0.200, 0.300, 0.075), 184, 0.0), ((0.185, 0.270, 0.062), 171, 0.01), ((0.170, 0.250, 0.052), 192, -0.02)):
+        tome(cover, pages, iron, on(low, -2.62 + shift, 0.232, turn, height + 0.001), size)
+        height += size[2] + 0.002
+    # Стоят, привалившись друг к другу
+    for d, lean, size in ((-2.33, 0, (0.180, 0.275, 0.062)), (-2.262, -5, (0.170, 0.250, 0.052)), (-2.192, -13, (0.185, 0.290, 0.058))):
+        stand = on(low, d, 0.226, 0) @ Matrix.Rotation(math.radians(lean), 4, "X") @ Matrix.Translation((0, 0, size[1] / 2)) @ Matrix(((-1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+        tome(cover, pages, iron, stand @ Matrix.Rotation(math.radians(180), 4, "X"), size)
+    censer(iron, on(low, -1.86, 0.140, 25, 0.066) @ Matrix.Rotation(math.radians(98), 4, "X"))
+    drop = [shelf(-1.90, low(-1.90) + 0.016, 0.19), shelf(-1.95, low(-1.95) + 0.012, 0.255), shelf(-1.96, low(-1.96) - 0.04, 0.300), shelf(-1.965, low(-1.96) - 0.20, 0.302)]
+    for shift in (0.0, 0.028):
+        links(iron, [p + Vector((0, shift, 0)) for p in drop])
+    # Верхняя полка: свитки пирамидой, раскрытый упавший том, подсвечник, тряпьё через край
+    for d, lift, r in ((-2.90, 0.034, 0.033), (-2.825, 0.031, 0.030), (-2.755, 0.034, 0.033), (-2.862, 0.090, 0.031), (-2.790, 0.088, 0.028)):
+        scroll(pages, cloth, on(high, d, 0.135, rng.uniform(-7, 7), lift), 0.235 + rng.uniform(-0.02, 0.02), r)
+    height = 0.0
+    for size, turn, d in (((0.195, 0.310, 0.082), 176, -2.36), ((0.175, 0.255, 0.060), 197, -2.34)):
+        tome(cover, pages, iron, on(high, d, 0.222, turn, height + 0.001), size)
+        height += size[2] + 0.002
+    candlestick(iron, on(high, -2.00, 0.105, 40, 0.060) @ Matrix.Rotation(math.radians(76), 4, "Y"))
+    rag(cloth, [((-1.82, high(-1.82) + 0.022, 0.05), (-1.56, high(-1.56) + 0.022, 0.05)), ((-1.84, high(-1.84) - 0.34, 0.268), (-1.60, high(-1.60) - 0.27, 0.268))], rng)
+    rag(cloth, [((-3.00, low(-3.00) + 0.015, 0.08), (-2.80, low(-2.80) + 0.015, 0.08)), ((-3.01, low(-3.0) - 0.22, 0.292), (-2.83, low(-2.83) - 0.30, 0.292))], rng)
+    rubble(stone, [(shelf(-2.10, high(-2.10), 0.15), 0.055), (shelf(-1.64, low(-1.64), 0.12), 0.050), (shelf(-2.05, low(-2.05), 0.10), 0.040), (shelf(-2.56, high(-2.56), 0.20), 0.035)], 15)
+    for name, bm, mats, is_solid in (("ShelfPlanks", wood, [OAK], True), ("Tomes", cover, [LEATHER], True), ("Parchment", pages, [PARCHMENT], False), ("ReliquaryIron", iron, [IRON], True),
+                                     ("Rags", cloth, [CLOTH], False), ("ShelfStone", stone, [STONE], False)):
+        (solid if is_solid else finish)(collection, name, bm, mats)
+
+
+def links(bm, path, link=0.030, wire=0.0035):
+    """Тонкая цепочка: звенья через одно повёрнуты накрест."""
+    for a, b in zip(path, path[1:]):
+        count = max(1, round((b - a).length / (link * 0.75)))
+        for k in range(count):
+            turn = Matrix.Translation(a.lerp(b, (k + 0.5) / count)) @ (b - a).to_track_quat("X", "Z").to_matrix().to_4x4() @ Matrix.Rotation(math.radians(90 * (k % 2)), 4, "X")
+            oval = [turn @ Vector((link * 0.5 * math.cos(t), link * 0.27 * math.sin(t), 0)) for t in (math.tau * j / 8 for j in range(8))]
+            sweep(bm, oval, circle(wire, 5), (turn.to_3x3() @ UP).normalized(), closed=True, smooth=True)
+
+
 clear()
 OAK, IRON, STEEL, STONE = material("Oak", 0.4), material("Iron", 0.1), material("Steel", 0.6), material("Stone", 0.7)
+LEATHER, PARCHMENT, CLOTH = material("Leather", 0.12), material("Parchment", 0.55), material("Cloth", 0.2)
 result = {}
-for index, (name, build) in enumerate({"novice_beam": build_beam, "novice_shackle": build_shackle, "novice_lock": build_lock, "novice_cell_grille": build_grille}.items()):
+for index, (name, build) in enumerate({"novice_beam": build_beam, "novice_shackle": build_shackle, "novice_lock": build_lock, "novice_cell_grille": build_grille, "novice_cell_relics": build_relics}.items()):
     models = new_collection(name)
     build(models)
     result[name] = export(models, Path(ROOT) / f"game/assets/models/{name}.glb")

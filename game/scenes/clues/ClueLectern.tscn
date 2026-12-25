@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://assets/models/gothic_lectern.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/textures/clue_lectern.png" id="picture"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(1.0, 0.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="desk"]
+size = Vector3(0.8, 1.4, 0.7)
+
+[node name="ClueLectern" type="Node3D"]
+editor_description = "Улика «Судьи»: каменный пюпитр с хроникой на цепи. Читатель стоит со стороны +Z."
+script = ExtResource("1")
+prompt = "E — прочесть хронику"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("zone")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Пюпитр. Слой 5 «мебель»."
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("desk")
+
+[node name="Card" parent="." instance=ExtResource("card")]
+texture = ExtResource("picture")
+caption = "Покорные сгнили на коленях под своим знаком. Судья отвернулся от него ровно на полкруга."

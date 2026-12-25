@@ -315,25 +315,10 @@ def breached_vault(niche, dark, wood, arch, place):
     beam_log(wood, place(1.60, 3.55, -2.98), place(0.62, 3.98, -2.86), 0.20, 9)
 
 
-def storage_shelves(wood, detail, place):
-    """Две доски на каменных консолях вдоль левой стены и то, что на них осталось: здесь хранили утварь эмпор."""
-    side = lambda u, w, t: place(-NOVICE_HALF + t, w, u)
-    for w, u0, u1 in ((1.18, -2.95, -1.60), (1.66, -3.05, -1.50)):
-        beam(wood, u0, u1, [(0.0, w), (0.25, w), (0.25, w - 0.045), (0.0, w - 0.045)], side, 0)
-        for u in (u0 + 0.18, u1 - 0.18):
-            beam(detail, u - 0.05, u + 0.05, [(0.0, w - 0.046), (0.19, w - 0.046), (0.17, w - 0.09), (0.0, w - 0.20)], side, 0)
-    jug = [(0.045, 0.0), (0.075, 0.05), (0.080, 0.11), (0.040, 0.18), (0.034, 0.21), (0.050, 0.235)]
-    stick = [(0.050, 0.0), (0.046, 0.015), (0.014, 0.035), (0.020, 0.09), (0.012, 0.14), (0.034, 0.165), (0.016, 0.168), (0.014, 0.24)]
-    for u, w, profile in ((-1.85, 1.18, jug), (-2.72, 1.18, stick), (-1.78, 1.66, stick), (-2.20, 1.66, jug), (-2.88, 1.66, jug)):
-        lathe(detail, Matrix.Translation(side(u, w, 0.12)), profile, 10)
-    # Лежащий кувшин
-    lathe(detail, Matrix.Translation(side(-2.28, 1.262, 0.13)) @ Matrix.Rotation(math.radians(84), 4, "X"), jug, 10)
-
-
 def build_novice_wall(stone, trim, niche, wood, iron, dark, detail, inner_trim, inner_detail):
     """Камера Послушника: узкая сводчатая кладовая за решёткой, пролом в своде, кольцо под замок на левом откосе и низкий служебный лаз.
 
-    Балка, решётка, замок и обломки у створки — отдельные предметы: tools/build_novice_props.py. Здесь только то, что не движется.
+    Балка, решётка, замок, полки с утварью и обломки у створки — отдельные предметы: tools/build_novice_props.py. Здесь только то, что не движется.
     inner_* — то, что внутри камеры: отдельные меши, чтобы молния их не освещала."""
     arch = Arch(NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, 9, base=0.0)
     place = wall_shell(stone, trim, niche, arch, NOVICE_DEPTH, 1.6)
@@ -345,7 +330,6 @@ def build_novice_wall(stone, trim, niche, wood, iron, dark, detail, inner_trim, 
     bar(detail, circle_path(eye, 0.60, 18), 0.17, -0.01, 0.13, place, 0, closed=True)
     bar(detail, foil_path(eye, 0.25, 0.23, [0, 90, 180, 270], 5), 0.11, -0.01, 0.09, place, 0, closed=True)
     breached_vault(niche, dark, wood, arch, place)
-    storage_shelves(wood, inner_detail, place)
     # Подпружные арки: одна перед полками, вторая у задней стены
     for t in (-1.15, -3.75):
         moulding(inner_trim, arch, [(0.02, 0.11), (-0.08, 0.11), (-0.13, 0.05), (-0.13, -0.05), (-0.08, -0.11), (0.02, -0.11)], lambda u, w, d, t=t: place(u, w, t + d), 0, (0, -1, 0))

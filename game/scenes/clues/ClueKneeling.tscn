@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/carved_sign.gd" id="sign"]
+[ext_resource type="PackedScene" path="res://assets/models/clue_eclipse_shrine.glb" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/PilgrimKneeling.tscn" id="pilgrim"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(1.5, 2.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="shelf"]
+size = Vector3(1.76, 0.4, 0.33)
+
+[node name="ClueKneeling" type="Node3D"]
+editor_description = "Улика «Судьи»: «Покорный» сгнил на коленях лицом к медальону «Затмение». Начало координат на полу у стены, киот смотрит в +Z."
+script = ExtResource("sign")
+prompt = "Знак «Затмение»"
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.18)
+shape = SubResource("zone")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+editor_description = "Полка киота. Слой 5 «мебель»."
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.165)
+shape = SubResource("shelf")
+
+[node name="PilgrimKneeling" parent="." instance=ExtResource("pilgrim")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 1.2)
