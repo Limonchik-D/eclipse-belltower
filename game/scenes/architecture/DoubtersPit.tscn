@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/crypt_pit.glb" id="pit"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_pit_grate.glb" id="grate"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_pit_relics.glb" id="relics"]
+[ext_resource type="PackedScene" path="res://assets/models/crypt_pit_lantern.glb" id="lantern"]
+
+[sub_resource type="BoxShape3D" id="grate_shape"]
+size = Vector3(2.5, 0.2, 2.5)
+
+[node name="DoubtersPit" type="Node3D"]
+editor_description = "«Яма Сомневающихся»: сюда сбрасывали тех, кто отказался встать на колени. Ноль — середина решётки на уровне пола, дно на 2.2 м ниже. Модель на слое рендера 2: у молнии Крипты нет теней, и её свет прошёл бы сквозь пол. Свой свет яме не положен: её видно только под фонарём."
+
+[node name="Pit" parent="." instance=ExtResource("pit")]
+
+[node name="Relics" parent="." instance=ExtResource("relics")]
+editor_description = "Кольца с обрывками цепей, кости и повязки. Сорванные повязки связаны в верёвку: до решётки ей не хватило 0.9 м."
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="LanternNorth" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(-0.09983, -0.81305, 0.57358, 0.99255, -0.12187, 0, 0.0699, 0.5693, 0.81915, 0.46, -2.105, -0.46)
+
+[node name="LanternSouth" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(-0.09473, 0.90134, -0.42262, 0.99452, 0.10453, 0, 0.04418, -0.4203, -0.90631, -0.12, -2.1, 0.62)
+
+[node name="LanternEast" parent="Lanterns" instance=ExtResource("lantern")]
+transform = Transform3D(-0.49513, -0.06959, -0.86603, 0.13917, -0.99027, 0, -0.8576, -0.12053, 0.5, 0.72, -2.07, 0.3)
+
+[node name="Grate" type="StaticBody3D" parent="."]
+editor_description = "Слои 1 и 5. Короб шире проёма и вровень с полом: по решётке ходят, провалиться нельзя."
+collision_layer = 17
+collision_mask = 0
+
+[node name="Model" parent="Grate" instance=ExtResource("grate")]
+
+[node name="Col" type="CollisionShape3D" parent="Grate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("grate_shape")

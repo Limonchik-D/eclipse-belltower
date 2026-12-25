@@ -293,7 +293,7 @@ func _active_items(pause: Control) -> Array[String]:
 	return active
 
 
-## В паузе ровно четыре пункта, перезапуска среди них нет. «В главное меню» переспрашивает, Esc и «Остаться» возвращают в паузу.
+## В паузе ровно четыре пункта, перезапуска среди них нет. Оба выхода переспрашивают, Esc и «Остаться» возвращают в паузу к тому же пункту.
 func _check_pause_exits() -> void:
 	var old_shell := _shell
 	var pause: Control = _shell.get_node("MenuLayer/PauseMenu")
@@ -303,19 +303,33 @@ func _check_pause_exits() -> void:
 		names.append(item.text)
 	_check("Пауза: четыре пункта, «Начать заново» нет", names == ["Продолжить", "Настройки", "В главное меню", "Покинуть собор"], str(names))
 	var confirm: Control = pause.get_node("CenterBox/Panel/Margin/Confirm")
-	for way: String in ["кнопка", "Esc"]:
-		pause.get_node("%MainMenuButton").pressed.emit()
-		await _frames(2)
-		_check("В главное меню: сначала предупреждение, активно «Остаться»", confirm.visible and pause.get_node("%StayButton").has_focus() and current_scene == old_shell and paused)
-		if way == "Esc":
-			await _key(KEY_ESCAPE)
-		else:
-			pause.get_node("%StayButton").pressed.emit()
+	# Настоящий выход закрыл бы проверку: вместо него считаем запросы
+	_check("Покинуть собор: запрос выхода закрывает игру", pause.quit_requested.is_connected(quit))
+	pause.quit_requested.disconnect(quit)
+	var exits := {"quit": 0}
+	pause.quit_requested.connect(func() -> void: exits.quit += 1)
+	for exit_name: String in ["%MainMenuButton", "%QuitButton"]:
+		var exit_button: Button = pause.get_node(exit_name)
+		for way: String in ["кнопка", "Esc"]:
+			exit_button.pressed.emit()
 			await _frames(2)
-		_check("Остаться (%s): снова пауза, игра та же" % way, paused and pause.visible and not confirm.visible and pause.get_node("%MainMenuButton").has_focus() and current_scene == old_shell)
+			_check("%s: сначала «Уйти?», активно «Остаться»" % exit_button.text, confirm.visible and confirm.get_node("Title").text == "Уйти?" and confirm.get_node("Warning").text.contains("пропадёт")
+				and pause.get_node("%LeaveButton").text == exit_button.text and pause.get_node("%StayButton").has_focus() and current_scene == old_shell and paused and exits.quit == 0)
+			if way == "Esc":
+				await _key(KEY_ESCAPE)
+			else:
+				pause.get_node("%StayButton").pressed.emit()
+				await _frames(2)
+			_check("Остаться (%s): снова пауза, игра та же" % way, paused and pause.visible and not confirm.visible and exit_button.has_focus() and current_scene == old_shell and exits.quit == 0)
+	pause.get_node("%QuitButton").pressed.emit()
+	pause.get_node("%LeaveButton").pressed.emit()
+	await _frames(2)
+	_check("Покинуть собор: подтверждение закрывает игру, а не ведёт в меню", exits.quit == 1 and current_scene == old_shell)
+	pause.get_node("%StayButton").pressed.emit()
 	pause.get_node("%MainMenuButton").pressed.emit()
 	pause.get_node("%LeaveButton").pressed.emit()
 	await _wait(0.5)
+	_check("В главное меню: игра не закрывается", exits.quit == 1)
 	_shell = current_scene
 	_check("В главное меню: титул", _shell != old_shell and not paused and _shell.state == 0 and _shell.get_node("MenuLayer/InteractiveMenu").visible)
 

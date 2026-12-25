@@ -4,14 +4,15 @@ extends SceneTree
 ## автосохранение при входе в акт и «Продолжить».
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_prologue.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- wall, -- restart, -- save и -- assets в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- wall, -- pit, -- restart, -- save и -- assets в конце команды.
 
 const COLUMBARIUM: String = "Columbarium"
 ## Где игрок стоит у клина и где видно Звонаря, в координатах акта.
 const PIN_SPOT: Vector3 = Vector3(15.6, 0.05, 0.2)
 const VIEW_SPOT: Vector3 = Vector3(14.8, 0.05, 0.25)
 const GRATE: Vector3 = Vector3(11.9, 4.1, 0.0)
-const MAX_TRIANGLES: Dictionary[String, int] = {"winch_pin": 500, "crypt_ceiling_grate": 4000, "crypt_memorial": 1000, "crypt_skeleton": 4000, "crypt_columbarium": 35000}
+const MAX_TRIANGLES: Dictionary[String, int] = {"winch_pin": 500, "crypt_ceiling_grate": 4000, "crypt_memorial": 1000, "crypt_skeleton": 4000, "crypt_columbarium": 35000,
+	"crypt_pit": 3000, "crypt_pit_grate": 4000, "crypt_pit_lantern": 1000, "crypt_pit_relics": 6000}
 
 var _failed: int = 0
 var _shell: Node
@@ -45,6 +46,9 @@ func _run() -> void:
 		await _check_omen_far()
 	if parts.is_empty() or "wall" in parts:
 		await _check_lantern_at_walls()
+	if parts.is_empty() or "pit" in parts:
+		await _check_pit()
+		await _check_sarcophagus()
 	if parts.is_empty() or "restart" in parts:
 		await _check_restart_while_waking()
 		await _check_restart_from_act2()
@@ -81,6 +85,99 @@ func _find_shell() -> void:
 	_act = _shell.act_level
 	_hud = _shell.hud
 	_player = _shell.player
+
+
+## Яма: решётку переходят шагом и бегом в обе стороны, взгляд и ноги она держит, внутри ни одной лампы, молния туда не светит.
+func _check_pit() -> void:
+	await _new_game(true, true)
+	_shell.lightning.set_process(false)
+	var pit: Node3D = _act.get_node("CryptGeometry/DoubtersPit")
+	var center := pit.global_position
+	for run: Array in [["с юга на север", Vector3(0.1, 0, 2.2)], ["с севера на юг", Vector3(-0.1, 0, -2.2)], ["с запада на восток", Vector3(-2.2, 0, 0.1)], ["наискось бегом", Vector3(1.7, 0, 1.7)]]:
+		var from: Vector3 = center + run[1] + Vector3.UP * 0.05
+		var to: Vector3 = center - run[1]
+		await _stand(from, to + Vector3.UP * 1.5)
+		var sprints: bool = run[0] == "наискось бегом"
+		if sprints:
+			Input.action_press("sprint")
+		Input.action_press("move_forward")
+		var lowest := 1.0
+		var highest := -1.0
+		var frames := 0
+		while Vector2(_player.global_position.x - from.x, _player.global_position.z - from.z).length() < from.distance_to(to) - 0.1 and frames < 240:
+			await physics_frame
+			frames += 1
+			lowest = minf(lowest, _player.global_position.y)
+			highest = maxf(highest, _player.global_position.y)
+		Input.action_release("move_forward")
+		Input.action_release("sprint")
+		_check("Яма, %s: решётка держит и не цепляет" % run[0], frames < 240 and lowest > -0.06 and highest < 0.08, "%.1f с, высота %.3f…%.3f" % [frames / 60.0, lowest, highest])
+	var space := _act.get_world_3d().direct_space_state
+	var holes: Array[Vector2] = []
+	for i: int in 27:
+		for j: int in 27:
+			var spot := center + Vector3(-1.3 + 0.1 * i, 0.5, -1.3 + 0.1 * j)
+			for layer: int in [1, 16]:
+				# Слой 5 есть только у самой решётки, пол вокруг — слой 1
+				if layer == 16 and maxf(absf(spot.x - center.x), absf(spot.z - center.z)) > 1.2:
+					continue
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot, spot + Vector3.DOWN * 3.0, layer))
+				if hit.is_empty() or absf(hit.position.y) > 0.005:
+					holes.append(Vector2(spot.x, spot.z))
+	_check("Яма: проём перекрыт вровень с полом на слоях 1 и 5", holes.is_empty(), str(holes))
+	_check("Яма: своего света нет", pit.find_children("*", "Light3D", true, false).is_empty())
+	var lightning_mask: int = _act.get_node("Lighting/LightningLeft").light_cull_mask | _act.get_node("Lighting/LightningRight").light_cull_mask
+	var lit: Array[String] = []
+	for mesh: MeshInstance3D in pit.find_children("*", "MeshInstance3D", true, false):
+		if mesh.layers & lightning_mask != 0:
+			lit.append(mesh.name)
+	_check("Яма: молния сквозь пол не светит", lit.is_empty(), str(lit))
+	var slabs: MeshInstance3D = pit.get_node("Pit/PitFloor")
+	var bottom := (slabs.global_transform * slabs.get_aabb()).position.y
+	_check("Яма: глубина 2.0–2.4 м", bottom <= -2.0 and bottom >= -2.4, "%.2f м" % bottom)
+	# Обвязка и пол в одной плоскости мерцали бы полосами
+	var rim: MeshInstance3D = pit.get_node("Pit/PitRim")
+	var overlapping := 0
+	for surface: int in rim.mesh.get_surface_count():
+		for point: Vector3 in rim.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+			if maxf(absf(point.x), absf(point.z)) > 1.201 and point.y > -0.005:
+				overlapping += 1
+	_check("Яма: обвязка не лежит в одной плоскости с полом", overlapping == 0, "вершин внахлёст %d" % overlapping)
+
+
+## Саркофаг: замкнут, грани наружу, коллайдер повторяет корпус. Раньше крышка смотрела внутрь, и сквозь неё был виден пол.
+func _check_sarcophagus() -> void:
+	var stone: MeshInstance3D = _act.get_node("Interactables/CryptMemorial/Memorial/MemorialStone")
+	var edges: Dictionary[String, int] = {}
+	var volume := 0.0
+	for surface: int in stone.mesh.get_surface_count():
+		var arrays := stone.mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, indices.size(), 3):
+			var corners: Array[Vector3] = [points[indices[i]], points[indices[i + 1]], points[indices[i + 2]]]
+			volume -= corners[0].dot(corners[1].cross(corners[2])) / 6.0
+			for k: int in 3:
+				# Соседняя грань проходит общее ребро в обратную сторону: у замкнутого тела сумма по каждому ребру равна нулю
+				var a := str(corners[k].snapped(Vector3.ONE * 0.0005))
+				var b := str(corners[(k + 1) % 3].snapped(Vector3.ONE * 0.0005))
+				var key := a + b if a < b else b + a
+				edges[key] = edges.get(key, 0) + (1 if a < b else -1)
+	var open_edges := edges.values().filter(func(sum: int) -> bool: return sum != 0).size()
+	_check("Саркофаг замкнут, нормали наружу", open_edges == 0 and volume > 0.5, "открытых рёбер %d, объём %.2f м³" % [open_edges, volume])
+	var space := _act.get_world_3d().direct_space_state
+	var origin: Vector3 = _act.get_node("Interactables/CryptMemorial").global_position
+	for ray: Array in [["сверху", Vector3(0.1, 2, -0.23), Vector3(0.1, 0, -0.23), 0.89], ["сзади", Vector3(0.1, 0.4, -2), Vector3(0.1, 0.4, 0), -0.46], ["сбоку", Vector3(2, 0.4, -0.23), Vector3(0, 0.4, -0.23), 0.95]]:
+		for layer: int in [1, 16]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin + ray[1], origin + ray[2], layer))
+			var spot: Vector3 = hit.position - origin if not hit.is_empty() else Vector3.INF
+			var value: float = {"сверху": spot.y, "сзади": spot.z, "сбоку": spot.x}[ray[0]]
+			_check("Саркофаг %s, слой %d: коллайдер по корпусу" % [ray[0], 1 if layer == 1 else 5], absf(value - ray[3]) < 0.02, "%.2f" % value)
+	# Капсула радиусом 0.56 м упёрлась в крышку, глаза на 1.58 м, взгляд на верхний край надписи
+	var gaze := PhysicsRayQueryParameters3D.create(origin + Vector3(0.585, 1.58, 0.63), origin + Vector3(0.585, 0.64, 0.0), 5)
+	gaze.collide_with_areas = true
+	var seen := space.intersect_ray(gaze)
+	_check("Саркофаг: верхняя строка надписи читается вплотную", not seen.is_empty() and seen.collider is Area3D, str(seen.get("collider")))
 
 
 ## Обычный старт из меню: темнота, вдох, три кадра памяти, колокол, веки, подъём с пола. Пауза посреди вспышки.
@@ -587,7 +684,7 @@ func _check_assets() -> void:
 			wide.append(light.name)
 	_check("Нет прожекторов шире 60°", wide.is_empty(), str(wide))
 	var shadows: Array[String] = []
-	for place: String in ["Interactables/FloorLantern", COLUMBARIUM + "/WinchPin", COLUMBARIUM + "/GrateOmen/Grate", COLUMBARIUM + "/NaveBackdrop", COLUMBARIUM + "/Model", "Interactables/WinchLever/Pin", "Interactables/CryptMemorial/Skeleton"]:
+	for place: String in ["Interactables/FloorLantern", COLUMBARIUM + "/WinchPin", COLUMBARIUM + "/GrateOmen/Grate", COLUMBARIUM + "/NaveBackdrop", COLUMBARIUM + "/Model", "Interactables/WinchLever/Pin", "Interactables/CryptMemorial/Skeleton", "CryptGeometry/DoubtersPit"]:
 		var node := _act.get_node(place)
 		for mesh: Node in [node] + node.find_children("*", "GeometryInstance3D", true, false):
 			# Стены, своды, портал и полуколонны — крупный силуэт, им тень нужна

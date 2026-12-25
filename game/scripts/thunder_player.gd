@@ -10,7 +10,8 @@ var _tween: Tween
 
 func play_after_flash() -> void:
 	cancel()
-	_tween = create_tween()
+	# Начатый раскат на паузе доигрывает, а новый её пережидает
+	_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	_tween.tween_interval(randf_range(min_delay, max_delay))
 	_tween.tween_callback(play)
 

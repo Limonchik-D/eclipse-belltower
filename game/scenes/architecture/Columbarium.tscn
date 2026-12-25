@@ -457,6 +457,7 @@ layers = 16
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 
 [node name="StepSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 stream = ExtResource("BellringerSteps")
 volume_db = 0.0
@@ -466,6 +467,7 @@ bus = &"BellringerSteps"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="IronSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 stream = ExtResource("GrateStep")
 volume_db = -6.0
@@ -476,6 +478,7 @@ attenuation_filter_cutoff_hz = 20500.0
 pitch_scale = 0.72
 
 [node name="ChimeSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 stream = ExtResource("BellringerChime")
 volume_db = -9.0
@@ -485,6 +488,7 @@ bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="AlertSfx" type="AudioStreamPlayer3D" parent="GrateOmen/Walker"]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 stream = ExtResource("BellringerAlert")
 volume_db = -4.0

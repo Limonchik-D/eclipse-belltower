@@ -44,7 +44,7 @@
 | `assets/models/nave_respond.glb` | Неф: пристенная пучковая полуколонна под своды | 482 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
 | `assets/models/nave_corbel.glb` | Неф: угловая консоль под пятой свода | 188 | Blender MCP, `tools/build_nave_bay.py` | ✅ Своя работа |
 | `assets/models/nave_west_center.glb` | Западная стена: проём двери крипты, глухая галерея | 3 291 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
-| `assets/models/nave_west_tower.glb` | Западная стена: портал башни с вимпергом и камерой под винтовую лестницу | 2 250 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
+| `assets/models/nave_west_tower.glb` | Западная стена: портал башни с вимпергом, камерой под винтовую лестницу и глухими арками контрфорсов | 2 944 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
 | `assets/models/nave_tower_grille.glb` | Створка кованой решётки башенного портала | 1 752 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
 | `assets/models/nave_east_center.glb` | Восточная стена: портал Врат Средокрестия с тимпаном, глухой трифорий | 2 249 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
 | `assets/models/nave_east_aisle.glb` | Восточная стена: торец бокового нефа с заложенным окном | 1 415 | Blender MCP, `tools/build_nave_ends.py` | ✅ Своя работа |
@@ -108,11 +108,15 @@
 | `assets/models/cobweb_corner.glb` | Паутина в углу: радиальные нити к двум стенам, рваная ловчая спираль с провисом | 1 770 | Blender, `tools/build_cobweb.py` | ✅ Своя работа |
 | `assets/models/penitent_collar.glb` | Покаянный ошейник «Покорного»: обруч с замком, кандалы, короткая цепь и кованая плита | 656 | Blender, `tools/build_penitent_collar.py` | ✅ Своя работа |
 | `assets/models/iron_prybar.glb` | Железный прут, обломок решётки: прямой и погнутый | 496, в кадре 248 | Blender, `tools/build_iron_prybar.py` | ✅ Своя работа |
-| `assets/models/crypt_columbarium.glb` | Колумбарий Крипты: портал, три травеи нервюрных сводов, ниши с плитами, урнами и костями, эпитафия | 31 207 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
+| `assets/models/crypt_columbarium.glb` | Колумбарий Крипты: портал, три травеи нервюрных сводов, ниши с плитами, урнами и костями, эпитафия | 31 227 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/crypt_ceiling_grate.glb` | Кованая решётка продуха в своде колумбария | 2 988 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/winch_pin.glb` | Железный клин храповика с кольцом | 332 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/crypt_skeleton.glb` | Скелет в капюшоне у надгробия, Акт I. Карта нормалей 1024², материал `mat_crypt_skeleton.tres` | 3 945 | Hi3D Pro. Сборка: `tools/build_pilgrims.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/models/crypt_memorial.glb` | Надгробие с местом под надпись, Акт I | 646 | Blender, `tools/build_crypt_memorial.py` | ✅ Своя работа |
+| `assets/models/crypt_memorial.glb` | Саркофаг с местом под надпись, Акт I: замкнутый короб и крышка с рельефным крестом | 896 | Blender, `tools/build_crypt_memorial.py` | ✅ Своя работа |
+| `assets/models/crypt_pit.glb` | «Яма Сомневающихся»: колодец грубой кладки 2 × 2 × 2.2 м, обвязка проёма, дно | 2 302 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
+| `assets/models/crypt_pit_grate.glb` | Кованая напольная решётка ямы | 3 424 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
+| `assets/models/crypt_pit_lantern.glb` | Разбитый готический фонарь без огня, в яме три штуки | 852 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
+| `assets/models/crypt_pit_relics.glb` | Останки в яме: кольца с обрывками цепей, верёвка из повязок, повязки, черепа и кости | 5 412 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока и на полу Крипты | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/portcullis_gate.glb` | Решётка ворот | 816 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/hanging_chain.glb` | Висячая цепь | 700 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |

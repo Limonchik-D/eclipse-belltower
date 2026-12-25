@@ -40,7 +40,7 @@ MIDDLE = WALL + BAY * 1.5
 PITCH = 0.68
 ROWS = (0.42, 1.10, 1.78, 2.46)
 NICHE_HALF, NICHE_DEPTH = 0.25, 0.46
-# Ниши с номерами: травея, сторона, ряд, столбец. Их тексты — CarvedSign в Act1_Crypt.tscn. Последняя пуста и открыта
+# Ниши с номерами: травея, сторона, ряд, столбец. Их тексты — CarvedSign в Act1_Crypt.tscn. Последняя пуста и открыта, её число — на табличке у порога
 NUMBERED = {(0, -1, 1, 1): "XXXI", (0, -1, 1, 2): "XXXII", (1, -1, 1, 2): "XXXIII", (2, -1, 1, 2): "XXXIV"}
 EMPTY = "XXXIV"
 
@@ -132,6 +132,22 @@ def numeral(content, place, u, w, text, depth, mat):
         cursor += widths[char]
 
 
+def name_tablet(recess, content, place, u, w, text):
+    """Каменная табличка на пороге открытой ниши: лицо скошено назад, число вырезано на камне, над ней пустота."""
+    base, height, half = w + 0.07, 0.215, 0.225
+    foot, lean = -0.012, 0.075
+    tilted = lambda a, b, t: place(a, base + b, foot - lean * b / height + t)
+    front = place(0, 0, 1) - place(0, 0, 0)
+    outline = [(-half, 0.0), (half, 0.0), (half, height - 0.035), (half - 0.035, height), (-half + 0.035, height), (-half, height - 0.035)]
+    middle = sum((tilted(u + a, b, -0.03) for a, b in outline), Vector()) / len(outline)
+    add_face(recess, [tilted(u + a, b, 0) for a, b in outline], front, 1)
+    add_face(recess, [tilted(u + a, b, -0.06) for a, b in outline], -front, 1)
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        quad = [tilted(u + a[0], a[1], 0), tilted(u + b[0], b[1], 0), tilted(u + b[0], b[1], -0.06), tilted(u + a[0], a[1], -0.06)]
+        add_face(recess, quad, sum(quad, Vector()) / 4 - middle, 1)
+    numeral(content, tilted, u, height / 2, text, 0.004, 1)
+
+
 def broken_plate(content, place, u, w, rng):
     """Плита расколота: в нише стоит только нижний обломок."""
     front = place(0, 0, 1) - place(0, 0, 0)
@@ -173,7 +189,11 @@ def lunette(meshes, bay, side, rng):
             niche_cell(walls, recess, trim, place, u, w, not is_sealed)
             floor = place(u, w + 0.072, -0.20)
             if number is not None:
-                numeral(content, place, u, w + 0.30, number if side > 0 else number[::-1], -0.069 if is_sealed else -NICHE_DEPTH + 0.004, 1 if is_sealed else 0)
+                carved = number if side > 0 else number[::-1]
+                if is_sealed:
+                    numeral(content, place, u, w + 0.30, carved, -0.069, 1)
+                else:
+                    name_tablet(recess, content, place, u, w, carved)
             elif is_sealed:
                 sealed_plate(content, place, u, w, rng)
             elif fate < 0.60:

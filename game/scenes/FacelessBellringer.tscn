@@ -46,6 +46,7 @@ omni_range = 4.8
 omni_attenuation = 1.4
 
 [node name="FootstepPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=138412085]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 stream = ExtResource("5")
 bus = &"BellringerSteps"
@@ -54,6 +55,7 @@ max_distance = 42.0
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="ChimePlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=2127717587]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.15, -0.75)
 stream = ExtResource("3")
 volume_db = -5.5
@@ -63,6 +65,7 @@ bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="AlertPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1893607676]
+process_mode = 3
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.45, -0.75)
 stream = ExtResource("4")
 volume_db = -3.0

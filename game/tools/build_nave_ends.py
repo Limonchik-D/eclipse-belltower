@@ -55,6 +55,20 @@ def fleuron(bm, u, w, size, place):
         crocket(bm, (u + du * size * 0.42, w + size * (0.45 if du else 1.15)), (u + du * size, w + dw * size), size * 0.46, place)
 
 
+def buttress_arch(bm, u, place):
+    """Глухая арка контрфорса в углу за порталом. Поля нет: внутри та же кладка, и за проход её не принять."""
+    half, sill, spring = 0.32, 0.86, 1.92
+    beam(bm, u - half - 0.19, u + half + 0.19, [(-0.01, sill), (0.13, sill - 0.05), (0.13, sill - 0.12), (0.05, sill - 0.20), (-0.01, sill - 0.22)], place, 0)
+    for side in (-1, 1):
+        shaft(bm, 0.02, u + side * (half + 0.06), 0.0, [(0.085, sill), (0.085, sill + 0.09), (0.05, sill + 0.15)] + capital(0.05, spring - 0.20, 0.20, 0.045), 0, 5, 200.0)
+    moulding(bm, Arch(half, 0.66, spring, 6), [(0.14, -0.01), (0.12, 0.09), (0.04, 0.10), (0.0, 0.04), (0.0, -0.01)], lambda a, w, t: place(u + a, w, t), 0, (0, -1, 0.3))
+    # Масверк: два ланцета на общем столбике и трилистник в голове
+    bar(bm, [(u, sill), (u, spring - 0.10)], 0.055, -0.01, 0.055, place, 0)
+    for side in (-1, 1):
+        bar(bm, [(u + side * half / 2 + a, w) for a, w in Arch(half / 2 - 0.01, 0.24, spring - 0.12, 4).curve()], 0.05, -0.01, 0.05, place, 0)
+    bar(bm, foil_path((u, spring + 0.30), 0.075, 0.075, [90, 210, 330], 4), 0.035, -0.01, 0.045, place, 0, closed=True)
+
+
 # ---------------------------------------------------------------- запад: портал башни
 def build_tower_portal(stone, trim, detail):
     place = along_wall()
@@ -83,7 +97,7 @@ def build_tower_portal(stone, trim, detail):
     bar(detail, circle_path(oculus, 0.72, 18), 0.17, -0.01, 0.13, place, 0, closed=True)
     bar(detail, foil_path(oculus, 0.30, 0.27, [0, 90, 180, 270], 5), 0.12, -0.01, 0.09, place, 0, closed=True)
     for side in (-1, 1):
-        blind_lancet(detail, side * 2.62, 0.34, 0.72, 2.0, 0.72, place, 0.12, 0.09)
+        buttress_arch(detail, side * 2.62, place)
         inner, outer = TOWER_HALF + 0.76, AISLE_HALF
         beam(trim, min(side * inner, side * outer), max(side * inner, side * outer), PLINTH, place, 0)
     wall_rib(trim, AISLE_VAULT, 9, place)

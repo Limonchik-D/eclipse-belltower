@@ -149,6 +149,7 @@ func _pause() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	# Титры и подсказки не должны просвечивать сквозь подложку меню
 	hud.hide()
+	AudioManager.set_pause_muffled(true)
 	_pause_menu.open()
 
 
@@ -156,6 +157,7 @@ func _resume() -> void:
 	if state != State.PAUSED:
 		return
 	_pause_menu.close()
+	AudioManager.set_pause_muffled(false)
 	hud.show()
 	get_tree().paused = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)

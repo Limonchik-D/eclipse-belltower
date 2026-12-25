@@ -5,8 +5,14 @@
 [ext_resource type="PackedScene" path="res://assets/models/crypt_skeleton.glb" id="crypt_skeleton"]
 [ext_resource type="Material" path="res://assets/shaders/mat_crypt_plinth_scratches.tres" id="scratches"]
 
-[sub_resource type="BoxShape3D" id="stone"]
-size = Vector3(2.2, 0.85, 0.55)
+[sub_resource type="BoxShape3D" id="plinth"]
+size = Vector3(2.04, 0.15, 0.6)
+
+[sub_resource type="BoxShape3D" id="chest"]
+size = Vector3(1.9, 0.75, 0.46)
+
+[sub_resource type="BoxShape3D" id="lid"]
+size = Vector3(2.04, 0.14, 0.6)
 
 [sub_resource type="BoxShape3D" id="bones"]
 size = Vector3(0.7, 0.95, 0.5)
@@ -28,14 +34,27 @@ editor_description = "Надгробие, у которого очнулся г�
 [node name="Skeleton" parent="." instance=ExtResource("crypt_skeleton")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0, 0.53)
 
-[node name="Body" type="StaticBody3D" parent="."]
-editor_description = "Слой 5 «мебель»: упирается игрок, взгляд проходит."
-collision_layer = 16
+[node name="Sarcophagus" type="StaticBody3D" parent="."]
+editor_description = "Слои 1 и 5: камень держит и игрока, и взгляд. Три короба повторяют цоколь, стенки и крышку модели."
+collision_layer = 17
 collision_mask = 0
 
-[node name="Stone" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.42, -0.24)
-shape = SubResource("stone")
+[node name="Plinth" type="CollisionShape3D" parent="Sarcophagus"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.23)
+shape = SubResource("plinth")
+
+[node name="Chest" type="CollisionShape3D" parent="Sarcophagus"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, -0.23)
+shape = SubResource("chest")
+
+[node name="Lid" type="CollisionShape3D" parent="Sarcophagus"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.23)
+shape = SubResource("lid")
+
+[node name="Body" type="StaticBody3D" parent="."]
+editor_description = "Кости. Слой 5 «мебель»: упирается игрок, взгляд проходит."
+collision_layer = 16
+collision_mask = 0
 
 [node name="Bones" type="CollisionShape3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.475, 0.3)

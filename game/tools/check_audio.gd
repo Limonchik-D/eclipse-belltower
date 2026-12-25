@@ -100,6 +100,8 @@ func _check_game() -> void:
 	bellringer.set_physics_process(false)
 	await _check_bell(shell.act_level)
 
+	await _check_pause_muffle(shell, player)
+
 	# Акцент 1: закрытый фонарь
 	_audio.clear_threat()
 	player.toggle_lantern()
@@ -166,8 +168,11 @@ func _check_game() -> void:
 	player.toggle_lantern()
 	await _wait(0.5)
 	shell._pause()
+	await _wait(_audio.pause_duration + 0.1)
+	_check("Перед выходом в меню: игра приглушена", _is_pause_muffled(1.0, 1.0))
 	_chapters.return_to_title()
 	await _wait(0.5)
+	_check("Главное меню: приглушение паузы снято", _is_pause_muffled(0.0, 0.0))
 	_check("Главное меню: пульс и дыхание смолкли", not _playing("Heartbeat") and not _playing("PlayerBreath"))
 	current_scene._on_start_requested()
 	await _wait(1.5)
@@ -175,6 +180,76 @@ func _check_game() -> void:
 	_check("Новая игра: всё сброшено, окружение глухое без фонаря", current_scene != shell and not _playing("Heartbeat") and not _playing("PlayerBreath") and not _audio.is_breathing
 		and is_equal_approx(_filter.cutoff_hz, _audio.muffle_cutoff_hz) and is_equal_approx(_steps_filter.cutoff_hz, 20500.0))
 	_check("Новая игра: крипта вместо ветра", _playing("CryptAmbience") and not _playing("NaveWind"))
+
+
+## Меню паузы: шины игры плавно уходят вниз под фильтр, UI чист, при выходе всё возвращается. Скорость времени на это не влияет.
+func _check_pause_muffle(shell: Node, player: Node) -> void:
+	_check("До паузы: фильтры паузы выключены", _is_pause_muffled(0.0, 0.0), _pause_state())
+	var steps := _audio.find_child("PlayerFootsteps", true, false) as AudioStreamPlayer
+	var chime: AudioStreamPlayer3D = shell.act_level.get_node("FacelessBellringer").chime_3d
+	_audio.thunder.stop()
+	steps.play()
+	chime.play()
+	_audio.thunder.play_after_flash()
+	shell._pause()
+	await _wait(_audio.pause_duration * 0.4)
+	var halfway := _bus_db(&"SFX")
+	_check("Пауза: шаг и колокольчик доигрывают, а не обрываются", not steps.stream_paused and steps.can_process() and chime.can_process() and chime.playing, "колокольчик %.2f с" % chime.get_playback_position())
+	_check("Пауза: звук уходит плавно", halfway < -0.5 and halfway > _audio.pause_volume_db + 0.5, "%.1f дБ на полпути" % halfway)
+	await _wait(_audio.pause_duration)
+	_check("Пауза: шины игры тише на 12–14 дБ и под фильтром около 600 Гц", _is_pause_muffled(1.0, 0.0) and _audio.pause_volume_db <= -12.0 and _audio.pause_volume_db >= -14.0
+		and is_equal_approx(_audio.pause_cutoff_hz, 600.0), _pause_state())
+	_check("Пауза: окружение не оборвалось", _playing("NaveWind"))
+	await _wait(_audio.thunder.max_delay)
+	_check("Пауза: новый гром в меню не начинается", not _audio.thunder.playing)
+	var ui := AudioServer.get_bus_index(&"UI")
+	_check("Пауза: UI и Master чистые", is_zero_approx(_bus_db(&"UI")) and AudioServer.get_bus_effect_count(ui) == 0 and AudioServer.get_bus_send(ui) == &"Master"
+		and AudioServer.get_bus_effect_count(0) == 1)
+	shell._resume()
+	await _wait(_audio.thunder.max_delay + 0.1)
+	_check("После паузы: отложенный гром прозвучал", _audio.thunder.playing)
+	_check("После паузы: громкость и фильтры прежние", _is_pause_muffled(0.0, 0.0), _pause_state())
+
+	# Закрытый фонарь и пауза складываются и не портят друг друга
+	player.toggle_lantern()
+	await _wait(_audio.muffle_duration * 0.5)
+	shell._pause()
+	await _wait(_audio.muffle_duration + 0.1)
+	_check("Пауза с закрытым фонарём: приглушения складываются", _is_pause_muffled(1.0, 1.0), _pause_state())
+	# Дёрганый Esc посреди перехода и остановленное время
+	Engine.time_scale = 0.05
+	shell._resume()
+	await create_timer(0.08, true, false, true).timeout
+	shell._pause()
+	await create_timer(0.08, true, false, true).timeout
+	shell._resume()
+	await create_timer(_audio.pause_duration + 0.1, true, false, true).timeout
+	_check("Частый Esc при замедленном времени: пауза снята, фонарь по-прежнему глушит", _is_pause_muffled(0.0, 1.0), _pause_state())
+	Engine.time_scale = 1.0
+	player.toggle_lantern()
+	await _wait(_audio.muffle_duration + 0.1)
+
+
+## Доли приглушения от 0 до 1: от паузы и от закрытого фонаря.
+func _is_pause_muffled(pause: float, lantern: float) -> bool:
+	var nominal: Dictionary[StringName, float] = {&"Ambience": _audio.muffle_volume_db * lantern, &"Footsteps": -1.7170057, &"SFX": 0.0, &"Bellringer": 0.0}
+	for bus: StringName in nominal:
+		var index := AudioServer.get_bus_index(bus)
+		var last := AudioServer.get_bus_effect_count(index) - 1
+		var filter := AudioServer.get_bus_effect(index, last) as AudioEffectLowPassFilter
+		var cutoff: float = _audio.pause_cutoff_hz if pause > 0.0 else 20500.0
+		if filter == null or absf(filter.cutoff_hz - cutoff) > 1.0 or AudioServer.is_bus_effect_enabled(index, last) != (pause > 0.0):
+			return false
+		if absf(_bus_db(bus) - nominal[bus] - _audio.pause_volume_db * pause) > 0.05:
+			return false
+	return true
+
+
+func _pause_state() -> String:
+	var parts: Array[String] = []
+	for bus: StringName in [&"Ambience", &"Footsteps", &"SFX", &"Bellringer", &"UI"]:
+		parts.append("%s %.1f дБ" % [bus, _bus_db(bus)])
+	return ", ".join(parts)
 
 
 ## Колокол под сводом: в покое качается от ветра без звона, срыв печати раскачивает его,

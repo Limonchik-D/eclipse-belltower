@@ -4,6 +4,9 @@ extends Node
 
 const SILENT_DB: float = -60.0
 const OPEN_CUTOFF_HZ: float = 20500.0
+## Шины игры, которые глохнут на паузе. BellringerSteps идёт через Bellringer. UI сюда не входит: меню звучит чисто.
+const PAUSED_BUSES: Array[StringName] = [&"Ambience", &"Footsteps", &"SFX", &"Bellringer"]
+const PAUSE_EFFECT_NAME: String = "PauseMuffle"
 
 @export_group("Смена эмбиента")
 @export var ambience_fade_duration: float = 1.5
@@ -12,6 +15,12 @@ const OPEN_CUTOFF_HZ: float = 20500.0
 @export var muffle_duration: float = 0.4
 @export var muffle_cutoff_hz: float = 400.0
 @export var muffle_volume_db: float = -6.0
+@export_group("Меню паузы")
+## За сколько секунд игра уходит «под воду» и возвращается.
+@export var pause_duration: float = 0.25
+@export var pause_cutoff_hz: float = 600.0
+## Складывается с приглушением от закрытого фонаря.
+@export var pause_volume_db: float = -12.0
 @export_group("Шаги Звонаря за камнем")
 ## Низкая: почти весь звук тяжёлого шага лежит ниже 150 Гц.
 @export var steps_behind_stone_cutoff_hz: float = 180.0
@@ -41,7 +50,11 @@ var _current_ambience: StringName = &""
 var _ambience_tween: Tween
 var _muffle_tween: Tween
 var _breath_tween: Tween
+var _pause_tween: Tween
 var _muffle_amount: float = 0.0
+var _pause_amount: float = 0.0
+## Громкость шин PAUSED_BUSES вне паузы, как в default_bus_layout.tres.
+var _bus_volumes: Dictionary[StringName, float] = {}
 var _lantern_open: bool = true
 var _has_threat: bool = false
 var _threat_distance: float = 0.0
@@ -63,6 +76,8 @@ func _ready() -> void:
 		for player: AudioStreamPlayer in group.get_children():
 			_events[player.name] = player
 			_base_volumes[player.name] = player.volume_db
+	for bus: StringName in PAUSED_BUSES:
+		_bus_volumes[bus] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 
 
 func _process(delta: float) -> void:
@@ -109,6 +124,13 @@ func set_lantern_open(is_open: bool) -> void:
 	_muffle_tween.tween_method(_apply_muffle, _muffle_amount, 0.0 if is_open else 1.0, muffle_duration)
 
 
+## Меню паузы уводит звук игры под воду. Твин живёт в автозагрузке: смена сцены и остановка игры его не прервут.
+func set_pause_muffled(is_muffled: bool) -> void:
+	_kill(_pause_tween)
+	_pause_tween = create_tween().set_ignore_time_scale()
+	_pause_tween.tween_method(_apply_pause_muffle, _pause_amount, 1.0 if is_muffled else 0.0, pause_duration)
+
+
 ## Вызывает Звонарь на каждом своём шаге: закрывает ли игрока камень.
 func set_bellringer_behind_stone(is_behind: bool) -> void:
 	_steps_filter.cutoff_hz = steps_behind_stone_cutoff_hz if is_behind else OPEN_CUTOFF_HZ
@@ -144,6 +166,7 @@ func reset_effects() -> void:
 ## Новая игра: AudioManager переживает смену сцены, поэтому возвращается к исходному состоянию сам.
 func reset() -> void:
 	reset_effects()
+	set_pause_muffled(false)
 	_kill(_ambience_tween)
 	_current_ambience = &""
 	for event: StringName in _events:
@@ -155,7 +178,27 @@ func _apply_muffle(amount: float) -> void:
 	_muffle_amount = amount
 	# Частота меняется в логарифмической шкале: так слух воспринимает её равномерно
 	_ambience_filter.cutoff_hz = OPEN_CUTOFF_HZ * pow(muffle_cutoff_hz / OPEN_CUTOFF_HZ, amount)
-	AudioServer.set_bus_volume_db(_ambience_bus, muffle_volume_db * amount)
+	_update_bus_volume(&"Ambience")
+
+
+func _apply_pause_muffle(amount: float) -> void:
+	_pause_amount = amount
+	for bus: StringName in PAUSED_BUSES:
+		var index := AudioServer.get_bus_index(bus)
+		for effect: int in AudioServer.get_bus_effect_count(index):
+			var filter := AudioServer.get_bus_effect(index, effect) as AudioEffectLowPassFilter
+			if filter != null and filter.resource_name == PAUSE_EFFECT_NAME:
+				filter.cutoff_hz = OPEN_CUTOFF_HZ * pow(pause_cutoff_hz / OPEN_CUTOFF_HZ, amount)
+				AudioServer.set_bus_effect_enabled(index, effect, amount > 0.0)
+		_update_bus_volume(bus)
+
+
+## Громкость шины — исходная плюс всё, что её сейчас глушит.
+func _update_bus_volume(bus: StringName) -> void:
+	var volume := _bus_volumes[bus] + pause_volume_db * _pause_amount
+	if bus == &"Ambience":
+		volume += muffle_volume_db * _muffle_amount
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), volume)
 
 
 func _update_heartbeat(delta: float) -> void:
