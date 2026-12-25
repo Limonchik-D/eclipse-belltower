@@ -25,10 +25,10 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
+	_main_menu.continue_requested.connect(_on_continue_requested)
 	_main_menu.start_requested.connect(_on_start_requested)
 	_main_menu.quit_requested.connect(get_tree().quit)
 	_pause_menu.resume_requested.connect(_resume)
-	_pause_menu.restart_requested.connect(ChapterManager.start_new_game)
 	_pause_menu.main_menu_requested.connect(ChapterManager.return_to_title)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	hud.retry_requested.connect(_on_retry_requested)
@@ -74,7 +74,7 @@ func show_title() -> void:
 	player.set_lantern_viewmodel_visible(false)
 	# Под меню готовый кадр: рисовать под ним крипту незачем
 	get_viewport().disable_3d = true
-	_main_menu.open()
+	_main_menu.open(ChapterManager.saved_act)
 
 
 ## Начало игры с текущего акта: с титула или после запуска акта через F6.
@@ -118,6 +118,11 @@ func _fade_to(alpha: float, duration: float) -> void:
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade_rect, "modulate:a", alpha, duration)
 	await _fade_tween.finished
+
+
+func _on_continue_requested() -> void:
+	if state == State.TITLE:
+		ChapterManager.continue_game()
 
 
 func _on_start_requested() -> void:

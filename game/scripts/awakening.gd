@@ -1,20 +1,23 @@
 class_name Awakening
 extends Node
-## Пробуждение в Крипте: темнота, вдох, две вспышки памяти, далёкий колокол. Веки расходятся, герой встаёт с пола.
+## Пробуждение в Крипте: темнота, вдох, три кадра памяти — дорога, двор, врата, — далёкий колокол.
+## Кадры здесь дольше вспышек паники: их длительность и наезд заданы на узле PanicFlashOverlay этой сцены. Веки расходятся, герой встаёт с пола.
 ## Управление всё это время выключено: его возвращает акт по сигналу finished. На паузе сцена ждёт вместе с игрой.
 
 signal finished
 
 @export var road_frame: Texture2D
+@export var courtyard_frame: Texture2D
 @export var gates_frame: Texture2D
 @export_group("Монтаж, секунды от начала")
 @export var inhale_time: float = 1.2
 @export var road_time: float = 2.1
-@export var bell_time: float = 2.75
-@export var gates_time: float = 4.65
-@export var pulse_time: float = 5.3
-@export var sight_time: float = 5.8
-@export var rise_time: float = 8.6
+@export var bell_time: float = 3.55
+@export var courtyard_time: float = 4.3
+@export var gates_time: float = 6.4
+@export var pulse_time: float = 8.2
+@export var sight_time: float = 8.7
+@export var rise_time: float = 11.5
 @export_group("Длительность, секунды")
 ## За сколько расходятся веки.
 @export var sight_duration: float = 1.8
@@ -56,6 +59,7 @@ func play(player: PlayerController) -> void:
 	_tween.tween_callback(AudioManager.play.bind(&"WakeBreath")).set_delay(inhale_time)
 	_tween.tween_callback(_flash.flash.bind(road_frame)).set_delay(road_time)
 	_tween.tween_callback(AudioManager.play.bind(&"FuneralBellFar")).set_delay(bell_time)
+	_tween.tween_callback(_flash.flash.bind(courtyard_frame)).set_delay(courtyard_time)
 	_tween.tween_callback(_flash.flash.bind(gates_frame, &"GateSlam")).set_delay(gates_time)
 	_tween.tween_callback(AudioManager.play.bind(&"FlashPulse")).set_delay(pulse_time)
 	_tween.tween_callback(AudioManager.play.bind(&"ThoughtAccent")).set_delay(sight_time)

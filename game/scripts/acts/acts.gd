@@ -4,6 +4,9 @@ extends RefCounted
 
 enum Id { NONE, CRYPT, NAVE, TRANSEPT, BELLTOWER, COURTYARD }
 
+## Номера актов для меню, по порядку Id.
+const NUMERALS: Array[String] = ["", "I", "II", "III", "IV", "V"]
+
 const FIRST: Id = Id.CRYPT
 
 const SCENES: Dictionary[Id, String] = {

@@ -33,6 +33,10 @@ signal hold_progress_changed(ratio: float)
 ## Подобранный фонарь поднимается в кадр: за сколько секунд и с какой глубины, м.
 @export var lantern_raise_duration: float = 0.8
 @export var lantern_raise_depth: float = 0.6
+## У стены или двери фонарь отходит к груди: насколько быстро, не дальше скольких метров и сколько метров вниз на метр назад.
+@export var lantern_wall_damping: float = 12.0
+@export var lantern_wall_max_shift: float = 0.32
+@export var lantern_wall_drop: float = 0.2
 @export_group("Удержание E")
 ## На сколько метров можно сдвинуться, пока держишь E. Дальше удержание срывается.
 @export var hold_move_tolerance: float = 0.5
@@ -56,6 +60,8 @@ signal hold_progress_changed(ratio: float)
 @onready var audio_listener: AudioListener3D = $Head/Camera3D/AudioListener3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var lantern_rig: Node3D = $Head/Camera3D/LanternRig
+## Короткий толстый луч от глаз к фонарю размером с сам фонарь. Видит стены и двери, но не низкую мебель и не невидимые барьеры.
+@onready var _lantern_wall_cast: ShapeCast3D = $Head/Camera3D/LanternWallCast
 @onready var lantern_model: Node3D = $Head/Camera3D/LanternRig/LanternModel
 @onready var spot_light: SpotLight3D = $Head/Camera3D/LanternSpot
 @onready var omni_light: OmniLight3D = $Head/Camera3D/LanternOmni
@@ -108,6 +114,8 @@ var _current_bob_offset := Vector3.ZERO
 var _vm_open_factor: float = 1.0
 ## Насколько рука с фонарём ещё ниже кадра, м.
 var _rig_drop: float = 0.0
+## Насколько стена отодвинула фонарь назад, м.
+var _wall_shift: float = 0.0
 
 
 func _ready() -> void:
@@ -211,6 +219,7 @@ func place_at(point: Transform3D) -> void:
 	_turn_lag_current = Vector2.ZERO
 	_current_sway = Vector2.ZERO
 	_current_bob_offset = Vector3.ZERO
+	_wall_shift = 0.0
 	_shake_trauma = 0.0
 	_kill_tremble = 0.0
 	_kill_light_dimmed = false
@@ -425,7 +434,12 @@ func _process(delta: float) -> void:
 	_current_sway = _current_sway.lerp(target_sway, 1.0 - exp(-lantern_sway_damping * delta))
 	_current_bob_offset = _current_bob_offset.lerp(target_pos_offset, 1.0 - exp(-lantern_bob_damping * delta))
 
-	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * _rig_drop
+	var reach := _lantern_wall_cast.target_position
+	var blocked := minf(reach.length() * (1.0 - _lantern_wall_cast.get_closest_collision_safe_fraction()), lantern_wall_max_shift)
+	_wall_shift = lerpf(_wall_shift, blocked, 1.0 - exp(-lantern_wall_damping * delta))
+	var wall_offset := (Vector3.DOWN * lantern_wall_drop - reach.normalized()) * _wall_shift
+
+	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * _rig_drop + wall_offset
 	lantern_rig.rotation = Vector3(
 		_rig_base_rot.x + _current_sway.y,
 		_rig_base_rot.y,

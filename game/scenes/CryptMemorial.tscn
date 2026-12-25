@@ -9,7 +9,10 @@
 size = Vector3(2.2, 0.85, 0.55)
 
 [sub_resource type="BoxShape3D" id="bones"]
-size = Vector3(0.75, 0.7, 0.6)
+size = Vector3(0.7, 0.95, 0.5)
+
+[sub_resource type="BoxShape3D" id="legs"]
+size = Vector3(0.45, 0.5, 0.45)
 
 [sub_resource type="BoxShape3D" id="zone"]
 size = Vector3(0.72, 0.52, 0.1)
@@ -18,11 +21,12 @@ size = Vector3(0.72, 0.52, 0.1)
 size = Vector2(0.6, 0.4125)
 
 [node name="CryptMemorial" type="Node3D"]
-editor_description = "Надгробие, у которого очнулся герой: скелет тянется к фонарю, на гладком поле выцарапана строка. Начало координат на полу у лица камня, лицо в +Z. Скелет — отдельная модель crypt_skeleton.glb, её можно заменить."
+editor_description = "Надгробие, у которого очнулся герой: скелет в плаще привалился к камню, на гладком поле выцарапана строка. Начало координат на полу у лица камня, лицо в +Z. Скелет — отдельная модель crypt_skeleton.glb: спиной касается аркатуры, плащ и стопы лежат на полу."
 
 [node name="Memorial" parent="." instance=ExtResource("crypt_memorial")]
 
 [node name="Skeleton" parent="." instance=ExtResource("crypt_skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0, 0.53)
 
 [node name="Body" type="StaticBody3D" parent="."]
 editor_description = "Слой 5 «мебель»: упирается игрок, взгляд проходит."
@@ -34,8 +38,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.42, -0.24)
 shape = SubResource("stone")
 
 [node name="Bones" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.35, 0.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.475, 0.3)
 shape = SubResource("bones")
+
+[node name="Legs" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.25, 0.77)
+shape = SubResource("legs")
 
 [node name="Inscription" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.585, 0.435, 0)

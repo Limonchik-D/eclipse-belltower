@@ -1,5 +1,6 @@
 extends Node
-## Ход игры между актами: текущий акт, контрольная точка, переходы и фоновая загрузка.
+## Ход игры между актами: текущий акт, контрольная точка, переходы, фоновая загрузка и автосохранение.
+## Сохраняется только вход в новый акт: внутри акта точек нет, и перезагрузкой удачу не поймать.
 ## Единственное место, откуда меняются алый канал и оттенок рассвета.
 
 signal act_change_started(from_act: Acts.Id, to_act: Acts.Id)
@@ -14,6 +15,8 @@ signal accents_changed(red_accent: float, dawn_tint: float)
 enum NoviceFate { UNDECIDED, SAVED, ABANDONED }
 
 const SHELL_SCENE: String = "res://scenes/Game.tscn"
+const SAVE_PATH: String = "user://savegame.cfg"
+const SAVE_SECTION: String = "progress"
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
@@ -36,13 +39,32 @@ var dawn_tint_intensity: float = 0.0:
 		dawn_tint_intensity = clampf(value, 0.0, limit)
 		accents_changed.emit(red_accent_intensity, dawn_tint_intensity)
 
+## Акт, с которого можно продолжить. NONE — сохранения нет. Новая игра его не стирает: оно сменится при входе в Акт II.
+var saved_act: Acts.Id = Acts.Id.NONE
+var _saved_fate: NoviceFate = NoviceFate.UNDECIDED
+var _save_path: String = SAVE_PATH
+var _is_test_run: bool = false
+
 var _shell: GameShell
 ## Акт, с которого оболочка начнёт сразу, без титула.
 var _direct_act: Acts.Id = Acts.Id.NONE
 var _checkpoint_marker: NodePath
 
 
-## Оболочка готова: ставим первый акт. После «Начать заново» и запуска акта через F6 титул пропускаем.
+func _ready() -> void:
+	# Автотесты запускают через «-s скрипт». У каждого прогона свой файл, сохранение игрока они не трогают
+	_is_test_run = get_tree().get_script() != null
+	if _is_test_run:
+		_save_path = "user://savegame_test_%d.cfg" % OS.get_process_id()
+	_read_save()
+
+
+func _exit_tree() -> void:
+	if _is_test_run and FileAccess.file_exists(_save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_save_path))
+
+
+## Оболочка готова: ставим первый акт. После «Продолжить» и запуска акта через F6 титул пропускаем.
 func begin(shell: GameShell) -> void:
 	_shell = shell
 	is_changing_act = false
@@ -66,17 +88,24 @@ func launch_standalone(act: Acts.Id) -> void:
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
-## Начать заново: сразу Акт I, без главного меню.
-func start_new_game() -> void:
-	_direct_act = Acts.FIRST
-	_reload_shell()
+## Продолжить с начала сохранённого акта. Акт загружается, пока экран темнеет.
+func continue_game() -> void:
+	preload_act(saved_act)
+	await _shell.cover()
+	var scene := await _finish_loading(saved_act)
+	if scene == null:
+		push_error("ChapterManager: не удалось загрузить %s" % Acts.SCENES[saved_act])
+		return_to_title()
+		return
+	_direct_act = saved_act
+	novice_fate = _saved_fate
+	get_tree().change_scene_to_file(SHELL_SCENE)
+	# Пока scene жива, begin() возьмёт акт из памяти, а не с диска
+	await get_tree().scene_changed
 
 
+## Главное меню. Прогресс внутри акта пропадает, «Начать путь» оттуда — полностью новая игра.
 func return_to_title() -> void:
-	_reload_shell()
-
-
-func _reload_shell() -> void:
 	get_tree().paused = false
 	AudioManager.reset()
 	novice_fate = NoviceFate.UNDECIDED
@@ -116,6 +145,7 @@ func change_act(act: Acts.Id) -> void:
 	var lantern_open := _shell.player.lantern_open
 	await _shell.unmount_act()
 	_mount(act, scene)
+	_write_save()
 	_shell.player.set_lantern_open(lantern_open)
 	# Новый акт рисует первые кадры, пока экран ещё чёрный
 	await get_tree().process_frame
@@ -157,3 +187,30 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 		await get_tree().create_timer(debug_load_delay).timeout
 	# После неудачи вернёт null и забудет запрос: следующая попытка загрузит сцену заново
 	return ResourceLoader.load_threaded_get(path) as PackedScene
+
+
+func _write_save() -> void:
+	saved_act = current_act
+	_saved_fate = novice_fate
+	var file := ConfigFile.new()
+	file.set_value(SAVE_SECTION, "current_act", saved_act)
+	file.set_value(SAVE_SECTION, "novice_fate", _saved_fate)
+	var error := file.save(_save_path)
+	if error != OK:
+		push_error("ChapterManager: не удалось сохранить %s: %s" % [_save_path, error_string(error)])
+
+
+## Нет файла, испорчен или акта ещё нет в игре — продолжать нечего.
+func _read_save() -> void:
+	saved_act = Acts.Id.NONE
+	_saved_fate = NoviceFate.UNDECIDED
+	var file := ConfigFile.new()
+	if file.load(_save_path) != OK:
+		return
+	var act: Variant = file.get_value(SAVE_SECTION, "current_act", Acts.Id.NONE)
+	var fate: Variant = file.get_value(SAVE_SECTION, "novice_fate", NoviceFate.UNDECIDED)
+	if not (act is int and fate is int and Acts.SCENES.has(act) and fate in NoviceFate.values()):
+		push_warning("ChapterManager: сохранение %s не читается" % _save_path)
+		return
+	saved_act = act as Acts.Id
+	_saved_fate = fate as NoviceFate

@@ -422,6 +422,10 @@ draw_pass_1 = SubResource("dust")
 
 [node name="Points" type="Node3D" parent="GrateOmen"]
 
+[node name="Threshold" type="Marker3D" parent="GrateOmen/Points"]
+editor_description = "Порог крыла. Пока игрок в зале, Звонарь над решёткой его не замечает и не звонит."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.3, 0, 0)
+
 [node name="Start" type="Marker3D" parent="GrateOmen/Points"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.2, 3.98, 0)
 

@@ -265,7 +265,7 @@ func _check_pause_navigation(pause: Control) -> void:
 		Input.parse_input_event(button)
 		await _frames(2)
 	await _wait(0.2)
-	_check("Пауза, крестовина: следующий пункт", _active_items(pause) == ["RestartButton"], str(_active_items(pause)))
+	_check("Пауза, крестовина: следующий пункт", _active_items(pause) == ["MainMenuButton"], str(_active_items(pause)))
 	for value: float in [1.0, 0.0]:
 		var stick := InputEventJoypadMotion.new()
 		stick.axis = JOY_AXIS_LEFT_Y
@@ -273,7 +273,9 @@ func _check_pause_navigation(pause: Control) -> void:
 		Input.parse_input_event(stick)
 		await _frames(2)
 	await _wait(0.2)
-	_check("Пауза, стик: следующий пункт", _active_items(pause) == ["MainMenuButton"], str(_active_items(pause)))
+	_check("Пауза, стик: следующий пункт", _active_items(pause) == ["QuitButton"], str(_active_items(pause)))
+	pause.get_node("%SettingsButton").grab_focus()
+	await _wait(0.2)
 	var quit_button: Button = pause.get_node("%QuitButton")
 	var motion := InputEventMouseMotion.new()
 	motion.position = quit_button.get_global_transform_with_canvas() * (quit_button.size * 0.5)
@@ -291,23 +293,28 @@ func _active_items(pause: Control) -> Array[String]:
 	return active
 
 
-## «Начать заново» из Акта II — сразу крипта, без меню. «В главное меню» — титул.
+## В паузе ровно четыре пункта, перезапуска среди них нет. «В главное меню» переспрашивает, Esc и «Остаться» возвращают в паузу.
 func _check_pause_exits() -> void:
 	var old_shell := _shell
+	var pause: Control = _shell.get_node("MenuLayer/PauseMenu")
 	await _key(KEY_ESCAPE)
-	_shell.get_node("MenuLayer/PauseMenu/%RestartButton").pressed.emit()
-	await _frames(4)
-	_shell = current_scene
-	_hud = _shell.hud
-	_player = _shell.player
-	_check("Начать заново: сразу Акт I, меню нет", _shell != old_shell and not paused and _chapters.current_act == 1 and _shell.state == 1
-		and not _shell.get_node("MenuLayer/InteractiveMenu").visible and not root.disable_3d)
-	await _wait(_shell.fade_in_duration + 0.5)
-	_check("Начать заново: герой снова приходит в себя, без фонаря", not _shell._fade_rect.visible and _hud_items().is_empty() and _shell.act_level._awakening.is_playing
-		and not _player.controls_enabled and not _player.has_lantern)
-	old_shell = _shell
-	await _key(KEY_ESCAPE)
-	_shell.get_node("MenuLayer/PauseMenu/%MainMenuButton").pressed.emit()
+	var names: Array[String] = []
+	for item: Button in pause.get_node("CenterBox/Panel/Margin/VBox").find_children("*", "GothicMenuButton", true, false):
+		names.append(item.text)
+	_check("Пауза: четыре пункта, «Начать заново» нет", names == ["Продолжить", "Настройки", "В главное меню", "Покинуть собор"], str(names))
+	var confirm: Control = pause.get_node("CenterBox/Panel/Margin/Confirm")
+	for way: String in ["кнопка", "Esc"]:
+		pause.get_node("%MainMenuButton").pressed.emit()
+		await _frames(2)
+		_check("В главное меню: сначала предупреждение, активно «Остаться»", confirm.visible and pause.get_node("%StayButton").has_focus() and current_scene == old_shell and paused)
+		if way == "Esc":
+			await _key(KEY_ESCAPE)
+		else:
+			pause.get_node("%StayButton").pressed.emit()
+			await _frames(2)
+		_check("Остаться (%s): снова пауза, игра та же" % way, paused and pause.visible and not confirm.visible and pause.get_node("%MainMenuButton").has_focus() and current_scene == old_shell)
+	pause.get_node("%MainMenuButton").pressed.emit()
+	pause.get_node("%LeaveButton").pressed.emit()
 	await _wait(0.5)
 	_shell = current_scene
 	_check("В главное меню: титул", _shell != old_shell and not paused and _shell.state == 0 and _shell.get_node("MenuLayer/InteractiveMenu").visible)

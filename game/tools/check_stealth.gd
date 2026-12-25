@@ -3,7 +3,7 @@ extends SceneTree
 ## полный обход нефа, приход к печатям, подъём на второй этаж по обеим башням, вспышка сквозь аркады эмпор, верхний патруль, осада трифория, обе ветки Послушника, прут, «тихий чекпоинт» печатей и мысль о Звонаре. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_stealth.gd
 ## С --fixed-fps 60 каждый кадр — ровно 1/60 с игрового времени, и проверка идёт быстрее реального времени.
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- nave, -- gallery, -- upper, -- novice, -- checkpoint и -- stairs в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- nave, -- gallery, -- upper, -- siege, -- novice, -- checkpoint и -- stairs в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Колонна NavePillarL2 нефа, сечение 1.9 × 1.9 м.
@@ -101,7 +101,9 @@ func _run() -> void:
 	if parts.is_empty() or "upper" in parts:
 		await _check_upper_patrol()
 		await _check_occupied_stair()
+	if parts.is_empty() or "siege" in parts:
 		await _check_siege()
+		await _check_triforium_passage()
 	if parts.is_empty() or "novice" in parts:
 		await _check_novice_abandoned()
 		await _check_novice_passed_by()
@@ -698,6 +700,92 @@ func _check_siege() -> void:
 	_bellringer.set_physics_process(false)
 
 
+## Стресс-тест узкого прохода: в осаде Звонарь идёт насквозь с обоих входов, откуда бы ни подошёл, и не встаёт в дверях, даже когда видит игрока.
+## В погоне путь считается каждый кадр, поэтому именно там он застревал в разрыве навмешей.
+func _check_triforium_passage() -> void:
+	var siege: Node3D = _shell.act_level.get_node("TriforiumSiege")
+	var origin: Vector3 = siege.global_position
+	for side: float in [-1.0, 1.0]:
+		var entrance := "севера" if side < 0.0 else "юга"
+		var slowest := 0.0
+		var longest_stop := 0.0
+		var passed := 0
+		var starts: Array[Vector3] = [Vector3(5.7, 0.0, 3.0), Vector3(6.58, 0.0, 6.0), Vector3(7.4, 0.0, 2.0), Vector3(8.6, 0.0, 1.0)]
+		for start: Vector3 in starts:
+			await _open_siege(siege, origin + Vector3(start.x * side, 0.0, start.z), SAFE_SPOT)
+			var result := await _walk_passage(func() -> bool: return (_bellringer.global_position.x - origin.x) * side < -6.0 and _bellringer.global_position.z > origin.z + 0.6, 20.0)
+			passed += int(result.x < 20.0)
+			slowest = maxf(slowest, result.x)
+			longest_stop = maxf(longest_stop, result.y)
+		_check("Трифорий с %s: прошёл насквозь" % entrance, passed == starts.size() and longest_stop < 0.5, "%d из %d, до %.1f с, остановка до %.2f с" % [passed, starts.size(), slowest, longest_stop])
+
+		# Игрок стоит на виду: за самой дверью, в углу, посередине и у дальней двери
+		var caught := 0
+		slowest = 0.0
+		var hideouts: Array[Vector3] = [Vector3(6.6, 0.0, -1.17), Vector3(6.6, 0.0, -1.45), Vector3(6.95, 0.0, -1.45), Vector3(0.0, 0.0, -1.3), Vector3(-6.6, 0.0, -1.45)]
+		for spot: Vector3 in hideouts:
+			await _open_siege(siege, origin + Vector3(6.4 * side, 0.0, 4.0), origin + Vector3(spot.x * side, 0.0, spot.z))
+			var result := await _walk_passage(func() -> bool: return _caught, 15.0)
+			caught += int(_caught)
+			slowest = maxf(slowest, result.x)
+		_check("Трифорий с %s: увидел игрока и дошёл до него" % entrance, caught == hideouts.size(), "%d из %d, до %.1f с" % [caught, hideouts.size(), slowest])
+
+		# Игрок бежит через проход и дальше по эмпоре, Звонарь за ним
+		await _open_siege(siege, origin + Vector3(6.4 * side, 0.0, 4.0), origin + Vector3(4.5 * side, 0.0, -1.3))
+		var route: Array[Vector3] = [origin + Vector3(-6.58 * side, 0.0, -1.3), origin + Vector3(-6.58 * side, 0.0, 1.2), origin + Vector3(-6.6 * side, 0.0, 14.0)]
+		var flight := await _walk_passage(func() -> bool:
+			if not route.is_empty():
+				_player.global_position = _player.global_position.move_toward(route[0], _player.sprint_speed * FRAME)
+				if _player.global_position.is_equal_approx(route[0]):
+					route.pop_front()
+			return (_bellringer.global_position.x - origin.x) * side < -5.8 and _bellringer.global_position.z > origin.z + 2.0, 20.0)
+		_check("Трифорий с %s: погоня сквозь проход на эмпору" % entrance, flight.x < 20.0 and flight.y < 0.5 and not _caught, "за %.1f с, остановка до %.2f с" % [flight.x, flight.y])
+	siege.reset()
+	_player.global_position = SAFE_SPOT
+	_bellringer.set_physics_process(false)
+
+
+## Проход открыт, предупреждение отзвучало: Звонарь идёт из spot к дальней двери.
+func _open_siege(siege: Node3D, spot: Vector3, player_spot: Vector3) -> void:
+	_bellringer.set_physics_process(false)
+	siege.reset()
+	_bellringer.reset_patrol()
+	_player.set_lantern_open(false)
+	_player.global_position = SAFE_SPOT
+	_place_bellringer(spot, 0.0)
+	# Прошлое закрытие прохода должно дойти до карты навигации раньше нового открытия
+	await _frames(10)
+	siege._set_access(true)
+	var far_door: Marker3D = siege.get_node("DoorSouth" if spot.x < siege.global_position.x else "DoorNorth")
+	# Карта навигации обновляется в фоне по настоящим часам: в игре на это уходит часть предупреждения, здесь ждём короткого пути
+	var deadline := Time.get_ticks_msec() + 5000
+	while _bellringer.get_path_length_to(far_door.global_position) > 40.0 and Time.get_ticks_msec() < deadline:
+		await physics_frame
+	siege._calm_time = 0.0
+	_player.global_position = player_spot
+	_bellringer._start_investigation(far_door.global_position)
+	_bellringer.set_physics_process(true)
+
+
+## Ведёт сцену до done или до limit. Возвращает время и самую долгую остановку: сколько секунд подряд он топтался в круге 0.25 м.
+func _walk_passage(done: Callable, limit: float) -> Vector2:
+	var time := 0.0
+	var longest := 0.0
+	var anchor := _bellringer.global_position
+	var still := 0.0
+	while time < limit and not done.call() and not _caught:
+		await physics_frame
+		time += FRAME
+		# Осмотр на месте — не застревание
+		if _flat_distance(anchor, _bellringer.global_position) > 0.25 or _bellringer.ai_state == _ai_states["SEARCH"]:
+			anchor = _bellringer.global_position
+			still = 0.0
+		else:
+			still += FRAME
+			longest = maxf(longest, still)
+	return Vector2(time, longest)
+
+
 ## Звонарь на эмпоре у северной двери услышал шум из трифория.
 func _begin_alarm(noise: Vector3) -> void:
 	_bellringer.set_physics_process(false)
@@ -1042,7 +1130,7 @@ func _check_seal_checkpoint() -> void:
 	# То же с живым Звонарём: сам пришёл, поискал, вернулся в патруль
 	await _reload_act()
 	act = _shell.act_level
-	_check("«Начать заново»: печати целы, прута нет", act._seals.all(func(seal: Node3D) -> bool: return not seal.is_broken and not seal.sealed_confirmed) and not act.get_node("NoviceNiche").lock.has_prybar)
+	_check("Акт II с нуля: печати целы, прута нет", act._seals.all(func(seal: Node3D) -> bool: return not seal.is_broken and not seal.sealed_confirmed) and not act.get_node("NoviceNiche").lock.has_prybar)
 	_player.global_position = SAFE_SPOT
 	_player.set_lantern_open(false)
 	_place_bellringer(Vector3(0.0, 2.55, -30.0), 0.0)
@@ -1125,7 +1213,7 @@ func _look_at_point(point: Vector3) -> void:
 	_player._pitch = _player.head.rotation.x
 
 
-## Акт II с нуля, как после «Начать заново».
+## Акт II с нуля, как после «Продолжить».
 func _reload_act() -> void:
 	_obstacles.clear()
 	root.get_node("ChapterManager").launch_standalone(2)

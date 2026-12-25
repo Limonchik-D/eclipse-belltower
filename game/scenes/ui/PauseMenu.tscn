@@ -88,19 +88,6 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Настройки"
 
-[node name="RestartRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
-modulate = Color(1, 1, 1, 0.38)
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("rule")
-expand_mode = 1
-
-[node name="RestartButton" parent="CenterBox/Panel/Margin/VBox" instance=ExtResource("item")]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Начать заново"
-
 [node name="MainMenuRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
 custom_minimum_size = Vector2(0, 1)
@@ -126,6 +113,53 @@ expand_mode = 1
 unique_name_in_owner = true
 layout_mode = 2
 text = "Покинуть собор"
+
+[node name="Confirm" type="VBoxContainer" parent="CenterBox/Panel/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="CenterBox/Panel/Margin/Confirm"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 36
+text = "Уйти?"
+horizontal_alignment = 1
+
+[node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/Confirm"]
+custom_minimum_size = Vector2(240, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("title_rule")
+expand_mode = 1
+
+[node name="Warning" type="Label" parent="CenterBox/Panel/Margin/Confirm"]
+custom_minimum_size = Vector2(330, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Всё, что сделано в этом акте, пропадёт. Его придётся пройти сначала."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="StayButton" parent="CenterBox/Panel/Margin/Confirm" instance=ExtResource("item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Остаться"
+
+[node name="LeaveRule" type="TextureRect" parent="CenterBox/Panel/Margin/Confirm"]
+modulate = Color(1, 1, 1, 0.38)
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="LeaveButton" parent="CenterBox/Panel/Margin/Confirm" instance=ExtResource("item")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "В главное меню"
 
 [node name="SettingsPanel" parent="." instance=ExtResource("3")]
 visible = false

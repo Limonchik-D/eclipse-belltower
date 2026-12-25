@@ -39,6 +39,8 @@ FINGERS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
 SOURCE_HEIGHT, HEIGHT = 1.72, 1.83
 # Согнутый шаг для лаза высотой 1.40 м: на сколько опущен таз, наклон спины и подъём головы, градусы
 STOOP_DROP, STOOP_BACK, STOOP_BEND, STOOP_HEAD = 0.20, 0.10, (30.0, 20.0, 12.0), 32.0
+# Куда смотрят колени согнутого, градусы от направления хода: минус — вправо от него. Правая стопа хромого вывернута на 50°, колено идёт за ней
+STOOP_KNEES = {"Left": 5.0, "Right": -34.0}
 
 # Ряса на столько треугольников, остальное до 18 000 — лицо под повязкой и глаза
 BODY_BUDGET = 16350
@@ -374,9 +376,62 @@ def unbind(clip, solver):
         clips.continuous(clip.rotations[P + name])
 
 
+def frame_of(along, hinge):
+    """Поворот, у которого ось Y идёт вдоль кости, а X — ось сгиба колена."""
+    y = along.normalized()
+    x = (hinge - y * hinge.dot(y)).normalized()
+    return Matrix((x, y, x.cross(y))).transposed().to_quaternion()
+
+
+def knee_hinges(clip, solver, side):
+    """Ось сгиба колена в осях бедра и голени: среднее по клипу. Почти прямая нога оси не показывает, поэтому вес — синус сгиба."""
+    names = [f"{P}{side}{part}" for part in ("UpLeg", "Leg", "Foot")]
+    total = {name: Vector() for name in names[:2]}
+    for frame in range(clip.length):
+        hip, knee, ankle = (solver.matrix(clip, frame, n).translation for n in names)
+        normal = (knee - hip).normalized().cross((ankle - knee).normalized())
+        for name in total:
+            total[name] += solver.matrix(clip, frame, name).to_quaternion().inverted() @ normal
+    return {name: axis.normalized() for name, axis in total.items()}
+
+
+def plant(clip, solver, frame, side, target, facing, hinges):
+    """Ставит стопу в target. Колено сгибается вперёд, в сторону STOOP_KNEES, а бедро и голень доворачиваются вокруг себя вслед за ним."""
+    thigh, shin, foot = (f"{P}{side}{part}" for part in ("UpLeg", "Leg", "Foot"))
+    hip, knee, ankle = (solver.matrix(clip, frame, n).translation for n in (thigh, shin, foot))
+    upper, lower = (knee - hip).length, (ankle - knee).length
+    along = target - hip
+    distance = min(along.length, upper + lower - 0.01)
+    along.normalize()
+    yaw = math.radians(STOOP_KNEES[side])
+    pole = Vector((math.sin(yaw), -math.cos(yaw), 0.0))
+    pole = (pole - along * pole.dot(along)).normalized()
+    cosine = (upper * upper + distance * distance - lower * lower) / (2 * upper * distance)
+    bent = hip + along * upper * cosine + pole * upper * math.sqrt(max(0.0, 1 - cosine * cosine))
+    normal = (bent - hip).cross(hip + along * distance - bent)
+    for name, direction in ((thigh, bent - hip), (shin, hip + along * distance - bent)):
+        # Кость и её ось сгиба сейчас → кость и ось там, где они должны быть
+        world = solver.matrix(clip, frame, name).to_quaternion()
+        now = frame_of(world @ Vector((0, 1, 0)), world @ hinges[name])
+        solver._aim(clip, frame, name, frame_of(direction, normal) @ now.inverted())
+    solver._aim(clip, frame, foot, facing @ solver.matrix(clip, frame, foot).to_quaternion().inverted())
+
+
+def knee_yaw(clip, solver, side):
+    """Куда смотрит колено, градусы от направления хода: от и до за клип. За ±90 нога вывернута назад."""
+    turns = []
+    for frame in range(clip.length):
+        hip, knee, ankle = (solver.matrix(clip, frame, f"{P}{side}{part}").translation for part in ("UpLeg", "Leg", "Foot"))
+        axis = (ankle - hip).normalized()
+        pole = (knee - hip) - axis * (knee - hip).dot(axis)
+        turns.append(math.degrees(math.atan2(pole.x, -pole.y)))
+    return [round(min(turns)), round(max(turns))]
+
+
 def stoop(clip, solver):
     """Тот же хромой шаг, но согнувшись: таз ниже, спина вперёд, стопы остаются на своих местах."""
-    names = {side: [solver.matrix(clip, f, f"{P}{side}Foot").translation for f in range(clip.length)] for side in SIDES}
+    feet = {side: [solver.matrix(clip, f, f"{P}{side}Foot") for f in range(clip.length)] for side in SIDES}
+    hinges = {side: knee_hinges(clip, solver, side) for side in SIDES}
     bent = clips.Clip({name: q.copy() for name, q in clip.rotations.items()}, clip.hips.copy())
     shift(bent, solver, (0.0, STOOP_BACK, -STOOP_DROP))
     forward = lambda degrees: Quaternion((1, 0, 0), math.radians(degrees))
@@ -385,9 +440,13 @@ def stoop(clip, solver):
             solver._aim(bent, frame, P + name, forward(degrees))
         solver._aim(bent, frame, P + "Head", forward(-STOOP_HEAD))
         for side in SIDES:
-            solver.reach(bent, frame, side, names[side][frame], 1.0, ("UpLeg", "Leg", "Foot"))
+            planted = feet[side][frame]
+            plant(bent, solver, frame, side, planted.translation, planted.to_quaternion(), hinges[side])
     for name in [f"{P}{side}{part}" for side in SIDES for part in ("UpLeg", "Leg", "Foot")] + [P + n for n in ("Spine", "Spine1", "Spine2", "Head")]:
         clips.continuous(bent.rotations[name])
+    yaws = {side: knee_yaw(bent, solver, side) for side in SIDES}
+    print("NOVICE stoop knees", yaws)
+    assert all(abs(value) < 80 for yaw in yaws.values() for value in yaw), "колено вывернуто"
     return bent
 
 

@@ -9,6 +9,10 @@
 radius = 0.56
 height = 1.72
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lantern"]
+radius = 0.12
+height = 0.56
+
 [node name="Player" type="CharacterBody3D" unique_id=2015677945 node_paths=PackedStringArray("sight_points") groups=["pf_entity"]]
 collision_layer = 2
 collision_mask = 17
@@ -37,6 +41,12 @@ current = true
 target_position = Vector3(0, 0, -3)
 collision_mask = 5
 collide_with_areas = true
+
+[node name="LanternWallCast" type="ShapeCast3D" parent="Head/Camera3D"]
+editor_description = "Не даёт фонарю уйти в стену или дверь. Капсула закрывает фонарь вместе с цепью, target_position — его середина в руке: если двигаете LanternRig, сдвиньте и её."
+shape = SubResource("CapsuleShape3D_lantern")
+target_position = Vector3(0.3, 0, -0.47)
+max_results = 1
 
 [node name="LanternSpot" type="SpotLight3D" parent="Head/Camera3D" unique_id=2030563632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.04, -0.06)

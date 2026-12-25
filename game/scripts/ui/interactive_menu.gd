@@ -3,6 +3,7 @@ extends Control
 ## Главное меню. Фон — заранее снятый поворот головы: положение курсора или стика по X выбирает кадр.
 ## Замена заглушки на Veo — замена ресурса frames.
 
+signal continue_requested
 signal start_requested
 signal quit_requested
 
@@ -13,6 +14,9 @@ signal quit_requested
 @export var follow_response: float = 4.0
 @export_range(0.0, 1.0) var stick_deadzone: float = 0.15
 
+## Первый пункт, когда есть сохранение. %s — номер акта.
+@export var continue_text: String = "Продолжить (Акт %s)"
+
 ## Куда смотрит герой: 0 — левый край, 1 — правый.
 var look_position: float = 0.5
 var frame_index: int = -1
@@ -21,12 +25,14 @@ var _look_target: float = 0.5
 
 @onready var _picture: TextureRect = $Picture
 @onready var _menu: Control = $Menu
+@onready var _continue_button: Button = %ContinueButton
 @onready var _start_button: Button = %StartButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _settings: SettingsPanel = $SettingsPanel
 
 
 func _ready() -> void:
+	_continue_button.pressed.connect(continue_requested.emit)
 	_start_button.pressed.connect(start_requested.emit)
 	_settings_button.pressed.connect(_open_settings)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
@@ -52,11 +58,14 @@ func _process(delta: float) -> void:
 	_show_frame()
 
 
-func open() -> void:
+## saved_act — акт из сохранения. NONE — его нет, и пункта «Продолжить» тоже.
+func open(saved_act: Acts.Id) -> void:
 	show()
 	set_process(true)
 	_menu.show()
-	_start_button.grab_focus()
+	_continue_button.visible = saved_act != Acts.Id.NONE
+	_continue_button.text = continue_text % Acts.NUMERALS[saved_act]
+	(_continue_button if _continue_button.visible else _start_button).grab_focus()
 
 
 func close() -> void:

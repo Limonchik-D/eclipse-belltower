@@ -162,12 +162,15 @@ func _check_game() -> void:
 	await _wait(0.8)
 	_check("Возрождение: фильтры открыты, дыхания нет", player.lantern_open and is_equal_approx(_filter.cutoff_hz, 20500.0) and not _playing("PlayerBreath"))
 
-	# «Начать заново» с закрытым фонарём, из паузы
+	# Новая игра с закрытым фонарём: пауза, главное меню, «Начать путь»
 	player.toggle_lantern()
 	await _wait(0.5)
 	shell._pause()
-	_chapters.start_new_game()
-	await _wait(0.6)
+	_chapters.return_to_title()
+	await _wait(0.5)
+	_check("Главное меню: пульс и дыхание смолкли", not _playing("Heartbeat") and not _playing("PlayerBreath"))
+	current_scene._on_start_requested()
+	await _wait(1.5)
 	# В начале Крипты у героя нет фонаря, поэтому окружение глухое, как при закрытом
 	_check("Новая игра: всё сброшено, окружение глухое без фонаря", current_scene != shell and not _playing("Heartbeat") and not _playing("PlayerBreath") and not _audio.is_breathing
 		and is_equal_approx(_filter.cutoff_hz, _audio.muffle_cutoff_hz) and is_equal_approx(_steps_filter.cutoff_hz, 20500.0))

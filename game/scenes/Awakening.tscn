@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="2"]
 [ext_resource type="Shader" path="res://assets/shaders/ui_eyelids.gdshader" id="3"]
 [ext_resource type="Texture2D" path="res://assets/textures/flash_01_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash_02_courtyard.png" id="courtyard"]
 [ext_resource type="Texture2D" path="res://assets/textures/flash_02_gates.png" id="gates"]
 
 [sub_resource type="ShaderMaterial" id="eyelids"]
@@ -14,6 +15,7 @@ shader_parameter/openness = 1.0
 editor_description = "Пробуждение героя: монтаж и поза на полу настраиваются в инспекторе. Чтобы посмотреть веки, включите слой Sight и двигайте openness."
 script = ExtResource("1")
 road_frame = ExtResource("road")
+courtyard_frame = ExtResource("courtyard")
 gates_frame = ExtResource("gates")
 
 [node name="Sight" type="CanvasLayer" parent="."]
@@ -31,3 +33,7 @@ mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="PanicFlashOverlay" parent="." instance=ExtResource("2")]
+editor_description = "Кадры памяти: 0.15 с негатива, потом гравюра с медленным наездом. Числа только для пробуждения, вспышки паники в игре остаются по 0.35 с."
+duration = 1.3
+negative_part = 0.115
+end_scale = 1.04

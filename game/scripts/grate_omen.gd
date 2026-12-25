@@ -2,6 +2,7 @@ class_name GrateOmen
 extends Node3D
 ## Предзнаменование: Звонарь проходит по потолочной решётке колумбария над головой игрока. Одна проходка, без ИИ и без смерти.
 ## Фонарь открыт или игрок бежит — Звонарь замирает над прутьями, склоняет капюшон и бьёт в колокол. Закрыт — проходит мимо.
+## Над пустым крылом он не звонит и не останавливается: игрок должен быть внутри колумбария и не дальше notice_radius.
 
 ## Проходка кончилась. was_seen — игрок видел его в проёме.
 signal finished(result: Result, was_seen: bool)
@@ -18,6 +19,8 @@ enum Result { PASSED, SAW_LIGHT, HEARD_STEPS }
 @export var view_distance: float = 3.8
 @export var max_wait: float = 12.0
 @export_group("Звонарь смотрит вниз")
+## Дальше этого по горизонтали он не замечает ни огня, ни бега.
+@export var notice_radius: float = 11.0
 ## За сколько секунд опускается капюшон.
 @export var bow_duration: float = 0.9
 @export var max_bow_deg: float = 72.0
@@ -63,6 +66,8 @@ var _shake_tween: Tween
 @onready var _stop_point: Marker3D = $Points/Stop
 @onready var _far_edge_point: Marker3D = $Points/FarEdge
 @onready var _end_point: Marker3D = $Points/End
+## Порог колумбария: по ту сторону — зал Крипты.
+@onready var _threshold_point: Marker3D = $Points/Threshold
 @onready var _grate: Node3D = $Grate
 @onready var _grate_rest_y: float = _grate.position.y
 @onready var _dust: GPUParticles3D = $Dust
@@ -100,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if _chimes_played < chime_times.size() and _time >= chime_times[_chimes_played]:
 		_chimes_played += 1
-		if step == Step.WALKING:
+		if step == Step.WALKING and _is_player_near():
 			_chime_sfx.play()
 	match step:
 		Step.WALKING:
@@ -130,7 +135,7 @@ func _walk(delta: float) -> void:
 	var is_on_grate := now >= stop and now <= _get_progress(_far_edge_point)
 	if is_on_grate:
 		_was_seen = _was_seen or _is_grate_in_view()
-		if result == Result.PASSED and (_player.lantern_open or _player.is_sprinting):
+		if result == Result.PASSED and _is_player_near() and (_player.lantern_open or _player.is_sprinting):
 			_start_staring()
 			return
 	if now >= _get_progress(_end_point) - 0.01:
@@ -144,7 +149,7 @@ func _start_staring() -> void:
 	_leave_at = toll_time + stare_after_toll
 
 
-## Капюшон следит за игроком. Закрытый фонарь отпускает Звонаря раньше, бегом его уже не обмануть.
+## Капюшон следит за игроком. Закрытый фонарь или уход из крыла отпускает Звонаря раньше, бегом его уже не обмануть.
 func _stare(delta: float) -> void:
 	_stare_time += delta
 	var to_player := _walker.global_transform.affine_inverse() * _player.camera.global_position - _head_point.position
@@ -153,7 +158,8 @@ func _stare(delta: float) -> void:
 	var weight := 1.0 - exp(-3.0 * delta / bow_duration)
 	_visual.head_yaw = lerpf(_visual.head_yaw, turn, weight)
 	_visual.head_pitch = lerpf(_visual.head_pitch, bow, weight)
-	if result == Result.SAW_LIGHT and not _player.lantern_open and not _is_light_gone:
+	var is_dark := result == Result.SAW_LIGHT and not _player.lantern_open
+	if (is_dark or not _is_player_near()) and not _is_light_gone:
 		_is_light_gone = true
 		_leave_at = minf(_leave_at, _stare_time + (leave_delay_closed if _has_tolled else leave_delay_quiet))
 	if not _has_tolled and not _is_light_gone and _stare_time >= toll_time:
@@ -176,6 +182,11 @@ func _finish() -> void:
 func _get_progress(node: Node3D) -> float:
 	var direction := _start_point.global_position.direction_to(_end_point.global_position)
 	return (node.global_position - _start_point.global_position).dot(direction)
+
+
+func _is_player_near() -> bool:
+	var offset := _player.global_position - _walker.global_position
+	return Vector2(offset.x, offset.z).length() <= notice_radius and _get_progress(_player) >= _get_progress(_threshold_point)
 
 
 func _is_grate_in_view() -> bool:

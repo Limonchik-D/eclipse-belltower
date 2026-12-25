@@ -1,16 +1,17 @@
 extends SceneTree
 ## Автопроверка пролога: пробуждение и кадры-вспышки, старт без фонаря, фонарь у костей, надпись, срыв лебёдки, колумбарий, клин,
-## Звонарь над решёткой в обоих вариантах, починка и подъём решётки, выход к двери. Отдельно — «Начать заново» посреди пробуждения и из Акта II.
+## Звонарь над решёткой в обоих вариантах, починка и подъём решётки, выход к двери. Отдельно — выход в главное меню посреди пробуждения и из Акта II,
+## автосохранение при входе в акт и «Продолжить».
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_prologue.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- restart и -- assets в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- wall, -- restart, -- save и -- assets в конце команды.
 
 const COLUMBARIUM: String = "Columbarium"
 ## Где игрок стоит у клина и где видно Звонаря, в координатах акта.
 const PIN_SPOT: Vector3 = Vector3(15.6, 0.05, 0.2)
 const VIEW_SPOT: Vector3 = Vector3(14.8, 0.05, 0.25)
 const GRATE: Vector3 = Vector3(11.9, 4.1, 0.0)
-const MAX_TRIANGLES: Dictionary[String, int] = {"winch_pin": 500, "crypt_ceiling_grate": 4000, "crypt_memorial": 1000, "crypt_skeleton": 15000, "crypt_columbarium": 35000}
+const MAX_TRIANGLES: Dictionary[String, int] = {"winch_pin": 500, "crypt_ceiling_grate": 4000, "crypt_memorial": 1000, "crypt_skeleton": 4000, "crypt_columbarium": 35000}
 
 var _failed: int = 0
 var _shell: Node
@@ -41,9 +42,14 @@ func _run() -> void:
 		await _check_omen_closed()
 	if parts.is_empty() or "edges" in parts:
 		await _check_omen_edges()
+		await _check_omen_far()
+	if parts.is_empty() or "wall" in parts:
+		await _check_lantern_at_walls()
 	if parts.is_empty() or "restart" in parts:
 		await _check_restart_while_waking()
 		await _check_restart_from_act2()
+	if parts.is_empty() or "save" in parts:
+		await _check_save()
 	if parts.is_empty() or "assets" in parts:
 		await _check_assets()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -58,7 +64,7 @@ func _check(title: String, ok: bool, details: String = "") -> void:
 
 ## Новая игра сразу с Акта I. Пробуждение можно пропустить, а фонарь — сразу поднять.
 func _new_game(skip_awakening: bool, take_lantern: bool = false) -> void:
-	_chapters.start_new_game()
+	_chapters.launch_standalone(1)
 	await _frames(4)
 	_find_shell()
 	if skip_awakening:
@@ -77,7 +83,7 @@ func _find_shell() -> void:
 	_player = _shell.player
 
 
-## Обычный старт из меню: темнота, вдох, две вспышки, колокол, веки, подъём с пола. Пауза посреди вспышки.
+## Обычный старт из меню: темнота, вдох, три кадра памяти, колокол, веки, подъём с пола. Пауза посреди вспышки.
 func _check_awakening() -> void:
 	change_scene_to_file("res://scenes/Game.tscn")
 	await _wait(0.5)
@@ -95,7 +101,7 @@ func _check_awakening() -> void:
 	var inhale := await _until(func() -> bool: return _playing("WakeBreath"), 3.0)
 	_check("Пробуждение: тяжёлый вдох в темноте", _playing("WakeBreath") and not flash.visible, "через %.1f с" % inhale)
 	await _until(func() -> bool: return flash.visible, 3.0)
-	_check("Вспышка 1: дорога и низкий удар", flash.get_node("Frame").texture == scene.road_frame and _playing("FlashPulse"))
+	_check("Кадр 1: дорога и низкий удар", flash.get_node("Frame").texture == scene.road_frame and _playing("FlashPulse"))
 	await _frames(3)
 
 	# Быстрая пауза посреди вспышки
@@ -104,14 +110,24 @@ func _check_awakening() -> void:
 	await create_timer(1.0, true).timeout
 	await _key(KEY_ESCAPE)
 	_check("Снята: кадр вернулся, управление не включилось", not paused and flash.visible and scene.is_playing and not _player.controls_enabled)
-	var rest := await _until(func() -> bool: return not flash.visible, 1.0)
-	_check("Вспышка 1: коротко", rest < 0.45, "ещё %.2f с" % rest)
+	await _until(func() -> bool: return not flash.visible, 2.0)
+	_check("Кадр 1: наезд до 1.04", absf(flash.get_node("Frame").scale.x - 1.04) < 0.005, "%.3f" % flash.get_node("Frame").scale.x)
 	await _until(func() -> bool: return _playing("FuneralBellFar"), 2.0)
 	_check("Темнота между вспышками: далёкий колокол", _playing("FuneralBellFar") and not flash.visible)
 	await _until(func() -> bool: return flash.visible, 4.0)
-	_check("Вспышка 2: врата и удар створок", flash.get_node("Frame").texture == scene.gates_frame and _playing("GateSlam"))
-	var length := await _until(func() -> bool: return not flash.visible, 1.0)
-	_check("Вспышка 2: 0.25–0.45 с", length >= 0.25 and length <= 0.45, "%.2f с" % length)
+	_check("Кадр 2: двор собора", flash.get_node("Frame").texture == scene.courtyard_frame and _playing("FlashPulse"))
+	var print_material: ShaderMaterial = flash.get_node("Frame").material
+	var negative := await _until(func() -> bool: return is_zero_approx(print_material.get_shader_parameter(&"negative")), 1.0)
+	_check("Кадр 2: негатив около 0.15 с", negative > 0.1 and negative < 0.2, "%.2f с" % negative)
+	var length := negative + await _until(func() -> bool: return not flash.visible, 2.0)
+	_check("Кадр 2: 1.25–1.35 с, потом темнота", length >= 1.24 and length <= 1.36 and is_zero_approx(eyelids.get_shader_parameter(&"openness")), "%.2f с" % length)
+	await _until(func() -> bool: return flash.visible, 4.0)
+	_check("Кадр 3: врата и удар створок", flash.get_node("Frame").texture == scene.gates_frame and _playing("GateSlam"))
+	length = await _until(func() -> bool: return not flash.visible, 2.0)
+	_check("Кадр 3: 1.25–1.35 с", length >= 1.24 and length <= 1.36, "%.2f с" % length)
+	var panic := (load("res://scenes/ui/PanicFlashOverlay.tscn") as PackedScene).instantiate()
+	_check("Вспышка паники в игре осталась короткой", is_equal_approx(panic.duration, 0.35), "%.2f с" % panic.duration)
+	panic.free()
 	await _until(func() -> bool: return eyelids.get_shader_parameter(&"openness") > 0.98, 6.0)
 	_check("Веки разошлись, герой ещё лежит", _head_height() < 0.4)
 	var start := _player.global_position
@@ -350,24 +366,169 @@ func _check_omen_edges() -> void:
 	_check("Фонарь в Акте II при игроке", _player.has_lantern and not _player.lantern_open)
 
 
+## Игрок взял клин и ушёл в зал с открытым фонарём: Звонарь проходит над пустым крылом молча. То же, если уйти у него из-под взгляда.
+func _check_omen_far() -> void:
+	for is_noticed: bool in [false, true]:
+		await _new_game(true, true)
+		await _take_pin()
+		var omen: Node3D = _act._omen
+		var steps: Dictionary = omen.get_script().get_script_constant_map()["Step"]
+		if is_noticed:
+			await _stand(VIEW_SPOT, GRATE)
+			await _until(func() -> bool: return omen.step == steps["STARING"], 12.0)
+		# До решётки отсюда 7.4 м — ближе радиуса, но между ними стена зала
+		_player.global_position = Vector3(4.5, 0.05, 0.0)
+		var rang := {"yes": false}
+		omen.get_node("Walker/ChimeSfx").stop()
+		await _until(func() -> bool:
+			if omen.step == steps["DONE"]:
+				return true
+			rang.yes = rang.yes or omen._has_tolled or omen.get_node("Walker/ChimeSfx").playing
+			return false, 30.0)
+		_check("Игрок в зале%s: ни удара, ни колокольчика" % (", ушёл из-под взгляда" if is_noticed else ""), omen.step == steps["DONE"] and not rang.yes and _player.lantern_open
+			and (is_noticed or omen.result == 0))
+
+
+## Игрок упирается в стену зала и в дверь на лестнице под разными углами: ни одна вершина фонаря не уходит в камень.
+func _check_lantern_at_walls() -> void:
+	await _new_game(true, true)
+	var base: Vector3 = _player._rig_base_pos
+	await _stand(Vector3(0.0, 0.05, 0.0), Vector3(0.0, 1.5, -8.0))
+	await _wait(0.5)
+	_check("Фонарь на просторе: на своём месте", _player._wall_shift < 0.005, "%.3f м" % _player._wall_shift)
+	var vertices: Array[Array] = []
+	for mesh: MeshInstance3D in _player.lantern_model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.is_visible_in_tree():
+			var unique: Dictionary[Vector3, bool] = {}
+			for vertex: Vector3 in mesh.mesh.get_faces():
+				unique[vertex] = true
+			vertices.append([mesh, unique.keys()])
+	for spot: Array in [["Стена", Vector3(-4.2, 0.05, 2.4), Vector3.LEFT], ["Дверь", Vector3(0.0, 2.6, -21.0), Vector3.FORWARD]]:
+		var into: Vector3 = spot[2]
+		var deepest := 0.0
+		var pulled := 0.0
+		for yaw: float in [-60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0]:
+			for pitch: float in [-50.0, 0.0, 35.0]:
+				_player.global_position = spot[1]
+				_player.velocity = Vector3.ZERO
+				_player.rotation.y = atan2(-into.x, -into.z) + deg_to_rad(yaw)
+				_player._pitch = deg_to_rad(pitch)
+				_player.head.rotation.x = _player._pitch
+				# Вплотную: игрок сам прижимается к поверхности
+				for i: int in 45:
+					_player.velocity = into * 2.0
+					await physics_frame
+				await process_frame
+				# Камень между глазами и вершиной — вершина ушла в него
+				var eyes: Vector3 = _player.camera.global_position
+				for entry: Array in vertices:
+					for vertex: Vector3 in entry[1]:
+						var point: Vector3 = entry[0].global_transform * vertex
+						var hit: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eyes, point, 1))
+						if not hit.is_empty():
+							deepest = maxf(deepest, point.distance_to(hit.position))
+				pulled = maxf(pulled, _player._wall_shift)
+		_check("Фонарь, %s: не проваливается, отходит к груди" % spot[0], is_zero_approx(deepest) and pulled > 0.02, "вглубь %.1f см, отошёл на %.1f см" % [deepest * 100.0, pulled * 100.0])
+	await _stand(Vector3(0.0, 0.05, 0.0), Vector3(0.0, 1.5, -8.0))
+	await _wait(0.8)
+	_check("Отошёл от стены: фонарь вернулся", _player.lantern_rig.position.distance_to(base) < 0.02, "%.3f м" % _player.lantern_rig.position.distance_to(base))
+
+
+## Сохраняется только вход в новый акт. «Продолжить» возвращает в начало этого акта, «Начать путь» — в Крипту.
+func _check_save() -> void:
+	var file: String = _chapters._save_path
+	_check("Автотест не трогает сохранение игрока", file != _chapters.SAVE_PATH and file.contains("test"), file)
+	if FileAccess.file_exists(file):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	_chapters._read_save()
+	var player_save := FileAccess.get_file_as_bytes(_chapters.SAVE_PATH)
+	change_scene_to_file("res://scenes/Game.tscn")
+	await _wait(0.5)
+	_find_shell()
+	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
+	_check("Без сохранения: пункта «Продолжить» нет, активен «Начать путь»", not menu.get_node("%ContinueButton").visible and menu.get_node("%StartButton").has_focus())
+
+	await _new_game(true, true)
+	_check("Акт I сам по себе не сохраняется", not FileAccess.file_exists(file))
+	_chapters.novice_fate = 2
+	await _chapters.change_act(2)
+	_check("Вход в Акт II сохранён", FileAccess.file_exists(file))
+	# Судьба, решённая внутри акта, в файл не попадает: акт начнётся сначала вместе с ней
+	_chapters.novice_fate = 1
+	_find_shell()
+	_act.get_node("FacelessBellringer").set_physics_process(false)
+	_act._seals[0].interact()
+
+	await _to_title()
+	_chapters._read_save()
+	menu = _shell.get_node("MenuLayer/InteractiveMenu")
+	var button: Button = menu.get_node("%ContinueButton")
+	_check("Главное меню: первым стоит «Продолжить (Акт II)»", button.visible and button.text == "Продолжить (Акт II)" and button.has_focus()
+		and menu.get_node("Menu").get_children().filter(func(item: Node) -> bool: return item is Button)[0] == button, button.text)
+	button.pressed.emit()
+	# Акт грузится в фоне по настоящим часам, а не по игровым
+	var deadline := Time.get_ticks_msec() + 60000
+	while (current_scene == null or current_scene == _shell or current_scene.state != 1) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await _wait(1.2)
+	_find_shell()
+	_check("Продолжить: Акт II с начала, управление и фонарь при игроке", _chapters.current_act == 2 and _shell.state == 1 and _player.controls_enabled and _player.has_lantern and _player.lantern_open
+		and not menu_is_open() and not root.disable_3d and not _shell._fade_rect.visible and _act._seals_broken == 0)
+	_check("Продолжить: игрок у входа", _player.global_position.distance_to(_act.entry_point.global_position) < 0.5)
+	_check("Продолжить: судьба Послушника — как при входе в акт", _chapters.novice_fate == 2, str(_chapters.novice_fate))
+
+	await _to_title()
+	_check("В меню судьба снова не решена", _chapters.novice_fate == 0)
+	_shell.get_node("MenuLayer/InteractiveMenu/%StartButton").pressed.emit()
+	await _until(func() -> bool: return _shell.state == 1, 5.0)
+	_check("Начать путь: Акт I, пробуждение, старое сохранение ещё цело", _chapters.current_act == 1 and _act._awakening.is_playing and _chapters.novice_fate == 0 and _chapters.saved_act == 2)
+
+	# Испорченные файлы: пункта нет, игра не падает
+	for content: String in ["мусор", "[progress]\ncurrent_act=99\nnovice_fate=0\n", "[progress]\ncurrent_act=\"II\"\nnovice_fate=0\n", "[progress]\ncurrent_act=2\nnovice_fate=7\n"]:
+		var broken := FileAccess.open(file, FileAccess.WRITE)
+		broken.store_string(content)
+		broken.close()
+		_chapters._read_save()
+		_check("Испорченное сохранение: продолжать нечего", _chapters.saved_act == 0, content.replace("\n", " "))
+	_check("Файл игрока за всю проверку не изменился", FileAccess.get_file_as_bytes(_chapters.SAVE_PATH) == player_save)
+
+
+func menu_is_open() -> bool:
+	return _shell.get_node("MenuLayer/InteractiveMenu").visible
+
+
+## Пауза → «В главное меню» → подтверждение.
+func _to_title() -> void:
+	await _key(KEY_ESCAPE)
+	_shell.get_node("MenuLayer/PauseMenu/%MainMenuButton").pressed.emit()
+	_shell.get_node("MenuLayer/PauseMenu/%LeaveButton").pressed.emit()
+	await _wait(0.5)
+	_find_shell()
+
+
+## Полный сброс: из паузы в главное меню и «Начать путь».
+func _start_again() -> void:
+	await _to_title()
+	_shell.get_node("MenuLayer/InteractiveMenu/%StartButton").pressed.emit()
+	await _until(func() -> bool: return _shell.state == 1, 5.0)
+	await _frames(4)
+
+
 ## Перезапуск посреди вспышки: сцена с начала, звуки и управление не залипают.
 func _check_restart_while_waking() -> void:
 	await _new_game(false)
 	await _until(func() -> bool: return _act._awakening.get_node("PanicFlashOverlay").visible, 5.0)
 	var old := _shell
-	await _key(KEY_ESCAPE)
-	_shell.get_node("MenuLayer/PauseMenu/%RestartButton").pressed.emit()
-	await _frames(4)
-	_find_shell()
-	_check("Начать заново во вспышке: сцена с начала", _shell != old and not paused and _act._awakening.is_playing and not _act._awakening.get_node("PanicFlashOverlay").visible and not _player.controls_enabled)
+	await _start_again()
+	_check("Новая игра из кадра памяти: сцена с начала", _shell != old and not paused and _act._awakening.is_playing and not _act._awakening.get_node("PanicFlashOverlay").visible and not _player.controls_enabled)
 	for i: int in 6:
 		await _key(KEY_ESCAPE)
 	_check("Частая пауза: управление не проскочило", not paused and not _player.controls_enabled)
 	var time := await _until(func() -> bool: return _player.controls_enabled, 20.0)
-	_check("Начать заново: проснулся и пошёл", _player.controls_enabled and not _player.has_lantern, "через %.1f с" % time)
+	_check("Новая игра: проснулся и пошёл", _player.controls_enabled and not _player.has_lantern, "через %.1f с" % time)
 
 
-## В обоих актах сделано всё, что можно запомнить. «Начать заново» стирает каждый след.
+## В обоих актах сделано всё, что можно запомнить. Новая игра стирает каждый след.
 func _check_restart_from_act2() -> void:
 	await _new_game(true, true)
 	_act._winch_lever.interact()
@@ -389,10 +550,7 @@ func _check_restart_from_act2() -> void:
 	_chapters.novice_fate = 1
 	await _wait(0.5)
 	_check("Перед перезапуском всё сделано", _act.get_node("RosePuzzle").is_solved and _act._seals_broken == 3 and _act.get_node("NoviceNiche").lock.has_prybar)
-	await _key(KEY_ESCAPE)
-	_shell.get_node("MenuLayer/PauseMenu/%RestartButton").pressed.emit()
-	await _frames(4)
-	_find_shell()
+	await _start_again()
 	_check("Заново, Акт I: пробуждение, фонаря нет", _chapters.current_act == 1 and _act._awakening.is_playing and not _player.has_lantern and not _player.lantern_open)
 	_check("Заново, Акт I: фонарь, клин, лебёдка и решётка на местах", not _act._floor_lantern.is_taken and not _act._winch_pin.is_taken and not _act._winch_lever.has_pin and not _act._winch_lever.has_slipped
 		and not _act._winch_lever.is_pulled and _act._winch_lever.is_dark and not _act._winch_lever._pin.visible and not _act._portcullis_gate.is_open and _act._omen.step == 0)
@@ -411,7 +569,7 @@ func _check_restart_from_act2() -> void:
 
 ## Бюджет: серые кадры без сжатия, треугольники, тени мелочи, углы ламп, перекрытие.
 func _check_assets() -> void:
-	for path: String in ["flash_01_road", "flash_02_gates"]:
+	for path: String in ["flash_01_road", "flash_02_courtyard", "flash_02_gates"]:
 		var image: Image = (load("res://assets/textures/%s.png" % path) as Texture2D).get_image()
 		_check("%s: честный серый кадр" % path, image.get_format() == Image.FORMAT_L8, "%d × %d" % [image.get_width(), image.get_height()])
 	for model: String in MAX_TRIANGLES:
@@ -429,7 +587,7 @@ func _check_assets() -> void:
 			wide.append(light.name)
 	_check("Нет прожекторов шире 60°", wide.is_empty(), str(wide))
 	var shadows: Array[String] = []
-	for place: String in ["Interactables/FloorLantern", COLUMBARIUM + "/WinchPin", COLUMBARIUM + "/GrateOmen/Grate", COLUMBARIUM + "/NaveBackdrop", COLUMBARIUM + "/Model", "Interactables/WinchLever/Pin"]:
+	for place: String in ["Interactables/FloorLantern", COLUMBARIUM + "/WinchPin", COLUMBARIUM + "/GrateOmen/Grate", COLUMBARIUM + "/NaveBackdrop", COLUMBARIUM + "/Model", "Interactables/WinchLever/Pin", "Interactables/CryptMemorial/Skeleton"]:
 		var node := _act.get_node(place)
 		for mesh: Node in [node] + node.find_children("*", "GeometryInstance3D", true, false):
 			# Стены, своды, портал и полуколонны — крупный силуэт, им тень нужна
