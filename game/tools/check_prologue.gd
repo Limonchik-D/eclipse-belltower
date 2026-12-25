@@ -597,6 +597,8 @@ func _check_save() -> void:
 	_check("В меню судьба снова не решена", _chapters.novice_fate == 0)
 	_shell.get_node("MenuLayer/InteractiveMenu/%StartButton").pressed.emit()
 	await _until(func() -> bool: return _shell.state == 1, 5.0)
+	# Оболочка ещё показывает первые кадры: закрыть её раньше нельзя
+	await _frames(4)
 	_check("Начать путь: Акт I, пробуждение, старое сохранение ещё цело", _chapters.current_act == 1 and _act._awakening.is_playing and _chapters.novice_fate == 0 and _chapters.saved_act == 2)
 
 	# Испорченные файлы: пункта нет, игра не падает

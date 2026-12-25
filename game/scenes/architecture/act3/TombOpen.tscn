@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_tomb_open.glb" id="act3_tomb_open"]
+
+[sub_resource type="BoxShape3D" id="Tomb"]
+size = Vector3(1.2, 0.95, 2.36)
+
+[sub_resource type="BoxShape3D" id="Lid"]
+size = Vector3(1.2, 0.16, 1.76)
+
+[node name="TombOpen" type="StaticBody3D"]
+editor_description = "Вскрытая гробница: крышка расколота, большой кусок сполз вперёд. Лицо в +X. Слой 5 «мебель»: упираются игрок и Звонарь, взгляду и вспышке не мешает. Сдвинули — перезапеките навмеш: tools/bake_act3_navmesh.gd."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("act3_tomb_open")]
+
+[node name="ColTomb" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+shape = SubResource("Tomb")
+
+[node name="ColLid" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.45061, 0.88437, 0.12187, -0.89101, 0.45399, 0, -0.05533, -0.10859, 0.99255, 0.8, 0.555, 0.16)
+shape = SubResource("Lid")

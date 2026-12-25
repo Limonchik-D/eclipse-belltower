@@ -75,6 +75,9 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 @export var stair_chime_interval: float = 3.0
 ## Высота колокольчика при замахе в сцене смерти.
 @export var bell_raise_pitch: float = 0.78
+## Насколько громче и на сколько метров слышен колокольчик, который предупреждает о его приходе издалека.
+@export var afar_chime_boost_db: float = 4.0
+@export var afar_chime_distance: float = 70.0
 @export var step_volume_calm_db: float = -5.5
 @export var step_volume_alert_db: float = -2.5
 @export_group("Напряжение игрока")
@@ -113,6 +116,9 @@ var _rng := RandomNumberGenerator.new()
 var _kill_tween: Tween = null
 # Яркость света на пике сцены убийства задана на узле KillSequenceLight
 var _kill_light_energy: float = 0.0
+var _chime_volume_db: float = 0.0
+var _chime_distance: float = 0.0
+var _solid_layer: int = 0
 var _start_transform: Transform3D
 var _patrol_idx: int = 0
 var _is_nav_ready: bool = false
@@ -139,6 +145,9 @@ func _ready() -> void:
 	_rng.randomize()
 	_start_transform = global_transform
 	_kill_light_energy = _kill_light.light_energy
+	_chime_volume_db = chime_3d.volume_db
+	_chime_distance = chime_3d.max_distance
+	_solid_layer = collision_layer
 	perception.noise_heard.connect(_on_disturbance)
 	perception.glow_noticed.connect(_on_disturbance.bind(0.0))
 	visual.footstep.connect(_on_visual_footstep)
@@ -157,6 +166,8 @@ func set_player(player: PlayerController) -> void:
 func set_active(enabled: bool) -> void:
 	visible = enabled
 	set_physics_process(enabled)
+	# О невидимого Звонаря нельзя удариться
+	collision_layer = _solid_layer if enabled else 0
 	if not enabled:
 		ai_state = AIState.INACTIVE
 		velocity = Vector3.ZERO
@@ -164,6 +175,31 @@ func set_active(enabled: bool) -> void:
 		AudioManager.clear_threat()
 		return
 	reset_patrol()
+
+
+## Выйти в обход из другого места, а не со своего обычного старта.
+func emerge_at(point: Transform3D) -> void:
+	set_active(true)
+	global_transform = point
+	last_known_pos = global_position
+	_go_to_patrol_point(_find_nearest_patrol_index())
+
+
+## Звонаря ещё нет в зале, но его колокольчик уже слышен из точки.
+func chime_from_afar(point: Vector3) -> void:
+	global_position = point
+	chime_3d.volume_db = _chime_volume_db + afar_chime_boost_db
+	chime_3d.max_distance = afar_chime_distance
+	_play_chime()
+
+
+## Видно ли из eyes Звонаря, стоящего в точке: голову или корпус.
+func is_place_visible_from(point: Vector3, eyes: Vector3) -> bool:
+	for height: float in [_head_pivot.position.y, _head_pivot.position.y * 0.5]:
+		var query := PhysicsRayQueryParameters3D.create(eyes, point + Vector3.UP * height, perception.sight_blockers)
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			return true
+	return false
 
 
 func _reset_kill_pose() -> void:
@@ -195,6 +231,8 @@ func play_bell_raise_sfx() -> void:
 
 func reset_patrol() -> void:
 	_reset_kill_pose()
+	chime_3d.volume_db = _chime_volume_db
+	chime_3d.max_distance = _chime_distance
 	global_transform = _start_transform
 	velocity = Vector3.ZERO
 	perception.reset()
@@ -286,6 +324,7 @@ func _physics_process(delta: float) -> void:
 func _can_catch(to_player: Vector3) -> bool:
 	return (
 		_player.controls_enabled
+		and not ChapterManager.is_player_ghost
 		and Vector2(to_player.x, to_player.z).length() <= catch_distance
 		and absf(to_player.y) < catch_height
 		and perception.has_line_of_sight()

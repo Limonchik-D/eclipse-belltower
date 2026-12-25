@@ -231,6 +231,7 @@ func _on_lock_broken() -> void:
 func take_novice() -> void:
 	state = State.DEAD
 	ChapterManager.novice_fate = ChapterManager.NoviceFate.ABANDONED
+	ChapterManager.is_novice_just_lost = ChapterManager.is_changing_act
 	_breath_sfx.stop()
 	lock.drop()
 	_drop_beam_and_chain(0.0)

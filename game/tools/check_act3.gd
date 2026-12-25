@@ -1,8 +1,9 @@
 extends SceneTree
-## Автопроверка Акта III: дверь из Акта II и судьба Послушника в темноте, автосохранение, титр, план собора, обход Звонаря, погоня, органы чувств и вспышки.
+## Автопроверка Акта III: дверь из Акта II и судьба Послушника в темноте, автосохранение, титр, план собора, статуя и убранство капелл, хроника, обход Звонаря, погоня, органы чувств, вспышки и панель отладки.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act3.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- leave, -- save, -- plan, -- patrol, -- chase и -- senses в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- leave, -- save, -- plan, -- chronicle, -- arrival, -- dev, -- patrol, -- chase, -- tombs и -- senses в конце команды.
+## Аргумент запуска проверяется отдельно: -- arg --act=2
 
 const FRAME: float = 1.0 / 60.0
 const CHASE_LIMIT: float = 15.0
@@ -12,6 +13,10 @@ const PATROL_LIMIT: float = 170.0
 const SHELTER_EXPOSURE: float = 2.5
 ## Западные ниши рукавов видны издалека сквозь арку бокового прохода: полуукрытие, вдвое лучше открытого места.
 const HALF_SHELTER_EXPOSURE: float = 6.5
+## За статуей взгляд закрывает её камень. Полоса узкая, до статуи здесь было 16%.
+const STATUE_SHADOW_EXPOSURE: float = 10.0
+## Читатель хроники виден не чаще, чем игрок на открытом месте.
+const READER_EXPOSURE: float = 16.0
 ## Столько секунд хватает стамины.
 const SPRINT_SEC: float = 3.4
 const MAX_STILL: float = 0.5
@@ -20,6 +25,14 @@ const APSE: Vector3 = Vector3(0.0, 0.0, -22.2)
 const OPEN_SPOT: Vector3 = Vector3(0.0, 0.0, -3.6)
 ## Здесь игрок не мешает обходу: глухой торец южного бокового прохода за западной дверью.
 const AWAY: Vector3 = Vector3(8.6, 0.0, 13.0)
+## Свободное место перед гробницей и место у её торца, в координатах капеллы.
+const CHAPEL_FLOOR: Vector3 = Vector3(-2.2, 0.0, -0.3)
+const CHAPEL_CORNER: Vector3 = Vector3(-2.8, 0.0, -1.35)
+## Место читателя хроники, в координатах пюпитра.
+const READER: Vector3 = Vector3(0.0, 0.05, 0.95)
+const CHRONICLE: String = "Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой."
+const CHRONICLE_THOUGHT: String = "Они заперли небо своими руками. Ради покоя."
+const EPITAPH: String = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
 const PORTAL_LINE: String = "Путь к Колокольне заперт засовом капелл"
 
 var _failed: int = 0
@@ -57,10 +70,20 @@ func _run() -> void:
 	if parts.is_empty() or "plan" in parts:
 		await _check_plan()
 		await _check_portal()
+	if parts.is_empty() or "chronicle" in parts:
+		await _check_chronicle()
+	if parts.is_empty() or "arrival" in parts:
+		await _check_arrival()
+	if parts.is_empty() or "dev" in parts:
+		await _check_dev_panel()
+	if "arg" in parts:
+		_check("Аргумент --act=2 запускает Акт II без записи прогресса", _chapters._direct_act == 2 and _chapters.is_debug_launch)
 	if parts.is_empty() or "patrol" in parts:
 		await _check_patrol()
 	if parts.is_empty() or "chase" in parts:
 		await _check_chase()
+	if parts.is_empty() or "tombs" in parts:
+		await _check_tombs()
 	if parts.is_empty() or "senses" in parts:
 		await _check_senses()
 		await _check_flash()
@@ -76,7 +99,7 @@ func _check(title: String, ok: bool, details: String = "") -> void:
 
 ## Игрок уходит через настоящую дверь. Случаи: не встретил, встретил и ушёл, уже звал, развязка уже началась, освободил.
 func _check_leave() -> void:
-	for case: String in ["не встретил", "ушёл", "уже звал", "развязка идёт", "развязка идёт, загрузка долгая", "освободил"]:
+	for case: String in ["не встретил", "ушёл", "уже звал", "развязка идёт", "развязка идёт, загрузка долгая", "развязка идёт, удар на загрузке", "освободил"]:
 		var title := "Уход, %s: " % case
 		await _open_act(2)
 		_shell.lightning.set_process(false)
@@ -94,7 +117,7 @@ func _check_leave() -> void:
 			"уже звал":
 				niche.state = states["MET"]
 				_branch._has_called_out = true
-			"развязка идёт", "развязка идёт, загрузка долгая":
+			"развязка идёт", "развязка идёт, загрузка долгая", "развязка идёт, удар на загрузке":
 				niche.state = states["LEFT"]
 				_bellringer.global_position = _branch.global_position
 				_branch._take_novice()
@@ -120,7 +143,7 @@ func _check_leave() -> void:
 			pleas.was_playing = is_playing
 		physics_frame.connect(watch)
 		physics_frame.connect(count_pleas)
-		_chapters.debug_load_delay = 2.5 if case.ends_with("долгая") else 0.0
+		_chapters.debug_load_delay = 2.5 if case.ends_with("долгая") else 6.0 if case.ends_with("на загрузке") else 0.0
 		await _stand(Vector3(0.0, 2.6, -74.4), door.global_position + Vector3.UP * 1.5)
 		_tap("interact")
 		await _frames(5)
@@ -148,6 +171,7 @@ func _check_leave() -> void:
 		_find()
 		_check(title + "Акт II выгружен, дверь за спиной закрыта", root.find_children("Act2*", "", true, false).is_empty() and _act.name.begins_with("Act3")
 			and _act.get_node("Interactables/ArrivalDoor").get_interact_prompt() == "" and _act.get_node("Interactables/ArrivalDoor/CloseSfx").playing)
+		_check(title + ("Звонаря ещё нет" if is_told else "Звонарь в обходе"), _bellringer.visible != is_told and _chapters.is_novice_just_lost == is_told)
 		if case == "не встретил":
 			await _check_entrance()
 
@@ -197,6 +221,7 @@ func _check_save() -> void:
 	_find()
 	_check("Продолжить: Акт III с начала, управление и фонарь при игроке", _chapters.current_act == 3 and _player.controls_enabled and _player.has_lantern and not _shell._fade_rect.visible)
 	_check("Продолжить: игрок у входа, судьба Послушника сохранена", _player.global_position.distance_to(_act.entry_point.global_position) < 0.5 and _chapters.novice_fate == 1)
+	_check("Продолжить: Звонарь сразу в обходе", _bellringer.visible and _bellringer.ai_state == _ai_states["PATROL"] and not _chapters.is_novice_just_lost)
 	_check("Файл игрока не изменился", FileAccess.get_file_as_bytes(_chapters.SAVE_PATH) == player_save)
 
 
@@ -212,7 +237,8 @@ func _check_plan() -> void:
 	var plinth := _act.get_node("Cathedral/Choir/StatuePlinth/StatuePlinthSpot") as Marker3D
 	_check("Пять капелл, в каждой четыре маркера; маркер статуи", missing.is_empty() and plinth != null, str(missing))
 	_check("Маркер статуи стоит на верху постамента", absf(_drop(plinth.global_position + Vector3.UP * 0.5) - plinth.global_position.y) < 0.03, "%.2f м" % plinth.global_position.y)
-	_check("Статуи ещё нет", _act.find_children("*Statue*", "MeshInstance3D", true, false).is_empty())
+	_check_statue(plinth)
+	_check_furnishing()
 	var wrong_lights: Array[String] = []
 	for light: Light3D in _act.find_children("*", "Light3D", true, false):
 		if light is DirectionalLight3D and light.editor_only:
@@ -223,7 +249,8 @@ func _check_plan() -> void:
 	var shadows: Dictionary[String, bool] = {}
 	var wide_view: Dictionary[String, bool] = {}
 	var no_lod: Dictionary[String, bool] = {}
-	var small: Array[String] = ["VaultWeb", "Ribs", "Arch", "Detail", "Trim", "Tracery", "Glass", "Shafts", "Carving", "Chain", "Bolt", "Keepers", "Counterweight", "IronLeft", "IronRight", "Mensa"]
+	var small: Array[String] = ["VaultWeb", "Ribs", "Arch", "Detail", "Trim", "Tracery", "Glass", "Shafts", "Carving", "Chain", "Bolt", "Keepers", "Counterweight", "IronLeft", "IronRight", "Mensa",
+		"Shards", "Slab", "Dark", "Frame", "Spikes", "Lamp", "Cloth", "Rod", "Bands", "Locks", "Straps", "Iron", "Board", "Corbel", "Bell", "Plate"]
 	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false) + _act.get_node("Interactables/TowerDoor").find_children("*", "MeshInstance3D", true, false):
 		var path := mesh.mesh.resource_path
 		if path.contains("act3_") and mesh.name in small and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
@@ -247,6 +274,379 @@ func _check_plan() -> void:
 	_check("Канделябры стоят на полу, зазор от камня есть", bad_props.is_empty(), str(bad_props))
 
 
+## Статуя: рост, лицо на запад, стоит на постаменте, камень закрывает взгляд.
+func _check_statue(plinth: Marker3D) -> void:
+	var meshes := _act.find_children("WeepingStatue", "MeshInstance3D", true, false)
+	_check("Статуя одна", meshes.size() == 1)
+	var statue := meshes[0] as MeshInstance3D
+	var box := statue.get_aabb()
+	var triangles := 0
+	for surface: int in statue.mesh.get_surface_count():
+		triangles += (statue.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	_check("Статуя: 2.8–3.2 м, 4000–5000 треугольников", box.size.y > 2.8 and box.size.y < 3.2 and triangles >= 4000 and triangles <= 5000, "%.2f м, %d" % [box.size.y, triangles])
+	_check("Статуя: стоит на постаменте, лицо на запад", absf(statue.global_position.y + box.position.y - plinth.global_position.y) < 0.03 and statue.global_basis.z.normalized().dot(Vector3.BACK) > 0.99)
+	_check("Статуя: шейдер manga_relief", (statue.get_active_material(0) as ShaderMaterial).shader.resource_path.ends_with("manga_relief.gdshader"))
+	var body := _act.find_child("WeepingStatue", true, false) as StaticBody3D
+	_check("Статуя и постамент: слой 5", body.collision_layer & 16 != 0 and (_act.get_node("Cathedral/Choir/StatuePlinth") as StaticBody3D).collision_layer & 16 != 0)
+
+
+## Гробницы, паломники и декор ниш: слой 5, маркеры фазы 4В свободны, цепи держатся за камень.
+func _check_furnishing() -> void:
+	var space := root.world_3d.direct_space_state
+	var kinds: Dictionary[String, bool] = {}
+	var wrong: Array[String] = []
+	for i: int in range(1, 6):
+		var tomb := _act.get_node("Cathedral/Chapels/Chapel_%d/Tomb" % i) as StaticBody3D
+		kinds[tomb.scene_file_path] = true
+		if tomb.collision_layer != 16 or tomb.global_position.distance_to(_in_chapel(i, tomb.get_node("../TombSpot").position)) > 0.3:
+			wrong.append(tomb.scene_file_path)
+	_check("В пяти капеллах пять разных гробниц у TombSpot, слой 5", kinds.size() == 5 and wrong.is_empty(), str(wrong))
+	var blocked: Array[String] = []
+	for i: int in range(1, 6):
+		# Пюпитр, рычаг и проходы: здесь встанет игрок
+		for spot: Vector3 in [Vector3(-1.75, 0.0, -1.72), Vector3(-1.48, 0.0, 1.92), Vector3(-2.0, 0.0, 1.9), Vector3(-2.0, 0.0, -1.9)]:
+			var shape := CylinderShape3D.new()
+			shape.radius = 0.4
+			shape.height = 1.4
+			var query := PhysicsShapeQueryParameters3D.new()
+			query.shape = shape
+			query.transform = Transform3D(Basis.IDENTITY, _in_chapel(i, spot) + Vector3.UP * 0.9)
+			query.collision_mask = 17
+			if not space.intersect_shape(query, 1).is_empty():
+				blocked.append("капелла %d %s" % [i, spot])
+	_check("Слоты фазы 4В и проходы свободны", blocked.is_empty(), str(blocked))
+	var kneeling: Array[Node] = _act.find_children("PilgrimKneeling", "Node3D", true, false).filter(func(node: Node) -> bool: return not node is MeshInstance3D)
+	var crawling: Array[Node] = _act.find_children("PilgrimCrawling", "Node3D", true, false).filter(func(node: Node) -> bool: return not node is MeshInstance3D)
+	_check("Паломники: 2–3 «Покорных», 1–2 «Боровшихся»", kneeling.size() in [2, 3] and crawling.size() in [1, 2], "%d и %d" % [kneeling.size(), crawling.size()])
+	var loose: Array[String] = []
+	for pilgrim: Node3D in kneeling:
+		var from := pilgrim.to_global(Vector3(-0.3, 0.312, 0.45))
+		var query := PhysicsRayQueryParameters3D.create(from, from + pilgrim.global_basis.z * 0.5, 17, [(pilgrim.get_node("Base") as StaticBody3D).get_rid()])
+		if space.intersect_ray(query).is_empty():
+			loose.append(str(pilgrim.get_parent().name))
+	_check("Плиты цепей «Покорных» лежат на камне", loose.is_empty(), str(loose))
+	var low: Array[String] = []
+	for wall: String in ["TranseptNorth/WallWest", "TranseptNorth/WallEast", "TranseptSouth/WallWest", "TranseptSouth/WallEast"]:
+		for mesh: MeshInstance3D in _act.get_node("Cathedral/%s/NicheDecor" % wall).find_children("*", "MeshInstance3D", true, false):
+			if (mesh.global_transform * mesh.get_aabb()).position.y < 1.9:
+				low.append(wall)
+	_check("Декор ниш выше головы игрока", low.is_empty(), str(low))
+	var far: Array[String] = []
+	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false):
+		var is_new := ["tomb", "shrine", "hearse", "ledger", "lamp", "drape", "collar", "niche_", "epitaph", "chain_stone"].any(func(part: String) -> bool: return mesh.mesh.resource_path.contains("act3_") and mesh.mesh.resource_path.get_file().contains(part))
+		if is_new and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (mesh.visibility_range_end < 28.0 or mesh.visibility_range_end > 32.0):
+			far.append(mesh.mesh.resource_path)
+	_check("Мелкий декор капелл и ниш гаснет на 28–32 м", far.is_empty(), str(far))
+
+
+## Хроника: карточка, кадр-вспышка, мысль. Один раз. Звонарь обрывает чтение, поимка — вспышку и мысль.
+func _check_chronicle() -> void:
+	await _open_act(3)
+	_shell.lightning.set_process(false)
+	_bellringer.set_physics_process(false)
+	_place_bellringer(Vector3(0.0, 0.0, 9.0), 0.0)
+	await _wait(3.0)
+	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
+	var card: CanvasLayer = chronicle.card
+	var flash: CanvasLayer = _act.get_node("PanicFlashOverlay")
+	var look: Vector3 = chronicle.to_global(Vector3(0.0, 1.1, 0.0))
+	await _stand(chronicle.to_global(READER), look)
+	_check("Хроника: подсказка", _prompt() == "E — прочесть хронику", _prompt())
+	_check("Хроника: заголовок и текст, не больше 25 слов", card.title == "ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ" and card.caption == CHRONICLE and _words(CHRONICLE) <= 25, "%d слов" % _words(CHRONICLE))
+	# Звонарь подошёл: книга закрывается, откровения нет
+	_tap("interact")
+	await _wait(0.3)
+	_check("Хроника: E открывает карточку, игрок стоит", card.is_open and _player.is_reading)
+	_place_bellringer(chronicle.to_global(READER) + Vector3(0.5, 0.0, 2.0), 0.0)
+	await _frames(3)
+	_check("Хроника: Звонарь рядом закрывает книгу без вспышки", not card.is_open and not flash.is_flashing and not _player.is_reading and not _act._is_chronicle_read)
+	# Боковой проход рядом, но за глухой преградой
+	_place_bellringer(Vector3(7.3, 0.0, -20.1), 0.0)
+	var aside := _flat(_bellringer.global_position, _player.global_position)
+	await _stand(chronicle.to_global(READER), look)
+	_tap("interact")
+	await _wait(0.5)
+	_check("Хроника: Звонарь за преградой чтению не мешает", card.is_open and aside < _act.panel_threat_distance, "%.1f м" % aside)
+	_place_bellringer(Vector3(0.0, 0.0, 9.0), 0.0)
+	# Поимка между вспышкой и мыслью
+	_tap("interact")
+	await _frames(3)
+	_check("Хроника: закрыл сам — кадр flash_03", flash.is_flashing and flash.get_node("Frame").texture.resource_path.ends_with("flash_03_eclipse_ritual.png"))
+	_hud.clear()
+	_act._on_player_caught()
+	await _wait(1.6)
+	_check("Поимка обрывает вспышку и мысль", not flash.is_flashing and not _hud.line_panel.visible and not _act._is_chronicle_read)
+	_shell._on_retry_requested()
+	_bellringer.set_physics_process(false)
+	_place_bellringer(Vector3(0.0, 0.0, 9.0), 0.0)
+	await _stand(chronicle.to_global(READER), look)
+	_tap("interact")
+	await _wait(0.6)
+	_tap("interact")
+	await _wait(0.5)
+	_tap("interact")
+	await _wait(1.5)
+	_check("Открыл книгу снова до мысли: ни вспышки, ни мысли под карточкой", card.is_open and not flash.is_flashing and not _hud.line_panel.visible and not _act._is_chronicle_read)
+	_tap("interact")
+	await _frames(1)
+	var shown := await _until(func() -> bool: return not flash.is_flashing, 2.0)
+	_check("После возрождения всё повторяется: вспышка 0.35 с", absf(shown - 0.35) < 0.06, "%.2f с" % shown)
+	var pause := await _until(func() -> bool: return _hud.line_panel.visible, 3.0)
+	_check("Мысль №4 через 0.6 с после вспышки", absf(pause - 0.6) < 0.08 and _hud.line_label.text.contains(CHRONICLE_THOUGHT), "%.2f с, %s" % [pause, _hud.line_label.text])
+	_hud.clear()
+	await _stand(chronicle.to_global(READER), look)
+	_tap("interact")
+	await _wait(0.6)
+	_tap("interact")
+	await _wait(1.3)
+	_check("Второе чтение: ни вспышки, ни мысли", not card.is_open and not flash.is_flashing and not _hud.line_panel.visible)
+	var epitaph: Node3D = _act.get_node("Cathedral/Choir/StatuePlinth/Epitaph")
+	await _stand(Vector3(0.0, 0.05, -20.1), epitaph.global_position)
+	_check("Эпитафия: подсказка", _prompt() == "E — прочесть надпись", _prompt())
+	_tap("interact")
+	await _wait(0.4)
+	_check("Эпитафия: строка, не больше 20 слов", _hud.line_label.text.contains(EPITAPH) and _words(EPITAPH) <= 20, _hud.line_label.text)
+
+
+func _words(text: String) -> int:
+	return Array(text.split(" ", false)).filter(func(word: String) -> bool: return word != "—").size()
+
+
+## Развязка ветки Б только что прозвучала: Звонаря нет 20 секунд, потом он выходит издалека и невидимо для игрока.
+func _check_arrival() -> void:
+	await _open_act(2)
+	_shell.lightning.set_process(false)
+	_bellringer.set_physics_process(false)
+	var niche: Node3D = _act.get_node("NoviceNiche")
+	niche.state = niche.get_script().get_script_constant_map()["State"]["LEFT"]
+	_player.global_position = Vector3(0.0, 2.6, -72.0)
+	_chapters.change_act(3)
+	await _until(func() -> bool: return _chapters.current_act == 3 and _shell.state == 1, 60.0)
+	_find()
+	_shell.lightning.set_process(false)
+	_check("После развязки: Звонаря нет, задержка %.0f с" % _act.act3_post_abandon_delay_sec, not _bellringer.visible and _bellringer.ai_state == _ai_states["INACTIVE"] and is_equal_approx(_act.act3_post_abandon_delay_sec, 20.0))
+	_check("Невидимый Звонарь не загораживает дорогу", _bellringer.collision_layer == 0)
+	_player.set_physics_process(false)
+	var chimes: Array[float] = []
+	var time := 0.0
+	var count := 0
+	while time < 30.0 and not _bellringer.visible:
+		await physics_frame
+		time += FRAME
+		if _act._emerge_chimes > count and _bellringer.chime_3d.playing:
+			count = _act._emerge_chimes
+			chimes.append(time)
+	var spot := _bellringer.global_position
+	_check("Выход через 20 с", absf(time - 20.0) < 0.3, "%.2f с" % time)
+	_check("Перед выходом два удара колокольчика", chimes.size() == 2 and absf(chimes[0] - 17.0) < 0.1 and absf(chimes[1] - 18.6) < 0.1, str(chimes))
+	_check("Вышел за плечом капеллы, далеко и не на глазах", spot.z < -29.0 and _flat(spot, _player.global_position) > 35.0 and _act._is_hidden_from_player(spot), "%s, %.0f м" % [spot, _flat(spot, _player.global_position)])
+	_check("Сразу в обходе, звук колокольчика обычный", _bellringer.ai_state == _ai_states["PATROL"] and _bellringer.collision_layer != 0 and _bellringer.chime_3d.max_distance == _bellringer._chime_distance)
+	await _wait(6.0)
+	_check("Идёт, а не стоит", _flat(spot, _bellringer.global_position) > 5.0, "%.1f м" % _flat(spot, _bellringer.global_position))
+	# Игрок ждёт прямо у капелл: Звонарь выходит из другой и не на глазах
+	for index: int in range(2, 5):
+		await _restart_wait(_ring(36.0 * (index - 3), 6.0))
+		await _until(func() -> bool: return _bellringer.visible, 8.0)
+		var distance := _flat(_bellringer.global_position, _player.global_position)
+		_check("Игрок у капеллы %d: выход не на глазах" % index, _bellringer.visible and distance >= _act.emerge_min_distance and _act._is_hidden_from_player(_bellringer.global_position), "%s, %.1f м" % [_bellringer.global_position, distance])
+	var stuck: Array[String] = []
+	_bellringer.set_active(false)
+	for radius: float in [4.5, 6.0, 7.5]:
+		for degrees: int in range(-90, 91, 6):
+			_player.global_position = _ring(degrees, radius)
+			await physics_frame
+			if _act._find_emerge_point() == null:
+				stuck.append("%d° %.1f м" % [degrees, radius])
+	_check("С любого места кольца есть невидимый выход", stuck.is_empty(), str(stuck))
+	# Пауза держит отсчёт
+	await _restart_wait(_act.entry_point.global_position)
+	paused = true
+	var before: float = _act._emerge_left
+	for i: int in 60:
+		await physics_frame
+	paused = false
+	_check("Пауза останавливает отсчёт", is_equal_approx(before, _act._emerge_left))
+	# Открыта хроника — ждёт
+	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
+	_act._emerge_left = 3.2
+	_act._emerge_chimes = 0
+	_player.set_physics_process(true)
+	await _stand(chronicle.to_global(READER), chronicle.to_global(Vector3(0.0, 1.1, 0.0)))
+	_tap("interact")
+	await _wait(6.0)
+	_check("Пока игрок читает, Звонаря нет", chronicle.card.is_open and not _bellringer.visible)
+	_tap("interact")
+	var after := await _until(func() -> bool: return _bellringer.visible, 10.0)
+	_check("Дочитал: Звонарь выходит после мысли", _act._is_chronicle_read and after > 3.0, "через %.1f с" % after)
+	# Возрождение отменяет ожидание
+	await _restart_wait(_act.entry_point.global_position)
+	_chapters.respawn()
+	await _frames(2)
+	_check("Возрождение: Звонарь на обычном старте", _bellringer.visible and _act._emerge_left < 0.0 and _flat(_bellringer.global_position, _bellringer._start_transform.origin) < 0.5)
+
+
+func _restart_wait(spot: Vector3) -> void:
+	_bellringer.set_active(false)
+	_player.set_physics_process(false)
+	_player.global_position = spot
+	_act._emerge_left = 3.2
+	_act._emerge_chimes = 0
+	await _frames(2)
+
+
+## F9: открывается в меню, в игре и на паузе, запускает акты с выбранной судьбой и не трогает сохранение.
+func _check_dev_panel() -> void:
+	var file := ConfigFile.new()
+	file.set_value("progress", "current_act", 2)
+	file.set_value("progress", "novice_fate", 1)
+	file.save(_chapters._save_path)
+	_chapters._read_save()
+	var save := FileAccess.get_file_as_bytes(_chapters._save_path)
+	var player_save := FileAccess.get_file_as_bytes(_chapters.SAVE_PATH)
+	_chapters.return_to_title()
+	await _until(func() -> bool: return current_scene != null and current_scene.get("state") == 0, 10.0)
+	await _frames(3)
+	var panel: CanvasLayer = current_scene.get_node("DevPanel")
+	var focus := root.gui_get_focus_owner()
+	_check("Панель закрыта, пока не нажали F9", not panel.visible)
+	_press_f9()
+	await _frames(2)
+	_check("F9 в главном меню открывает панель", panel.visible and focus != null and root.gui_get_focus_owner() != focus)
+	_press_f9()
+	await _frames(2)
+	_check("Второе F9 закрывает, выбранный пункт меню на месте", not panel.visible and current_scene.state == 0 and root.gui_get_focus_owner() == focus)
+	for step: Array in [[1, 0], [2, 1], [3, 2]]:
+		_press_f9()
+		await _frames(2)
+		panel = current_scene.get_node("DevPanel")
+		(panel._fate_buttons[step[1]] as Button).button_pressed = true
+		var old := current_scene.get_instance_id()
+		(panel._act_buttons[step[0] - 1] as Button).pressed.emit()
+		await _until(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1, 20.0)
+		await _wait(1.2)
+		_check("Кнопка: Акт %d, судьба %d" % step, _chapters.current_act == step[0] and _chapters.novice_fate == step[1] and _chapters.is_debug_launch and not paused)
+	_find()
+	_check("Судьба «Брошен» из панели задержки не даёт", _bellringer.visible)
+	panel = current_scene.get_node("DevPanel")
+	_press_f9()
+	await _frames(2)
+	_check("F9 в игре: пауза под панелью", panel.visible and paused)
+	(panel._ghost_button as Button).button_pressed = true
+	_tap("pause_game")
+	await _frames(2)
+	_check("Esc закрывает панель, игра идёт дальше", not panel.visible and not paused and _shell.state == 1 and _player.controls_enabled)
+	# Невидимость
+	_shell.lightning.set_process(false)
+	_player.set_physics_process(false)
+	_player.set_lantern_open(true)
+	for is_ghost: bool in [true, false]:
+		_chapters.is_player_ghost = is_ghost
+		_player.global_position = OPEN_SPOT
+		_place_bellringer(OPEN_SPOT + Vector3(0.0, 0.0, 1.0), 0.0)
+		_bellringer.set_physics_process(true)
+		await _wait(0.5)
+		_perception.on_lightning_flash()
+		_check("Невидимость %s: Звонарь %s" % (["включена", "проходит мимо"] if is_ghost else ["выключена", "ловит"]), _caught != is_ghost and (_perception.is_player_detected != is_ghost or _caught))
+	_shell._pause()
+	await _frames(2)
+	_press_f9()
+	await _frames(2)
+	_check("F9 на паузе открывает панель поверх меню", panel.visible)
+	_press_f9()
+	await _frames(2)
+	_check("Закрыли панель — меню паузы на месте", not panel.visible and paused and _shell.state == 2)
+	_shell._resume()
+	# Отладочный Акт II → Акт III: переход настоящий, записи нет
+	_chapters.launch_debug(2, 0)
+	await _frames(4)
+	await _until(func() -> bool: return current_scene != null and current_scene.get("state") == 1, 20.0)
+	await _chapters.change_act(3)
+	_check("Переход в отладочном запуске не пишет сохранение", _chapters.current_act == 3 and FileAccess.get_file_as_bytes(_chapters._save_path) == save and _chapters.saved_act == 2)
+	_check("Файл игрока не изменился", FileAccess.get_file_as_bytes(_chapters.SAVE_PATH) == player_save)
+	_chapters.is_player_ghost = true
+	_chapters.return_to_title()
+	await _wait(0.5)
+	_check("Главное меню снимает отладочную пометку и невидимость", not _chapters.is_debug_launch and not _chapters.is_player_ghost and current_scene.get_node("MenuLayer/InteractiveMenu/%ContinueButton").text == "Продолжить (Акт II)")
+
+
+func _press_f9() -> void:
+	for is_pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_F9
+		event.keycode = KEY_F9
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+
+
+## Обставленные капеллы и пюпитр: 64 погони и поиск карманов, куда игрок влезает, а Звонарь не достаёт.
+func _check_tombs() -> void:
+	await _open_act(3)
+	_shell.lightning.set_process(false)
+	_player.set_lantern_open(false)
+	_player.set_physics_process(false)
+	physics_frame.connect(_track_inside)
+	var map: RID = _bellringer._agent.get_navigation_map()
+	var caught := 0
+	var longest := 0.0
+	var total := 0
+	for i: int in range(1, 6):
+		for player_spot: Vector3 in [Vector3(-2.8, 0.0, 1.5), Vector3(-2.8, 0.0, -1.5), Vector3(-1.48, 0.0, 1.8), CHAPEL_FLOOR]:
+			for start: Vector3 in [Vector3(3.0, 0.0, 0.0), Vector3(2.0, 0.0, 2.6), Vector3(2.0, 0.0, -2.6)]:
+				var player_pos := _on_navmesh(map, _in_chapel(i, player_spot))
+				var time := await _chase(player_pos, _on_navmesh(map, _in_chapel(i, start)))
+				total += 1
+				caught += int(time >= 0.0)
+				longest = maxf(longest, time)
+				if time < 0.0:
+					print("  не пойман: капелла %d, игрок %s, начало %s" % [i, player_spot, start])
+	var chronicle: Vector3 = (_act.get_node("Interactables/Chronicle") as Node3D).global_position
+	for i: int in 4:
+		var side := Vector3(1.6, 0.0, 0.6).rotated(Vector3.UP, TAU * i / 4.0)
+		var time := await _chase(_on_navmesh(map, chronicle + side), _on_navmesh(map, chronicle - side * 1.6))
+		total += 1
+		caught += int(time >= 0.0)
+		longest = maxf(longest, time)
+	_check("Погоня вокруг гробниц и пюпитра", caught == 64 and total == 64, "%d из %d, дольше всех %.2f с" % [caught, total, longest])
+	_report_inside("Погоня в капеллах")
+	var pockets: Array[String] = []
+	for i: int in range(1, 6):
+		var farthest := 0.0
+		for spot: Vector3 in _walkable_floor(i):
+			var near := _on_navmesh(map, spot)
+			farthest = maxf(farthest, _flat(spot, near))
+			var ray := PhysicsRayQueryParameters3D.create(near + Vector3.UP * 1.6, spot + Vector3.UP * 1.6, 1)
+			if _flat(spot, near) > _bellringer.catch_distance - 0.1 or not root.world_3d.direct_space_state.intersect_ray(ray).is_empty():
+				pockets.append("капелла %d %s, %.2f м" % [i, spot, _flat(spot, near)])
+		print("  капелла %d: дальше всего от пути Звонаря %.2f м" % [i, farthest])
+	_check("В капеллах нет карманов, где Звонарь не достанет", pockets.is_empty(), "%d %s" % [pockets.size(), str(pockets.slice(0, 5))])
+
+
+## Куда игрок доходит своим телом от середины капеллы, сетка 0.2 м.
+func _walkable_floor(index: int) -> Array[Vector3]:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = (_player.get_node("CollisionShape3D") as CollisionShape3D).shape
+	query.collision_mask = 17
+	query.exclude = [_player.get_rid(), _bellringer.get_rid()]
+	var found: Array[Vector3] = []
+	var queue: Array[Vector2i] = [Vector2i(0, 0)]
+	var seen: Dictionary[Vector2i, bool] = {Vector2i(0, 0): true}
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		var local := CHAPEL_FLOOR + Vector3(cell.x * 0.2, 0.0, cell.y * 0.2)
+		if local.x > -0.9 or local.x < -5.6 or absf(local.z) > 2.6:
+			continue
+		var spot := _in_chapel(index, local)
+		query.transform = Transform3D(Basis.IDENTITY, spot + Vector3.UP * 0.93)
+		if not root.world_3d.direct_space_state.intersect_shape(query, 1).is_empty():
+			continue
+		found.append(spot)
+		for next: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not seen.has(cell + next):
+				seen[cell + next] = true
+				queue.append(cell + next)
+	return found
+
+
 ## Портал отвечает на E и в него нельзя войти. Игрок обходит весь план своим телом и не проваливается.
 func _check_portal() -> void:
 	var door: Node3D = _act.get_node("Interactables/TowerDoor")
@@ -262,7 +662,11 @@ func _check_portal() -> void:
 	_player.set_physics_process(false)
 	var starts: Array[Node] = _act.get_node("PatrolRoute").get_children()
 	for i: int in range(1, 6):
-		starts.append(_act.get_node("Cathedral/Chapels/Chapel_%d/TombSpot" % i))
+		var floor_spot := Marker3D.new()
+		floor_spot.name = "Капелла%d" % i
+		_act.add_child(floor_spot)
+		floor_spot.global_position = _in_chapel(i, CHAPEL_FLOOR)
+		starts.append(floor_spot)
 	var escaped: Array[String] = []
 	for start: Node3D in starts:
 		for i: int in 16:
@@ -409,7 +813,7 @@ func _check_chase() -> void:
 func _check_spots_reachable(map: RID) -> void:
 	var spots: Dictionary[String, Vector3] = {}
 	for i: int in range(1, 6):
-		spots["капелла %d" % i] = (_act.get_node("Cathedral/Chapels/Chapel_%d" % i) as Node3D).to_global(Vector3(-4.6, 0.0, -1.0))
+		spots["капелла %d" % i] = _in_chapel(i, CHAPEL_CORNER)
 	for niche: Array in _niches():
 		spots[niche[0]] = niche[1]
 	var lost: Array[String] = []
@@ -502,7 +906,7 @@ func _check_flash() -> void:
 	var chapel_open := 0
 	for i: int in range(1, 6):
 		var chapel: Node3D = _act.get_node("Cathedral/Chapels/Chapel_%d" % i)
-		chapel_open += int(await _flash(_ring(-108.0 + 36.0 * i, 7.0), chapel.to_global(Vector3(-4.0, 0.0, 0.0))))
+		chapel_open += int(await _flash(_ring(-108.0 + 36.0 * i, 7.0), chapel.to_global(Vector3(-2.4, 0.0, 0.0))))
 	_check("Вспышка: посреди капеллы напротив входа выдаёт", chapel_open == 5, "%d из 5" % chapel_open)
 	_check("Вспышка: через 72° кольца видно, через 144° — нет", await _flash(_ring(-36.0, 7.4), _ring(36.0, 7.4)) and not await _flash(_ring(-72.0, 7.4), _ring(72.0, 7.4)))
 	# Преграда выше глаз Звонаря, парапет полукружия — ниже
@@ -512,12 +916,14 @@ func _check_flash() -> void:
 
 ## Название, места внутри, куда игрок входит всем телом (радиус 0.56 м), сколько процентов обхода они могут быть видны (0 — открытое место). В капеллах — оба простенка у входа.
 func _shelters() -> Array[Array]:
-	var list: Array[Array] = [["открытое Средокрестие", [Vector3.ZERO], 0.0], ["середина кольца", [_ring(0.0, 6.2)], 0.0]]
+	var list: Array[Array] = [["открытое Средокрестие", [Vector3.ZERO], 0.0], ["кольцо в просветах колонн", [_ring(-30.0, 6.2), _ring(30.0, 6.2)], 0.0],
+		["тень за статуей", [_ring(0.0, 6.2)], STATUE_SHADOW_EXPOSURE]]
 	for niche: Array in _niches():
 		list.append([niche[0], niche[2], HALF_SHELTER_EXPOSURE if niche[0].ends_with("WallWest") else SHELTER_EXPOSURE])
 	for i: int in range(1, 6):
 		var chapel: Node3D = _act.get_node("Cathedral/Chapels/Chapel_%d" % i)
 		list.append(["капелла %d" % i, [chapel.to_global(Vector3(-1.48, 0.0, 1.92)), chapel.to_global(Vector3(-1.48, 0.0, -1.92))], SHELTER_EXPOSURE])
+	list.append(["читатель хроники", [(_act.get_node("Interactables/Chronicle") as Node3D).to_global(READER)], READER_EXPOSURE])
 	return list
 
 
@@ -548,6 +954,10 @@ func _niches() -> Array[Array]:
 		var node: Node3D = _act.get_node("Cathedral/ChoirAisles/" + wall)
 		list.append(["ниша " + wall, node.to_global(Vector3(-1.2, 0.0, 0.0)), [-0.37, 0.0, 0.37].map(func(shift: float) -> Vector3: return node.to_global(Vector3(-1.32, 0.0, shift)))])
 	return list
+
+
+func _in_chapel(index: int, point: Vector3) -> Vector3:
+	return (_act.get_node("Cathedral/Chapels/Chapel_%d" % index) as Node3D).to_global(point)
 
 
 ## Капсула чуть тоньше тела: касание стены не считается, вход в неё — считается.

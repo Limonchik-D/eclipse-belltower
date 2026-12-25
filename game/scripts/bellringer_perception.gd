@@ -71,7 +71,7 @@ func update(delta: float) -> void:
 
 ## Вспышка освещает весь неф: фонарь и дальность не важны, спасает только укрытие или спина Звонаря.
 func on_lightning_flash() -> void:
-	if _player.controls_enabled and _is_within_angle(view_angle_deg) and has_line_of_sight():
+	if _is_player_perceptible() and _is_within_angle(view_angle_deg) and has_line_of_sight():
 		last_seen_position = _player.global_position
 		_lost_time = 0.0
 		is_player_detected = true
@@ -94,15 +94,20 @@ func _update_glow(delta: float) -> void:
 
 
 func _is_glow_noticeable() -> bool:
-	if not _player.controls_enabled or not _player.lantern_open:
+	if not _is_player_perceptible() or not _player.lantern_open:
 		return false
 	var distance := _distance_to(_player.global_position)
 	var is_beside := distance <= peripheral_lantern_range and _is_within_angle(peripheral_lantern_angle_deg)
 	return (distance <= lantern_glow_range or is_beside) and has_line_of_sight()
 
 
+## В сценах игрока не ищут, а отладочная невидимость прячет его от глаз Звонаря. Шум он слышит и тогда.
+func _is_player_perceptible() -> bool:
+	return _player.controls_enabled and not ChapterManager.is_player_ghost
+
+
 func _sees_player() -> bool:
-	if not _player.controls_enabled:
+	if not _is_player_perceptible():
 		return false
 	var distance := _distance_to(_player.global_position)
 	if distance <= contact_range:

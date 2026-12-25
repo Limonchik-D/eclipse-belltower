@@ -1,6 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/act3_statue_plinth.glb" id="act3_statue_plinth"]
+[ext_resource type="PackedScene" path="res://scenes/WeepingStatue.tscn" id="WeepingStatue"]
+[ext_resource type="PackedScene" path="res://scenes/StatueEpitaph.tscn" id="StatueEpitaph"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_chain_stone.glb" id="act3_chain_stone"]
 
 [sub_resource type="CylinderShape3D" id="Cyl_1p36_0p5"]
 height = 0.5
@@ -11,8 +14,9 @@ height = 1.48
 radius = 1.05
 
 [node name="StatuePlinth" type="StaticBody3D"]
+editor_description = "Восьмигранный постамент, на нём «Плачущая Заступница» лицом на запад. Слои 1 и 5: камень держит и игрока, и взгляд."
+collision_layer = 17
 collision_mask = 0
-editor_description = "Восьмигранный постамент. Статую фазы 4Б ставить на StatuePlinthSpot, она смотрит на запад."
 
 [node name="Model" parent="." instance=ExtResource("act3_statue_plinth")]
 
@@ -27,3 +31,12 @@ shape = SubResource("Cyl_1p05_1p48")
 [node name="StatuePlinthSpot" type="Marker3D" parent="."]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1.48, 0)
 gizmo_extents = 0.6
+
+[node name="WeepingStatue" parent="StatuePlinthSpot" instance=ExtResource("WeepingStatue")]
+
+[node name="Epitaph" parent="." instance=ExtResource("StatueEpitaph")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.918, 0.86, 0)
+
+[node name="ChainStone" parent="." instance=ExtResource("act3_chain_stone")]
+editor_description = "Тумба, к которой прикован «Покорный» у статуи: у самого постамента профиль ломаный, плита цепи легла бы криво."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.08)

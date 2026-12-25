@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueLectern.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/chronicle_last_service.png" id="2"]
+
+[node name="ChronicleLectern" instance=ExtResource("1")]
+editor_description = "«Хроника Последней службы» на каменном пюпитре, книга на цепи. Читатель стоит со стороны +Z."
+
+[node name="Card" parent="." index="3"]
+texture = ExtResource("2")
+title = "ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ"
+caption = "Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой."

@@ -17,11 +17,19 @@ enum NoviceFate { UNDECIDED, SAVED, ABANDONED }
 const SHELL_SCENE: String = "res://scenes/Game.tscn"
 const SAVE_PATH: String = "user://savegame.cfg"
 const SAVE_SECTION: String = "progress"
+## Запуск сразу с нужного акта, только в отладочной сборке: godot --path game -- --act=3
+const ACT_ARGUMENT: String = "--act="
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
 ## Решается в Акте II и живёт до новой игры.
 var novice_fate: NoviceFate = NoviceFate.UNDECIDED
+## Послушник погиб, пока игрок уходил в эту дверь: на затемнении, загрузке или в темноте. Не сохраняется: после «Продолжить» и смерти Звонарь ходит как обычно.
+var is_novice_just_lost: bool = false
+## Отладочный запуск акта (F9, F6, --act): прогресс не пишется, сохранение игрока цело. Снимает его выход в главное меню.
+var is_debug_launch: bool = false
+## Отладка: Звонарь не видит игрока и не ловит. Снимает выход в главное меню.
+var is_player_ghost: bool = false
 ## Искусственная задержка загрузки акта, с. Только для проверок: так виден переход на медленном диске.
 var debug_load_delay: float = 0.0
 
@@ -57,6 +65,8 @@ func _ready() -> void:
 	if _is_test_run:
 		_save_path = "user://savegame_test_%d.cfg" % OS.get_process_id()
 	_read_save()
+	_direct_act = _read_act_argument()
+	is_debug_launch = _direct_act != Acts.Id.NONE
 
 
 func _exit_tree() -> void:
@@ -68,6 +78,7 @@ func _exit_tree() -> void:
 func begin(shell: GameShell) -> void:
 	_shell = shell
 	is_changing_act = false
+	is_novice_just_lost = false
 	var skip_title := _direct_act != Acts.Id.NONE
 	var first_act: Acts.Id = _direct_act if skip_title else Acts.FIRST
 	_direct_act = Acts.Id.NONE
@@ -78,13 +89,24 @@ func begin(shell: GameShell) -> void:
 		_shell.show_title()
 
 
-## Акт запущен отдельной сценой: переходим в оболочку и начинаем с него.
+## Акт запущен отдельной сценой: переходим в оболочку и начинаем с него. Прогресс не пишется, кроме автотестов: у них свой файл.
 func launch_standalone(act: Acts.Id) -> void:
 	if not Acts.SCENES.has(act):
 		push_error("ChapterManager: у акта %d нет сцены в Acts.SCENES" % act)
 		return
 	_direct_act = act
+	is_debug_launch = not _is_test_run
 	novice_fate = NoviceFate.UNDECIDED
+	get_tree().change_scene_to_file(SHELL_SCENE)
+
+
+## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
+func launch_debug(act: Acts.Id, fate: NoviceFate) -> void:
+	get_tree().paused = false
+	AudioManager.reset()
+	is_debug_launch = true
+	_direct_act = act
+	novice_fate = fate
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
@@ -108,6 +130,8 @@ func continue_game() -> void:
 func return_to_title() -> void:
 	get_tree().paused = false
 	AudioManager.reset()
+	is_debug_launch = false
+	is_player_ghost = false
 	novice_fate = NoviceFate.UNDECIDED
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
@@ -129,6 +153,7 @@ func change_act(act: Acts.Id) -> void:
 		push_warning("ChapterManager: сцены акта %d ещё нет" % act)
 		return
 	is_changing_act = true
+	is_novice_just_lost = false
 	act_change_started.emit(current_act, act)
 	preload_act(act)
 	await _shell.cover()
@@ -191,6 +216,8 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 
 
 func _write_save() -> void:
+	if is_debug_launch:
+		return
 	saved_act = current_act
 	_saved_fate = novice_fate
 	var file := ConfigFile.new()
@@ -215,3 +242,16 @@ func _read_save() -> void:
 		return
 	saved_act = act as Acts.Id
 	_saved_fate = fate as NoviceFate
+
+
+func _read_act_argument() -> Acts.Id:
+	if not OS.is_debug_build():
+		return Acts.Id.NONE
+	for argument: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if not argument.begins_with(ACT_ARGUMENT):
+			continue
+		var act := argument.trim_prefix(ACT_ARGUMENT).to_int()
+		if Acts.SCENES.has(act):
+			return act as Acts.Id
+		push_warning("ChapterManager: %s — такого акта в игре нет" % argument)
+	return Acts.Id.NONE

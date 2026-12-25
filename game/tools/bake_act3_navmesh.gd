@@ -8,15 +8,12 @@ const START: NodePath = ^"SpawnPoints/EntryPoint"
 ## Куда обязан быть путь от входа, кроме точек обхода.
 const GOALS: Array[NodePath] = [
 	^"Interactables/TowerDoor",
-	^"Cathedral/Chapels/Chapel_1/TombSpot",
-	^"Cathedral/Chapels/Chapel_2/TombSpot",
-	^"Cathedral/Chapels/Chapel_3/TombSpot",
-	^"Cathedral/Chapels/Chapel_4/TombSpot",
-	^"Cathedral/Chapels/Chapel_5/TombSpot",
 	^"Cathedral/Chapels/Passage_1_2",
 	^"Cathedral/Chapels/Passage_3_4",
 	^"Cathedral/Chapels/Passage_4_5",
 ]
+## Свободное место перед каждой гробницей, в координатах капеллы.
+const CHAPEL_FLOOR: Vector3 = Vector3(-2.2, 0.0, -0.3)
 const GOAL_TOLERANCE: float = 0.35
 ## Засов портала выступает из стены, подойти можно только к нему.
 const DOOR_TOLERANCE: float = 1.7
@@ -44,6 +41,12 @@ func _run() -> void:
 	var goals: Array[Node] = act.get_node("PatrolRoute").get_children()
 	for path: NodePath in GOALS:
 		goals.append(act.get_node(path))
+	for i: int in range(1, 6):
+		var spot := Marker3D.new()
+		spot.name = "Floor"
+		spot.position = CHAPEL_FLOOR
+		act.get_node("Cathedral/Chapels/Chapel_%d" % i).add_child(spot)
+		goals.append(spot)
 	for goal: Node3D in goals:
 		var route := NavigationServer3D.map_get_path(map, from, goal.global_position, true)
 		var offset := goal.global_position - route[-1] if not route.is_empty() else Vector3.INF

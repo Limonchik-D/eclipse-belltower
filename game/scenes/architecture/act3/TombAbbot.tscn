@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_tomb_abbot.glb" id="act3_tomb_abbot"]
+
+[sub_resource type="BoxShape3D" id="Tomb"]
+size = Vector3(1.2, 1.25, 2.36)
+
+[node name="TombAbbot" type="StaticBody3D"]
+editor_description = "Гробница настоятеля: крышка с крестом и посохом. Лицо в +X, по низу гладкий пояс под цепи «Покорных». Слой 5 «мебель»: упираются игрок и Звонарь, взгляду и вспышке не мешает. Сдвинули — перезапеките навмеш: tools/bake_act3_navmesh.gd."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("act3_tomb_abbot")]
+
+[node name="ColTomb" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+shape = SubResource("Tomb")
