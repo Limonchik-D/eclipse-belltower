@@ -25,7 +25,8 @@ ROOT = TOOLS.parents[1]
 UP = Vector((0, 0, 1))
 
 HALF, DEPTH = 1.0, 2.2      # проём 2 × 2 м, дно на 2.2 м ниже пола
-RIM = 1.25                  # обвязка из тёсаного камня: вровень с полом только в его вырезе 2.4 × 2.4 м, дальше уходит под край пола
+RIM = 1.25                  # обвязка из тёсаного камня: целиком под плитами пола, их кромка 10 см и есть край проёма
+SLAB = 0.10                 # толщина плит пола у проёма. Рисунок швов у пола общий, привязан к миру и доходит до самой решётки
 RIM_DEPTH = 0.30
 BAR_STEP = 0.25             # между прутьями видно дно
 
@@ -71,17 +72,15 @@ def build_pit(collection):
             for a, b in zip(edges, edges[1:]):
                 hewn(walls, place, a, b, w, top, rng.uniform(-0.018, 0.022), rng)
             w = top
-        # Обвязка проёма: тёсаные плиты вровень с полом, под ними выкружка к стенке
+        # Обвязка под плитами пола: выкружка к стенке. Своих плит сверху у неё нет, иначе её стыки спорят со швами пола
         cuts = [-RIM, -0.48 + rng.uniform(-0.1, 0.1), 0.30 + rng.uniform(-0.1, 0.1), RIM]
         for number, (a, b) in enumerate(zip(cuts, cuts[1:])):
             joint_a, joint_b = (0.0 if number == 0 else 0.007), (0.0 if number == 2 else 0.007)  # на углах плиты сходятся в ус
-            profile = [(-0.25, -0.02), (-0.20, -0.02), (-0.20, 0.0), (0.0 - 0.012, 0.0), (0.0, -0.012), (0.0, -0.10), (-0.035, -0.14), (-0.035, -0.20), (0.03, -0.26), (0.03, -RIM_DEPTH)]
+            profile = [(-0.25, -SLAB), (0.0, -SLAB), (-0.035, -0.14), (-0.035, -0.20), (0.03, -0.26), (0.03, -RIM_DEPTH)]
             ends = []
             for u, joint in ((a, joint_a), (b, -joint_b)):
                 ends.append([place((math.copysign(HALF - t, u) if abs(u) == RIM else u + joint), w, t) for t, w in profile])
             grid(rim, ends, 0, lambda c, f=front: f + UP, smooth=False)
-        # Тёмный паз под стыками плит
-        add_face(rim, [place(u, -0.012, t) for u, t in ((-1.2, -0.20), (1.2, -0.20), (HALF - 0.002, -0.002), (-HALF + 0.002, -0.002))], UP, 1)
     # Дно: битые плиты на разной высоте, между ними земля
     add_face(floor, [Vector((x, y, -DEPTH - 0.03)) for x, y in ((-1.06, -1.06), (1.06, -1.06), (1.06, 1.06), (-1.06, 1.06))], UP, 1)
     xs = [-1.02, -0.36, 0.38, 1.02]
@@ -101,7 +100,7 @@ def build_pit(collection):
     for spot, size in (((-0.72, -0.70, 0.07), (0.30, 0.22, 0.17)), ((-0.48, -0.84, 0.05), (0.17, 0.14, 0.11))):
         stone_block(floor, Matrix.Translation(Vector(spot) - UP * DEPTH) @ Matrix.Rotation(rng.uniform(0, 3), 4, "Z") @ Matrix.Rotation(0.12, 4, "X"), size, rng)
     finish(collection, "PitWalls", walls, [PIT, VOID])
-    finish(collection, "PitRim", rim, [MOULD, SHADE])
+    finish(collection, "PitRim", rim, [MOULD])
     finish(collection, "PitFloor", floor, [PIT, VOID])
 
 
@@ -143,6 +142,54 @@ def build_grate(collection):
     for name, bm in (("GrateBars", bars), ("GrateKnots", knots)):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         finish(collection, name, bm, [GRATE])
+    build_fetters(collection)
+
+
+def plate(bm, outline, z0, z1, chamfer=0.0):
+    """Кованая пластина по выпуклому контуру (x, y): дна нет, оно лежит на камне. chamfer — сбитая кромка сверху."""
+    center = sum((Vector(p) for p in outline), Vector((0, 0))) / len(outline)
+    rings = []
+    for z, inset in ((z0, 0.0), (z1, chamfer)):
+        rings.append([bm.verts.new((*(Vector(p) - (Vector(p) - center).normalized() * inset), z)) for p in outline])
+    for p, q in zip(rings, rings[1:]):
+        for k in range(len(outline)):
+            j = (k + 1) % len(outline)
+            bm.faces.new((p[k], p[j], q[j], q[k]))
+    bm.faces.new(rings[-1])
+
+
+def rivet(bm, x, y, z, radius=0.013):
+    plate(bm, [(x + px, y + py) for px, py in circle(radius, 5)], z - 0.002, z + 0.009, radius * 0.45)
+
+
+def build_fetters(collection):
+    """Чем решётка заперта снаружи: на севере две петли, вбитые в камень, на юге задвижка с заклёпанным замком и штырём.
+    Только вид: взаимодействия и коллайдера нет, над полом железо выступает не выше 5 см."""
+    bm = bmesh.new()
+    edge = HALF - 0.032
+    for x in (-0.56, 0.56):
+        # Полоса петли сужается к острию, под её шарниром рама решётки
+        plate(bm, [(x - 0.040, 1.012), (x + 0.040, 1.012), (x + 0.034, 1.20), (x + 0.050, 1.25), (x, 1.36), (x - 0.050, 1.25), (x - 0.034, 1.20)], -0.004, 0.014, 0.006)
+        plate(bm, [(x - 0.036, edge - 0.15), (x + 0.036, edge - 0.15), (x + 0.036, edge + 0.02), (x - 0.036, edge + 0.02)], -0.010, 0.008)
+        lathe(bm, Matrix.Translation((x - 0.062, 1.000, 0.010)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), [(0.024, 0.0), (0.024, 0.124)], 10)
+        for y in (1.075, 1.225):
+            rivet(bm, x, y, 0.014)
+    # Плита замка на камне, задвижка сквозь две проушины: одна на раме, вторая на плите
+    plate(bm, [(-0.115, -1.30), (0.115, -1.30), (0.115, -1.05), (-0.115, -1.05)], -0.004, 0.010, 0.006)
+    for x in (-0.095, 0.095):
+        for y in (-1.28, -1.07):
+            rivet(bm, x, y, 0.010, 0.011)
+    lathe(bm, Matrix.Translation((-0.045, -1.16, 0.026)) @ Matrix.Rotation(-math.pi / 2, 4, "X"), [(0.017, 0.0), (0.017, 0.37)], 10)
+    for y in (-0.968, -1.085):
+        loop = [Vector((-0.045 + dx, y, z)) for dx, z in ((-0.030, -0.006), (-0.026, 0.034), (0.0, 0.050), (0.026, 0.034), (0.030, -0.006))]
+        sweep(bm, loop, rect(0.010, 0.034), Vector((0, 1, 0)))
+    # Замок-короб поперёк конца задвижки, проржавел насквозь; штырь вбит сверху, шляпка расплющена
+    plate(bm, [(-0.090, -1.27), (0.070, -1.27), (0.085, -1.21), (0.070, -1.15), (-0.090, -1.15)], 0.006, 0.050, 0.012)
+    lathe(bm, Matrix.Translation((0.028, -1.21, 0.046)) @ Matrix.Rotation(0.12, 4, "X"), [(0.012, -0.004), (0.021, 0.008), (0.017, 0.016)], 8, False)
+    for x, y in ((-0.070, -1.25), (-0.070, -1.17)):
+        rivet(bm, x, y, 0.049, 0.010)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    finish(collection, "GrateFetters", bm, [GRATE])
 
 
 # ---------------------------------------------------------------- разбитый фонарь

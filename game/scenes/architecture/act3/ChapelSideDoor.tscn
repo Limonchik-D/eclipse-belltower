@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_chapel_side_door.glb" id="act3_chapel_side_door"]
+
+[sub_resource type="BoxShape3D" id="Box_0p4_7_0p3"]
+size = Vector3(0.4, 7, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_0p4_4_1p6"]
+size = Vector3(0.4, 4, 1.6)
+
+[node name="ChapelSideDoor" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Боковая стена капеллы с проходом 1.6 × 2.9 м в соседнюю. +X — внутрь капеллы."
+
+[node name="Model" parent="." instance=ExtResource("act3_chapel_side_door")]
+
+[node name="ColL" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3.5, 0.95)
+shape = SubResource("Box_0p4_7_0p3")
+
+[node name="ColR" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3.5, -0.95)
+shape = SubResource("Box_0p4_7_0p3")
+
+[node name="ColLintel" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 4.95, 0)
+shape = SubResource("Box_0p4_4_1p6")

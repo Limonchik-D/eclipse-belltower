@@ -32,6 +32,13 @@ enum Step { WAITING, CALLING, DYING }
 @export var alert_time: float = 4.1
 @export var cry_time: float = 5.2
 @export var strike_time: float = 6.5
+@export_group("Развязка в темноте")
+## Игрок ушёл в Акт III раньше развязки. Она звучит за спиной, пока экран чёрный: лязг, через столько секунд зов.
+@export var dark_call_delay: float = 0.7
+## Во сколько раз быстрее обычной идёт развязка.
+@export var dark_speed: float = 1.25
+## Сколько ещё темно после удара: его хвост звучит 1.9 с, потом тишина.
+@export var dark_silence_sec: float = 2.6
 
 var step: Step = Step.WAITING
 
@@ -69,6 +76,23 @@ func on_gates_opening() -> void:
 	_are_gates_open = true
 
 
+## Игрок уходит в Акт III. Если Послушник ещё ждёт его, история заканчивается сейчас; начатая развязка просто доигрывает.
+func finish_in_darkness() -> void:
+	set_physics_process(false)
+	if not _niche.state in [NoviceNiche.State.MET, NoviceNiche.State.LEFT]:
+		return
+	if step != Step.DYING:
+		if _call_out_sfx.playing:
+			await _call_out_sfx.finished
+		_bellringer.global_position = global_position
+		_rattle_sfx.play()
+		await get_tree().create_timer(dark_call_delay, false).timeout
+		(_plea_sfx if _has_called_out else _call_out_sfx).play()
+		_play_ending(dark_speed)
+	await _tween.finished
+	await get_tree().create_timer(dark_silence_sec, false).timeout
+
+
 ## Всё начнётся заново, когда игрок снова пробудет внизу положенное время.
 func _postpone() -> void:
 	if _tween != null:
@@ -89,6 +113,9 @@ func reset() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Игрок уже уходит в Акт III: начатую развязку не прерывать, новую не начинать
+	if ChapterManager.is_changing_act:
+		return
 	if not _niche.state in [NoviceNiche.State.MET, NoviceNiche.State.LEFT]:
 		if _niche.state in [NoviceNiche.State.FREED, NoviceNiche.State.DEAD]:
 			set_physics_process(false)
@@ -141,10 +168,14 @@ func _tear_grille() -> void:
 
 
 func _take_novice() -> void:
-	step = Step.DYING
 	_plea_sfx.play()
 	_bellringer.perception.hear_noise(global_position, rattle_noise_radius)
-	_tween = create_tween().set_parallel()
+	_play_ending(1.0)
+
+
+func _play_ending(speed: float) -> void:
+	step = Step.DYING
+	_tween = create_tween().set_parallel().set_speed_scale(speed)
 	_tween.tween_callback(_tear_grille).set_delay(grille_time)
 	_tween.tween_callback(_bellringer.toll).set_delay(alert_time)
 	_tween.tween_callback(_cry_sfx.play).set_delay(cry_time)

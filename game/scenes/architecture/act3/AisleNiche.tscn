@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_aisle_niche.glb" id="act3_aisle_niche"]
+
+[sub_resource type="BoxShape3D" id="Box_1p9_8p4_1p15"]
+size = Vector3(1.9, 8.4, 1.15)
+
+[sub_resource type="BoxShape3D" id="Box_0p3_8p4_4p2"]
+size = Vector3(0.3, 8.4, 4.2)
+
+[sub_resource type="BoxShape3D" id="Box_1p9_4p6_1p9"]
+size = Vector3(1.9, 4.6, 1.9)
+
+[sub_resource type="BoxShape3D" id="Box_2p1_0p4_2p1"]
+size = Vector3(2.1, 0.4, 2.1)
+
+[node name="AisleNiche" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Стена прохода с нишей-укрытием 1.9 × 1.9 м. +X — в проход. Молния нишу не освещает."
+
+[node name="Model" parent="." instance=ExtResource("act3_aisle_niche")]
+
+[node name="ColLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 4.2, 1.525)
+shape = SubResource("Box_1p9_8p4_1p15")
+
+[node name="ColRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 4.2, -1.525)
+shape = SubResource("Box_1p9_8p4_1p15")
+
+[node name="ColBack" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 4.2, 0)
+shape = SubResource("Box_0p3_8p4_4p2")
+
+[node name="ColLintel" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 6.1, 0)
+shape = SubResource("Box_1p9_4p6_1p9")
+
+[node name="ColFloor" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -0.2, 0)
+shape = SubResource("Box_2p1_0p4_2p1")

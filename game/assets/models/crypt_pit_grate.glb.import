@@ -53,6 +53,10 @@ _subresources={
 "mesh_instance/cast_shadow": 0,
 "mesh_instance/layers": 2
 },
+"PATH:GrateFetters": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/layers": 2
+},
 "PATH:GrateKnots": {
 "mesh_instance/cast_shadow": 0,
 "mesh_instance/layers": 2

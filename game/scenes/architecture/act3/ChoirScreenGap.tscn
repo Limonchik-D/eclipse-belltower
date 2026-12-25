@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_choir_screen_gap.glb" id="act3_choir_screen_gap"]
+
+[sub_resource type="BoxShape3D" id="Box_0p36_2p7_0p7"]
+size = Vector3(0.36, 2.7, 0.7)
+
+[node name="ChoirScreenGap" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Преграда с проходом 1.9 м."
+
+[node name="Model" parent="." instance=ExtResource("act3_choir_screen_gap")]
+
+[node name="Col1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 1.28)
+shape = SubResource("Box_0p36_2p7_0p7")
+
+[node name="Col2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -1.28)
+shape = SubResource("Box_0p36_2p7_0p7")

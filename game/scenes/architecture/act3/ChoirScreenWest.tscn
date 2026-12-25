@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_choir_screen_west.glb" id="act3_choir_screen_west"]
+
+[sub_resource type="BoxShape3D" id="Box_0p36_2p7_2p56"]
+size = Vector3(0.36, 2.7, 2.56)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_2p3_2p36"]
+size = Vector3(0.1, 2.3, 2.36)
+
+[node name="ChoirScreenWest" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Крыло западной преграды. Столбик с пинаклем — со стороны прохода."
+
+[node name="Model" parent="." instance=ExtResource("act3_choir_screen_west")]
+
+[node name="Col1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("Box_0p36_2p7_2p56")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+occluder = SubResource("Occ_0p1_2p3_2p36")

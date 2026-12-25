@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_choir_pier.glb" id="act3_choir_pier"]
+
+[sub_resource type="CylinderShape3D" id="Cyl_0p66_8"]
+height = 8
+radius = 0.66
+
+[node name="ChoirPier" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Пучковая колонна Хоров и полукружия. +X — к середине зала: там тяги главного свода."
+
+[node name="Model" parent="." instance=ExtResource("act3_choir_pier")]
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("Cyl_0p66_8")

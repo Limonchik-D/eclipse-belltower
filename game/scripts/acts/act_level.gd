@@ -17,12 +17,24 @@ signal player_caught(killer: FacelessBellringer)
 @export var ambience: StringName = &"CryptAmbience"
 @export_range(0.1, 1.0) var footstep_reverb_room_size: float = 0.62
 @export_range(0.0, 0.85) var footstep_reverb_wet: float = 0.34
+@export_group("Дверь в следующий акт")
+## Сколько секунд видно, как расходятся створки, прежде чем экран начнёт темнеть.
+@export var door_fade_delay: float = 0.6
+## Если загрузка затянулась, в темноте скрипит дверь: раз в столько секунд.
+@export var long_load_creak_interval: float = 5.0
+@export var long_load_creak_boost_db: float = -8.0
+## Петля следующего акта. Начинает звучать, как только дверь приоткрылась.
+@export var next_ambience: StringName = &"NaveWind"
 
 var player: PlayerController
 var hud: GameHud
 var lightning: LightningController
 ## Идёт вступительная сцена: управление игроку вернёт сам акт.
 var is_intro_playing: bool = false
+
+var _exit_door: StairDoor
+var _door_tween: Tween
+var _creak_tween: Tween
 
 
 func _ready() -> void:
@@ -49,6 +61,32 @@ func start() -> void:
 
 func show_act_title() -> void:
 	hud.show_act_title(act_title)
+
+
+## Экран чёрный, следующий акт уже загружен. Акт может доиграть свою историю звуком: ChapterManager дождётся конца.
+func finish_in_darkness() -> void:
+	if _creak_tween != null:
+		_creak_tween.kill()
+
+
+## Игрок открыл дверь в следующий акт. Если тот не загрузится, дверь захлопнется перед ним.
+func _leave_through(door: StairDoor, next_act: Acts.Id) -> void:
+	_exit_door = door
+	if not ChapterManager.act_change_failed.is_connected(_on_act_change_failed):
+		ChapterManager.act_change_failed.connect(_on_act_change_failed)
+	AudioManager.play_ambience(next_ambience)
+	_door_tween = create_tween()
+	_door_tween.tween_interval(door_fade_delay)
+	_door_tween.tween_callback(ChapterManager.change_act.bind(next_act))
+	_creak_tween = create_tween().set_loops()
+	_creak_tween.tween_interval(long_load_creak_interval)
+	_creak_tween.tween_callback(AudioManager.play.bind(&"StairDoorOpen", long_load_creak_boost_db))
+
+
+func _on_act_change_failed(_act: Acts.Id) -> void:
+	_creak_tween.kill()
+	_exit_door.close()
+	AudioManager.play_ambience(ambience)
 
 
 ## Возврат акта в состояние контрольной точки после смерти игрока.

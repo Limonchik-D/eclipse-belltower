@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="gothic_window"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="mat_emissive_white"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="mat_void"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_apse_bay.glb" id="act3_apse_bay"]
+
+[sub_resource type="BoxShape3D" id="Box_0p36_1p1_2p3"]
+size = Vector3(0.36, 1.1, 2.3)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_4p1_2p9"]
+size = Vector3(0.1, 4.1, 2.9)
+
+[node name="ApseBay" type="Node3D" node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+editor_description = "Простенок полукружия с парапетом. +X — к статуе. Парапет 1.05 м: взгляд идёт поверх него."
+script = ExtResource("gothic_window")
+flash_material = ExtResource("mat_emissive_white")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("mat_void")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="." instance=ExtResource("act3_apse_bay")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Parapet" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Box_0p36_1p1_2p3")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 9.55, 0)
+occluder = SubResource("Occ_0p1_4p1_2p9")

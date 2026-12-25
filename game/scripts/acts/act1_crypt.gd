@@ -18,17 +18,7 @@ extends ActLevel
 ## Через сколько секунд после последнего шага Звонаря возвращается гроза и сколько ещё молчит далёкий колокол.
 @export var storm_return_delay: float = 4.0
 @export var bell_silence_after_omen: float = 40.0
-@export_group("Переход в неф")
-## Сколько секунд видно, как расходятся створки, прежде чем экран начнёт темнеть.
-@export var door_fade_delay: float = 0.6
-## Если загрузка затянулась, в темноте скрипит дверь: раз в столько секунд.
-@export var long_load_creak_interval: float = 5.0
-@export var long_load_creak_boost_db: float = -8.0
-## Петля нефа. Начинает звучать, как только дверь приоткрылась.
-@export var next_ambience: StringName = &"NaveWind"
 
-var _door_tween: Tween
-var _creak_tween: Tween
 var _is_title_pending: bool = false
 ## Пока идёт сцена, молния молчит. Гроза общая на всю игру, поэтому акт обязан её вернуть.
 var _is_storm_held: bool = false
@@ -70,8 +60,7 @@ func _ready() -> void:
 	_winch_lever.slipped.connect(_on_winch_slipped)
 	_winch_lever.lever_pulled.connect(_portcullis_gate.open_gate)
 	_portcullis_gate.gate_opening.connect(_on_gate_opening)
-	_stair_door.opening.connect(_on_stair_door_opening)
-	ChapterManager.act_change_failed.connect(_on_act_change_failed)
+	_stair_door.opening.connect(_leave_through.bind(_stair_door, Acts.Id.NAVE))
 
 
 func _exit_tree() -> void:
@@ -187,19 +176,3 @@ func _on_gate_opening() -> void:
 	_show_lantern_hint()
 	# Пока игрок идёт к лестнице, Акт II успевает загрузиться в фоне.
 	ChapterManager.preload_act(Acts.Id.NAVE)
-
-
-func _on_stair_door_opening() -> void:
-	AudioManager.play_ambience(next_ambience)
-	_door_tween = create_tween()
-	_door_tween.tween_interval(door_fade_delay)
-	_door_tween.tween_callback(ChapterManager.change_act.bind(Acts.Id.NAVE))
-	_creak_tween = create_tween().set_loops()
-	_creak_tween.tween_interval(long_load_creak_interval)
-	_creak_tween.tween_callback(AudioManager.play.bind(&"StairDoorOpen", long_load_creak_boost_db))
-
-
-func _on_act_change_failed(_act: Acts.Id) -> void:
-	_creak_tween.kill()
-	_stair_door.close()
-	AudioManager.play_ambience(ambience)

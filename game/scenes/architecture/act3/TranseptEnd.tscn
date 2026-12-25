@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gothic_window.gd" id="gothic_window"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="mat_emissive_white"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="mat_void"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_transept_end.glb" id="act3_transept_end"]
+
+[sub_resource type="BoxShape3D" id="Box_1_8_2p7"]
+size = Vector3(1, 8, 2.7)
+
+[node name="TranseptEnd" type="Node3D" node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
+editor_description = "Торец рукава: портал, остеклённая галерея и роза. +X — в рукав. Проём портала закрывает TowerDoor или глухая кладка."
+script = ExtResource("gothic_window")
+flash_material = ExtResource("mat_emissive_white")
+panes = [NodePath("Model/Glass")]
+silhouette_material = ExtResource("mat_void")
+tracery = [NodePath("Model/Tracery")]
+
+[node name="Model" parent="." instance=ExtResource("act3_transept_end")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="ColLeft" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 4, 3.05)
+shape = SubResource("Box_1_8_2p7")
+
+[node name="ColRight" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 4, -3.05)
+shape = SubResource("Box_1_8_2p7")

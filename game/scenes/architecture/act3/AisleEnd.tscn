@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_aisle_end.glb" id="act3_aisle_end"]
+
+[sub_resource type="BoxShape3D" id="Box_0p6_8p4_4p2"]
+size = Vector3(0.6, 8.4, 4.2)
+
+[node name="AisleEnd" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Глухой западный торец бокового прохода: за ним Неф. +X — в проход."
+
+[node name="Model" parent="." instance=ExtResource("act3_aisle_end")]
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 4.2, 0)
+shape = SubResource("Box_0p6_8p4_4p2")

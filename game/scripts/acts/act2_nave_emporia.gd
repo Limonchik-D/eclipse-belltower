@@ -25,6 +25,10 @@ const TOTAL_SEALS: int = 3
 @export_group("Осмотр")
 ## Ближе этого Звонарь обрывает осмотр записки или засова. Погоня обрывает его на любом расстоянии.
 @export var panel_threat_distance: float = 6.0
+@export_group("Уход в Акт III")
+## Шаги героя за дверью, когда экран уже чёрный.
+@export_range(1, 10) var steps_in_darkness: int = 3
+@export var dark_step_interval: float = 0.55
 
 var _seals_broken: int = 0
 var _unlock_tween: Tween
@@ -36,6 +40,7 @@ var _open_panel: CanvasLayer
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
 @onready var _bell: SwingingBell = $CathedralNave/EclipseBell
 @onready var _stair_door: StairDoor = $CathedralNave/StairDoor
+@onready var _transept_door: StairDoor = $CathedralNave/BelltowerPassage/TranseptDoor
 @onready var _crossing_gates: CrossingGates = $Interactables/CrossingGates
 @onready var _siege: TriforiumSiege = $TriforiumSiege
 @onready var _novice: NoviceNiche = $NoviceNiche
@@ -72,6 +77,7 @@ func _ready() -> void:
 			engraving.reading_changed.connect(func(_is_reading: bool) -> void: _has_read_clue = true)
 	for wheel: RoseWheel in _rose.wheels:
 		wheel.turned.connect(_on_wheel_turned)
+	_transept_door.opening.connect(_leave_through.bind(_transept_door, Acts.Id.TRANSEPT))
 	_prybar.taken.connect(_on_prybar_taken)
 	_rose.first_projection_finished.connect(_on_first_projection_finished)
 	_bellringer.player_caught.connect(_on_player_caught)
@@ -100,6 +106,18 @@ func start() -> void:
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
 	tween.tween_callback(_strike_entrance_flash)
+
+
+## Сохранение Акта III пишется после этого, поэтому судьба Послушника к нему уже решена.
+func finish_in_darkness() -> void:
+	super()
+	_bellringer.set_active(false)
+	var steps := create_tween().set_loops(steps_in_darkness)
+	steps.tween_callback(AudioManager.play.bind(&"PlayerFootsteps"))
+	steps.tween_interval(dark_step_interval)
+	await _novice.abandonment.finish_in_darkness()
+	if steps.is_running():
+		await steps.finished
 
 
 ## Осада и незакреплённые печати начинаются заново. Закреплённые печати, решённая Роза, отодвинутый засов и взятый прут остаются.
@@ -232,6 +250,8 @@ func _on_player_caught() -> void:
 func _on_crossing_gates_opening() -> void:
 	player.add_camera_shake(0.75)
 	lightning.strike()
+	# Пока игрок идёт по проходу, Акт III успевает загрузиться в фоне
+	ChapterManager.preload_act(Acts.Id.TRANSEPT)
 
 
 func _kill_unlock_tween() -> void:

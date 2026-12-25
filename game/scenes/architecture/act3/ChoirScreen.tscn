@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_choir_screen.glb" id="act3_choir_screen"]
+
+[sub_resource type="BoxShape3D" id="Box_0p36_2p7_3p24"]
+size = Vector3(0.36, 2.7, 3.24)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_2p3_3p04"]
+size = Vector3(0.1, 2.3, 3.04)
+
+[node name="ChoirScreen" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Преграда Хоров между колоннами, 2.7 м: выше глаз Звонаря."
+
+[node name="Model" parent="." instance=ExtResource("act3_choir_screen")]
+
+[node name="Col1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("Box_0p36_2p7_3p24")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+occluder = SubResource("Occ_0p1_2p3_3p04")

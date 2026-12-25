@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_high_altar.glb" id="act3_high_altar"]
+
+[sub_resource type="BoxShape3D" id="Box_1p36_1p5_3"]
+size = Vector3(1.36, 1.5, 3)
+
+[sub_resource type="BoxShape3D" id="Box_2p1_0p5_3p6"]
+size = Vector3(2.1, 0.5, 3.6)
+
+[node name="HighAltar" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Главный алтарь-престол на двух низких ступенях. +X — к Хорам."
+
+[node name="Model" parent="." instance=ExtResource("act3_high_altar")]
+
+[node name="ColMensa" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Box_1p36_1p5_3")
+
+[node name="ColSteps" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("Box_2p1_0p5_3p6")

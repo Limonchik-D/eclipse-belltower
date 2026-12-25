@@ -1,0 +1,906 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/acts/act3_transept_chapels.gd" id="act3_transept_chapels"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_floor.glb" id="act3_floor"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_west_center.glb" id="nave_west_center"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_west_upper.glb" id="act3_west_upper"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_vault_bay.glb" id="act3_vault_bay"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirBay.tscn" id="ChoirBay"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/AisleWall.tscn" id="AisleWall"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_aisle_vault.glb" id="act3_aisle_vault"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_high_rib.glb" id="act3_high_rib"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/AisleEnd.tscn" id="AisleEnd"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirPier.tscn" id="ChoirPier"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_aisle_rib.glb" id="act3_aisle_rib"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/AisleRespond.tscn" id="AisleRespond"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/CrossingPier.tscn" id="CrossingPier"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_crossing_arch.glb" id="act3_crossing_arch"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_vault_square.glb" id="act3_vault_square"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/TranseptSideL.tscn" id="TranseptSideL"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/TranseptSideR.tscn" id="TranseptSideR"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/TranseptEnd.tscn" id="TranseptEnd"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_blind_portal.glb" id="act3_blind_portal"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirScreen.tscn" id="ChoirScreen"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirScreenGap.tscn" id="ChoirScreenGap"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirScreenWest.tscn" id="ChoirScreenWest"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirStall.tscn" id="ChoirStall"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChoirBench.tscn" id="ChoirBench"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/HighAltar.tscn" id="HighAltar"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/StatuePlinth.tscn" id="StatuePlinth"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_apse_vault.glb" id="act3_apse_vault"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ApseBay.tscn" id="ApseBay"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/AisleNiche.tscn" id="AisleNiche"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_ambulatory_vault.glb" id="act3_ambulatory_vault"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/Chapel.tscn" id="Chapel"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChapelSide.tscn" id="ChapelSide"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChapelSideDoor.tscn" id="ChapelSideDoor"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act3/ChapelPassage.tscn" id="ChapelPassage"]
+[ext_resource type="PackedScene" path="res://scenes/Candelabra.tscn" id="Candelabra"]
+[ext_resource type="PackedScene" path="res://assets/models/cobweb_corner.glb" id="cobweb_corner"]
+[ext_resource type="PackedScene" path="res://scenes/StairDoor.tscn" id="StairDoor"]
+[ext_resource type="PackedScene" path="res://scenes/TowerDoor.tscn" id="TowerDoor"]
+[ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="lightning_rig"]
+[ext_resource type="NavigationMesh" path="res://scenes/acts/act3_transept_navmesh.tres" id="act3_transept_navmesh"]
+[ext_resource type="PackedScene" path="res://scenes/FacelessBellringer.tscn" id="FacelessBellringer"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StdMat_ash"]
+shading_mode = 0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_ash"]
+material = SubResource("StdMat_ash")
+size = Vector2(0.032, 0.032)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_ash"]
+emission_shape = 3
+emission_box_extents = Vector3(11, 9, 22)
+direction = Vector3(0.2, -0.3, 0.1)
+spread = 65.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.3
+gravity = Vector3(0, -0.035, 0)
+scale_min = 0.6
+scale_max = 1.65
+
+[sub_resource type="BoxShape3D" id="Box_20p4_0p4_37p2"]
+size = Vector3(20.4, 0.4, 37.2)
+
+[sub_resource type="CylinderShape3D" id="Cyl_10p2_0p4"]
+height = 0.4
+radius = 10.2
+
+[sub_resource type="BoxShape3D" id="Box_5_0p4_12p4"]
+size = Vector3(5, 0.4, 12.4)
+
+[sub_resource type="BoxShape3D" id="Box_3_11p6_0p6"]
+size = Vector3(3, 11.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_4p4_6p4_0p6"]
+size = Vector3(4.4, 6.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_0p4_8_3p4"]
+size = Vector3(0.4, 8, 3.4)
+
+[node name="Act3_Transept_Chapels" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+editor_description = "Акт III. Ноль — центр Средокрестия. Запад +Z, восток -Z, север -X, юг +X. План: docs/architecture/03_STAGE3_ACT3_PLAN.md."
+script = ExtResource("act3_transept_chapels")
+act = 3
+act_title = "АКТ III — ЦЕНА ПОСЛУШАНИЯ"
+ambience = &"NaveWind"
+entry_point = NodePath("SpawnPoints/EntryPoint")
+checkpoint_point = NodePath("SpawnPoints/CheckpointEntrance")
+footstep_reverb_room_size = 0.9
+footstep_reverb_wet = 0.55
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Cathedral" type="Node3D" parent="." groups=["navmesh_source"]]
+
+[node name="Floor" type="StaticBody3D" parent="Cathedral"]
+collision_mask = 0
+
+[node name="Model" parent="Cathedral/Floor" instance=ExtResource("act3_floor")]
+
+[node name="ColHall" type="CollisionShape3D" parent="Cathedral/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -4)
+shape = SubResource("Box_20p4_0p4_37p2")
+
+[node name="ColRing" type="CollisionShape3D" parent="Cathedral/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -22.2)
+shape = SubResource("Cyl_10p2_0p4")
+
+[node name="ColArmN" type="CollisionShape3D" parent="Cathedral/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, -0.2, 0)
+shape = SubResource("Box_5_0p4_12p4")
+
+[node name="ColArmS" type="CollisionShape3D" parent="Cathedral/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.7, -0.2, 0)
+shape = SubResource("Box_5_0p4_12p4")
+
+[node name="WestBays" type="Node3D" parent="Cathedral"]
+editor_description = "Две травеи за Вратами: западная стена с дверью за спиной игрока, аркада и боковые нефы."
+
+[node name="WallCenter" parent="Cathedral/WestBays" instance=ExtResource("nave_west_center")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 13.98)
+
+[node name="WallUpper" parent="Cathedral/WestBays" instance=ExtResource("act3_west_upper")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 13.98)
+
+[node name="WallBody" type="StaticBody3D" parent="Cathedral/WestBays"]
+collision_mask = 0
+
+[node name="ColLeft" type="CollisionShape3D" parent="Cathedral/WestBays/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 5.8, 14.28)
+shape = SubResource("Box_3_11p6_0p6")
+
+[node name="ColRight" type="CollisionShape3D" parent="Cathedral/WestBays/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 5.8, 14.28)
+shape = SubResource("Box_3_11p6_0p6")
+
+[node name="ColLintel" type="CollisionShape3D" parent="Cathedral/WestBays/WallBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.4, 14.28)
+shape = SubResource("Box_4p4_6p4_0p6")
+
+[node name="Vault1" parent="Cathedral/WestBays" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.7)
+
+[node name="BayN1" parent="Cathedral/WestBays" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 11.7)
+
+[node name="AisleWallN1" parent="Cathedral/WestBays" instance=ExtResource("AisleWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 11.7)
+
+[node name="AisleVaultN1" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, 11.7)
+
+[node name="BayS1" parent="Cathedral/WestBays" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 11.7)
+
+[node name="AisleWallS1" parent="Cathedral/WestBays" instance=ExtResource("AisleWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, 11.7)
+
+[node name="AisleVaultS1" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, 11.7)
+
+[node name="Vault2" parent="Cathedral/WestBays" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
+
+[node name="BayN2" parent="Cathedral/WestBays" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 7.5)
+
+[node name="AisleWallN2" parent="Cathedral/WestBays" instance=ExtResource("AisleWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 7.5)
+
+[node name="AisleVaultN2" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, 7.5)
+
+[node name="BayS2" parent="Cathedral/WestBays" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 7.5)
+
+[node name="AisleWallS2" parent="Cathedral/WestBays" instance=ExtResource("AisleWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, 7.5)
+
+[node name="AisleVaultS2" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, 7.5)
+
+[node name="HighRib" parent="Cathedral/WestBays" instance=ExtResource("act3_high_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.6)
+
+[node name="AisleEndN" parent="Cathedral/WestBays" instance=ExtResource("AisleEnd")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.31, 0, 13.8)
+
+[node name="PierN1" parent="Cathedral/WestBays" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 13.8)
+
+[node name="PierN2" parent="Cathedral/WestBays" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 9.6)
+
+[node name="AisleRibN1" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, 13.8)
+
+[node name="RespondN1" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 13.8)
+
+[node name="AisleRibN2" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, 9.6)
+
+[node name="RespondN2" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 9.6)
+
+[node name="AisleRibN3" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, 5.4)
+
+[node name="RespondN3" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 5.4)
+
+[node name="AisleEndS" parent="Cathedral/WestBays" instance=ExtResource("AisleEnd")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.31, 0, 13.8)
+
+[node name="PierS1" parent="Cathedral/WestBays" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 13.8)
+
+[node name="PierS2" parent="Cathedral/WestBays" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, 9.6)
+
+[node name="AisleRibS1" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, 13.8)
+
+[node name="RespondS1" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, 13.8)
+
+[node name="AisleRibS2" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, 9.6)
+
+[node name="RespondS2" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, 9.6)
+
+[node name="AisleRibS3" parent="Cathedral/WestBays" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, 5.4)
+
+[node name="RespondS3" parent="Cathedral/WestBays" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, 5.4)
+
+[node name="Crossing" type="Node3D" parent="Cathedral"]
+editor_description = "Средокрестие: четыре пилона, четыре подпружные арки и нервюрный свод 20.7 м."
+
+[node name="PierNW" parent="Cathedral/Crossing" instance=ExtResource("CrossingPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 4.8)
+
+[node name="PierNE" parent="Cathedral/Crossing" instance=ExtResource("CrossingPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -4.8)
+
+[node name="PierSW" parent="Cathedral/Crossing" instance=ExtResource("CrossingPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 4.8)
+
+[node name="PierSE" parent="Cathedral/Crossing" instance=ExtResource("CrossingPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -4.8)
+
+[node name="ArchWest" parent="Cathedral/Crossing" instance=ExtResource("act3_crossing_arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 4.8)
+
+[node name="ArchEast" parent="Cathedral/Crossing" instance=ExtResource("act3_crossing_arch")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -4.8)
+
+[node name="ArchNorth" parent="Cathedral/Crossing" instance=ExtResource("act3_crossing_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, 0)
+
+[node name="ArchSouth" parent="Cathedral/Crossing" instance=ExtResource("act3_crossing_arch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 0)
+
+[node name="Vault" parent="Cathedral/Crossing" instance=ExtResource("act3_vault_square")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="TranseptNorth" type="Node3D" parent="Cathedral"]
+editor_description = "Северный рукав с порталом «В БАШНЮ»."
+
+[node name="Vault" parent="Cathedral/TranseptNorth" instance=ExtResource("act3_vault_square")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, 0)
+
+[node name="WallWest" parent="Cathedral/TranseptNorth" instance=ExtResource("TranseptSideL")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.6, 0, 4.38)
+
+[node name="WallEast" parent="Cathedral/TranseptNorth" instance=ExtResource("TranseptSideR")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.6, 0, -4.38)
+
+[node name="End" parent="Cathedral/TranseptNorth" instance=ExtResource("TranseptEnd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.98, 0, 0)
+
+[node name="TranseptSouth" type="Node3D" parent="Cathedral"]
+editor_description = "Южный рукав с глухим порталом."
+
+[node name="Vault" parent="Cathedral/TranseptSouth" instance=ExtResource("act3_vault_square")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, 0)
+
+[node name="WallWest" parent="Cathedral/TranseptSouth" instance=ExtResource("TranseptSideR")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0, 4.38)
+
+[node name="WallEast" parent="Cathedral/TranseptSouth" instance=ExtResource("TranseptSideL")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.6, 0, -4.38)
+
+[node name="End" parent="Cathedral/TranseptSouth" instance=ExtResource("TranseptEnd")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.98, 0, 0)
+
+[node name="BlindPortal" type="StaticBody3D" parent="Cathedral/TranseptSouth"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, 0)
+collision_mask = 0
+
+[node name="Model" parent="Cathedral/TranseptSouth/BlindPortal" instance=ExtResource("act3_blind_portal")]
+
+[node name="Col" type="CollisionShape3D" parent="Cathedral/TranseptSouth/BlindPortal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 4, 0)
+shape = SubResource("Box_0p4_8_3p4")
+
+[node name="Choir" type="Node3D" parent="Cathedral"]
+editor_description = "Хоры: четыре травеи и полукружие. Преграда 2.7 м с проходами: запад, травея 3 с двух сторон, травея 4 с севера."
+
+[node name="Vault1" parent="Cathedral/Choir" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.5)
+
+[node name="HighRib1" parent="Cathedral/Choir" instance=ExtResource("act3_high_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.6)
+
+[node name="BayN1" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -7.5)
+
+[node name="PierN1" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -9.6)
+
+[node name="ScreenN1" parent="Cathedral/Choir" instance=ExtResource("ChoirScreen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -7.5)
+
+[node name="BayS1" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -7.5)
+
+[node name="PierS1" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -9.6)
+
+[node name="ScreenS1" parent="Cathedral/Choir" instance=ExtResource("ChoirScreen")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -7.5)
+
+[node name="Vault2" parent="Cathedral/Choir" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.7)
+
+[node name="HighRib2" parent="Cathedral/Choir" instance=ExtResource("act3_high_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13.8)
+
+[node name="BayN2" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -11.7)
+
+[node name="PierN2" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -13.8)
+
+[node name="ScreenN2" parent="Cathedral/Choir" instance=ExtResource("ChoirScreen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -11.7)
+
+[node name="BayS2" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -11.7)
+
+[node name="PierS2" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -13.8)
+
+[node name="ScreenS2" parent="Cathedral/Choir" instance=ExtResource("ChoirScreen")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -11.7)
+
+[node name="Vault3" parent="Cathedral/Choir" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15.9)
+
+[node name="HighRib3" parent="Cathedral/Choir" instance=ExtResource("act3_high_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+
+[node name="BayN3" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -15.9)
+
+[node name="PierN3" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -18)
+
+[node name="ScreenN3" parent="Cathedral/Choir" instance=ExtResource("ChoirScreenGap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -15.9)
+
+[node name="BayS3" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -15.9)
+
+[node name="PierS3" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -18)
+
+[node name="ScreenS3" parent="Cathedral/Choir" instance=ExtResource("ChoirScreenGap")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -15.9)
+
+[node name="Vault4" parent="Cathedral/Choir" instance=ExtResource("act3_vault_bay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.1)
+
+[node name="HighRib4" parent="Cathedral/Choir" instance=ExtResource("act3_high_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22.2)
+
+[node name="BayN4" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -20.1)
+
+[node name="PierN4" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -22.2)
+
+[node name="ScreenN4" parent="Cathedral/Choir" instance=ExtResource("ChoirScreenGap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -20.1)
+
+[node name="BayS4" parent="Cathedral/Choir" instance=ExtResource("ChoirBay")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -20.1)
+
+[node name="PierS4" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -22.2)
+
+[node name="ScreenS4" parent="Cathedral/Choir" instance=ExtResource("ChoirScreen")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.8, 0, -20.1)
+
+[node name="ScreenWestN" parent="Cathedral/Choir" instance=ExtResource("ChoirScreenWest")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.45, 0, -5)
+
+[node name="ScreenWestS" parent="Cathedral/Choir" instance=ExtResource("ChoirScreenWest")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 0, -5)
+
+[node name="StallN1" parent="Cathedral/Choir" instance=ExtResource("ChoirStall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0, -8)
+
+[node name="BenchN1" parent="Cathedral/Choir" instance=ExtResource("ChoirBench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, -8)
+
+[node name="StallS1" parent="Cathedral/Choir" instance=ExtResource("ChoirStall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.65, 0, -8)
+
+[node name="BenchS1" parent="Cathedral/Choir" instance=ExtResource("ChoirBench")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.65, 0, -8)
+
+[node name="StallN2" parent="Cathedral/Choir" instance=ExtResource("ChoirStall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 0, -12.02)
+
+[node name="BenchN2" parent="Cathedral/Choir" instance=ExtResource("ChoirBench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, -12.02)
+
+[node name="StallS2" parent="Cathedral/Choir" instance=ExtResource("ChoirStall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.65, 0, -12.02)
+
+[node name="BenchS2" parent="Cathedral/Choir" instance=ExtResource("ChoirBench")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.65, 0, -12.02)
+
+[node name="HighAltar" parent="Cathedral/Choir" instance=ExtResource("HighAltar")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -18)
+
+[node name="StatuePlinth" parent="Cathedral/Choir" instance=ExtResource("StatuePlinth")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -22.2)
+
+[node name="ApseVault" parent="Cathedral/Choir" instance=ExtResource("act3_apse_vault")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -22.2)
+
+[node name="ApsePier1" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, -0.80902, 3.88328, 0, -25.0214)
+
+[node name="ApsePier2" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(-0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, -0.30902, 1.48328, 0, -26.7651)
+
+[node name="ApsePier3" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, 0.30902, -1.48328, 0, -26.7651)
+
+[node name="ApsePier4" parent="Cathedral/Choir" instance=ExtResource("ChoirPier")]
+transform = Transform3D(0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, 0.80902, -3.88328, 0, -25.0214)
+
+[node name="ApseBay1" parent="Cathedral/Choir" instance=ExtResource("ApseBay")]
+transform = Transform3D(-0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, -0.95106, 4.34164, 0, -23.6107)
+
+[node name="ApseBay2" parent="Cathedral/Choir" instance=ExtResource("ApseBay")]
+transform = Transform3D(-0.58779, 0, -0.80902, 0, 1, 0, 0.80902, 0, -0.58779, 2.68328, 0, -25.8932)
+
+[node name="ApseBay3" parent="Cathedral/Choir" instance=ExtResource("ApseBay")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -26.7651)
+
+[node name="ApseBay4" parent="Cathedral/Choir" instance=ExtResource("ApseBay")]
+transform = Transform3D(0.58779, 0, -0.80902, 0, 1, 0, 0.80902, 0, 0.58779, -2.68328, 0, -25.8932)
+
+[node name="ApseBay5" parent="Cathedral/Choir" instance=ExtResource("ApseBay")]
+transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, -4.34164, 0, -23.6107)
+
+[node name="ChoirAisles" type="Node3D" parent="Cathedral"]
+editor_description = "Боковые проходы Хоров. Ниши-укрытия: север — травея 2, юг — травея 3."
+
+[node name="WallN1" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -7.5)
+
+[node name="VaultN1" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -7.5)
+
+[node name="WallS1" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -7.5)
+
+[node name="VaultS1" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -7.5)
+
+[node name="WallN2" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleNiche")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -11.7)
+
+[node name="VaultN2" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -11.7)
+
+[node name="WallS2" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -11.7)
+
+[node name="VaultS2" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -11.7)
+
+[node name="WallN3" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -15.9)
+
+[node name="VaultN3" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -15.9)
+
+[node name="WallS3" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleNiche")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -15.9)
+
+[node name="VaultS3" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -15.9)
+
+[node name="WallN4" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -20.1)
+
+[node name="VaultN4" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -20.1)
+
+[node name="WallS4" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -20.1)
+
+[node name="VaultS4" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_vault")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -20.1)
+
+[node name="RibN1" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -5.4)
+
+[node name="RespondN1" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -5.4)
+
+[node name="RibS1" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -5.4)
+
+[node name="RespondS1" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -5.4)
+
+[node name="RibN2" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -9.6)
+
+[node name="RespondN2" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -9.6)
+
+[node name="RibS2" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -9.6)
+
+[node name="RespondS2" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -9.6)
+
+[node name="RibN3" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -13.8)
+
+[node name="RespondN3" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -13.8)
+
+[node name="RibS3" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -13.8)
+
+[node name="RespondS3" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -13.8)
+
+[node name="RibN4" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.31, 0, -18)
+
+[node name="RespondN4" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -18)
+
+[node name="RibS4" parent="Cathedral/ChoirAisles" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.31, 0, -18)
+
+[node name="RespondS4" parent="Cathedral/ChoirAisles" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -18)
+
+[node name="Ambulatory" type="Node3D" parent="Cathedral"]
+editor_description = "Деамбулаторий: пять секторов по 36° вокруг полукружия."
+
+[node name="Vault1" parent="Cathedral/Ambulatory" instance=ExtResource("act3_ambulatory_vault")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, 6.6574, 0, -24.3631)
+
+[node name="Vault2" parent="Cathedral/Ambulatory" instance=ExtResource("act3_ambulatory_vault")]
+transform = Transform3D(0.58779, 0, 0.80902, 0, 1, 0, -0.80902, 0, 0.58779, 4.1145, 0, -27.8631)
+
+[node name="Vault3" parent="Cathedral/Ambulatory" instance=ExtResource("act3_ambulatory_vault")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -29.2)
+
+[node name="Vault4" parent="Cathedral/Ambulatory" instance=ExtResource("act3_ambulatory_vault")]
+transform = Transform3D(-0.58779, 0, 0.80902, 0, 1, 0, -0.80902, 0, -0.58779, -4.1145, 0, -27.8631)
+
+[node name="Vault5" parent="Cathedral/Ambulatory" instance=ExtResource("act3_ambulatory_vault")]
+transform = Transform3D(-0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, -0.95106, -6.6574, 0, -24.3631)
+
+[node name="Rib1" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.32, 0, -22.2)
+
+[node name="Respond1" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0, -22.2)
+
+[node name="Rib2" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, 0.80902, 5.922, 0, -26.5026)
+
+[node name="Respond2" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, -0.80902, 7.60476, 0, -27.7252)
+
+[node name="Rib3" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, 0.30902, 2.262, 0, -29.1617)
+
+[node name="Respond3" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(-0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, -0.30902, 2.90476, 0, -31.1399)
+
+[node name="Rib4" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(-0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, -0.30902, -2.262, 0, -29.1617)
+
+[node name="Respond4" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(0.30902, 0, -0.95106, 0, 1, 0, 0.95106, 0, 0.30902, -2.90476, 0, -31.1399)
+
+[node name="Rib5" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(-0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, -0.80902, -5.922, 0, -26.5026)
+
+[node name="Respond5" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(0.80902, 0, -0.58779, 0, 1, 0, 0.58779, 0, 0.80902, -7.60476, 0, -27.7252)
+
+[node name="Rib6" parent="Cathedral/Ambulatory" instance=ExtResource("act3_aisle_rib")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.32, 0, -22.2)
+
+[node name="Respond6" parent="Cathedral/Ambulatory" instance=ExtResource("AisleRespond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, -22.2)
+
+[node name="Chapels" type="Node3D" parent="Cathedral"]
+editor_description = "Венец Капелл: I на юге, III на востоке, V на севере. Проходы I–II, III–IV, IV–V."
+
+[node name="Chapel_1" parent="Cathedral/Chapels" instance=ExtResource("Chapel")]
+transform = Transform3D(-0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, -0.95106, 8.50238, 0, -24.9626)
+
+[node name="SideS" parent="Cathedral/Chapels/Chapel_1" instance=ExtResource("ChapelSide")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
+
+[node name="SideN" parent="Cathedral/Chapels/Chapel_1" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Chapel_2" parent="Cathedral/Chapels" instance=ExtResource("Chapel")]
+transform = Transform3D(-0.58779, 0, -0.80902, 0, 1, 0, 0.80902, 0, -0.58779, 5.25476, 0, -29.4326)
+
+[node name="SideS" parent="Cathedral/Chapels/Chapel_2" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
+
+[node name="SideN" parent="Cathedral/Chapels/Chapel_2" instance=ExtResource("ChapelSide")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Chapel_3" parent="Cathedral/Chapels" instance=ExtResource("Chapel")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -31.1399)
+
+[node name="SideS" parent="Cathedral/Chapels/Chapel_3" instance=ExtResource("ChapelSide")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
+
+[node name="SideN" parent="Cathedral/Chapels/Chapel_3" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Chapel_4" parent="Cathedral/Chapels" instance=ExtResource("Chapel")]
+transform = Transform3D(0.58779, 0, -0.80902, 0, 1, 0, 0.80902, 0, 0.58779, -5.25476, 0, -29.4326)
+
+[node name="SideS" parent="Cathedral/Chapels/Chapel_4" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
+
+[node name="SideN" parent="Cathedral/Chapels/Chapel_4" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Chapel_5" parent="Cathedral/Chapels" instance=ExtResource("Chapel")]
+transform = Transform3D(0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, 0.95106, -8.50238, 0, -24.9626)
+
+[node name="SideS" parent="Cathedral/Chapels/Chapel_5" instance=ExtResource("ChapelSideDoor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
+
+[node name="SideN" parent="Cathedral/Chapels/Chapel_5" instance=ExtResource("ChapelSide")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Passage_1_2" parent="Cathedral/Chapels" instance=ExtResource("ChapelPassage")]
+transform = Transform3D(0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, 0.80902, 9.30612, 0, -28.9613)
+
+[node name="Passage_3_4" parent="Cathedral/Chapels" instance=ExtResource("ChapelPassage")]
+transform = Transform3D(-0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, -0.30902, -3.55462, 0, -33.14)
+
+[node name="Passage_4_5" parent="Cathedral/Chapels" instance=ExtResource("ChapelPassage")]
+transform = Transform3D(-0.80902, 0, 0.58779, 0, 1, 0, -0.58779, 0, -0.80902, -9.30612, 0, -28.9613)
+
+[node name="Props" type="Node3D" parent="." groups=["navmesh_source"]]
+
+[node name="EntryCandleL" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(1.08065, 0, 0.39332, 0, 1.15, 0, -0.39332, 0, 1.08065, -3.25, 0, 12.9)
+
+[node name="EntryCandleR" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.94202, 0, -0.65961, 0, 1.15, 0, 0.65961, 0, 0.94202, 3.25, 0, 12.9)
+
+[node name="PortalCandleL" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(1.11081, 0, 0.29764, 0, 1.15, 0, -0.29764, 0, 1.11081, -13, 0, 3.2)
+
+[node name="PortalCandleR" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.39332, 0, 1.08065, 0, 1.15, 0, -1.08065, 0, 0.39332, -13, 0, -3.2)
+
+[node name="SouthCandleL" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.73921, 0, -0.88095, 0, 1.15, 0, 0.88095, 0, 0.73921, 13, 0, 3.2)
+
+[node name="SouthCandleR" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(1.13253, 0, 0.1997, 0, 1.15, 0, -0.1997, 0, 1.13253, 13, 0, -3.2)
+
+[node name="AltarCandleL" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.99593, 0, 0.575, 0, 1.15, 0, -0.575, 0, 0.99593, -1.75, 0, -16.35)
+
+[node name="AltarCandleR" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(1.12487, 0, -0.2391, 0, 1.15, 0, 0.2391, 0, 1.12487, 1.75, 0, -16.35)
+
+[node name="ChapelCandle1" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.88095, 0, 0.73921, 0, 1.15, 0, -0.73921, 0, 0.88095, 12.8973, 0, -24.866)
+
+[node name="ChapelCandle2" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(0.1997, 0, 1.13253, 0, 1.15, 0, -1.13253, 0, 0.1997, 6.52099, 0, -33.6423)
+
+[node name="ChapelCandle3" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(-0.575, 0, 0.99593, 0, 1.15, 0, -0.99593, 0, -0.575, -1.45, 0, -35.2899)
+
+[node name="ChapelCandle4" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(-1.08065, 0, 0.39332, 0, 1.15, 0, -0.39332, 0, -1.08065, -6.52099, 0, -33.6423)
+
+[node name="ChapelCandle5" parent="Props" instance=ExtResource("Candelabra")]
+transform = Transform3D(-1.08065, 0, -0.39332, 0, 1.15, 0, 0.39332, 0, -1.08065, -12.8973, 0, -24.866)
+
+[node name="WebNorthE" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0.96, 0, 0.914, -1.152, 1.152, 0.762, 0, -0.96, 0.914, -13.98, 7.3, -4.38)
+
+[node name="WebNorthW" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0, -0.96, 0.914, -1.152, 1.152, 0.762, -0.96, 0, -0.914, -13.98, 7, 4.38)
+
+[node name="WebSouthW" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(-0.96, 0, -0.914, -1.152, 1.152, 0.762, 0, 0.96, -0.914, 13.98, 7.4, 4.38)
+
+[node name="WebSouthE" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0, 0.96, -0.914, -1.152, 1.152, 0.762, 0.96, 0, 0.914, 13.98, 6.9, -4.38)
+
+[node name="WebChapel1" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(-0.23733, -0.73041, 0.46946, -0.9216, 0.9216, 0.6096, -0.73041, 0.23733, -0.92137, 10.1309, 4.9, -22.8631)
+
+[node name="WebChapel3" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(0, -0.768, 0.7312, -0.9216, 0.9216, 0.6096, -0.768, 0, -0.7312, -2.5, 4.9, -32.0399)
+
+[node name="WebChapel4" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(-0.45142, -0.62133, 0.16176, -0.9216, 0.9216, 0.6096, -0.62133, 0.45142, -1.02134, -7.80631, 4.9, -28.6912)
+
+[node name="WebChapel5" parent="Props" instance=ExtResource("cobweb_corner")]
+transform = Transform3D(-0.23733, 0.73041, -0.92137, -0.9216, 0.9216, 0.6096, 0.73041, 0.23733, 0.46946, -8.58579, 4.9, -27.6183)
+
+[node name="Interactables" type="Node3D" parent="." groups=["navmesh_source"]]
+
+[node name="ArrivalDoor" parent="Interactables" instance=ExtResource("StairDoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.28)
+is_openable = false
+seen_from = 1
+
+[node name="TowerDoor" parent="Interactables" instance=ExtResource("TowerDoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, 0)
+
+[node name="Lighting" type="Node3D" parent="." groups=["lightning_receiver"]]
+script = ExtResource("lightning_rig")
+editor_description = "Слои: 1 — Средокрестие, Трансепт, верх стен; 2 — Хоры; 3 — проходы, Деамбулаторий, капеллы; 5 — ниши, их молния не освещает. Все лампы без теней."
+
+[node name="LightningNorth" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(0.12403, 0.5592, -0.8197, 0, 0.82608, 0.56355, 0.99228, -0.0699, 0.10246, -26, 25, 3)
+visible = false
+editor_description = "Сквозь северную розу на юг: Средокрестие и рукава."
+light_energy = 17
+light_cull_mask = 1
+spot_range = 56
+spot_attenuation = 0.85
+spot_angle = 56
+
+[node name="LightningSouth" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(-0.12403, -0.5592, 0.8197, 0, 0.82608, 0.56355, -0.99228, 0.0699, -0.10246, 26, 25, -3)
+visible = false
+editor_description = "Сквозь южную розу на север."
+light_energy = 17
+light_cull_mask = 1
+spot_range = 56
+spot_attenuation = 0.85
+spot_angle = 56
+
+[node name="LightningEast" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(-1, 0, 0, 0, 0.88492, 0.46575, 0, 0.46575, -0.88492, 0, 24, -46)
+visible = false
+editor_description = "Из-за полукружия на запад: Хоры и своды."
+light_energy = 17
+light_cull_mask = 3
+spot_range = 62
+spot_attenuation = 0.85
+spot_angle = 50
+
+[node name="LightningRing" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(-0.749, 0.38721, -0.53765, 0, 0.81146, 0.58441, 0.66257, 0.43772, -0.60778, -22, 26, -46)
+visible = false
+editor_description = "Проходы, Деамбулаторий и капеллы: с северо-востока."
+light_energy = 18
+light_cull_mask = 4
+spot_range = 60
+spot_attenuation = 0.85
+spot_angle = 54
+
+[node name="Atmosphere" type="Node3D" parent="."]
+
+[node name="AshParticles" type="GPUParticles3D" parent="Atmosphere"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, -8)
+amount = 200
+lifetime = 9.0
+preprocess = 3.5
+process_material = SubResource("PPM_ash")
+draw_pass_1 = SubResource("QuadMesh_ash")
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="EntryPoint" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.4)
+
+[node name="CheckpointEntrance" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.4)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("act3_transept_navmesh")
+
+[node name="PatrolRoute" type="Node3D" parent="."]
+editor_description = "Точки обхода Звонаря, порядок — в patrol_points. Кольцо идёт с севера на юг. Точки у капелл стоят на пороге: внутрь обход не ведёт. Повторные места — отдельные маркеры со сдвигом: после поиска Звонарь берёт ближайшую точку."
+
+[node name="Altar" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -15.6)
+gizmo_extents = 0.6
+
+[node name="NorthGap" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, -15.9)
+gizmo_extents = 0.6
+
+[node name="Chapel5" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.22803, 0, -24.5485)
+gizmo_extents = 0.6
+
+[node name="Chapel3" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.53712, 0, -29.8812)
+gizmo_extents = 0.6
+
+[node name="Chapel4Back" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.34961, 0, -28.1867)
+gizmo_extents = 0.6
+
+[node name="Chapel2" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.46717, 0, -28.3485)
+gizmo_extents = 0.6
+
+[node name="Chapel1" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.22803, 0, -24.5485)
+gizmo_extents = 0.6
+
+[node name="SouthAisle" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0, -14.6)
+gizmo_extents = 0.6
+
+[node name="SouthArm" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 0.6)
+gizmo_extents = 0.6
+
+[node name="CrossingEast" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -1.2)
+gizmo_extents = 0.6
+
+[node name="WestBays" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.2)
+gizmo_extents = 0.6
+
+[node name="NorthArm" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0, 0.6)
+gizmo_extents = 0.6
+
+[node name="NorthAisle" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, -11.7)
+gizmo_extents = 0.6
+
+[node name="CrossingBack" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 1.4)
+gizmo_extents = 0.6
+
+[node name="Stalls" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.8)
+gizmo_extents = 0.6
+
+[node name="FacelessBellringer" parent="." node_paths=PackedStringArray("patrol_points") instance=ExtResource("FacelessBellringer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0, -15.4)
+patrol_points = [NodePath("../PatrolRoute/Altar"), NodePath("../PatrolRoute/NorthGap"), NodePath("../PatrolRoute/Chapel5"), NodePath("../PatrolRoute/Chapel3"), NodePath("../PatrolRoute/Chapel4Back"), NodePath("../PatrolRoute/Chapel2"), NodePath("../PatrolRoute/Chapel1"), NodePath("../PatrolRoute/SouthAisle"), NodePath("../PatrolRoute/SouthArm"), NodePath("../PatrolRoute/CrossingEast"), NodePath("../PatrolRoute/WestBays"), NodePath("../PatrolRoute/NorthArm"), NodePath("../PatrolRoute/NorthAisle"), NodePath("../PatrolRoute/CrossingBack"), NodePath("../PatrolRoute/Stalls")]
+
+[node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 12, 0)
+visible = false
+light_energy = 0.9
+editor_only = true

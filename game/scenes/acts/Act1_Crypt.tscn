@@ -41,19 +41,19 @@ ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor_north"]
-size = Vector3(11, 0.4, 9.1)
+size = Vector3(11, 0.1, 9.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_north"]
 size = Vector3(11, 0.4, 9.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor_south"]
-size = Vector3(11, 0.4, 9.5)
+size = Vector3(11, 0.1, 9.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_south"]
 size = Vector3(11, 0.4, 9.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor_side"]
-size = Vector3(4.3, 0.4, 2.5)
+size = Vector3(4.5, 0.1, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_side"]
 size = Vector3(4.3, 0.4, 2.5)
@@ -194,11 +194,11 @@ environment = SubResource("Env_crypt")
 [node name="CryptGeometry" type="Node3D" parent="." unique_id=255263815]
 
 [node name="Floor" type="StaticBody3D" parent="CryptGeometry" unique_id=1770311569]
-editor_description = "Пол из четырёх кусков вокруг выреза 2.4 × 2.4 м под «Яму Сомневающихся». Двигать яму — двигать и куски."
+editor_description = "Пол из четырёх кусков вокруг «Ямы Сомневающихся». Плиты доходят до самого проёма 2 × 2 м, коллайдеры — до 2.4 × 2.4 м, дальше держит решётка. Швы привязаны к миру и сходятся сами. Двигать яму — двигать и куски."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 
 [node name="MeshNorth" type="MeshInstance3D" parent="CryptGeometry/Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -5.85)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_floor_north")
 
@@ -207,7 +207,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.95)
 shape = SubResource("BoxShape3D_floor_north")
 
 [node name="MeshSouth" type="MeshInstance3D" parent="CryptGeometry/Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 5.65)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_floor_south")
 
@@ -216,7 +216,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.75)
 shape = SubResource("BoxShape3D_floor_south")
 
 [node name="MeshWest" type="MeshInstance3D" parent="CryptGeometry/Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0.15, -0.2)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_floor_side")
 
@@ -225,7 +225,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 0, -0.2)
 shape = SubResource("BoxShape3D_floor_side")
 
 [node name="MeshEast" type="MeshInstance3D" parent="CryptGeometry/Floor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0.15, -0.2)
 material_override = ExtResource("13")
 mesh = SubResource("BoxMesh_floor_side")
 

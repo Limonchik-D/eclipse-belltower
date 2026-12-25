@@ -142,6 +142,7 @@ func change_act(act: Acts.Id) -> void:
 		await _shell.uncover()
 		return
 
+	await _shell.act_level.finish_in_darkness()
 	var lantern_open := _shell.player.lantern_open
 	await _shell.unmount_act()
 	_mount(act, scene)

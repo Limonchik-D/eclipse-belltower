@@ -12,4 +12,5 @@ const FIRST: Id = Id.CRYPT
 const SCENES: Dictionary[Id, String] = {
 	Id.CRYPT: "res://scenes/acts/Act1_Crypt.tscn",
 	Id.NAVE: "res://scenes/acts/Act2_Nave_Emporia.tscn",
+	Id.TRANSEPT: "res://scenes/acts/Act3_Transept_Chapels.tscn",
 }

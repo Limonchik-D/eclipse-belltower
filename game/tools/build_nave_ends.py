@@ -187,6 +187,7 @@ def build_east_aisle(stone, trim, detail):
 def build_passage(stone, trim, detail):
     """Сводчатый проход к средокрестию. Здесь +Y — от Врат вглубь, x — поперёк, начало координат в проёме Врат."""
     arch = Arch(PASSAGE_HALF, PASSAGE_RISE, PASSAGE_SPRING, 7, base=0.0)
+    open_arch = Arch(PASSAGE_HALF, PASSAGE_RISE, PASSAGE_SPRING, 7)
     axis = lambda c: Vector((-c.x, 0, 4.0 - c.z))
     rows = [[Vector((u, y, w)) for u, w in arch.curve()] for y in (0.42, PASSAGE_LENGTH)]
     grid(stone, rows, 0, axis, smooth=True)
@@ -195,14 +196,18 @@ def build_passage(stone, trim, detail):
     near = lambda u, w, t: Vector((u, 0.42 + t, w))
     for u0, u1, w0, w1 in ((-PASSAGE_HALF, -GATE_HALF, 0.0, GATE_TOP), (GATE_HALF, PASSAGE_HALF, 0.0, GATE_TOP), (-PASSAGE_HALF, PASSAGE_HALF, GATE_TOP, PASSAGE_SPRING + PASSAGE_RISE)):
         add_face(stone, [near(u, w, 0) for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))], Vector((0, 1, 0)), 0)
+    # Дальняя стена: проём под дверь Акта III, ту же StairDoor, что и в западной стене
     far = ends(PASSAGE_LENGTH)
-    add_face(stone, [far(u, w, 0) for u, w in arch.curve()], Vector((0, -1, 0)), 0)
-    blind_lancet(detail, 0.0, 1.35, 0.0, 3.4, 2.3, far, 0.30, 0.22, steps=9)
-    blind_lancet(detail, -0.55, 0.42, 0.55, 3.0, 0.75, far, 0.12, 0.14, trefoil=True)
-    blind_lancet(detail, 0.55, 0.42, 0.55, 3.0, 0.75, far, 0.12, 0.14, trefoil=True)
-    bar(detail, circle_path((0.0, 4.35), 0.45, 14), 0.14, -0.01, 0.16, far, 0, closed=True)
-    fleuron(detail, 0.0, 6.35, 0.26, far)
-    open_arch = Arch(PASSAGE_HALF, PASSAGE_RISE, PASSAGE_SPRING, 7)
+    facing = Vector((0, -1, 0))
+    for side in (-1, 1):
+        add_face(stone, [far(u, w, 0) for u, w in ((side * STAIR_HALF, 0), (side * PASSAGE_HALF, 0), (side * PASSAGE_HALF, STAIR_TOP), (side * STAIR_HALF, STAIR_TOP))], facing, 0)
+    add_face(stone, [far(u, w, 0) for u, w in [(-PASSAGE_HALF, STAIR_TOP)] + open_arch.curve() + [(PASSAGE_HALF, STAIR_TOP)]], facing, 0)
+    string_course(trim, -PASSAGE_HALF + 0.12, PASSAGE_HALF - 0.12, STAIR_TOP + 0.18, far)
+    add_face(detail, [far(u, w, 0.008) for u, w in circle_path((0.0, 7.05), 0.62, 18)], facing, 1)
+    bar(detail, circle_path((0.0, 7.05), 0.62, 18), 0.16, -0.01, 0.14, far, 0, closed=True)
+    bar(detail, foil_path((0.0, 7.05), 0.27, 0.24, [0, 90, 180, 270], 5), 0.10, -0.01, 0.10, far, 0, closed=True)
+    for side in (-1, 1):
+        blind_lancet(detail, side * 1.45, 0.40, 5.85, 6.55, 0.62, far, 0.12, 0.11, trefoil=True)
     for y in (3.9, 7.2, 10.5, 13.75):
         moulding(trim, open_arch, mirrored([(0.05, 0.24), (-0.10, 0.24), (-0.16, 0.14), (-0.30, 0.10)]), lambda u, w, t, s=y: Vector((u, s + t, w)), 0, (0, -1, 0))
         for side in (-1, 1):

@@ -1,6 +1,6 @@
 """Общие приёмы для готических модулей собора: стрельчатые арки, профили, масверк, глухие ниши, сборка .glb.
 
-Офлайн-инструмент, в рантайм не входит. Модуль подключают генераторы build_nave_*.py, build_engraving_frame.py и build_novice_*.py.
+Офлайн-инструмент, в рантайм не входит. Модуль подключают генераторы build_nave_*.py, build_engraving_frame.py, build_novice_*.py и build_act3_*.py.
 Стена описывается точками (u, w, t): u — вдоль стены, w — вверх, t — к зрителю. Функция place переводит их в координаты модуля.
 """
 import math
@@ -84,9 +84,10 @@ def grid(bm, rows, mat, toward, closed=False, smooth=True):
     return faces
 
 
-def moulding(bm, arch, profile, place, mat, probe):
-    """Профиль [(сдвиг наружу, t)] вдоль арки. probe — направление (u, w, t) лица в вершине арки у отрезка с наименьшим сдвигом."""
-    columns = [[place(u, w, t) for u, w in arch.curve(offset)] for offset, t in profile]
+def moulding(bm, arch, profile, place, mat, probe, half=False):
+    """Профиль [(сдвиг наружу, t)] вдоль арки. probe — направление (u, w, t) лица в вершине арки у отрезка с наименьшим сдвигом.
+    half — только левая половина, от пяты до вершины: ребро свода, которое кончается в замке."""
+    columns = [[place(u, w, t) for u, w in (arch.half_curve(offset) if half else arch.curve(offset))] for offset, t in profile]
     rows = [list(row) for row in zip(*columns)]
     faces = grid(bm, rows, mat, lambda c: Vector())
     lowest = min(range(len(profile) - 1), key=lambda k: profile[k][0] + profile[k + 1][0])
@@ -261,6 +262,112 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
         spot = place(u0 + step * i, 0, 0)
         base = spot.z
         shaft(bm, spot.x, spot.y, 0.0, [(r, base + z) for r, z in ((0.085, 0.15), (0.085, 0.21), (0.052, 0.26), (0.052, 0.48), (0.085, 0.55), (0.085, 0.58))], mat, 6, 360.0)
+
+
+# ---------------------------------------------------------------- своды над любым планом
+RIB = [(0.05, 0.20), (-0.12, 0.20), (-0.27, 0.10)]
+WIDE_RIB = [(0.06, 0.24), (-0.10, 0.24), (-0.10, 0.16), (-0.17, 0.16), (-0.24, 0.12), (-0.31, 0.12), (-0.36, 0.05)]
+FORMERET = [(0.05, 0.20), (0.05, -0.15), (-0.10, -0.15), (-0.22, -0.04), (-0.22, 0.20)]
+
+
+def turned_wall(x, y, angle):
+    """Место точки (u, w, t) на стене, чьё лицо смотрит под углом angle в градусах. При angle = 0 совпадает с along_wall(x)."""
+    a = math.radians(angle)
+    out, along = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    return lambda u, w, t: Vector((x, y, w)) + along * u + out * t
+
+
+def rib_place(origin, direction):
+    direction = Vector((*direction, 0)).normalized()
+    side = Vector((-direction.y, direction.x, 0))
+    return lambda u, w, t: Vector((*origin, 0)) + direction * u + side * t + Vector((0, 0, w))
+
+
+def scaled(profile, k):
+    return [(o * k, t * k) for o, t in profile]
+
+
+def vault_cell(web, ribs, corners, center, spring, crown, edges, steps, rows=4, rib=RIB, size=1.0, bulge=0.12):
+    """Нервюрный свод над многоугольником: от каждого угла к замку идёт ребро, между рёбрами — распалубки.
+    corners — углы по кругу, crown — подъём замка над пятой. edges — по одному на сторону corners[i]–corners[i + 1]:
+    (подъём щековой арки, нужно ли у стены ребро) или None, если сторона открыта и её держит подпружная арка."""
+    center = Vector(center)
+    points = [Vector(c) for c in corners]
+    eye = Vector((*center, spring))
+    ridges = []
+    for point in points:
+        arm = point - center
+        arch = Arch(arm.length, crown, spring, steps)
+        ridges.append([Vector((*(center + arm.normalized() * -u), w)) for u, w in arch.half_curve()])
+        moulding(ribs, arch, mirrored(scaled(rib, size)), rib_place(center, -arm), 0, (0, -1, 0), half=True)
+    for i, edge in enumerate(edges):
+        if edge is None:
+            continue
+        rise, has_rib = edge
+        a, b = points[i], points[(i + 1) % len(points)]
+        middle, along = (a + b) / 2, (b - a).normalized()
+        arch = Arch((b - a).length / 2, rise, spring, steps)
+        for sign, ridge in ((1, ridges[i]), (-1, ridges[(i + 1) % len(points)])):
+            wall = [Vector((*(middle + along * (sign * u)), w)) for u, w in arch.half_curve()]
+            surface = []
+            for k, (p, q) in enumerate(zip(wall, ridge)):
+                # Распалубка чуть выгнута вверх, как настоящая кладка
+                lift = bulge * k / steps
+                surface.append([p.lerp(q, j / rows) + Vector((0, 0, lift * math.sin(math.pi * j / rows))) for j in range(rows + 1)])
+            grid(web, surface, 0, lambda c: eye - c)
+        if has_rib:
+            out = Vector((along.y, -along.x))
+            if out.dot(middle - center) < 0.0:
+                out = -out
+            place = lambda u, w, t: Vector((*(middle + along * u + out * t), w))
+            moulding(ribs, arch, scaled(FORMERET, size), place, 0, (0, -1, 0))
+    vault_boss(ribs, center, spring + crown, size * 0.95, 12 if size < 0.9 else 16, 6 if size < 0.9 else 8)
+
+
+def vault_boss(bm, center, apex, size, sides, petals):
+    """Замковый камень: диск с валиком и розетка из лепестков."""
+    ring = lambda r, z: [Vector((center[0] + r * size * math.cos(math.tau * k / sides), center[1] + r * size * math.sin(math.tau * k / sides), apex + z * size))
+                         for k in range(sides)]
+    profile = [(0.18, -0.50), (0.24, -0.46), (0.44, -0.46), (0.56, -0.38), (0.56, -0.26), (0.46, -0.20), (0.46, 0.0)]
+    grid(bm, [ring(r, z) for r, z in profile], 0, lambda c: Vector((c.x - center[0], c.y - center[1], -0.2)), closed=True)
+    add_face(bm, ring(0.18, -0.50), Vector((0, 0, -1)), 0)
+    for k in range(petals):
+        a = math.tau * k / petals
+        x, y = center[0] + 0.33 * size * math.cos(a), center[1] + 0.33 * size * math.sin(a)
+        petal = [Vector((x + 0.10 * size * math.cos(b), y + 0.10 * size * math.sin(b), apex - 0.455 * size)) for b in (math.tau * j / 6 for j in range(6))]
+        for j in range(6):
+            add_face(bm, [petal[j], petal[(j + 1) % 6], Vector((x, y, apex - 0.55 * size))], Vector((0, 0, -1)), 0)
+
+
+# ---------------------------------------------------------------- стены с проёмами
+def panel(bm, u0, u1, w0, w1, place, mat=0, t=0.0, back=False):
+    front = place(0, 0, 1) - place(0, 0, 0)
+    add_face(bm, [place(u, w, t) for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))], -front if back else front, mat)
+
+
+def pierced_panel(bm, u0, u1, w0, w1, openings, place, mat=0, t=0.0, back=False):
+    """Стена от u0 до u1 с проёмами слева направо. openings — (ось, арка с base, припуск). Проём стоит на base арки."""
+    front = place(0, 0, 1) - place(0, 0, 0)
+    left = u0
+    for center, arch, offset in openings:
+        edge = [(center + u, w) for u, w in arch.curve(offset)]
+        if edge[0][0] - left > 1e-4:
+            panel(bm, left, edge[0][0], w0, w1, place, mat, t, back)
+        if arch.base - w0 > 1e-4:
+            panel(bm, edge[0][0], edge[-1][0], w0, arch.base, place, mat, t, back)
+        for a, b in zip(edge[1:-1], edge[2:-1]):
+            add_face(bm, [place(*a, t), place(*b, t), place(b[0], w1, t), place(a[0], w1, t)], -front if back else front, mat)
+        left = edge[-1][0]
+    if u1 - left > 1e-4:
+        panel(bm, left, u1, w0, w1, place, mat, t, back)
+
+
+def reveal(bm, arch, place, t0, t1, center=0.0, mat=0):
+    """Гладкий откос проёма от t0 до t1."""
+    axis = place(0, 0, 1) - place(0, 0, 0)
+    middle = place(center, arch.spring * 0.8, 0)
+    grid(bm, [[place(center + u, w, t) for u, w in arch.curve()] for t in (t0, t1)], mat,
+         lambda c: (middle - c) - axis * (middle - c).dot(axis), smooth=False)
 
 
 # ---------------------------------------------------------------- дерево и обломки

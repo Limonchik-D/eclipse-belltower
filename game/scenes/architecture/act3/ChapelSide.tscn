@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_chapel_side.glb" id="act3_chapel_side"]
+
+[sub_resource type="BoxShape3D" id="Box_0p4_7_2p2"]
+size = Vector3(0.4, 7, 2.2)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_6p8_2p1"]
+size = Vector3(0.1, 6.8, 2.1)
+
+[node name="ChapelSide" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Глухая боковая стена капеллы, 2.2 м. +X — внутрь капеллы."
+
+[node name="Model" parent="." instance=ExtResource("act3_chapel_side")]
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3.5, 0)
+shape = SubResource("Box_0p4_7_2p2")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3.4, 0)
+occluder = SubResource("Occ_0p1_6p8_2p1")

@@ -135,14 +135,33 @@ func _check_pit() -> void:
 	var slabs: MeshInstance3D = pit.get_node("Pit/PitFloor")
 	var bottom := (slabs.global_transform * slabs.get_aabb()).position.y
 	_check("Яма: глубина 2.0–2.4 м", bottom <= -2.0 and bottom >= -2.4, "%.2f м" % bottom)
-	# Обвязка и пол в одной плоскости мерцали бы полосами
+	# Пол — один рисунок до самой решётки: обвязка целиком под плитами, куски пола сходятся встык и одним материалом
 	var rim: MeshInstance3D = pit.get_node("Pit/PitRim")
-	var overlapping := 0
-	for surface: int in rim.mesh.get_surface_count():
-		for point: Vector3 in rim.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
-			if maxf(absf(point.x), absf(point.z)) > 1.201 and point.y > -0.005:
-				overlapping += 1
-	_check("Яма: обвязка не лежит в одной плоскости с полом", overlapping == 0, "вершин внахлёст %d" % overlapping)
+	_check("Яма: обвязка не выходит на поверхность пола", (rim.global_transform * rim.get_aabb()).end.y <= -0.099)
+	var pieces: Array[Rect2] = []
+	var materials := {}
+	for mesh: MeshInstance3D in _act.get_node("CryptGeometry/Floor").find_children("Mesh*", "MeshInstance3D", false, false):
+		var box := mesh.global_transform * mesh.get_aabb()
+		pieces.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+		materials[mesh.material_override] = true
+	var uncovered := 0
+	var doubled := 0
+	for i: int in 41:
+		for j: int in 41:
+			var spot := Vector2(center.x - 1.4 + 0.07 * i, center.z - 1.4 + 0.07 * j)
+			var covers := pieces.filter(func(piece: Rect2) -> bool: return piece.has_point(spot)).size()
+			if maxf(absf(spot.x - center.x), absf(spot.y - center.z)) < 1.0:
+				doubled += covers
+			else:
+				uncovered += int(covers == 0)
+				doubled += int(covers > 1)
+	_check("Яма: плиты пола доходят до проёма без щелей и нахлёстов", uncovered == 0 and doubled == 0 and materials.size() == 1, "щелей %d, нахлёстов %d, материалов %d" % [uncovered, doubled, materials.size()])
+	var fetters: MeshInstance3D = pit.get_node("Grate/Model/GrateFetters")
+	var iron := fetters.global_transform * fetters.get_aabb()
+	var triangles := 0
+	for surface: int in fetters.mesh.get_surface_count():
+		triangles += (fetters.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	_check("Яма: петли и замок — только вид, не выше 7 см, до 500 треугольников", iron.end.y <= 0.07 and triangles <= 500 and fetters.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and pit.find_children("*", "Area3D", true, false).is_empty(), "%.3f м, %d треуг." % [iron.end.y, triangles])
 
 
 ## Саркофаг: замкнут, грани наружу, коллайдер повторяет корпус. Раньше крышка смотрела внутрь, и сквозь неё был виден пол.

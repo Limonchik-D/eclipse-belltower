@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act3_choir_bench.glb" id="act3_choir_bench"]
+
+[sub_resource type="BoxShape3D" id="Box_0p76_1p1_3p96"]
+size = Vector3(0.76, 1.1, 3.96)
+
+[node name="ChoirBench" type="StaticBody3D"]
+collision_mask = 0
+editor_description = "Передний ряд певчих с пюпитром, 1.1 м. +X — лицом к середине Хоров."
+collision_layer = 16
+
+[node name="Model" parent="." instance=ExtResource("act3_choir_bench")]
+
+[node name="Col" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("Box_0p76_1p1_3p96")

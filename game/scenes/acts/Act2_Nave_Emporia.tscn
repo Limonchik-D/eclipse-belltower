@@ -146,8 +146,11 @@ size = Vector3(6.4, 0.4, 14)
 [sub_resource type="BoxShape3D" id="BoxShape_passage_wall"]
 size = Vector3(0.5, 8, 14)
 
-[sub_resource type="BoxShape3D" id="BoxShape_passage_back"]
-size = Vector3(6.8, 8, 0.5)
+[sub_resource type="BoxShape3D" id="BoxShape_passage_jamb"]
+size = Vector3(1.2, 8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_passage_lintel"]
+size = Vector3(4.4, 2.8, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape_bench_broken_end"]
 size = Vector3(0.32, 1.02, 0.56)
@@ -680,8 +683,22 @@ shape = SubResource("BoxShape_passage_wall")
 [node name="PassageBackWall" type="StaticBody3D" parent="CathedralNave/BelltowerPassage"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -14.25)
 
-[node name="Col" type="CollisionShape3D" parent="CathedralNave/BelltowerPassage/PassageBackWall"]
-shape = SubResource("BoxShape_passage_back")
+[node name="ColLeft" type="CollisionShape3D" parent="CathedralNave/BelltowerPassage/PassageBackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 0)
+shape = SubResource("BoxShape_passage_jamb")
+
+[node name="ColRight" type="CollisionShape3D" parent="CathedralNave/BelltowerPassage/PassageBackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 0)
+shape = SubResource("BoxShape_passage_jamb")
+
+[node name="ColLintel" type="CollisionShape3D" parent="CathedralNave/BelltowerPassage/PassageBackWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+shape = SubResource("BoxShape_passage_lintel")
+
+[node name="TranseptDoor" parent="CathedralNave/BelltowerPassage" instance=ExtResource("stair_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -14.3)
+editor_description = "Дверь в Акт III. К игроку повёрнута стороной нефа: надпись про огонь выцарапана только на двери Крипты."
+seen_from = 1
 
 [node name="RuinedBenches" type="Node3D" parent="CathedralNave"]
 
