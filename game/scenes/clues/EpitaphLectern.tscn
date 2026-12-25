@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/clues/ClueLectern.tscn" id="1"]
+
+[node name="EpitaphLectern" instance=ExtResource("1")]
+editor_description = "Пюпитр с эпитафией капеллы, книга на цепи. Читатель стоит со стороны +Z. Без света не читается. Тексты — в EpitaphChapel1–5.tscn."
+prompt = "E — прочесть эпитафию"
+needs_light = true
+
+[node name="BookCover" parent="Model" index="0"]
+layers = 4
+
+[node name="BookInk" parent="Model" index="1"]
+layers = 4
+
+[node name="BookPages" parent="Model" index="2"]
+layers = 4
+
+[node name="Lectern" parent="Model" index="3"]
+layers = 4
+
+[node name="LecternIron" parent="Model" index="4"]
+layers = 4
+
+[node name="LecternShade" parent="Model" index="5"]
+layers = 4
+
+[editable path="Model"]

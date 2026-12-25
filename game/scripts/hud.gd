@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal retry_requested
 
-@export_group("Счётчик печатей")
+@export_group("Счётчик печатей и противовесов")
 ## Сколько секунд счётчик виден, прежде чем погаснуть.
 @export var seal_counter_duration: float = 3.5
 @export var seal_counter_fade: float = 0.4
@@ -145,8 +145,18 @@ func set_stamina(ratio: float) -> void:
 
 ## Счётчик плавно появляется, держится seal_counter_duration секунд и гаснет.
 func show_seal_counter(broken: int, total: int) -> void:
-	seal_counter_label.text = "Печати: %d / %d" % [broken, total]
-	_counter_tween = _show_for(seal_counter, _counter_tween, seal_counter_fade, seal_counter_duration)
+	_show_counter("Печати: %d / %d" % [broken, total])
+
+
+## Опущенные рычаги капелл, на том же месте.
+func show_lever_counter(pulled: int, total: int) -> void:
+	_show_counter("Противовесы: %d / %d" % [pulled, total])
+
+
+func hide_counter() -> void:
+	if _counter_tween != null:
+		_counter_tween.kill()
+	seal_counter.hide()
 
 
 ## Взятый предмет: иконка и название под счётчиком печатей. Инвентаря в игре нет, это только весть.
@@ -235,6 +245,11 @@ func _update_prompt_panel() -> void:
 	prompt_panel.visible = not prompt_label.text.is_empty()
 
 
+func _show_counter(text: String) -> void:
+	seal_counter_label.text = text
+	_counter_tween = _show_for(seal_counter, _counter_tween, seal_counter_fade, seal_counter_duration)
+
+
 ## Плавно показать, подержать и погасить. Если элемент уже виден, он не мигает, а отсчёт начинается заново.
 func _show_for(item: Control, old_tween: Tween, fade: float, duration: float) -> Tween:
 	if old_tween != null:
@@ -242,7 +257,8 @@ func _show_for(item: Control, old_tween: Tween, fade: float, duration: float) ->
 	if not item.visible:
 		item.modulate.a = 0.0
 		item.show()
-	var tween := create_tween()
+	# Сам HUD живёт и на паузе, а отсчёт должен её переждать
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	tween.tween_property(item, "modulate:a", 1.0, fade)
 	tween.tween_interval(duration)
 	tween.tween_property(item, "modulate:a", 0.0, fade * 2.0)

@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://assets/models/act3_tower_plaque.glb" id="model"]
+[ext_resource type="Material" path="res://assets/shaders/mat_tower_plaque_scratches.tres" id="scratches"]
+[ext_resource type="Texture2D" path="res://assets/textures/tower_plaque_card.png" id="picture"]
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(0.56, 0.4025)
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.3, 1.4, 0.95)
+
+[node name="TowerPlaque" type="Node3D"]
+editor_description = "Каменная табличка у портала «В БАШНЮ». +X — от стены в рукав. На камне — начало правила, целиком его даёт E при открытом фонаре."
+script = ExtResource("1")
+prompt = "E — прочесть надпись"
+needs_light = true
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Scratches" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.093, -0.215, 0)
+material_override = ExtResource("scratches")
+cast_shadow = 0
+visibility_range_end = 30.0
+visibility_range_end_margin = 2.0
+mesh = SubResource("quad")
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0, 0)
+shape = SubResource("zone")
+
+[node name="Card" parent="." instance=ExtResource("card")]
+texture = ExtResource("picture")
+title = "ЗАСОВ КОЛОКОЛЬНИ"
+caption = "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ подписал обет Вечной Ночи и не сжёг чужой фонарь."

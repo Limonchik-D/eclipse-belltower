@@ -182,6 +182,17 @@ func change_act(act: Acts.Id) -> void:
 	act_changed.emit(act)
 
 
+## Акт пройден, а следующего ещё нет в игре: затемнение, рубеж в сохранении и экран конца акта.
+func complete_act() -> void:
+	if is_changing_act or _shell == null:
+		return
+	is_changing_act = true
+	await _shell.cover()
+	await _shell.act_level.finish_in_darkness()
+	_write_save(current_act)
+	await _shell.show_act_end()
+
+
 ## Запомнить точку возрождения в текущем акте.
 func save_checkpoint(marker: Marker3D) -> void:
 	_checkpoint_marker = _shell.act_level.get_path_to(marker)
@@ -215,7 +226,8 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 	return ResourceLoader.load_threaded_get(path) as PackedScene
 
 
-func _write_save() -> void:
+## completed_act — рубеж пройденного акта. «Продолжить» пока ведёт в начало того же акта, с рубежа начнётся следующий, когда он появится.
+func _write_save(completed_act: Acts.Id = Acts.Id.NONE) -> void:
 	if is_debug_launch:
 		return
 	saved_act = current_act
@@ -223,6 +235,8 @@ func _write_save() -> void:
 	var file := ConfigFile.new()
 	file.set_value(SAVE_SECTION, "current_act", saved_act)
 	file.set_value(SAVE_SECTION, "novice_fate", _saved_fate)
+	if completed_act != Acts.Id.NONE:
+		file.set_value(SAVE_SECTION, "completed_act", completed_act)
 	var error := file.save(_save_path)
 	if error != OK:
 		push_error("ChapterManager: не удалось сохранить %s: %s" % [_save_path, error_string(error)])

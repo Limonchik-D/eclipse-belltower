@@ -58,6 +58,14 @@
 [ext_resource type="PackedScene" path="res://scenes/PilgrimKneeling.tscn" id="PilgrimKneeling"]
 [ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="PilgrimCrawling"]
 [ext_resource type="PackedScene" path="res://scenes/clues/ChronicleLectern.tscn" id="ChronicleLectern"]
+[ext_resource type="PackedScene" path="res://scenes/ChapelLever.tscn" id="ChapelLever"]
+[ext_resource type="PackedScene" path="res://scenes/TowerPlaque.tscn" id="TowerPlaque"]
+[ext_resource type="Script" path="res://scripts/chapel_puzzle.gd" id="chapel_puzzle"]
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel1.tscn" id="Epitaph1"]
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel2.tscn" id="Epitaph2"]
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel3.tscn" id="Epitaph3"]
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel4.tscn" id="Epitaph4"]
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel5.tscn" id="Epitaph5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="PanicFlashOverlay"]
 [ext_resource type="Texture2D" path="res://assets/textures/flash_03_eclipse_ritual.png" id="flash_03"]
 
@@ -105,7 +113,7 @@ billboard_mode = 1
 material = SubResource("StdMat_ash")
 size = Vector2(0.032, 0.032)
 
-[node name="Act3_Transept_Chapels" type="Node3D" unique_id=1344836615 node_paths=PackedStringArray("emerge_points", "entry_point", "checkpoint_point") groups=["pf_scene"]]
+[node name="Act3_Transept_Chapels" type="Node3D" unique_id=1344836615 node_paths=PackedStringArray("epitaphs", "emerge_points", "entry_point", "checkpoint_point") groups=["pf_scene"]]
 editor_description = "Акт III. Ноль — центр Средокрестия. Запад +Z, восток -Z, север -X, юг +X. План: docs/architecture/03_STAGE3_ACT3_PLAN.md."
 script = ExtResource("act3_transept_chapels")
 act = 3
@@ -113,10 +121,12 @@ act_title = "АКТ III — ЦЕНА ПОСЛУШАНИЯ"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/CheckpointEntrance")
 chronicle_flash = ExtResource("flash_03")
+epitaphs = [NodePath("Cathedral/Chapels/Chapel_1/Epitaph"), NodePath("Cathedral/Chapels/Chapel_2/Epitaph"), NodePath("Cathedral/Chapels/Chapel_3/Epitaph"), NodePath("Cathedral/Chapels/Chapel_4/Epitaph"), NodePath("Cathedral/Chapels/Chapel_5/Epitaph")]
 emerge_points = [NodePath("SpawnPoints/BellringerChapel2"), NodePath("SpawnPoints/BellringerChapel4"), NodePath("SpawnPoints/BellringerChapel1"), NodePath("SpawnPoints/BellringerChapel5")]
 ambience = &"NaveWind"
 footstep_reverb_room_size = 0.9
 footstep_reverb_wet = 0.55
+door_fade_delay = 1.4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=774909203]
 environment = SubResource("Env")
@@ -698,6 +708,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
 [node name="SideN" parent="Cathedral/Chapels/Chapel_1" unique_id=1582392957 instance=ExtResource("ChapelSideDoor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
 
+[node name="Epitaph" parent="Cathedral/Chapels/Chapel_1" instance=ExtResource("Epitaph1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.15, 0, -1.85)
+
+[node name="Lever" parent="Cathedral/Chapels/Chapel_1" instance=ExtResource("ChapelLever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
+chapel = 1
+
 [node name="Tomb" parent="Cathedral/Chapels/Chapel_1" instance=ExtResource("TombAbbot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 0)
 
@@ -730,6 +747,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
 [node name="SideN" parent="Cathedral/Chapels/Chapel_2" unique_id=1027953401 instance=ExtResource("ChapelSide")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
 
+[node name="Epitaph" parent="Cathedral/Chapels/Chapel_2" instance=ExtResource("Epitaph2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.15, 0, -1.85)
+
+[node name="Lever" parent="Cathedral/Chapels/Chapel_2" instance=ExtResource("ChapelLever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
+chapel = 2
+
 [node name="Tomb" parent="Cathedral/Chapels/Chapel_2" instance=ExtResource("TombOpen")]
 transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -4.3, 0, 0)
 
@@ -741,6 +765,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
 
 [node name="SideN" parent="Cathedral/Chapels/Chapel_3" unique_id=202359174 instance=ExtResource("ChapelSideDoor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Epitaph" parent="Cathedral/Chapels/Chapel_3" instance=ExtResource("Epitaph3")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.15, 0, -1.85)
+
+[node name="Lever" parent="Cathedral/Chapels/Chapel_3" instance=ExtResource("ChapelLever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
+chapel = 3
 
 [node name="Tomb" parent="Cathedral/Chapels/Chapel_3" instance=ExtResource("ShrineAltar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 0, 0)
@@ -774,6 +805,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
 [node name="SideN" parent="Cathedral/Chapels/Chapel_4" unique_id=867481520 instance=ExtResource("ChapelSideDoor")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
 
+[node name="Epitaph" parent="Cathedral/Chapels/Chapel_4" instance=ExtResource("Epitaph4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.15, 0, -1.85)
+
+[node name="Lever" parent="Cathedral/Chapels/Chapel_4" instance=ExtResource("ChapelLever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
+chapel = 4
+
 [node name="Tomb" parent="Cathedral/Chapels/Chapel_4" instance=ExtResource("TombShrine")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.45, 0, 0)
 
@@ -792,6 +830,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -2.5)
 
 [node name="SideN" parent="Cathedral/Chapels/Chapel_5" unique_id=1870397678 instance=ExtResource("ChapelSide")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2, 0, 2.5)
+
+[node name="Epitaph" parent="Cathedral/Chapels/Chapel_5" instance=ExtResource("Epitaph5")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.15, 0, -1.85)
+
+[node name="Lever" parent="Cathedral/Chapels/Chapel_5" instance=ExtResource("ChapelLever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
+chapel = 5
 
 [node name="Tomb" parent="Cathedral/Chapels/Chapel_5" instance=ExtResource("TombNameless")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0, 0)
@@ -822,7 +867,7 @@ transform = Transform3D(1.08065, 0, 0.39332, 0, 1.15, 0, -0.39332, 0, 1.08065, -
 transform = Transform3D(0.94202, 0, -0.65961, 0, 1.15, 0, 0.65961, 0, 0.94202, 3.25, 0, 12.9)
 
 [node name="PortalCandleL" parent="Props" unique_id=178616759 instance=ExtResource("Candelabra")]
-transform = Transform3D(1.11081, 0, 0.29764, 0, 1.15, 0, -0.29764, 0, 1.11081, -13, 0, 3.2)
+transform = Transform3D(1.11081, 0, 0.29764, 0, 1.15, 0, -0.29764, 0, 1.11081, -13.3, 0, 2.2)
 
 [node name="PortalCandleR" parent="Props" unique_id=837367753 instance=ExtResource("Candelabra")]
 transform = Transform3D(0.39332, 0, 1.08065, 0, 1.15, 0, -1.08065, 0, 0.39332, -13, 0, -3.2)
@@ -890,6 +935,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, 0)
 
 [node name="Chronicle" parent="Interactables" instance=ExtResource("ChronicleLectern")]
 transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 1.78, 0, -21.18)
+
+[node name="TowerPlaque" parent="Interactables" instance=ExtResource("TowerPlaque")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.97, 1.62, 3.55)
+
+[node name="ChapelPuzzle" type="Node3D" parent="." node_paths=PackedStringArray("levers")]
+editor_description = "«Венец Капелл»: порядок рычагов и время ответа. Сами рычаги стоят в капеллах."
+script = ExtResource("chapel_puzzle")
+levers = [NodePath("../Cathedral/Chapels/Chapel_1/Lever"), NodePath("../Cathedral/Chapels/Chapel_2/Lever"), NodePath("../Cathedral/Chapels/Chapel_3/Lever"), NodePath("../Cathedral/Chapels/Chapel_4/Lever"), NodePath("../Cathedral/Chapels/Chapel_5/Lever")]
 
 [node name="Lighting" type="Node3D" parent="." unique_id=225242734 groups=["lightning_receiver"]]
 editor_description = "Слои: 1 — Средокрестие, Трансепт, верх стен; 2 — Хоры; 3 — проходы, Деамбулаторий, капеллы; 5 — ниши, их молния не освещает. Все лампы без теней."

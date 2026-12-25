@@ -21,6 +21,7 @@ var _fade_tween: Tween
 @onready var _kill_sequence: KillSequence = $KillSequence
 @onready var _main_menu: InteractiveMenu = $MenuLayer/InteractiveMenu
 @onready var _pause_menu: PauseMenu = $MenuLayer/PauseMenu
+@onready var _act_end: ActEndScreen = $MenuLayer/ActEndScreen
 @onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
 
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_pause_menu.resume_requested.connect(_resume)
 	_pause_menu.main_menu_requested.connect(ChapterManager.return_to_title)
 	_pause_menu.quit_requested.connect(get_tree().quit)
+	_act_end.main_menu_requested.connect(ChapterManager.return_to_title)
 	hud.retry_requested.connect(_on_retry_requested)
 	player.lantern_toggled.connect(AudioManager.set_lantern_open)
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
@@ -110,6 +112,17 @@ func cover() -> void:
 func uncover() -> void:
 	await _fade_to(0.0, fade_in_duration)
 	_fade_rect.visible = false
+
+
+## Экран конца акта. Мир под ним больше не нужен: из него ведёт только главное меню.
+func show_act_end() -> void:
+	hud.clear()
+	hud.hud_root.hide()
+	player.set_lantern_viewmodel_visible(false)
+	get_viewport().disable_3d = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_act_end.open()
+	await uncover()
 
 
 func _fade_to(alpha: float, duration: float) -> void:

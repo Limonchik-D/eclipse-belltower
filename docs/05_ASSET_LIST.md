@@ -149,7 +149,9 @@
 | `assets/models/act3_choir_bench.glb` | Акт III. Низкий ряд скамей с пюпитром | 1 386 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
 | `assets/models/act3_high_altar.glb` | Акт III. Главный алтарь-престол | 3 690 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
 | `assets/models/act3_statue_plinth.glb` | Акт III. Восьмигранный постамент «Плачущей Заступницы» | 1 998 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
-| `assets/models/act3_tower_door.glb` | Акт III. Портал «В БАШНЮ»: створки, засов, цепь и противовес отдельными мешами | 8 614 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
+| `assets/models/act3_tower_door.glb` | Акт III. Портал «В БАШНЮ»: створки, засов и противовес отдельными мешами. Цепи — узлы `ChainRun` в `TowerDoor.tscn` | 4 326 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
+| `assets/models/act3_chapel_lever.glb` | Акт III. Рычаг капеллы: каменная консоль, храповой сектор, рукоять, груз и цепь отдельными мешами | 1 255 | Blender, `tools/build_act3_lever.py` | ✅ Своя работа |
+| `assets/models/act3_tower_plaque.glb` | Акт III. Табличка «Засов колокольни» у портала: рамка, поле и рельеф засова | 658 | Blender, `tools/build_act3_lever.py` | ✅ Своя работа |
 | `assets/models/act3_blind_portal.glb` | Акт III. Глухая кладка южного портала | 801 | Blender, `tools/build_act3_props.py` | ✅ Своя работа |
 | `assets/models/act3_tomb_abbot.glb` | Акт III. Капелла I: саркофаг настоятеля, крест и посох на крышке | 3 846 | Blender, `tools/build_act3_chapels.py` | ✅ Своя работа |
 | `assets/models/act3_tomb_open.glb` | Акт III. Капелла II: саркофаг со сдвинутой, упавшей на торец крышкой, внутри темно | 3 114 | Blender, `tools/build_act3_chapels.py` | ✅ Своя работа |
@@ -221,6 +223,9 @@
 | `novice_plea_chains.ogg` | Ветка Б: крик и лязг сверху | `novice_plea_chains.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `novice_death_cry.ogg` | Ветка Б: оборванный крик | `novice_death_cry.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `novice_grille_break.ogg` | Ветка Б: треск и срыв решётки | `novice_grille_break.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `chapel_levers_reset.ogg` | Венец Капелл: цепи сорвались, рычаги бьют вверх | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `tower_bolt_shift.ogg` | Засов башни сдвинулся на ступень, сквозь камень, из `gate_lock_open.ogg` | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `tower_bolt_release.ogg` | Засов башни снят, сквозь камень, из `portcullis_raise.ogg` | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `rose_wheel_turn_1…2.ogg` | Штурвал Розы поворачивается | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `rose_wheel_lock.ogg` | Штурвалы встали на верные знаки | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | `gate_lock_jam.ogg` | Засов Врат заклинило: код неверный | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
@@ -310,6 +315,9 @@
 | `assets/textures/statue_epitaph_scratches.png` | Надпись на постаменте статуи | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/clue_rose_tablet.png`, `clue_lectern.png`, `clue_relief.png`, `clue_step.png` | Картинки карточек улик, 960 × 1280, серые `L8` | Кадры самой игры, `tools/render_clue_cards.gd` | ✅ Кадры игры. В `clue_step.png` виден паломник: 🟠 Hi3D в титрах |
 | `assets/textures/chronicle_last_service.png` | Картинка карточки «Хроника Последней службы», 960 × 1280, серая `L8` | Кадр самой игры, `tools/render_clue_cards.gd` | ✅ Кадр игры |
+| `assets/textures/epitaph_chapel_1.png` … `epitaph_chapel_5.png` | Картинки карточек пяти эпитафий, 960 × 1280, честный серый `L8` без потерь | Кадры самой игры, `tools/render_clue_cards.gd` | ✅ Кадры игры. Где виден паломник (I, III, IV): 🟠 Hi3D в титрах |
+| `assets/textures/tower_plaque_card.png` | Картинка карточки «Засов колокольни», 960 × 1280, честный серый `L8` без потерь | Кадр самой игры, `tools/render_clue_cards.gd` | ✅ Кадр игры |
+| `assets/textures/tower_plaque_scratches.png` | Надпись на табличке у портала | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/pilgrim_kneeling_normal.png`, `pilgrim_crawling_normal.png`, `crypt_skeleton_normal.png` | Карты нормалей паломников и скелета в Крипте, 1024² | Запечены с моделей Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |

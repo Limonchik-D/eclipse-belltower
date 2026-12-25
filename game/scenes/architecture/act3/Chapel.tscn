@@ -24,7 +24,7 @@ size = Vector3(0.1, 8.2, 1.4)
 size = Vector3(0.1, 2, 2.8)
 
 [node name="Chapel" type="Node3D" node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
-editor_description = "Капелла Венца без боковых стен: их ставят в акте, глухую ChapelSide или с проходом ChapelSideDoor. +X — к центру полукружия. На TombSpot стоит гробница, остальные маркеры ждут пюпитр, рычаг и реликвию фазы 4В."
+editor_description = "Капелла Венца без боковых стен: их ставят в акте, глухую ChapelSide или с проходом ChapelSideDoor. +X — к центру полукружия. На TombSpot стоит гробница, на LecternSpot — пюпитр с эпитафией, на LeverSpot — рычаг. RelicSpot свободен."
 script = ExtResource("gothic_window")
 flash_material = ExtResource("mat_emissive_white")
 panes = [NodePath("Model/Glass")]
@@ -89,11 +89,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 0)
 gizmo_extents = 0.4
 
 [node name="LecternSpot" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, -1.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0, -1.85)
 gizmo_extents = 0.4
 
 [node name="LeverSpot" type="Marker3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 1.35, 1.95)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 1.35, 1.95)
 gizmo_extents = 0.4
 
 [node name="RelicSpot" type="Marker3D" parent="."]

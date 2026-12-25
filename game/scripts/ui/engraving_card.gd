@@ -22,6 +22,10 @@ signal closed
 		title = value
 		if is_node_ready():
 			_show_title()
+## Кегль заголовка и ширина, в которую он обязан уместиться. Длинный заголовок уменьшается сам, но не мельче title_font_size_min.
+@export var title_font_size: int = 24
+@export var title_font_size_min: int = 16
+@export var title_max_width: float = 360.0
 @export var open_duration: float = 0.45
 @export var close_duration: float = 0.25
 ## С какого масштаба карточка вырастает при открытии.
@@ -78,6 +82,11 @@ func close() -> void:
 func _show_title() -> void:
 	_title_label.text = title
 	_title_plate.visible = not title.is_empty()
+	var font := _title_label.get_theme_font(&"font")
+	var font_size := title_font_size
+	while font_size > title_font_size_min and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > title_max_width:
+		font_size -= 1
+	_title_label.add_theme_font_size_override(&"font_size", font_size)
 
 
 func _animate(alpha: float, card_scale: float, duration: float) -> void:

@@ -62,9 +62,6 @@ _subresources={
 "PATH:Bolt": {
 "mesh_instance/cast_shadow": 0
 },
-"PATH:Chain": {
-"mesh_instance/cast_shadow": 0
-},
 "PATH:Counterweight": {
 "mesh_instance/cast_shadow": 0
 },

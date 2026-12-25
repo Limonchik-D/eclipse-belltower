@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphLectern.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/epitaph_chapel_2.png" id="2"]
+
+[node name="EpitaphChapel2" instance=ExtResource("1")]
+
+[node name="Card" parent="." index="3"]
+texture = ExtResource("2")
+title = "КАПЕЛЛА II · БРАТ АНСЕЛЬМ"
+caption = "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на тринадцать лет раньше Ансельма."

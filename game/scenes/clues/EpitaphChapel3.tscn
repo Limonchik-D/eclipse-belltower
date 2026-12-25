@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphLectern.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/epitaph_chapel_3.png" id="2"]
+
+[node name="EpitaphChapel3" instance=ExtResource("1")]
+
+[node name="Card" parent="." index="3"]
+texture = ExtResource("2")
+title = "КАПЕЛЛА III · ДИАКОН ЛУКА"
+caption = "Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня."

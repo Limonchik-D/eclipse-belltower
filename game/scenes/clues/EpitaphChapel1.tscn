@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/clues/EpitaphLectern.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/epitaph_chapel_1.png" id="2"]
+
+[node name="EpitaphChapel1" instance=ExtResource("1")]
+
+[node name="Card" parent="." index="3"]
+texture = ExtResource("2")
+title = "КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД"
+caption = "Погребён в 1355 году. Кто держит посох на крышке — первым скрепил обет Вечной Ночи. Ансельма похоронили двадцатью тремя годами позже."

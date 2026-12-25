@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/FlashPulse.tres" id="FlashPulse"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBellFar.tres" id="FuneralBellFar"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/ChapelLeversReset.tres" id="ChapelLeversReset"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -122,4 +123,10 @@ bus = &"SFX"
 editor_description = "Погребальный колокол сквозь камень: пробуждение. Редкие удары во время игры — узел FarBell в Act1_Crypt.tscn."
 stream = ExtResource("FuneralBellFar")
 volume_db = -3.0
+bus = &"SFX"
+
+[node name="ChapelLeversReset" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Цепи трёх капелл сорвались, рычаги разом бьют вверх."
+stream = ExtResource("ChapelLeversReset")
+volume_db = 1.0
 bus = &"SFX"

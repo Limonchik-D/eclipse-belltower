@@ -111,6 +111,8 @@ JOINED = [
     ("winch_slip", PORTCULLIS, [(1.04, 1.36), (2.50, 2.88)], 0.05, 4, 160, -9.0),
     # Брус засова ползёт и бьёт в упор
     ("gate_lock_open", PORTCULLIS, [(0.04, 0.60), (2.52, 2.88)], 0.05, 5, 140, -9.0),
+    # «Венец Капелл»: цепи сорвались, рычаги разом бьют вверх. Последний лязг — упор рукоятей
+    ("chapel_levers_reset", PORTCULLIS, [(1.04, 1.80), (2.50, 2.88)], 0.05, 4, 200, -7.0),
     # Печать держат 2.2 с. Первым звякает хвост записи, рывок с 1.77 с приходится на срыв печати
     ("seal_chain_strain", CHAIN_STRAIN, [(2.26, 2.72), (0.00, 2.00)], 0.06, 5, 120, -14.0),
 ]
@@ -240,6 +242,18 @@ def cut_far_bell() -> None:
     save("funeral_bell_far", gain_to(x, FAR_BELL_DB, loudest_db(x)))
 
 
+def cut_through_stone(name: str, source: str, lowpass_hz: float, tail_sec: float, target_db: float) -> None:
+    """Готовый звук издалека: камень срезал верх, рукав собора дал эхо."""
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(OUT / f"{source}.ogg"),
+         "-af", f"apad=pad_dur={tail_sec},lowpass=f={lowpass_hz},aecho=0.8:0.6:140|310|560:0.45|0.32|0.2",
+         "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+        capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 1).astype(np.float64)
+    shape_ends(x, 8, tail_sec * 800)
+    save(name, gain_to(x, target_db, loudest_db(x)))
+
+
 def cut_flash_pulse() -> None:
     raw = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(OUT.parent / "heartbeat_pulse.wav"),
@@ -261,3 +275,6 @@ if __name__ == "__main__":
     cut_door_wind()
     cut_far_bell()
     cut_flash_pulse()
+    # Засов башни: один рычаг сдвинул его на ступень, три верных сняли совсем
+    cut_through_stone("tower_bolt_shift", "gate_lock_open", 520.0, 1.2, -9.0)
+    cut_through_stone("tower_bolt_release", "portcullis_raise", 620.0, 1.8, -7.0)

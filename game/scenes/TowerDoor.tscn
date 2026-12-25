@@ -1,7 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/inscription.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/tower_door.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/act3_tower_door.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="void"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/TowerBoltShift.tres" id="shift"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/TowerBoltRelease.tres" id="release"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorWind.tres" id="wind"]
 
 [sub_resource type="BoxShape3D" id="Box_door"]
 size = Vector3(0.6, 6.4, 3.6)
@@ -9,15 +15,56 @@ size = Vector3(0.6, 6.4, 3.6)
 [sub_resource type="BoxShape3D" id="Box_bolt"]
 size = Vector3(0.36, 0.5, 4.5)
 
+[sub_resource type="QuadMesh" id="Quad_dark"]
+size = Vector2(4.4, 6.8)
+
+[sub_resource type="Curve3D" id="Curve_bolt_l"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.5, -3.04, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_bolt_r"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.5, -3.04, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_weight"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1.5, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="MultiMesh" id="MM_bolt_l"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="MultiMesh" id="MM_bolt_r"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="MultiMesh" id="MM_weight"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
 [node name="TowerDoor" type="StaticBody3D"]
-editor_description = "Портал «В БАШНЮ». +X — в рукав. Засов, груз и створки — отдельные меши: их сдвинет фаза 4В."
+editor_description = "Портал «В БАШНЮ». +X — в рукав. Засов на двух цепях через вал, на третьей — груз: груз вниз, брус вверх. Створки уходят внутрь башни на петлях HingeLeft и HingeRight."
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("1")
-prompt = "E — осмотреть засов"
-line = "Путь к Колокольне заперт засовом капелл."
 
 [node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Darkness" type="MeshInstance3D" parent="."]
+editor_description = "Тьма башни за створками."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 3.3, 0)
+material_override = ExtResource("void")
+cast_shadow = 0
+mesh = SubResource("Quad_dark")
 
 [node name="ColDoor" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3.2, 0)
@@ -26,3 +73,63 @@ shape = SubResource("Box_door")
 [node name="ColBolt" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.62, 0)
 shape = SubResource("Box_bolt")
+
+[node name="HingeLeft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.7)
+
+[node name="HingeRight" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.7)
+
+[node name="BoltChainL" type="Path3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 4.93, 1.22)
+curve = SubResource("Curve_bolt_l")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="BoltChainL"]
+cast_shadow = 0
+multimesh = SubResource("MM_bolt_l")
+
+[node name="BoltChainR" type="Path3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 4.93, -1.22)
+curve = SubResource("Curve_bolt_r")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="BoltChainR"]
+cast_shadow = 0
+multimesh = SubResource("MM_bolt_r")
+
+[node name="WeightChain" type="Path3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.04, 4.93, -2.62)
+curve = SubResource("Curve_weight")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="WeightChain"]
+cast_shadow = 0
+multimesh = SubResource("MM_weight")
+
+[node name="ShiftSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.4, 0)
+stream = ExtResource("shift")
+volume_db = 4.0
+unit_size = 12.0
+max_distance = 55.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="ReleaseSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.4, 0)
+stream = ExtResource("release")
+volume_db = 6.0
+unit_size = 14.0
+max_distance = 60.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="WindSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.4, 0)
+stream = ExtResource("wind")
+volume_db = -2.0
+unit_size = 3.0
+max_distance = 14.0
+bus = &"Ambience"
+attenuation_filter_cutoff_hz = 20500.0

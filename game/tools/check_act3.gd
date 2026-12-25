@@ -1,8 +1,8 @@
 extends SceneTree
-## Автопроверка Акта III: дверь из Акта II и судьба Послушника в темноте, автосохранение, титр, план собора, статуя и убранство капелл, хроника, обход Звонаря, погоня, органы чувств, вспышки и панель отладки.
+## Автопроверка Акта III: дверь из Акта II и судьба Послушника в темноте, автосохранение, титр, план собора, статуя и убранство капелл, хроника, «Венец Капелл» и портал Башни, обход Звонаря, погоня, органы чувств, вспышки и панель отладки.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act3.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- leave, -- save, -- plan, -- chronicle, -- arrival, -- dev, -- patrol, -- chase, -- tombs и -- senses в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- leave, -- save, -- plan, -- chronicle, -- arrival, -- dev, -- patrol, -- chase, -- tombs, -- senses и -- puzzle в конце команды.
 ## Аргумент запуска проверяется отдельно: -- arg --act=2
 
 const FRAME: float = 1.0 / 60.0
@@ -25,17 +25,33 @@ const APSE: Vector3 = Vector3(0.0, 0.0, -22.2)
 const OPEN_SPOT: Vector3 = Vector3(0.0, 0.0, -3.6)
 ## Здесь игрок не мешает обходу: глухой торец южного бокового прохода за западной дверью.
 const AWAY: Vector3 = Vector3(8.6, 0.0, 13.0)
-## Свободное место перед гробницей и место у её торца, в координатах капеллы.
+## Свободное место перед гробницей и место читателя за плечом арки, в координатах капеллы.
 const CHAPEL_FLOOR: Vector3 = Vector3(-2.2, 0.0, -0.3)
-const CHAPEL_CORNER: Vector3 = Vector3(-2.8, 0.0, -1.35)
+const CHAPEL_CORNER: Vector3 = Vector3(-2.2, 0.0, -1.85)
 ## Место читателя хроники, в координатах пюпитра.
 const READER: Vector3 = Vector3(0.0, 0.05, 0.95)
 const CHRONICLE: String = "Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой."
 const CHRONICLE_THOUGHT: String = "Они заперли небо своими руками. Ради покоя."
 const EPITAPH: String = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
+const EPITAPHS: Array[Array] = [
+	["КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД", "Погребён в 1355 году. Кто держит посох на крышке — первым скрепил обет Вечной Ночи. Ансельма похоронили двадцатью тремя годами позже."],
+	["КАПЕЛЛА II · БРАТ АНСЕЛЬМ", "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на тринадцать лет раньше Ансельма."],
+	["КАПЕЛЛА III · ДИАКОН ЛУКА", "Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня."],
+	["КАПЕЛЛА IV · ЕПИСКОП ВАРФОЛОМЕЙ", "Оставил в камне лазы для беглецов. Он отверг обет и ушёл до ночи Затмения. Трое достойных не предали свет."],
+	["КАПЕЛЛА V · ИМЯ СБИТО", "1369 год. Имя стёрто его же рукой, когда он выбрал колокол вместо лица. Гроб пуст. Он велел гасить каждый огонь."],
+]
+const PLAQUE: Array = ["ЗАСОВ КОЛОКОЛЬНИ", "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ подписал обет Вечной Ночи и не сжёг чужой фонарь."]
+const NEEDS_LIGHT: String = "Открой фонарь, чтобы прочесть"
+## Где стоит игрок у рычага, в координатах капеллы.
+const LEVER_STAND: Vector3 = Vector3(-1.75, 0.05, 1.75)
+const LEVER_GRIP: Vector3 = Vector3(-1.0, 1.35, 1.9)
+const LOAD_LIMIT_MS: int = 40000
+## Звонарь далеко и смотрит в сторону: не мешает читать и дёргать.
+const FAR_POST: Vector3 = Vector3(0.0, 0.0, 9.0)
 const PORTAL_LINE: String = "Путь к Колокольне заперт засовом капелл"
 
 var _failed: int = 0
+var _total: int = 0
 var _shell: Node
 var _act: Node3D
 var _player: CharacterBody3D
@@ -84,14 +100,24 @@ func _run() -> void:
 		await _check_chase()
 	if parts.is_empty() or "tombs" in parts:
 		await _check_tombs()
+	if parts.is_empty() or "puzzle" in parts:
+		await _check_reading()
+		await _check_levers()
+		await _check_series()
+		await _check_hearing()
+		await _check_finale()
 	if parts.is_empty() or "senses" in parts:
 		await _check_senses()
 		await _check_flash()
+	# Ошибка скрипта обрывает часть молча: ни одной проверки — тоже провал
+	if _total == 0:
+		_check("Проверки выполнены", false)
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
 
 func _check(title: String, ok: bool, details: String = "") -> void:
+	_total += 1
 	if not ok:
 		_failed += 1
 	print("%s  %s  %s" % ["OK    " if ok else "ПРОВАЛ", title, details])
@@ -147,7 +173,7 @@ func _check_leave() -> void:
 		await _stand(Vector3(0.0, 2.6, -74.4), door.global_position + Vector3.UP * 1.5)
 		_tap("interact")
 		await _frames(5)
-		var time := await _until(func() -> bool: return _chapters.current_act == 3, 40.0)
+		var time := await _until_loaded(func() -> bool: return _chapters.current_act == 3)
 		physics_frame.disconnect(watch)
 		physics_frame.disconnect(count_pleas)
 		_chapters.debug_load_delay = 0.0
@@ -250,8 +276,8 @@ func _check_plan() -> void:
 	var wide_view: Dictionary[String, bool] = {}
 	var no_lod: Dictionary[String, bool] = {}
 	var small: Array[String] = ["VaultWeb", "Ribs", "Arch", "Detail", "Trim", "Tracery", "Glass", "Shafts", "Carving", "Chain", "Bolt", "Keepers", "Counterweight", "IronLeft", "IronRight", "Mensa",
-		"Shards", "Slab", "Dark", "Frame", "Spikes", "Lamp", "Cloth", "Rod", "Bands", "Locks", "Straps", "Iron", "Board", "Corbel", "Bell", "Plate"]
-	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false) + _act.get_node("Interactables/TowerDoor").find_children("*", "MeshInstance3D", true, false):
+		"Shards", "Slab", "Dark", "Frame", "Spikes", "Lamp", "Cloth", "Rod", "Bands", "Locks", "Straps", "Iron", "Board", "Corbel", "Bell", "Plate", "Lever", "Weight", "Ratchet", "Field", "Relief"]
+	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false) + _act.get_node("Interactables").find_children("*", "MeshInstance3D", true, false):
 		var path := mesh.mesh.resource_path
 		if path.contains("act3_") and mesh.name in small and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			shadows[path] = true
@@ -304,7 +330,7 @@ func _check_furnishing() -> void:
 	var blocked: Array[String] = []
 	for i: int in range(1, 6):
 		# Пюпитр, рычаг и проходы: здесь встанет игрок
-		for spot: Vector3 in [Vector3(-1.75, 0.0, -1.72), Vector3(-1.48, 0.0, 1.92), Vector3(-2.0, 0.0, 1.9), Vector3(-2.0, 0.0, -1.9)]:
+		for spot: Vector3 in [CHAPEL_CORNER, Vector3(-1.6, 0.0, -1.85), Vector3(-1.48, 0.0, 1.92), Vector3(-2.0, 0.0, 1.9), Vector3(-2.0, 0.0, -1.9)]:
 			var shape := CylinderShape3D.new()
 			shape.radius = 0.4
 			shape.height = 1.4
@@ -314,7 +340,7 @@ func _check_furnishing() -> void:
 			query.collision_mask = 17
 			if not space.intersect_shape(query, 1).is_empty():
 				blocked.append("капелла %d %s" % [i, spot])
-	_check("Слоты фазы 4В и проходы свободны", blocked.is_empty(), str(blocked))
+	_check("Место читателя, место у рычага, плечи арок и проходы свободны", blocked.is_empty(), str(blocked))
 	var kneeling: Array[Node] = _act.find_children("PilgrimKneeling", "Node3D", true, false).filter(func(node: Node) -> bool: return not node is MeshInstance3D)
 	var crawling: Array[Node] = _act.find_children("PilgrimCrawling", "Node3D", true, false).filter(func(node: Node) -> bool: return not node is MeshInstance3D)
 	_check("Паломники: 2–3 «Покорных», 1–2 «Боровшихся»", kneeling.size() in [2, 3] and crawling.size() in [1, 2], "%d и %d" % [kneeling.size(), crawling.size()])
@@ -332,8 +358,8 @@ func _check_furnishing() -> void:
 				low.append(wall)
 	_check("Декор ниш выше головы игрока", low.is_empty(), str(low))
 	var far: Array[String] = []
-	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false):
-		var is_new := ["tomb", "shrine", "hearse", "ledger", "lamp", "drape", "collar", "niche_", "epitaph", "chain_stone"].any(func(part: String) -> bool: return mesh.mesh.resource_path.contains("act3_") and mesh.mesh.resource_path.get_file().contains(part))
+	for mesh: MeshInstance3D in _act.get_node("Cathedral").find_children("*", "MeshInstance3D", true, false) + _act.get_node("Interactables/TowerPlaque/Model").find_children("*", "MeshInstance3D", true, false):
+		var is_new := ["tomb", "shrine", "hearse", "ledger", "lamp", "drape", "collar", "niche_", "epitaph", "chain_stone", "chapel_lever", "tower_plaque"].any(func(part: String) -> bool: return mesh.mesh.resource_path.contains("act3_") and mesh.mesh.resource_path.get_file().contains(part))
 		if is_new and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (mesh.visibility_range_end < 28.0 or mesh.visibility_range_end > 32.0):
 			far.append(mesh.mesh.resource_path)
 	_check("Мелкий декор капелл и ниш гаснет на 28–32 м", far.is_empty(), str(far))
@@ -421,7 +447,7 @@ func _check_arrival() -> void:
 	niche.state = niche.get_script().get_script_constant_map()["State"]["LEFT"]
 	_player.global_position = Vector3(0.0, 2.6, -72.0)
 	_chapters.change_act(3)
-	await _until(func() -> bool: return _chapters.current_act == 3 and _shell.state == 1, 60.0)
+	await _until_loaded(func() -> bool: return _chapters.current_act == 3 and _shell.state == 1)
 	_find()
 	_shell.lightning.set_process(false)
 	_check("После развязки: Звонаря нет, задержка %.0f с" % _act.act3_post_abandon_delay_sec, not _bellringer.visible and _bellringer.ai_state == _ai_states["INACTIVE"] and is_equal_approx(_act.act3_post_abandon_delay_sec, 20.0))
@@ -504,7 +530,7 @@ func _check_dev_panel() -> void:
 	var save := FileAccess.get_file_as_bytes(_chapters._save_path)
 	var player_save := FileAccess.get_file_as_bytes(_chapters.SAVE_PATH)
 	_chapters.return_to_title()
-	await _until(func() -> bool: return current_scene != null and current_scene.get("state") == 0, 10.0)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 0)
 	await _frames(3)
 	var panel: CanvasLayer = current_scene.get_node("DevPanel")
 	var focus := root.gui_get_focus_owner()
@@ -522,7 +548,7 @@ func _check_dev_panel() -> void:
 		(panel._fate_buttons[step[1]] as Button).button_pressed = true
 		var old := current_scene.get_instance_id()
 		(panel._act_buttons[step[0] - 1] as Button).pressed.emit()
-		await _until(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1, 20.0)
+		await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
 		await _wait(1.2)
 		_check("Кнопка: Акт %d, судьба %d" % step, _chapters.current_act == step[0] and _chapters.novice_fate == step[1] and _chapters.is_debug_launch and not paused)
 	_find()
@@ -559,7 +585,7 @@ func _check_dev_panel() -> void:
 	# Отладочный Акт II → Акт III: переход настоящий, записи нет
 	_chapters.launch_debug(2, 0)
 	await _frames(4)
-	await _until(func() -> bool: return current_scene != null and current_scene.get("state") == 1, 20.0)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
 	await _chapters.change_act(3)
 	_check("Переход в отладочном запуске не пишет сохранение", _chapters.current_act == 3 and FileAccess.get_file_as_bytes(_chapters._save_path) == save and _chapters.saved_act == 2)
 	_check("Файл игрока не изменился", FileAccess.get_file_as_bytes(_chapters.SAVE_PATH) == player_save)
@@ -923,6 +949,7 @@ func _shelters() -> Array[Array]:
 	for i: int in range(1, 6):
 		var chapel: Node3D = _act.get_node("Cathedral/Chapels/Chapel_%d" % i)
 		list.append(["капелла %d" % i, [chapel.to_global(Vector3(-1.48, 0.0, 1.92)), chapel.to_global(Vector3(-1.48, 0.0, -1.92))], SHELTER_EXPOSURE])
+	list.append(["читатель эпитафии", range(1, 6).map(func(i: int) -> Vector3: return _in_chapel(i, CHAPEL_CORNER)), READER_EXPOSURE])
 	list.append(["читатель хроники", [(_act.get_node("Interactables/Chronicle") as Node3D).to_global(READER)], READER_EXPOSURE])
 	return list
 
@@ -954,6 +981,369 @@ func _niches() -> Array[Array]:
 		var node: Node3D = _act.get_node("Cathedral/ChoirAisles/" + wall)
 		list.append(["ниша " + wall, node.to_global(Vector3(-1.2, 0.0, 0.0)), [-0.37, 0.0, 0.37].map(func(shift: float) -> Vector3: return node.to_global(Vector3(-1.32, 0.0, shift)))])
 	return list
+
+
+func _lever(index: int) -> Node3D:
+	return _act.get_node("Cathedral/Chapels/Chapel_%d/Lever" % index)
+
+
+func _open_quiet_act() -> void:
+	await _open_act(3)
+	_shell.lightning.set_process(false)
+	_bellringer.set_physics_process(false)
+	_place_bellringer(FAR_POST, 0.0)
+	await _wait(3.0)
+	_hud.clear()
+
+
+## Табличка и пять эпитафий: без света не читаются, при свете открывают карточку, мир не замирает.
+func _check_reading() -> void:
+	await _open_quiet_act()
+	var panels: Array[Array] = [["Табличка", _act.get_node("Interactables/TowerPlaque"), Vector3(1.5, -1.57, 0.0), Vector3.ZERO, "E — прочесть надпись", PLAQUE]]
+	for i: int in range(1, 6):
+		panels.append(["Эпитафия %d" % i, _act.get_node("Cathedral/Chapels/Chapel_%d/Epitaph" % i), READER, Vector3(0.0, 1.1, 0.0), "E — прочесть эпитафию", EPITAPHS[i - 1]])
+	var pictures: Dictionary[int, bool] = {hash((_act.get_node("Interactables/Chronicle").card.texture as Texture2D).get_image().get_data()): true}
+	for panel: Array in panels:
+		var item: Node3D = panel[1]
+		var card: CanvasLayer = item.card
+		_player.set_lantern_open(false)
+		await _stand(item.to_global(panel[2]), item.to_global(panel[3]))
+		var dark := _prompt()
+		_tap("interact")
+		await _frames(3)
+		_check("%s: с закрытым фонарём не читается" % panel[0], dark == NEEDS_LIGHT and not card.is_open and not _player.is_reading, dark)
+		_player.set_lantern_open(true)
+		await _frames(3)
+		var lit := _prompt()
+		_tap("interact")
+		await _wait(0.5)
+		_check("%s: с открытым — карточка, мир идёт дальше" % panel[0], lit == panel[4] and card.is_open and _player.is_reading and not paused, lit)
+		_check("%s: заголовок и текст, не больше 25 слов" % panel[0], card.title == panel[5][0] and card.caption == panel[5][1] and _words(card.caption) <= 25, "%d слов" % _words(card.caption))
+		var plate: Control = card.get_node("%TitlePlate/Panel")
+		_check("%s: плашка заголовка внутри рамки" % panel[0], plate.size.x <= 415.0, "%.0f px, кегль %d" % [plate.size.x, card._title_label.get_theme_font_size(&"font_size")])
+		var picture: Image = card.texture.get_image()
+		var is_unique := not pictures.has(hash(picture.get_data()))
+		pictures[hash(picture.get_data())] = true
+		_check("%s: своя картинка, серая L8 без сжатия" % panel[0], is_unique and picture.get_format() == Image.FORMAT_L8, "формат %d" % picture.get_format())
+		_tap("interact")
+		await _wait(0.4)
+		_check("%s: E закрывает" % panel[0], not card.is_open and not _player.is_reading)
+	# Звонарь обрывает чтение: вплотную всегда, до 6 м на виду, в погоне с любого места
+	var epitaph: Node3D = panels[4][1]
+	# Название, место Звонаря (капелла IV), погоня ли, закроется ли карточка
+	for case: Array in [["погоня издалека", FAR_POST, true, true], ["5.2 м на виду", _in_chapel(4, Vector3(2.2, 0.0, 1.0)), false, true],
+			["3.4 м за плечом арки", _in_chapel(4, Vector3(1.2, 0.0, -1.85)), false, false], ["7.5 м на виду", _in_chapel(4, Vector3(4.6, 0.0, 1.8)), false, false], ["2.5 м", _in_chapel(4, Vector3(0.3, 0.0, -1.85)), false, true], ["далеко", FAR_POST, false, false]]:
+		_place_bellringer(FAR_POST, 0.0)
+		_bellringer._set_state(_ai_states["PATROL"])
+		await _stand(epitaph.to_global(READER), epitaph.to_global(Vector3(0.0, 1.1, 0.0)))
+		_tap("interact")
+		await _wait(0.5)
+		var was_open: bool = epitaph.card.is_open
+		_place_bellringer(case[1], 0.0)
+		if case[2]:
+			_bellringer._set_state(_ai_states["CHASE"])
+		await _frames(3)
+		var gap := _bellringer.global_position.distance_to(_player.global_position)
+		var is_seen: bool = _perception.has_line_of_sight()
+		_check("Чтение и Звонарь: %s" % case[0], was_open and epitaph.card.is_open != case[3] and (is_seen or not case[0].contains("на виду")), "%.1f м, виден %s" % [gap, is_seen])
+		epitaph.card.close()
+	_bellringer._set_state(_ai_states["PATROL"])
+
+
+## Удержание E живым игроком: рукоять, груз и цепь идут вместе, шум, фиксация, счётчик, мысль о порядке.
+func _check_levers() -> void:
+	await _open_quiet_act()
+	var puzzle: Node3D = _act.get_node("ChapelPuzzle")
+	var noises: Array[float] = []
+	puzzle.noise_made.connect(func(_point: Vector3, radius: float) -> void: noises.append(radius))
+	var first := true
+	for i: int in range(1, 6):
+		var lever := _lever(i)
+		await _stand(_in_chapel(i, LEVER_STAND), _in_chapel(i, LEVER_GRIP))
+		var prompt := _prompt()
+		noises.clear()
+		var weight_low: float = lever._weight.position.y
+		# Отпустил раньше времени: рычаг возвращается
+		_tap("interact")
+		Input.action_press("interact")
+		await _wait(0.9)
+		var ring_shown: bool = _hud.hold_ring.visible
+		Input.action_release("interact")
+		await _wait(0.4)
+		_check("Рычаг %d: подсказка, кольцо, отпустил — вернулся" % i, prompt == "E — опустить рычаг (Капелла %s)" % ["I", "II", "III", "IV", "V"][i - 1] and ring_shown and not lever.is_pulled and is_equal_approx(lever._weight.position.y, weight_low), prompt)
+		if first:
+			_check("Рычаг до чтения: мысль о порядке", _hud.line_label.text.contains("Сначала нужно понять порядок.") and _hud.line_panel.visible, _hud.line_label.text)
+		else:
+			_check("Рычаг %d: мысль не повторяется" % i, not _hud.line_panel.visible)
+		_hud.clear()
+		first = false
+		noises.clear()
+		_tap("interact")
+		Input.action_press("interact")
+		var time := await _until(func() -> bool: return lever.is_pulled, 3.0)
+		Input.action_release("interact")
+		await _frames(3)
+		_check("Рычаг %d: 1.2 с, скрежет 7 м, лязг 22 м" % i, absf(time - 1.2) < 0.1 and noises.size() >= 3 and noises.slice(0, -1).all(func(radius: float) -> bool: return radius == 7.0) and noises[-1] == 22.0, "%.2f с, %s" % [time, noises])
+		_check("Рычаг %d: груз и цепь поднялись, подсказка сменилась" % i, lever._weight.position.y > weight_low + 0.15 and is_equal_approx(lever._chain.position.y, lever._weight.position.y) and _prompt() == "Противовес опущен", _prompt())
+		_check("Счётчик «Противовесы: 1 / 3»", _hud.seal_counter.visible and _hud.seal_counter_label.text == "Противовесы: 1 / 3", _hud.seal_counter_label.text)
+		await _wait(3.0)
+		var is_held: bool = _hud.seal_counter.visible and _hud.seal_counter.modulate.a > 0.99
+		await _wait(1.8)
+		_check("Счётчик держится 3.5 с и гаснет", is_held and not _hud.seal_counter.visible)
+		puzzle.reset_unfinished()
+	# На паузе счётчик не тикает
+	_lever(1).interact()
+	await _wait(0.5)
+	paused = true
+	for i: int in 360:
+		await physics_frame
+	paused = false
+	await _frames(2)
+	_check("Счётчик переждал паузу", _hud.seal_counter.visible)
+	puzzle.reset_unfinished()
+	# Мысль о порядке молчит, только если прочитаны и табличка, и эпитафия. Карточку, закрытую погоней, игрок не прочёл
+	_player.set_lantern_open(true)
+	var plaque: Node3D = _act.get_node("Interactables/TowerPlaque")
+	var epitaph: Node3D = _act.get_node("Cathedral/Chapels/Chapel_4/Epitaph")
+	for step: Array in [["ничего", null, false, true], ["табличку, оборвала погоня", plaque, true, true], ["табличку", plaque, false, true], ["табличку и эпитафию", epitaph, false, false]]:
+		if step[1] != null:
+			step[1].interact()
+			await _frames(3)
+			if step[2]:
+				_bellringer._set_state(_ai_states["CHASE"])
+				await _frames(3)
+				_bellringer._set_state(_ai_states["PATROL"])
+			step[1].card.close()
+			await _frames(2)
+		_act._is_early_thought_shown = false
+		_hud.clear()
+		_lever(4).begin_hold()
+		_lever(4).cancel_hold()
+		_check("Прочитал %s: мысль о порядке %s" % [step[0], "звучит" if step[3] else "молчит"], _hud.line_panel.visible == step[3])
+	_check("Погоня отмечает прочитанным только дочитанное", _act._is_plaque_read and _act._is_epitaph_read)
+
+
+## Порядок: из 60 троек подходит одна. Неверная срывает цепи, верная снимает засов навсегда, смерть сбрасывает незаконченную.
+func _check_series() -> void:
+	await _open_quiet_act()
+	var puzzle: Node3D = _act.get_node("ChapelPuzzle")
+	var door: Node3D = _act.get_node("Interactables/TowerDoor")
+	var right: Array[String] = []
+	var tried := 0
+	for a: int in range(1, 6):
+		for b: int in range(1, 6):
+			for c: int in range(1, 6):
+				if a == b or b == c or a == c:
+					continue
+				for i: int in [a, b, c]:
+					_lever(i).interact()
+				tried += 1
+				if puzzle.chapels_solved:
+					right.append("%d-%d-%d" % [a, b, c])
+				puzzle.chapels_solved = false
+				puzzle.reset_unfinished()
+	door.reset_door()
+	_hud.clear()
+	_check("Из 60 троек верна одна: IV → III → II", tried == 60 and right == ["4-3-2"], str(right))
+	var noises: Array[float] = []
+	puzzle.noise_made.connect(func(_point: Vector3, radius: float) -> void: noises.append(radius))
+	var is_first := true
+	for series: Array in [[1, 2, 3], [2, 3, 4], [3, 4, 2], [4, 3, 5]]:
+		for i: int in series.slice(0, 2):
+			_lever(i).interact()
+			await _wait(1.0)
+		var text: String = _hud.seal_counter_label.text
+		var step: float = door._lift
+		_lever(series[2]).interact()
+		var is_silent: bool = not _hud.seal_counter.visible
+		noises.clear()
+		await _wait(0.7)
+		_check("Тройка %s: счётчик 2 / 3, на третьем молчит, 0.8 с тишины" % [series], text == "Противовесы: 2 / 3" and is_silent and noises.is_empty() and step > 0.4 and _lever(series[2]).is_pulled, "%s, засов %.2f м" % [text, step])
+		await _wait(0.2)
+		_check("Тройка %s: срыв слышно на 28 м" % [series], noises == [28.0] and (_audio.find_child("ChapelLeversReset", true, false) as AudioStreamPlayer).playing, str(noises))
+		_check("Тройка %s: мысль %s" % [series, "звучит" if is_first else "не повторяется"], (_hud.line_panel.visible and _hud.line_label.text.contains("Цепи сорвались обратно. Не те имена — или не тот порядок.")) == is_first)
+		await _wait(0.8)
+		var raised: bool = [1, 2, 3, 4, 5].all(func(i: int) -> bool: return not _lever(i).is_pulled and is_zero_approx(_lever(i)._pull))
+		_check("Тройка %s: рычаги вверху, засов на месте, цепи ещё ходят" % [series], raised and is_zero_approx(door._lift) and not _lever(1).can_hold() and not door.is_unlocked)
+		await _wait(1.2)
+		_check("Тройка %s: через 2.2 с после срыва ещё не поддаются" % [series], not _lever(1).can_hold())
+		await _wait(1.0)
+		_check("Тройка %s: рычаги снова поддаются" % [series], _lever(1).can_hold())
+		_hud.clear()
+		is_first = false
+	# Смерть посреди серии и смерть в паузе перед срывом
+	for count: int in [1, 2, 3]:
+		for i: int in range(1, count + 1):
+			_lever(i).interact()
+		await _wait(0.5)
+		_chapters.respawn()
+		noises.clear()
+		await _wait(1.2)
+		_check("Смерть при %d / 3: серия сброшена, срыва нет" % count, noises.is_empty() and is_zero_approx(door._lift) and _lever(1).can_hold() and [1, 2, 3].all(func(i: int) -> bool: return not _lever(i).is_pulled))
+		_bellringer.set_physics_process(false)
+		_place_bellringer(FAR_POST, 0.0)
+	# Звонарь поймал в тишине перед срывом: цепи не гремят поверх сцены смерти, мысль о неудаче не пропала
+	_hud.clear()
+	_act._is_failure_thought_shown = false
+	for i: int in [1, 2, 3]:
+		_lever(i).interact()
+	await _wait(0.3)
+	noises.clear()
+	_act._on_player_caught()
+	await _wait(6.0)
+	_check("Пойман перед срывом: срыва нет, мысль не потрачена", _shell.state == 4 and noises.is_empty() and not _act._is_failure_thought_shown)
+	_hud.retry_requested.emit()
+	await _rest_after_respawn()
+	# Пойман в тишине после верной тройки: о засове герой скажет после возрождения
+	for i: int in [4, 3, 2]:
+		_lever(i).interact()
+	await _wait(0.3)
+	_act._on_player_caught()
+	await _wait(6.0)
+	_hud.retry_requested.emit()
+	await _wait(0.3)
+	_check("Пойман сразу после верной тройки: мысль о засове после возрождения", door.is_unlocked and _hud.line_panel.is_visible_in_tree() and _hud.line_label.text.contains("Засов на севере отошёл."))
+	await _rest_after_respawn()
+	_chapters.respawn()
+	await _wait(0.3)
+	_check("Второй раз мысль о засове не звучит", not _hud.line_panel.visible)
+	await _rest_after_respawn()
+	puzzle.chapels_solved = false
+	puzzle.reset_unfinished()
+	door.reset_door()
+	door.is_unlocked = false
+	door.reset_door()
+	for i: int in [4, 3, 2]:
+		_lever(i).interact()
+		await _wait(0.6)
+	await _wait(0.4)
+	_check("Верная тройка: засов снят, мысль", puzzle.chapels_solved and door.is_unlocked and _hud.line_label.text.contains("Засов на севере отошёл. Путь в колокольню открыт."), _hud.line_label.text)
+	await _wait(3.0)
+	var bolt := door.get_node("Model/Bolt") as MeshInstance3D
+	var weight := door.get_node("Model/Counterweight") as MeshInstance3D
+	var bolt_box := bolt.global_transform * bolt.get_aabb()
+	var weight_box := weight.global_transform * weight.get_aabb()
+	_check("Засов ушёл вверх в пазах, груз почти у пола", bolt_box.position.y > 3.1 and bolt_box.end.y < 4.0 and weight_box.position.y > 0.05 and weight_box.position.y < 0.5, "брус %.2f–%.2f, груз от %.2f" % [bolt_box.position.y, bolt_box.end.y, weight_box.position.y])
+	_check("Цепи держат брус и груз", absf(_chain_end(door.get_node("BoltChainL")) - bolt.position.y - 1.89) < 0.05 and absf(_chain_end(door.get_node("WeightChain")) - weight.position.y - 3.43) < 0.05)
+	_chapters.respawn()
+	await _frames(5)
+	_check("Смерть после решения: рычаги внизу, засов снят", puzzle.chapels_solved and door.is_unlocked and is_equal_approx(door._lift, door.full_lift) and [4, 3, 2].all(func(i: int) -> bool: return _lever(i).is_pulled) and not _lever(1).can_hold())
+
+
+func _rest_after_respawn() -> void:
+	await _wait(1.0)
+	_bellringer.set_physics_process(false)
+	_place_bellringer(FAR_POST, 0.0)
+	_shell.lightning.set_process(false)
+	_hud.clear()
+
+
+func _chain_end(chain: Path3D) -> float:
+	return chain.position.y + chain.curve.get_point_position(1).y
+
+
+## Кто слышит рычаги, и доходит ли Звонарь до каждого своим ходом от каждой точки обхода, откуда слышно.
+func _check_hearing() -> void:
+	await _open_quiet_act()
+	_player.set_lantern_open(false)
+	_player.set_physics_process(false)
+	_player.global_position = AWAY
+	physics_frame.connect(_track_inside)
+	var pulled := 0
+	var reset := 0
+	var lost: Array[String] = []
+	var walks := 0
+	var slowest := 0.0
+	var deaf := {"pull": {}, "reset": {}}
+	for i: int in range(1, 6):
+		var point: Vector3 = _lever(i).get_noise_point()
+		for patrol: Marker3D in _bellringer.patrol_points:
+			_place_bellringer(patrol.global_position, 0.0)
+			_bellringer._set_state(_ai_states["PATROL"])
+			_noises = 0
+			_perception.hear_noise(point, _lever(i).lever_pull_noise_radius)
+			var hears := _noises > 0
+			pulled += int(hears)
+			if not hears:
+				deaf.pull[str(patrol.name)] = deaf.pull.get(str(patrol.name), 0) + 1
+			_noises = 0
+			_perception.hear_noise(point, 28.0)
+			reset += int(_noises > 0)
+			if _noises == 0:
+				deaf.reset[str(patrol.name)] = deaf.reset.get(str(patrol.name), 0) + 1
+			if not hears:
+				continue
+			_perception.reset()
+			_check_quiet(_bellringer.ai_state == _ai_states["INVESTIGATE"], "рычаг %d, %s: не расследует" % [i, patrol.name], lost)
+			_bellringer.set_physics_process(true)
+			walks += 1
+			var time := await _until(func() -> bool: return _flat(_bellringer.global_position, point) < 1.3, 30.0)
+			slowest = maxf(slowest, time)
+			_check_quiet(time < 30.0, "рычаг %d от %s: остановился в %.1f м" % [i, patrol.name, _flat(_bellringer.global_position, point)], lost)
+			_bellringer.set_physics_process(false)
+	print("  не слышат рычаг: %s" % deaf.pull)
+	print("  не слышат срыв: %s" % deaf.reset)
+	_check("Лязг слышно от %d из 75 пар «рычаг — точка обхода», срыв от %d" % [pulled, reset], pulled == 46 and reset == 54)
+	_check("Звонарь доходит до каждого рычага", lost.is_empty() and walks == pulled, "%d раз, дольше всего %.1f с %s" % [walks, slowest, str(lost.slice(0, 4))])
+	_report_inside("Дорога к рычагам")
+
+
+func _check_quiet(ok: bool, text: String, list: Array[String]) -> void:
+	if not ok:
+		list.append(text)
+
+
+## Портал: открыть, уйти в темноту, рубеж в сохранении, экран конца акта, главное меню, «Продолжить».
+func _check_finale() -> void:
+	await _open_quiet_act()
+	var door: Node3D = _act.get_node("Interactables/TowerDoor")
+	for i: int in [4, 3, 2]:
+		_lever(i).interact()
+	await _wait(4.0)
+	await _stand(Vector3(-12.4, 0.05, 0.0), door.global_position + Vector3(0.2, 1.5, 0.0))
+	_check("Портал отперт: подсказка", _prompt() == "E — открыть врата колокольни", _prompt())
+	_place_bellringer(Vector3(-10.0, 0.0, 0.0), 0.0)
+	_tap("interact")
+	await _frames(3)
+	_check("Портал открывается: скрип и буря", door._is_opening and (_audio.find_child("StairDoorOpen", true, false) as AudioStreamPlayer).playing and (door.get_node("WindSfx") as AudioStreamPlayer3D).playing)
+	_act._on_player_caught()
+	# Игрок ещё может ходить: успел открыть табличку рядом
+	_place_bellringer(FAR_POST, 0.0)
+	_act.get_node("Interactables/TowerPlaque").interact()
+	await _frames(2)
+	_check("Табличка открылась, пока створки идут", _act.get_node("Interactables/TowerPlaque").card.is_open)
+	_check("За порогом Звонарь не ловит", _shell.state != 4)
+	var screen: Control = _shell.get_node("MenuLayer/ActEndScreen")
+	await _until(func() -> bool: return screen.visible, 6.0)
+	await _wait(1.2)
+	var words: String = " ".join(screen.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
+	_check("Экран конца акта", screen.visible and not _shell._fade_rect.visible and words == "Конец Акта III — Цена Послушания Путь на Башню-Колокольню в разработке", words)
+	_check("Табличка под экраном конца акта закрыта", not _act.get_node("Interactables/TowerPlaque").card.is_open)
+	_check("Под экраном: Звонаря нет, управления нет, курсор виден", not _bellringer.visible and not _player.controls_enabled and not _hud.hud_root.visible)
+	_tap("pause_game")
+	await _frames(3)
+	_check("Esc на экране конца акта паузу не ставит", not paused and not _shell.get_node("MenuLayer/PauseMenu").visible)
+	var file := ConfigFile.new()
+	file.load(_chapters._save_path)
+	_check("Рубеж Акта III записан", file.get_value("progress", "completed_act", -1) == 3 and file.get_value("progress", "current_act", -1) == 3)
+	var button: Button = screen.get_node("%MainMenuButton")
+	_check("Кнопка «В главное меню» под фокусом", button.text == "В главное меню" and button.has_focus())
+	var old := current_scene.get_instance_id()
+	button.pressed.emit()
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 0)
+	_chapters._read_save()
+	_shell = current_scene
+	var resume: Button = _shell.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
+	_check("Главное меню: «Продолжить (Акт III)» на месте", _chapters.saved_act == 3 and resume.text == "Продолжить (Акт III)", resume.text)
+	_shell._main_menu.open(_chapters.saved_act)
+	old = _shell.get_instance_id()
+	resume.pressed.emit()
+	var deadline := Time.get_ticks_msec() + LOAD_LIMIT_MS
+	while (current_scene == null or current_scene.get_instance_id() == old or current_scene.get("state") != 1) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await _wait(1.2)
+	_find()
+	_check("После рубежа «Продолжить» ведёт в начало Акта III", _chapters.current_act == 3 and _player.controls_enabled and not root.disable_3d and not _act.get_node("ChapelPuzzle").chapels_solved)
 
 
 func _in_chapel(index: int, point: Vector3) -> Vector3:
@@ -1066,7 +1456,7 @@ func _gap_to_stone(point: Vector3) -> float:
 func _open_act(act: int) -> void:
 	_chapters.launch_standalone(act)
 	await _frames(4)
-	await _until(func() -> bool: return current_scene != null and current_scene.get("state") == 1, 10.0)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
 	_find()
 	while not _bellringer._is_navigation_ready():
 		await physics_frame
@@ -1113,6 +1503,16 @@ func _tap(action: String) -> void:
 func _until(condition: Callable, limit: float) -> float:
 	var time := 0.0
 	while time < limit and not condition.call():
+		await physics_frame
+		time += FRAME
+	return time
+
+
+## Загрузка идёт в реальном времени, а кадры headless бегут быстрее: предел — LOAD_LIMIT_MS настоящих миллисекунд. Возвращает игровое время.
+func _until_loaded(condition: Callable) -> float:
+	var deadline := Time.get_ticks_msec() + LOAD_LIMIT_MS
+	var time := 0.0
+	while Time.get_ticks_msec() < deadline and not condition.call():
 		await physics_frame
 		time += FRAME
 	return time

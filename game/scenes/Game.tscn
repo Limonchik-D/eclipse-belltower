@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="14"]
 [ext_resource type="PackedScene" path="res://scenes/ui/InteractiveMenu.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DevPanel.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ActEndScreen.tscn" id="17"]
 
 [node name="Game" type="Node"]
 process_mode = 3
@@ -39,6 +40,9 @@ layer = 25
 visible = false
 
 [node name="InteractiveMenu" parent="MenuLayer" instance=ExtResource("15")]
+visible = false
+
+[node name="ActEndScreen" parent="MenuLayer" instance=ExtResource("17")]
 visible = false
 
 [node name="TransitionLayer" type="CanvasLayer" parent="."]

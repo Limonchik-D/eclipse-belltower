@@ -242,9 +242,9 @@ def build_leaf(sign):
     return build
 
 
-def build_tower_door(left, right, left_iron, right_iron, bolt, keepers, weight, chain):
+def build_tower_door(left, right, left_iron, right_iron, bolt, keepers, weight):
     """Створки, ритуальный засов поперёк них и противовес. Груз на цепи через вал тянет засов вверх, когда его отпустят капеллы.
-    Меши разделены: в фазе 4В засов, груз и створки двигаются порознь."""
+    Меши разделены: засов, груз и створки двигаются порознь. Цепи — ChainRun в TowerDoor.tscn: они наматываются на вал."""
     build_leaf(-1)(left, left_iron)
     build_leaf(1)(right, right_iron)
     # Засов: окованный брус со щитом-затмением посередине
@@ -276,25 +276,8 @@ def build_tower_door(left, right, left_iron, right_iron, bolt, keepers, weight, 
     top = 3.30
     lathe(weight, Matrix.Translation((ROLLER_X + 0.12, WEIGHT_Y, 0)), [(0.20, top - 1.10), (0.26, top - 1.04), (0.26, top - 0.86), (0.22, top - 0.80), (0.22, top - 0.34), (0.26, top - 0.28), (0.26, top - 0.18), (0.10, top - 0.06), (0.05, top)], 8, smooth=False)
     sweep(weight, [Vector((ROLLER_X + 0.12 + 0.07 * math.cos(a), WEIGHT_Y, top + 0.06 + 0.07 * math.sin(a))) for a in (math.tau * k / 10 for k in range(10))], circle(0.02, 6), Vector((0, 1, 0)), closed=True, smooth=True)
-    for y, x, low in ((-CHAIN_Y, ROLLER_X - 0.12, None), (CHAIN_Y, ROLLER_X - 0.12, None), (WEIGHT_Y, ROLLER_X + 0.12, top + 0.13)):
-        start = Vector((x, y, ROLLER_Z - 0.02))
-        end = Vector((0.30, y, BOLT_Z + 0.27)) if low is None else Vector((x, y, low))
-        links(chain, start, end)
-    for bm in (bolt, keepers, weight, chain):
+    for bm in (bolt, keepers, weight):
         solid(bm)
-
-
-def links(bm, start, end, pitch=0.115):
-    """Цепь из овальных звеньев, соседние повёрнуты на 90°."""
-    count = max(2, round((end - start).length / pitch))
-    axis = (end - start).normalized()
-    side = Vector((0, 1, 0))
-    for i in range(count):
-        center = start.lerp(end, (i + 0.5) / count)
-        flat = side if i % 2 else axis.cross(side).normalized()
-        normal = axis.cross(flat)
-        path = [center + flat * (0.040 * math.cos(a)) + axis * (0.078 * math.sin(a)) for a in (math.tau * k / 8 for k in range(8))]
-        sweep(bm, path, circle(0.013, 4), normal, closed=True, smooth=True)
 
 
 # ---------------------------------------------------------------- глухой портал южного рукава
@@ -322,6 +305,6 @@ plan.spaced({
     "act3_high_altar": (build_altar, {"Body": [S], "Detail": [T, D], "Mensa": [T]}),
     "act3_statue_plinth": (build_plinth, {"Body": [S], "Detail": [T, D]}),
     "act3_tower_door": (build_tower_door, {"LeafLeft": [OAK], "LeafRight": [OAK], "IronLeft": [IRON], "IronRight": [IRON], "Bolt": [STEEL], "Keepers": [IRON],
-                                           "Counterweight": [STEEL], "Chain": [STEEL]}),
+                                           "Counterweight": [STEEL]}),
     "act3_blind_portal": (build_blind_portal, {"Wall": [S], "Detail": [T, D]}),
 }, ROOT, "act3_props", 7.0)

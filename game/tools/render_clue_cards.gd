@@ -14,6 +14,12 @@ const SHOTS: Array[Array] = [
 	["clue_lectern", ACT_II, "SecondFloorPoints/Clue_Lectern_N3", Vector3(0.0, 2.45, 1.2), Vector3(0.0, 1.02, 0.02), 47.0],
 	["clue_relief", ACT_II, "SecondFloorPoints/Clue_Relief_S5", Vector3(0.35, 1.5, 3.1), Vector3(0.0, 1.38, 0.0), 46.0],
 	["clue_step", ACT_II, "SecondFloorPoints/Clue_Crawling_N5", Vector3(-1.05, 1.75, 1.0), Vector3(0.12, 0.0, 0.85), 50.0],
+	["tower_plaque_card", ACT_III, "Interactables/TowerPlaque", Vector3(1.9, 0.05, -0.25), Vector3(0.0, 0.05, 0.0), 42.0],
+	["epitaph_chapel_1", ACT_III, "Cathedral/Chapels/Chapel_1/Tomb", Vector3(1.6, 2.3, 1.2), Vector3(0.0, 0.95, 0.0), 50.0],
+	["epitaph_chapel_2", ACT_III, "Cathedral/Chapels/Chapel_2/Tomb", Vector3(1.6, 2.3, 1.2), Vector3(0.0, 0.8, 0.0), 50.0],
+	["epitaph_chapel_3", ACT_III, "Cathedral/Chapels/Chapel_3/Tomb", Vector3(2.4, 1.6, 0.6), Vector3(0.0, 1.3, 0.0), 50.0],
+	["epitaph_chapel_4", ACT_III, "Cathedral/Chapels/Chapel_4/Tomb", Vector3(2.7, 1.9, 1.5), Vector3(0.0, 1.05, 0.0), 54.0],
+	["epitaph_chapel_5", ACT_III, "Cathedral/Chapels/Chapel_5/Tomb", Vector3(2.0, 2.3, -0.5), Vector3(0.0, 0.75, 0.0), 54.0],
 	["chronicle_last_service", ACT_III, "Interactables/Chronicle", Vector3(-0.1, 2.2, 1.45), Vector3(0.0, 1.16, 0.0), 47.0],
 ]
 

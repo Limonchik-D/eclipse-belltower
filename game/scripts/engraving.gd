@@ -6,6 +6,11 @@ extends Node3D
 signal reading_changed(is_reading: bool)
 
 @export var prompt: String = "E — осмотреть гравюру"
+## Мелкий текст: с закрытым фонарём его не прочесть. Открыт ли фонарь, сообщает акт через is_lit.
+@export var needs_light: bool = false
+@export var prompt_dark: String = "Открой фонарь, чтобы прочесть"
+
+var is_lit: bool = true
 
 @onready var card: EngravingCard = $Card
 
@@ -15,9 +20,15 @@ func _ready() -> void:
 
 
 func get_interact_prompt() -> String:
-	return prompt
+	return prompt if _is_readable() else prompt_dark
 
 
 func interact() -> void:
+	if not _is_readable():
+		return
 	reading_changed.emit(true)
 	card.open()
+
+
+func _is_readable() -> bool:
+	return is_lit or not needs_light
