@@ -61,6 +61,9 @@ _subresources={
 "nodes": {
 "PATH:FrameDetail": {
 "mesh_instance/cast_shadow": 0
+},
+"PATH:Sheet": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }

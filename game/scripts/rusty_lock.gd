@@ -10,6 +10,12 @@ signal strained
 
 @export var prompt: String = "E — сбить замок"
 @export var hold_duration: float = 2.4
+## Дальше этого по горизонтали рука до замка не дотянется: смотреть можно, сбивать нельзя.
+@export var reach_distance: float = 1.6
+## Запас к дальности, пока игрок уже держит E: камера дрожит и не должна срывать удержание.
+@export var reach_slack: float = 0.15
+## Слои, сквозь которые руку не просунуть. Решётка на слое 5 не мешает.
+@export_flags_3d_physics var reach_blockers: int = 1
 ## За сколько секунд смолкает скрежет, если E отпустили.
 @export var strain_fade: float = 0.08
 ## Замок дёргается в руке, градусы.
@@ -26,6 +32,8 @@ var _time: float = 0.0
 var _strain_tween: Tween
 
 @onready var _model: Node3D = $Model
+## Середина проёма между разогнутыми прутьями.
+@onready var _opening: CollisionShape3D = $InteractZone/Col
 ## Как замок лежит на полу.
 @onready var _fallen_point: Marker3D = $FallenPoint
 @onready var _strain_sfx: AudioStreamPlayer3D = $StrainSfx
@@ -47,11 +55,27 @@ func _physics_process(delta: float) -> void:
 
 
 func get_interact_prompt() -> String:
-	return "" if is_broken else prompt
+	return prompt if can_hold() else ""
 
 
 func can_hold() -> bool:
-	return not is_broken
+	if is_broken:
+		return false
+	if is_physics_processing():
+		return _is_in_reach(reach_distance + reach_slack)
+	return _is_in_reach(reach_distance) and _is_opening_in_sight()
+
+
+func _is_in_reach(distance: float) -> bool:
+	var offset := get_viewport().get_camera_3d().global_position - global_position
+	return Vector2(offset.x, offset.z).length() <= distance
+
+
+## Луч взгляда игрока стен не замечает, поэтому проём проверяется отдельно: сквозь откос замок не сбить.
+func _is_opening_in_sight() -> bool:
+	var eye := get_viewport().get_camera_3d().global_position
+	var query := PhysicsRayQueryParameters3D.create(eye, _opening.global_position, reach_blockers)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func begin_hold() -> void:

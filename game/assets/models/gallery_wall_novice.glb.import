@@ -80,6 +80,14 @@ _subresources={
 "PATH:Hole": {
 "mesh_instance/cast_shadow": 0
 },
+"PATH:InnerDetail": {
+"mesh_instance/cast_shadow": 0,
+"mesh_instance/visibility_range_end": 28.0,
+"mesh_instance/visibility_range_end_margin": 2.0
+},
+"PATH:InnerTrim": {
+"mesh_instance/cast_shadow": 0
+},
 "PATH:Irons": {
 "mesh_instance/cast_shadow": 0,
 "mesh_instance/visibility_range_end": 28.0,

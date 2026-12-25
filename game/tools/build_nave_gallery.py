@@ -15,8 +15,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 from forge import clear, hoop, lathe, material, sweep
-from gothic import (GALLERY_FLOOR, GALLERY_SPRING, PLINTH, VAULT_SPRING, WALL_TOP, Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet,
-                    build_module, capital, chamfered, circle_path, dado, foil_path, grid, jamb_shafts, mirrored, moulding, shaft, slab, string_course,
+from gothic import (GALLERY_FLOOR, GALLERY_SPRING, PLINTH, VAULT_SPRING, WALL_TOP, Arch, add_face, along_wall, balustrade, bar, beam, beam_log, blind_lancet,
+                    build_module, capital, chamfered, circle_path, dado, foil_path, grid, jamb_shafts, mirrored, moulding, rubble, shaft, slab, stone_block, string_course,
                     wall_around_arch, wall_rib)
 
 HALF_BAY = 4.0
@@ -38,10 +38,11 @@ END_HALF = 3.34
 
 # Ниша-укрытие (У) в наружной стене
 NICHE_HALF, NICHE_RISE, NICHE_SPRING, NICHE_DEPTH = 1.30, 1.75, 1.75, 1.35
-# Ниша Послушника шире и глубже
-NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, NOVICE_DEPTH = 1.70, 2.05, 1.70, 1.70
-# Лаз — сдвиг от середины ниши, кольцо под замок — глубина на левом откосе
-NOVICE_HOLE, NOVICE_RING_T = -0.92, -0.42
+# Камера Послушника: узкая кладовая за решёткой. Сдвиг середины лаза, проём лаза и глубина хода за ним
+NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, NOVICE_DEPTH = 1.45, 1.95, 1.75, 4.35
+NOVICE_HOLE, NOVICE_HOLE_ARCH, NOVICE_PASSAGE = -0.75, Arch(0.40, 0.40, 1.00, 5, base=0.0), 0.55
+# Кольцо под замок на левом откосе: 28 см за плоскостью решётки. Её ось — GRILLE_T в build_novice_props.py
+NOVICE_RING_T, NOVICE_RING_W = -0.60, 1.25
 
 # Башня за западным торцом: её ось и радиус шахты, как в build_nave_towers.py
 TOWER_AXIS, TOWER_RADIUS = 4.0, 3.1
@@ -216,13 +217,11 @@ def build_respond(stone, trim):
 NICHE_MOULD = [(0.42, 0.0), (0.38, 0.05), (0.30, 0.05), (0.27, 0.0), (0.27, -0.08), (0.17, -0.08), (0.13, -0.04), (0.07, -0.05), (0.0, -0.16)]
 
 
-def wall_shell(stone, trim, niche, arch, depth):
-    """Общее для обеих стен: плоскость с проёмом, архивольт и короб ниши. Короб — отдельный меш: молния его не освещает, и укрытие читается чёрным."""
+def wall_shell(stone, trim, niche, arch, depth, outer=0.25):
+    """Общее для обеих стен: плоскость с проёмом, архивольт и пол ниши. Ниша — отдельный меш: молния её не освещает, и укрытие читается чёрным."""
     place = along_wall()
     wall_around_arch(stone, HALF_BAY, WALL_HEIGHT, arch, 0.42, place)
     moulding(trim, arch, NICHE_MOULD, place, 0, (0, -1, 0.5))
-    tunnel(niche, arch, place, -0.16, -depth)
-    pane(niche, arch.curve(), place, -depth, 0)
     half = arch.curve()[-1][0]
     add_face(niche, [place(u, 0, t) for u, t in ((-half, -0.15), (half, -0.15), (half, -depth), (-half, -depth))], UP, 0)
     threshold(niche, place, half + 0.42, -0.16)
@@ -234,8 +233,8 @@ def wall_shell(stone, trim, niche, arch, depth):
         shaft(trim, -0.02, side * (-jamb + 0.22), 0.0, [(0.10, 0.0), (0.10, 0.18), (0.065, 0.26), (0.065, arch.spring - 0.34), (0.10, arch.spring - 0.10), (0.10, arch.spring)], 0, 6, 220.0)
     # Крыша и тыл: в игре не видны, закрывают стену для облёта в редакторе
     for z, normal in ((WALL_HEIGHT, UP),):
-        add_face(stone, [Vector((x, y, z)) for x, y in ((0, -HALF_BAY), (0, HALF_BAY), (-depth - 0.25, HALF_BAY), (-depth - 0.25, -HALF_BAY))], normal, 0)
-    add_face(stone, [Vector((-depth - 0.25, y, z)) for y, z in ((-HALF_BAY, 0), (HALF_BAY, 0), (HALF_BAY, WALL_HEIGHT), (-HALF_BAY, WALL_HEIGHT))], -FRONT, 0)
+        add_face(stone, [Vector((x, y, z)) for x, y in ((0, -HALF_BAY), (0, HALF_BAY), (-depth - outer, HALF_BAY), (-depth - outer, -HALF_BAY))], normal, 0)
+    add_face(stone, [Vector((-depth - outer, y, z)) for y, z in ((-HALF_BAY, 0), (HALF_BAY, 0), (HALF_BAY, WALL_HEIGHT), (-HALF_BAY, WALL_HEIGHT))], -FRONT, 0)
     return place
 
 
@@ -254,6 +253,8 @@ def oculus(trim, tracery, glass, place, center, radius):
 def build_wall(stone, trim, niche, tracery, glass, detail):
     arch = Arch(NICHE_HALF, NICHE_RISE, NICHE_SPRING, 8, base=0.0)
     place = wall_shell(stone, trim, niche, arch, NICHE_DEPTH)
+    tunnel(niche, arch, place, -0.16, -NICHE_DEPTH)
+    pane(niche, arch.curve(), place, -NICHE_DEPTH, 0)
     back = along_wall(-NICHE_DEPTH)
     # Двухчастное окно в глубине ниши
     window = Arch(0.62, 0.92, 2.05, 6, base=0.95)
@@ -272,12 +273,70 @@ def build_wall(stone, trim, niche, tracery, glass, detail):
     string_course(trim, -3.45, 3.45, 3.92, place)
 
 
-def build_novice_wall(stone, trim, niche, wood, iron, dark, detail):
-    """Ниша Послушника: завал поперёк входа, кольцо под замок на левом откосе и служебный лаз слева в глубине.
+# Ряды свода камеры по глубине и выпавшие клетки (ряд, пролёт арки): пролом справа от замка свода, над балкой
+CELL_ROWS = [-0.16, -0.62, -1.15, -1.60, -1.95, -2.28, -2.60, -2.92, -3.22, -3.75, -4.35]
+CELL_BREACH = {(4, 10), (4, 11), (5, 10), (5, 11), (5, 12), (5, 13), (6, 9), (6, 10), (6, 11), (6, 12), (6, 13), (7, 9), (7, 10), (7, 11), (7, 12)}
 
-    Балка, что придавила ногу, — отдельный предмет: tools/build_novice_props.py. Здесь только то, что не движется."""
+
+def breached_vault(niche, dark, wood, arch, place):
+    """Стены и свод камеры одним коробом. Клетки CELL_BREACH выпали: края рваные, над ними тёмный чердак и обломанные стропила."""
+    rng = random.Random(23)
+    outline = arch.curve()
+    torn = {(r + dr, k + dk) for r, k in CELL_BREACH for dr in (0, 1) for dk in (0, 1)}
+    middle = place(0, NOVICE_SPRING, 0)
+    points = {}
+    for r, t in enumerate(CELL_ROWS):
+        for k, (u, w) in enumerate(outline):
+            shake = Vector((rng.uniform(-0.11, 0.11), 0, 0)) if (r, k) in torn else Vector()
+            points[r, k] = place(u, w, t) + shake
+    outward = lambda p: Vector((0, p.y - middle.y, p.z - middle.z)).normalized() * 0.34
+    for r in range(len(CELL_ROWS) - 1):
+        for k in range(len(outline) - 1):
+            quad = [(r, k), (r, k + 1), (r + 1, k + 1), (r + 1, k)]
+            center = sum((points[c] for c in quad), Vector()) / 4
+            if (r, k) not in CELL_BREACH:
+                add_face(niche, [points[c] for c in quad], -outward(center), 0)
+                continue
+            # Излом кладки по краю пролома
+            for (dr, dk), (a, b) in zip(((0, -1), (-1, 0), (0, 1), (1, 0)), ((quad[0], quad[3]), (quad[0], quad[1]), (quad[1], quad[2]), (quad[3], quad[2]))):
+                if (r + dr, k + dk) not in CELL_BREACH:
+                    edge = (points[a] + points[b]) / 2
+                    add_face(niche, [points[a], points[b], points[b] + outward(points[b]), points[a] + outward(points[a])], center - edge, 0)
+    # Чердак над проломом: стенки стоят на своде и внутрь камеры не свисают
+    left, right, near, far, top = -0.75, 1.75, -1.45, -3.75, 5.10
+    ridge = [(left, 3.32)] + [(u, w + 0.04) for u, w in arch.curve(0.02) if u > left and w > 1.8] + [(right, 1.80)]
+    for t, facing in ((near, -FRONT), (far, FRONT)):
+        for (ua, wa), (ub, wb) in zip(ridge, ridge[1:]):
+            add_face(dark, [place(ua, wa, t), place(ub, wb, t), place(ub, top, t), place(ua, top, t)], facing, 0)
+    for u, low, facing in ((left, 3.32, 1), (right, 1.80, -1)):
+        add_face(dark, [place(u, low, near), place(u, low, far), place(u, top, far), place(u, top, near)], Vector((0, facing, 0)), 0)
+    add_face(dark, [place(u, top, t) for u, t in ((left, near), (right, near), (right, far), (left, far))], -UP, 0)
+    beam_log(wood, place(-0.60, 4.02, -2.05), place(1.65, 3.92, -2.18), 0.20, 14)
+    beam_log(wood, place(1.60, 3.55, -2.98), place(0.62, 3.98, -2.86), 0.20, 9)
+
+
+def storage_shelves(wood, detail, place):
+    """Две доски на каменных консолях вдоль левой стены и то, что на них осталось: здесь хранили утварь эмпор."""
+    side = lambda u, w, t: place(-NOVICE_HALF + t, w, u)
+    for w, u0, u1 in ((1.18, -2.95, -1.60), (1.66, -3.05, -1.50)):
+        beam(wood, u0, u1, [(0.0, w), (0.25, w), (0.25, w - 0.045), (0.0, w - 0.045)], side, 0)
+        for u in (u0 + 0.18, u1 - 0.18):
+            beam(detail, u - 0.05, u + 0.05, [(0.0, w - 0.046), (0.19, w - 0.046), (0.17, w - 0.09), (0.0, w - 0.20)], side, 0)
+    jug = [(0.045, 0.0), (0.075, 0.05), (0.080, 0.11), (0.040, 0.18), (0.034, 0.21), (0.050, 0.235)]
+    stick = [(0.050, 0.0), (0.046, 0.015), (0.014, 0.035), (0.020, 0.09), (0.012, 0.14), (0.034, 0.165), (0.016, 0.168), (0.014, 0.24)]
+    for u, w, profile in ((-1.85, 1.18, jug), (-2.72, 1.18, stick), (-1.78, 1.66, stick), (-2.20, 1.66, jug), (-2.88, 1.66, jug)):
+        lathe(detail, Matrix.Translation(side(u, w, 0.12)), profile, 10)
+    # Лежащий кувшин
+    lathe(detail, Matrix.Translation(side(-2.28, 1.262, 0.13)) @ Matrix.Rotation(math.radians(84), 4, "X"), jug, 10)
+
+
+def build_novice_wall(stone, trim, niche, wood, iron, dark, detail, inner_trim, inner_detail):
+    """Камера Послушника: узкая сводчатая кладовая за решёткой, пролом в своде, кольцо под замок на левом откосе и низкий служебный лаз.
+
+    Балка, решётка, замок и обломки у створки — отдельные предметы: tools/build_novice_props.py. Здесь только то, что не движется.
+    inner_* — то, что внутри камеры: отдельные меши, чтобы молния их не освещала."""
     arch = Arch(NOVICE_HALF, NOVICE_RISE, NOVICE_SPRING, 9, base=0.0)
-    place = wall_shell(stone, trim, niche, arch, NOVICE_DEPTH)
+    place = wall_shell(stone, trim, niche, arch, NOVICE_DEPTH, 1.6)
     back = along_wall(-NOVICE_DEPTH)
     string_course(trim, -3.45, 3.45, 4.12, place)
     # Глухой четырёхлистник вместо окна: этот угол темнее остальных
@@ -285,71 +344,42 @@ def build_novice_wall(stone, trim, niche, wood, iron, dark, detail):
     pane(detail, circle_path(eye, 0.60, 18), place, 0.008, 1)
     bar(detail, circle_path(eye, 0.60, 18), 0.17, -0.01, 0.13, place, 0, closed=True)
     bar(detail, foil_path(eye, 0.25, 0.23, [0, 90, 180, 270], 5), 0.11, -0.01, 0.09, place, 0, closed=True)
-    # Лаз: проём, в который взрослый проходит пригнувшись, тёмный ход за ним, грубая перемычка
-    hole = Arch(0.46, 0.62, 1.14, 5, base=0.0)
+    breached_vault(niche, dark, wood, arch, place)
+    storage_shelves(wood, inner_detail, place)
+    # Подпружные арки: одна перед полками, вторая у задней стены
+    for t in (-1.15, -3.75):
+        moulding(inner_trim, arch, [(0.02, 0.11), (-0.08, 0.11), (-0.13, 0.05), (-0.13, -0.05), (-0.08, -0.11), (0.02, -0.11)], lambda u, w, d, t=t: place(u, w, t + d), 0, (0, -1, 0))
+    # Задняя стена вокруг лаза
+    hole = [(NOVICE_HOLE + u, w) for u, w in NOVICE_HOLE_ARCH.curve()]
+    head = NOVICE_SPRING + NOVICE_RISE
+    for u0, u1 in ((-NOVICE_HALF, hole[0][0]), (hole[-1][0], NOVICE_HALF)):
+        pane(niche, [(u0, 0), (u1, 0), (u1, head), (u0, head)], back, 0, 0)
+    for a, b in zip(hole[1:-1], hole[2:-1]):
+        pane(niche, [a, b, (b[0], head), (a[0], head)], back, 0, 0)
+    # Лаз: тесный ход, в который взрослый проходит согнувшись, дальше темнота. Грубая перемычка без профиля
     door = shifted(back, NOVICE_HOLE)
-    pane(dark, hole.curve(), door, 0.015, 0)
-    bar(trim, hole.curve(0.07), 0.20, 0.0, 0.16, door, 0)
-    # Покосившаяся решётка распахнута к откосу и висит на одной петле
-    lean = Matrix.Translation(door(-0.50, 0.06, 0.16)) @ Matrix.Rotation(math.radians(-68.0), 4, "Z") @ Matrix.Rotation(math.radians(-11.0), 4, "X") @ Matrix.Rotation(math.radians(5.0), 4, "Y")
+    tunnel(niche, NOVICE_HOLE_ARCH, door, 0.0, -NOVICE_PASSAGE)
+    add_face(niche, [door(u, 0, t) for u, t in ((-0.40, 0), (0.40, 0), (0.40, -NOVICE_PASSAGE), (-0.40, -NOVICE_PASSAGE))], UP, 0)
+    pane(dark, NOVICE_HOLE_ARCH.curve(), door, -NOVICE_PASSAGE + 0.002, 0)
+    bar(inner_trim, NOVICE_HOLE_ARCH.curve(0.06), 0.15, 0.0, 0.09, door, 0)
+    # Покосившаяся решётка лаза висит на одной петле у левой стены
+    lean = Matrix.Translation(door(-0.47, 0.05, 0.12)) @ Matrix.Rotation(math.radians(-82.0), 4, "Z") @ Matrix.Rotation(math.radians(-7.0), 4, "X") @ Matrix.Rotation(math.radians(4.0), 4, "Y")
     for k in range(5):
-        lathe(iron, lean @ Matrix.Translation((0, 0.08 + 0.18 * k, 0)), [(0.019, 0.0), (0.019, 1.46), (0.034, 1.50), (0.004, 1.62)], 8)
-    for z in (0.18, 0.78, 1.36):
-        sweep(iron, [lean @ Vector((0, 0.02, z)), lean @ Vector((0, 0.86, z))], [(-0.026, -0.022), (0.026, -0.022), (0.026, 0.022), (-0.026, 0.022)], FRONT)
-    # Якорная плита и кольцо под замок: на откосе у самого входа, игрок достаёт рукой, пленник — нет
-    jamb = Matrix.Translation(place(-NOVICE_HALF, 1.36, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(-90), 4, "X")
-    lathe(iron, jamb, [(0.17, 0.0), (0.17, 0.03), (0.13, 0.05), (0.06, 0.06), (0.05, 0.13)], 8)
-    ring = Matrix.Translation(place(-NOVICE_HALF + 0.12, 1.25, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(90), 4, "Y")
-    hoop(iron, ring, [(0.12 + 0.022 * math.cos(math.tau * k / 6), 0.022 * math.sin(math.tau * k / 6)) for k in range(6)], 14)
-    # Завал поперёк входа: ниже колена и пояса, взгляд через него проходит, человек — нет
-    beam_log(wood, place(-1.98, 0.125, 0.40), place(1.98, 0.80, 0.14), 0.23, 5)
-    beam_log(wood, place(0.35, 0.12, 0.62), place(1.95, 0.13, 0.36), 0.20, 8)
-    rubble(detail, [(place(-1.62, 0, 0.36), 0.27), (place(-1.20, 0, 0.16), 0.20), (place(-0.75, 0, 0.36), 0.17), (place(0.30, 0, 0.12), 0.20), (place(1.30, 0, 0.10), 0.24), (place(1.72, 0, 0.58), 0.15),
-                    (back(1.42, 0, 0.26), 0.30), (back(1.05, 0, 0.20), 0.18), (back(-0.30, 0, 0.20), 0.16), (place(-1.74, 0, 0.46), 0.16)], 31)
+        lathe(iron, lean @ Matrix.Translation((0, 0.06 + 0.16 * k, 0)), [(0.013, 0.0), (0.013, 1.16), (0.024, 1.19), (0.003, 1.28)], 8)
+    for z in (0.14, 0.62, 1.08):
+        sweep(iron, [lean @ Vector((0, 0.02, z)), lean @ Vector((0, 0.74, z))], [(-0.018, -0.014), (0.018, -0.014), (0.018, 0.014), (-0.018, 0.014)], FRONT)
+    # Кованая плашка и кольцо под замок, в ладонь размером: рука достаёт их сквозь разогнутые прутья
+    jamb = Matrix.Translation(place(-NOVICE_HALF, NOVICE_RING_W + 0.055, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(-90), 4, "X")
+    lathe(iron, jamb, [(0.062, 0.0), (0.062, 0.012), (0.050, 0.020), (0.020, 0.024), (0.015, 0.096), (0.022, 0.102), (0.0, 0.110)], 10)
+    ring = Matrix.Translation(place(-NOVICE_HALF + 0.085, NOVICE_RING_W, NOVICE_RING_T)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    hoop(iron, ring, [(0.066 + 0.009 * math.cos(math.tau * k / 8), 0.009 * math.sin(math.tau * k / 8)) for k in range(8)], 12)
+    # Обломки свода под проломом и у стен. Клин под створкой — в novice_cell_grille.glb
+    rubble(inner_detail, [(place(1.18, 0, -3.95), 0.30), (place(0.92, 0, -4.12), 0.18), (place(1.22, 0, -3.42), 0.20), (place(0.10, 0, -4.15), 0.16), (place(0.62, 0, -1.62), 0.13),
+                    (place(1.15, 0, -1.75), 0.22), (place(-1.20, 0, -2.05), 0.20), (place(-1.10, 0, -2.75), 0.14)], 31)
+    rubble(detail, [(place(-1.86, 0, 0.20), 0.20), (place(1.74, 0, 0.26), 0.24)], 32)
 
 
-# ---------------------------------------------------------------- дерево и обломки
-def beam_log(bm, a, b, size, seed):
-    """Тёсаная балка с расщеплёнными концами."""
-    rng = random.Random(seed)
-    axis = (b - a).normalized()
-    side = axis.cross(UP).normalized()
-    top = side.cross(axis).normalized()
-    half = size / 2
-    section = [(-half, -half * 0.8), (-half * 0.8, -half), (half * 0.8, -half), (half, -half * 0.8), (half, half * 0.8), (half * 0.8, half), (-half * 0.8, half), (-half, half * 0.8)]
-    length = (b - a).length
-    rings = [[bm.verts.new(a + axis * d + side * (x * k) + top * (y * k)) for x, y in section]
-             for d, k in ((0.0, 0.92), (length * 0.33, 1.0), (length * 0.68, 0.97), (length, 0.93))]
-    for p, q in zip(rings, rings[1:]):
-        for k in range(8):
-            bm.faces.new((p[k], p[(k + 1) % 8], q[(k + 1) % 8], q[k]))
-    for ring, out in ((rings[0], -axis), (rings[-1], axis)):
-        # Щепа: конец балки расходится гранёными клиньями
-        middle = sum((v.co for v in ring), Vector()) / 8
-        hub = bm.verts.new(middle - out * 0.05)
-        for k in range(0, 8, 2):
-            tip = bm.verts.new((ring[k].co + ring[(k + 1) % 8].co) / 2 * 0.8 + middle * 0.2 + out * rng.uniform(0.10, 0.34))
-            for v0, v1 in ((ring[k], ring[(k + 1) % 8]), (ring[(k + 1) % 8], hub), (hub, ring[k])):
-                bm.faces.new((v0, v1, tip))
-            bm.faces.new((ring[(k + 1) % 8], ring[(k + 2) % 8], hub))
-
-
-def stone_block(bm, matrix, size, rng):
-    """Тёсаный камень со сбитыми углами."""
-    created = bmesh.ops.create_cube(bm, size=1.0, matrix=matrix @ Matrix.Diagonal((*size, 1.0)))
-    for v in created["verts"]:
-        v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * min(size) * 0.13
-    bmesh.ops.bevel(bm, geom=list({e for v in created["verts"] for e in v.link_edges}), offset=min(size) * 0.09, segments=1, affect="EDGES")
-
-
-def rubble(bm, spots, seed):
-    rng = random.Random(seed)
-    for center, size in spots:
-        turn = Matrix.Rotation(rng.uniform(0, math.tau), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 4, "X") @ Matrix.Rotation(rng.uniform(-0.3, 0.3), 4, "Y")
-        dims = (size * rng.uniform(0.85, 1.25), size * rng.uniform(0.7, 1.0), size * rng.uniform(0.6, 0.9))
-        stone_block(bm, Matrix.Translation(center + Vector((0, 0, dims[2] * 0.42))) @ turn, dims, rng)
-
-
+# ---------------------------------------------------------------- завал
 def build_collapse(stone, pebbles, wood, detail):
     """Завал травеи 2 Южной эмпоры. x = 0 — грань наружной стены, проход остаётся со стороны парапета: x больше 5.
 
@@ -687,7 +717,7 @@ MODULES = {
     "gallery_rib": (build_rib, {"GalleryRib": [TRIM]}),
     "gallery_respond": (build_respond, {"RespondCore": [STONE], "RespondShafts": [TRIM]}),
     "gallery_wall": (build_wall, {"Wall": [STONE], "Reveal": [TRIM], "Niche": [STONE], "Tracery": [TRACERY], "Glass": [GLASS], "WallDetail": [TRIM, LEAD]}),
-    "gallery_wall_novice": (build_novice_wall, {"Wall": [STONE], "Reveal": [TRIM], "Niche": [STONE], "Beams": [OAK], "Irons": [IRON], "Hole": [GLASS], "WallDetail": [TRIM, SHADE]}),
+    "gallery_wall_novice": (build_novice_wall, {"Wall": [STONE], "Reveal": [TRIM], "Niche": [STONE], "Beams": [OAK], "Irons": [IRON], "Hole": [GLASS], "WallDetail": [TRIM, SHADE], "InnerTrim": [TRIM], "InnerDetail": [TRIM]}),
     "gallery_floor": (build_floor, {"Floor": [STONE]}),
     "gallery_collapse": (build_collapse, {"Blocks": [STONE], "Rubble": [STONE], "Beams": [OAK], "FallenRibs": [TRIM]}),
     "gallery_west_end": (build_west_end, {"GableWall": [STONE], "GableTrim": [TRIM], "GableDetail": [TRIM, SHADE]}),

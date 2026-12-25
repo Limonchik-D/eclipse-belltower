@@ -17,6 +17,9 @@ animation = &"rise"
 [sub_resource type="AnimationNodeAnimation" id="clip_limp_walk"]
 animation = &"limp_walk"
 
+[sub_resource type="AnimationNodeAnimation" id="clip_stoop_walk"]
+animation = &"stoop_walk"
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="start"]
 advance_mode = 2
 
@@ -35,6 +38,9 @@ xfade_time = 0.3
 [sub_resource type="AnimationNodeStateMachineTransition" id="rise_limp"]
 xfade_time = 0.35
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="limp_stoop"]
+xfade_time = 1.0
+
 [sub_resource type="AnimationNodeStateMachine" id="states"]
 states/Start/position = Vector2(0, 100)
 states/kneeling_idle/node = SubResource("clip_kneeling_idle")
@@ -45,11 +51,13 @@ states/rise/node = SubResource("clip_rise")
 states/rise/position = Vector2(600, 100)
 states/limp_walk/node = SubResource("clip_limp_walk")
 states/limp_walk/position = Vector2(800, 100)
-states/End/position = Vector2(1000, 100)
-transitions = ["Start", "kneeling_idle", SubResource("start"), "kneeling_idle", "praying", SubResource("idle_praying"), "praying", "kneeling_idle", SubResource("praying_idle"), "kneeling_idle", "rise", SubResource("idle_rise"), "praying", "rise", SubResource("praying_rise"), "rise", "limp_walk", SubResource("rise_limp")]
+states/stoop_walk/node = SubResource("clip_stoop_walk")
+states/stoop_walk/position = Vector2(1000, 100)
+states/End/position = Vector2(1200, 100)
+transitions = ["Start", "kneeling_idle", SubResource("start"), "kneeling_idle", "praying", SubResource("idle_praying"), "praying", "kneeling_idle", SubResource("praying_idle"), "kneeling_idle", "rise", SubResource("idle_rise"), "praying", "rise", SubResource("praying_rise"), "rise", "limp_walk", SubResource("rise_limp"), "limp_walk", "stoop_walk", SubResource("limp_stoop")]
 
 [node name="NoviceModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "blindfold", "bare_face")]
-editor_description = "Искалеченный Послушник. Лицо в +Z, начало координат — на полу между коленями. Слой рендера 5, как у ниши: молния его не освещает."
+editor_description = "Искалеченный Послушник, рост 1.83 м. Лицо в +Z, начало координат — на полу между коленями. Слой рендера 5, как у ниши: молния его не освещает."
 script = ExtResource("1")
 animation_tree = NodePath("AnimationTree")
 blindfold = NodePath("Model/Armature/Skeleton3D/BlindfoldMesh")
@@ -75,7 +83,7 @@ visible = false
 bone_name = "mixamorig_RightLeg"
 
 [node name="Shackle" parent="Model/Armature/Skeleton3D/AnkleAttachment" instance=ExtResource("4")]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.28, 0)
+transform = Transform3D(0, -1.064, 0, 1.064, 0, 0, 0, 0, 1.064, 0, 0.298, 0)
 
 [node name="Shackle" parent="Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]
 layers = 16

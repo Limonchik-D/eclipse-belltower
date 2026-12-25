@@ -5,7 +5,7 @@ extends SceneTree
 
 const SOURCE: String = "res://assets/models/novice.glb"
 const TARGET: String = "res://assets/animations/novice.res"
-const LOOPED: Array[StringName] = [&"kneeling_idle", &"praying", &"limp_walk"]
+const LOOPED: Array[StringName] = [&"kneeling_idle", &"praying", &"limp_walk", &"stoop_walk"]
 
 
 func _initialize() -> void:

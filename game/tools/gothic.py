@@ -1,14 +1,15 @@
 """Общие приёмы для готических модулей собора: стрельчатые арки, профили, масверк, глухие ниши, сборка .glb.
 
-Офлайн-инструмент, в рантайм не входит. Модуль подключают build_nave_bay.py, build_nave_ends.py и build_nave_props.py.
+Офлайн-инструмент, в рантайм не входит. Модуль подключают генераторы build_nave_*.py, build_engraving_frame.py и build_novice_*.py.
 Стена описывается точками (u, w, t): u — вдоль стены, w — вверх, t — к зрителю. Функция place переводит их в координаты модуля.
 """
 import math
+import random
 from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from forge import export, new_collection
 
@@ -260,6 +261,48 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
         spot = place(u0 + step * i, 0, 0)
         base = spot.z
         shaft(bm, spot.x, spot.y, 0.0, [(r, base + z) for r, z in ((0.085, 0.15), (0.085, 0.21), (0.052, 0.26), (0.052, 0.48), (0.085, 0.55), (0.085, 0.58))], mat, 6, 360.0)
+
+
+# ---------------------------------------------------------------- дерево и обломки
+def beam_log(bm, a, b, size, seed):
+    """Тёсаная балка с расщеплёнными концами."""
+    rng = random.Random(seed)
+    axis = (b - a).normalized()
+    side = axis.cross(Vector((0, 0, 1))).normalized()
+    top = side.cross(axis).normalized()
+    half = size / 2
+    section = [(-half, -half * 0.8), (-half * 0.8, -half), (half * 0.8, -half), (half, -half * 0.8), (half, half * 0.8), (half * 0.8, half), (-half * 0.8, half), (-half, half * 0.8)]
+    length = (b - a).length
+    rings = [[bm.verts.new(a + axis * d + side * (x * k) + top * (y * k)) for x, y in section]
+             for d, k in ((0.0, 0.92), (length * 0.33, 1.0), (length * 0.68, 0.97), (length, 0.93))]
+    for p, q in zip(rings, rings[1:]):
+        for k in range(8):
+            bm.faces.new((p[k], p[(k + 1) % 8], q[(k + 1) % 8], q[k]))
+    for ring, out in ((rings[0], -axis), (rings[-1], axis)):
+        # Щепа: конец балки расходится гранёными клиньями
+        middle = sum((v.co for v in ring), Vector()) / 8
+        hub = bm.verts.new(middle - out * 0.05)
+        for k in range(0, 8, 2):
+            tip = bm.verts.new((ring[k].co + ring[(k + 1) % 8].co) / 2 * 0.8 + middle * 0.2 + out * rng.uniform(0.10, 0.34))
+            for v0, v1 in ((ring[k], ring[(k + 1) % 8]), (ring[(k + 1) % 8], hub), (hub, ring[k])):
+                bm.faces.new((v0, v1, tip))
+            bm.faces.new((ring[(k + 1) % 8], ring[(k + 2) % 8], hub))
+
+
+def stone_block(bm, matrix, size, rng):
+    """Тёсаный камень со сбитыми углами."""
+    created = bmesh.ops.create_cube(bm, size=1.0, matrix=matrix @ Matrix.Diagonal((*size, 1.0)))
+    for v in created["verts"]:
+        v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * min(size) * 0.13
+    bmesh.ops.bevel(bm, geom=list({e for v in created["verts"] for e in v.link_edges}), offset=min(size) * 0.09, segments=1, affect="EDGES")
+
+
+def rubble(bm, spots, seed):
+    rng = random.Random(seed)
+    for center, size in spots:
+        turn = Matrix.Rotation(rng.uniform(0, math.tau), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 4, "X") @ Matrix.Rotation(rng.uniform(-0.3, 0.3), 4, "Y")
+        dims = (size * rng.uniform(0.85, 1.25), size * rng.uniform(0.7, 1.0), size * rng.uniform(0.6, 0.9))
+        stone_block(bm, Matrix.Translation(center + Vector((0, 0, dims[2] * 0.42))) @ turn, dims, rng)
 
 
 def finish(collection, name, bm, materials, sharp_angle=38.0):

@@ -9,6 +9,11 @@ extends Path3D
 	set(value):
 		pitch = maxf(value, 0.01)
 		_lay_out()
+## Размер звена относительно меша chain_link.res. Вместе с ним меняют и pitch: у целого звена он 0.134.
+@export var link_scale: float = 1.0:
+	set(value):
+		link_scale = value
+		_lay_out()
 ## На сколько метров цепь ушла от начала кривой к её концу.
 @export var travel: float = 0.0:
 	set(value):
@@ -45,4 +50,4 @@ func _link_transform(offset: float, is_turned: bool) -> Transform3D:
 	var link_basis := Basis(side, along, side.cross(along))
 	if is_turned:
 		link_basis = link_basis.rotated(along, PI * 0.5)
-	return Transform3D(link_basis, curve.sample_baked(offset))
+	return Transform3D(link_basis.scaled(Vector3.ONE * link_scale), curve.sample_baked(offset))

@@ -474,7 +474,7 @@ transform = Transform3D(0.866, 0, 0, 0.5, 1, 0, 0, 0, 1, -5, 4.412, 6.1)
 transform = Transform3D(-0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, -1.1, 5, 4.412, 1)
 
 [node name="CryptCobweb3" parent="Props" unique_id=887104734 instance=ExtResource("26")]
-transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -0.6)
+transform = Transform3D(0.9526, 0, 0, 0.55, 1.1, 0, 0, 0, 1.1, -5, 4.412, -1.45)
 
 [node name="CryptCobweb4" parent="Props" unique_id=1907466552 instance=ExtResource("26")]
 transform = Transform3D(-0.866, 0, 0, 0.5, 1, 0, 0, 0, -1, 5, 4.412, -6.05)
@@ -497,7 +497,7 @@ transform = Transform3D(-0.994522, 0, 0.104528, 0, 1, 0, -0.104528, 0, -0.994522
 transform = Transform3D(0.92, 0, -0.38, 0, 1, 0, 0.38, 0, 0.92, 2.55, 0, -8.45)
 
 [node name="CryptEngraving" parent="Interactables" instance=ExtResource("engraving")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 1.72, 0.45)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5, 1.97, 0)
 
 [node name="PortcullisGate" parent="Interactables" unique_id=2049435818 instance=ExtResource("4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10)

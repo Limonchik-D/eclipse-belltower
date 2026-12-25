@@ -467,15 +467,16 @@ func _try_interact() -> void:
 		_hold_target.call("begin_hold")
 
 
-## Удержание срывается, если отпустить E, отвести взгляд, отойти или побежать.
+## Удержание срывается, если отпустить E, отвести взгляд, отойти, побежать или если цель уже не достать.
 func _update_hold(delta: float) -> void:
 	if _hold_target == null:
 		return
-	var is_holding := (
+	var is_holding: bool = (
 		Input.is_action_pressed("interact")
 		and _look_target == _hold_target
 		and not is_sprinting
 		and global_position.distance_to(_hold_start) <= hold_move_tolerance
+		and _hold_target.call("can_hold")
 	)
 	if not is_holding:
 		_cancel_hold()

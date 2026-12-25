@@ -110,9 +110,10 @@ class Solver:
         world = self.matrix(clip, frame, name).to_quaternion()
         clip.rotations[name][frame] = Quaternion(clip.rotations[name][frame]) @ (world.inverted() @ rotation @ world)
 
-    def reach(self, clip, frame, side, target, weight):
-        """Ведёт запястье к target двумя костями руки. Локоть остаётся в своей плоскости, кисть сохраняет поворот в пространстве."""
-        arm, forearm, hand = (f"{PREFIX}{side}{part}" for part in ("Arm", "ForeArm", "Hand"))
+    def reach(self, clip, frame, side, target, weight, parts=("Arm", "ForeArm", "Hand")):
+        """Ведёт запястье к target двумя костями руки. Локоть остаётся в своей плоскости, кисть сохраняет поворот в пространстве.
+        С parts=("UpLeg", "Leg", "Foot") так же ставит стопу."""
+        arm, forearm, hand = (f"{PREFIX}{side}{part}" for part in parts)
         shoulder, elbow, wrist = (self.matrix(clip, frame, n).translation for n in (arm, forearm, hand))
         facing = self.matrix(clip, frame, hand).to_quaternion()
         goal = wrist.lerp(Vector(target), weight)

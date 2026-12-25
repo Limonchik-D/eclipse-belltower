@@ -1,9 +1,10 @@
-"""Скелетная модель Искалеченного Послушника: отдельная повязка, лицо под ней и четыре клипа в одном .glb.
+"""Скелетная модель Искалеченного Послушника: отдельная повязка, лицо под ней и пять клипов в одном .glb.
 
 Офлайн-инструмент, в рантайм не входит. Запуск в фоне:
     blender --background --factory-startup --python game/tools/build_novice_model.py
 Исходники: assets_raw/animations/novice/*.fbx (авториг Mixamo поверх prepare_novice_mixamo.py). Карта novice_normal.png уже запечена
-под развёртку этих файлов: тело здесь не разворачивается заново. Оси — как в forge.py: лицо в -Y, верх +Z, рост 1.72 м.
+под развёртку этих файлов: тело здесь не разворачивается заново. Оси — как в forge.py: лицо в -Y, верх +Z.
+Всё собирается в росте исходника, 1.72 м, и только в конце увеличивается до HEIGHT: числа ниже даны для 1.72 м.
 """
 import importlib
 import math
@@ -33,6 +34,11 @@ FACE_NORMAL = ROOT / "game/assets/textures/novice_face_normal.png"
 P = clips.PREFIX
 SIDES = ("Left", "Right")
 FINGERS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
+
+# Рост исходника и рост в игре: Послушник вровень со взрослым игроком
+SOURCE_HEIGHT, HEIGHT = 1.72, 1.83
+# Согнутый шаг для лаза высотой 1.40 м: на сколько опущен таз, наклон спины и подъём головы, градусы
+STOOP_DROP, STOOP_BACK, STOOP_BEND, STOOP_HEAD = 0.20, 0.10, (30.0, 20.0, 12.0), 32.0
 
 # Ряса на столько треугольников, остальное до 18 000 — лицо под повязкой и глаза
 BODY_BUDGET = 16350
@@ -368,6 +374,23 @@ def unbind(clip, solver):
         clips.continuous(clip.rotations[P + name])
 
 
+def stoop(clip, solver):
+    """Тот же хромой шаг, но согнувшись: таз ниже, спина вперёд, стопы остаются на своих местах."""
+    names = {side: [solver.matrix(clip, f, f"{P}{side}Foot").translation for f in range(clip.length)] for side in SIDES}
+    bent = clips.Clip({name: q.copy() for name, q in clip.rotations.items()}, clip.hips.copy())
+    shift(bent, solver, (0.0, STOOP_BACK, -STOOP_DROP))
+    forward = lambda degrees: Quaternion((1, 0, 0), math.radians(degrees))
+    for frame in range(bent.length):
+        for name, degrees in zip(("Spine", "Spine1", "Spine2"), STOOP_BEND):
+            solver._aim(bent, frame, P + name, forward(degrees))
+        solver._aim(bent, frame, P + "Head", forward(-STOOP_HEAD))
+        for side in SIDES:
+            solver.reach(bent, frame, side, names[side][frame], 1.0, ("UpLeg", "Leg", "Foot"))
+    for name in [f"{P}{side}{part}" for side in SIDES for part in ("UpLeg", "Leg", "Foot")] + [P + n for n in ("Spine", "Spine1", "Spine2", "Head")]:
+        clips.continuous(bent.rotations[name])
+    return bent
+
+
 def build_clips(armature):
     names = [b.name for b in armature.data.bones]
     solver = clips.Solver(armature)
@@ -381,7 +404,7 @@ def build_clips(armature):
     unbind(rise, solver)
     end = solver.matrix(rise, rise.length - 1, P + "Hips").translation
     print("NOVICE rise ends at", [round(v, 3) for v in end], "knees home", [round(v, 3) for v in home])
-    return {"kneeling_idle": idle, "praying": praying, "rise": rise, "limp_walk": limp}
+    return {"kneeling_idle": idle, "praying": praying, "rise": rise, "limp_walk": limp, "stoop_walk": stoop(limp, solver)}
 
 
 def stretch(armature, objects, frames):
@@ -402,6 +425,37 @@ def stretch(armature, objects, frames):
             worst = max(worst, float(np.percentile(ratio, 99.9)))
     armature.animation_data.action = None
     return round(worst, 2)
+
+
+def enlarge(armature, objects):
+    """Рост SOURCE_HEIGHT → HEIGHT: меши, кости и сдвиг таза в клипах. Повороты костей от роста не зависят."""
+    factor = HEIGHT / SOURCE_HEIGHT
+    grow = Matrix.Scale(factor, 4)
+    for obj in objects:
+        obj.data.transform(grow)
+    armature.data.transform(grow)
+    for action in bpy.data.actions:
+        for curve in action.layers[0].strips[0].channelbag(action.slots[0]).fcurves:
+            if curve.data_path.endswith("location"):
+                for key in curve.keyframe_points:
+                    key.co.y *= factor
+                curve.update()
+
+
+def extent(armature, objects, track):
+    """Низ и верх модели за весь клип, м: стопы и колени обязаны стоять на полу, согнутый — помещаться в лаз."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    action = bpy.data.actions[track]
+    armature.animation_data.action, armature.animation_data.action_slot = action, action.slots[0]
+    low, high = [], []
+    for frame in range(0, int(action.frame_range[1]) + 1, 6):
+        bpy.context.scene.frame_set(frame)
+        graph.update()
+        z = np.concatenate([[v.co.z for v in o.evaluated_get(graph).data.vertices] for o in objects])
+        low.append(z.min())
+        high.append(z.max())
+    armature.animation_data.action = None
+    return [round(float(v), 3) for v in (min(low), max(low), max(high))]
 
 
 def export(collection, armature):
@@ -439,6 +493,8 @@ def main():
     shape_face(face)
     paint_face()
     eyes = add_eyes(face, armature, game)
+    enlarge(armature, (mesh, band, face, eyes))
+    report["low_min_low_max_top"] = {name: extent(armature, (mesh, band), name) for name in built}
     bpy.ops.outliner.orphans_purge(do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     export(game, armature)

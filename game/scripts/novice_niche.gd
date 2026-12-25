@@ -1,7 +1,7 @@
 class_name NoviceNiche
 extends Node3D
-## Ниша Искалеченного Послушника. Игрок сам решает, сбивать ли замок: ни меток, ни сопровождения.
-## Ветка А здесь: замок сбит, Послушник встаёт и уходит в лаз. Ветка Б — в дочернем узле Abandonment.
+## Камера Искалеченного Послушника за решёткой. Игрок сам решает, сбивать ли замок сквозь прутья: ни меток, ни сопровождения.
+## Ветка А здесь: замок сбит, Послушник встаёт и уходит в лаз, решётка остаётся заклиненной. Ветка Б — в дочернем узле Abandonment: решётка выломана.
 ## Оси ниши: X — вправо, если стоять к ней лицом, Z — из ниши к игроку.
 
 ## Лязг сорванной цепи. Радиус в метрах.
@@ -38,8 +38,8 @@ enum State { UNMET, MET, LEFT, FREED, DEAD }
 @export var unbind_time: float = 0.95
 @export var parting_line_delay: float = 1.2
 @export var rise_duration: float = 4.1
-## Скорость, при которой стопы клипа limp_walk не скользят.
-@export var limp_speed: float = 0.45
+## Скорость, при которой стопы клипов limp_walk и stoop_walk не скользят.
+@export var limp_speed: float = 0.48
 @export var limp_turn_speed: float = 2.6
 
 var state: State = State.UNMET
@@ -67,7 +67,13 @@ var _exit_index: int = -1
 @onready var _chain_fallen: Path3D = $ChainFallen
 ## Окова, из которой Послушника вырвали. Видна только в ветке Б.
 @onready var _empty_shackle: Node3D = $EmptyShackle
-@onready var _exit_path: Array[Marker3D] = [$ExitTurn, $ExitHole]
+## У первой точки он начинает сгибаться: лаз ниже его роста.
+@onready var _exit_path: Array[Marker3D] = [$ExitTurn, $ExitStoop, $ExitHole]
+@onready var _whole_parts: Array[Node3D] = [$Grille/GrilleLeaf, $Grille/Wedge]
+@onready var _broken_parts: Array[Node3D] = [$Grille/GrilleLeafTorn, $Grille/WedgePushed]
+@onready var _closed_shapes: Array[CollisionShape3D] = [$GrilleBody/ColClosed, $GrilleBody/ColWedge]
+## Навигация внутри камеры: Звонарь входит туда, только когда решётка выломана.
+@onready var _cell_region: NavigationRegion3D = $CellRegion
 @onready var _breath_sfx: AudioStreamPlayer3D = $BreathSfx
 @onready var _beam_sfx: AudioStreamPlayer3D = $BeamSfx
 
@@ -75,6 +81,7 @@ var _exit_index: int = -1
 func _ready() -> void:
 	set_physics_process(false)
 	_empty_shackle.hide()
+	_set_grille_broken(false)
 	lock.broken.connect(_on_lock_broken)
 
 
@@ -188,7 +195,7 @@ func _on_lock_broken() -> void:
 	)
 
 
-## Послушника забрали. Крови нет: раскрытая цепь, пустая окова, тишина.
+## Послушника забрали. Крови нет: выломанная решётка, раскрытая цепь, пустая окова, тишина.
 func take_novice() -> void:
 	state = State.DEAD
 	ChapterManager.novice_fate = ChapterManager.NoviceFate.ABANDONED
@@ -197,6 +204,18 @@ func take_novice() -> void:
 	_drop_beam_and_chain(0.0)
 	_novice.hide()
 	_empty_shackle.show()
+	_set_grille_broken(true)
+
+
+## Выломанная решётка открывает камеру обоим: и игроку, и Звонарю.
+func _set_grille_broken(is_broken: bool) -> void:
+	for part: Node3D in _whole_parts:
+		part.visible = not is_broken
+	for part: Node3D in _broken_parts:
+		part.visible = is_broken
+	for shape: CollisionShape3D in _closed_shapes:
+		shape.set_deferred(&"disabled", is_broken)
+	_cell_region.enabled = is_broken
 
 
 func _drop_beam_and_chain(slide_duration: float) -> void:
@@ -218,7 +237,7 @@ func _set_chain_fall(ratio: float, taut: Array[Vector3]) -> void:
 		_chain.curve.set_point_position(i, taut[i].lerp(_chain_fallen.curve.get_point_position(i), ratio))
 
 
-## Хромает к лазу и уходит в темноту за решёткой.
+## Хромает вглубь камеры, сгибается перед лазом и уходит в темноту.
 func _limp_away(delta: float) -> void:
 	if _exit_index < 0:
 		return
@@ -228,6 +247,8 @@ func _limp_away(delta: float) -> void:
 		_exit_index += 1
 		if _exit_index >= _exit_path.size():
 			_finish_escape()
+		else:
+			_novice.pose(&"stoop_walk")
 		return
 	var yaw := atan2(offset.x, offset.z)
 	_novice.rotation.y = rotate_toward(_novice.rotation.y, yaw, limp_turn_speed * delta)

@@ -765,11 +765,26 @@ func _check_novice_abandoned() -> void:
 	_check("Ветка Б: удар и тишина", absf(strike - branch.strike_time) < 0.2 and branch.get_node("StrikeSfx").playing and not niche.get_node("BreathSfx").playing, "через %.1f с" % strike)
 	_check("Ветка Б: ABANDONED запомнено", chapters.novice_fate == fates["ABANDONED"])
 	await _frames(60)
+	_check("Ветка Б: решётка выломана внутрь", _is_grille_broken(niche))
 	_check("Ветка Б: ниша пуста, замок открыт", not niche.get_node("Novice").is_visible_in_tree() and niche.get_node("EmptyShackle").visible and niche.lock.get_interact_prompt() == "")
 	var back := await _run_until(func() -> bool: return _bellringer.ai_state == _ai_states["PATROL"] and _bellringer.global_position.y < 3.0, 90.0)
 	_check("Ветка Б: Звонарь вернулся в неф", _bellringer.global_position.y < 3.0, "за %.1f с" % back)
 	niche.reset_to_checkpoint()
-	_check("Ветка Б: смерть игрока её не отменяет", niche.state == states["DEAD"] and chapters.novice_fate == fates["ABANDONED"])
+	_check("Ветка Б: смерть игрока её не отменяет", niche.state == states["DEAD"] and chapters.novice_fate == fates["ABANDONED"] and _is_grille_broken(niche))
+	# Пустая камера — не убежище: Звонарь дотягивается до игрока и внутри
+	_bellringer.set_physics_process(false)
+	var depth := await _walk_into_cell(niche)
+	_check("Ветка Б: игрок входит в пустую камеру", depth < -1.2, "Z = %.2f" % depth)
+	_player.set_physics_process(false)
+	_player.global_position = niche.to_global(Vector3(0.3, 0.05, -1.5))
+	_caught = false
+	_place_bellringer(niche.to_global(Vector3(-4.0, 0.05, 1.4)), 0.0)
+	await _frames(3)
+	_bellringer.set_physics_process(true)
+	_perception.hear_noise(_player.global_position, 30.0)
+	await _run_until(func() -> bool: return _caught, 20.0)
+	_check("Ветка Б: Звонарь достаёт игрока в камере", _caught, "Звонарь в %.2f м" % _bellringer.global_position.distance_to(_player.global_position))
+	_player.global_position = SAFE_SPOT
 	_bellringer.set_physics_process(false)
 
 
@@ -814,12 +829,36 @@ func _check_novice_saved() -> void:
 	_check("Новый акт: решение сброшено", chapters.novice_fate == fates["UNDECIDED"] and niche.state == states["UNMET"])
 	_place_bellringer(Vector3(8.0, 2.55, -26.0), 0.0)
 
+	_check("Замок: решётка цела", not _is_grille_broken(niche))
+	var depth := await _walk_into_cell(niche)
+	_check("Ветка А: решётка не пускает в камеру", depth > 0.2, "Z = %.2f" % depth)
 	_player.set_physics_process(true)
-	_player.global_position = niche.global_position + Vector3(-1.3, 0.05, -0.95)
-	_player.look_at(Vector3(lock.global_position.x, _player.global_position.y, lock.global_position.z))
-	var eye: Vector3 = _player.head.global_position
-	_player.head.rotation.x = atan2(lock.global_position.y - eye.y, _flat_distance(eye, lock.global_position))
-	_player._pitch = _player.head.rotation.x
+	# Издали замок видно, но рука не дотянется
+	_player.global_position = niche.to_global(Vector3(-0.9, 0.05, 1.35))
+	_look_at_point(lock.global_position)
+	await _frames(20)
+	_check("Замок: с двух метров подсказки нет", hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
+	# Сбоку от арки до замка меньше полутора метров, но между ними каменный откос
+	var opening: Vector3 = lock.get_node("InteractZone/Col").global_position
+	_player.global_position = niche.to_global(Vector3(-2.2, 0.05, 0.58))
+	_look_at_point(opening)
+	await _frames(20)
+	_check("Замок: сквозь откос не сбить", _player._look_target == lock and hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
+	# Начал у самого предела и отступил: удержание срывается
+	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.85))
+	_look_at_point(lock.global_position)
+	await _frames(20)
+	_player._try_interact()
+	Input.action_press("interact")
+	await _frames(20)
+	var was_holding: bool = hud.hold_ring.visible
+	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 1.25))
+	_look_at_point(lock.global_position)
+	await _frames(5)
+	_check("Замок: отступил дальше руки — сброс", was_holding and not hud.hold_ring.visible and not lock.is_broken)
+	Input.action_release("interact")
+	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
+	_look_at_point(lock.global_position)
 	await _frames(20)
 	_check("Замок: подсказка", hud.prompt_label.text == lock.prompt, hud.prompt_label.text)
 	_check("Замок: мысль о звоне сразу, до срыва", hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
@@ -859,8 +898,35 @@ func _check_novice_saved() -> void:
 	_check("Ветка А: Послушник ушёл в лаз раньше Звонаря", not niche.get_node("Novice").visible and _bellringer.global_position.distance_to(niche.global_position) > 3.0, "через %.1f с после срыва" % (arrival + gone))
 	niche.reset_to_checkpoint()
 	niche.reset_to_checkpoint()
+	_check("Ветка А: решётка осталась заклиненной", not _is_grille_broken(niche))
 	_check("Ветка А: смерть игрока её не отменяет", niche.state == states["FREED"] and chapters.novice_fate == fates["SAVED"])
 	_bellringer.set_physics_process(false)
+
+
+func _is_grille_broken(niche: Node3D) -> bool:
+	var grille := niche.get_node("Grille")
+	var is_torn: bool = grille.get_node("GrilleLeafTorn").visible and grille.get_node("WedgePushed").visible
+	var is_whole: bool = grille.get_node("GrilleLeaf").visible or grille.get_node("Wedge").visible
+	return is_torn and not is_whole and niche.get_node("GrilleBody/ColClosed").disabled
+
+
+## Идёт прямо в проём решётки. Возвращает, до какой глубины дошёл: Z в осях ниши, прутья на -0.32.
+func _walk_into_cell(niche: Node3D) -> float:
+	_player.global_position = niche.to_global(Vector3(0.35, 0.05, 1.6))
+	_look_at_point(niche.to_global(Vector3(0.35, 1.6, -3.0)))
+	_player.set_physics_process(true)
+	Input.action_press("move_forward")
+	await _frames(120)
+	Input.action_release("move_forward")
+	await _frames(10)
+	return niche.to_local(_player.global_position).z
+
+
+func _look_at_point(point: Vector3) -> void:
+	_player.look_at(Vector3(point.x, _player.global_position.y, point.z))
+	var eye: Vector3 = _player.head.global_position
+	_player.head.rotation.x = atan2(point.y - eye.y, _flat_distance(eye, point))
+	_player._pitch = _player.head.rotation.x
 
 
 ## Акт II с нуля, как после «Начать заново».

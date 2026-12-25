@@ -7,16 +7,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/gallery_balustrade.glb" id="5"]
 
 [sub_resource type="BoxShape3D" id="Box_ColFloor"]
-size = Vector3(9.32, 0.5, 8)
+size = Vector3(7.32, 0.5, 8)
 
 [sub_resource type="BoxShape3D" id="Box_ColWallEast"]
-size = Vector3(2, 7.2, 2.3)
+size = Vector3(4.95, 7.2, 2.55)
 
 [sub_resource type="BoxShape3D" id="Box_ColNicheBack"]
-size = Vector3(0.3, 7.2, 3.4)
+size = Vector3(0.6, 7.2, 2.9)
 
 [sub_resource type="BoxShape3D" id="Box_ColNicheHead"]
-size = Vector3(1.7, 3.45, 3.4)
+size = Vector3(4.35, 3.5, 2.9)
 
 [sub_resource type="BoxShape3D" id="Box_ColParapet"]
 size = Vector3(0.24, 3, 6.64)
@@ -24,11 +24,8 @@ size = Vector3(0.24, 3, 6.64)
 [sub_resource type="BoxShape3D" id="Box_ColColonnette"]
 size = Vector3(0.42, 3, 0.42)
 
-[sub_resource type="BoxShape3D" id="Box_ColBarricade"]
-size = Vector3(0.75, 1.2, 4)
-
 [node name="EmporiaBayNovice" type="Node3D"]
-editor_description = "Травея 4 Южной эмпоры, Ниша Искалеченного Послушника: завал поперёк входа, кольцо под замок, лаз. Послушник, балка и цепь — в scenes/NoviceNiche.tscn. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, ниша — слой 5, молния её не освещает."
+editor_description = "Травея 4 Южной эмпоры, камера Искалеченного Послушника: сводчатая кладовая глубиной 4.35 м с проломом в своде, кольцо под замок, низкий лаз. Решётка, Послушник, балка, цепь и пол камеры — в scenes/NoviceNiche.tscn: внутри камеры общий навмеш не печётся. Начало координат — на внутренней грани наружной стены у пола эмпор, +X смотрит в неф. Слои рендера: юг — слой 3, камера — слой 5, молния её не освещает."
 
 [node name="Wall" type="Node3D" parent="."]
 
@@ -46,26 +43,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="."]
 collision_mask = 0
-editor_description = "Пол и наружная стена с нишей. Слой 1: закрывает взгляд Звонаря."
+editor_description = "Пол галереи, стены и свод камеры. Слой 1: закрывает взгляд Звонаря."
 
 [node name="ColFloor" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.66, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.66, -0.25, 0)
 shape = SubResource("Box_ColFloor")
 
 [node name="ColWallEast" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.6, -2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.475, 3.6, -2.725)
 shape = SubResource("Box_ColWallEast")
 
 [node name="ColWallWest" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.6, 2.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.475, 3.6, 2.725)
 shape = SubResource("Box_ColWallEast")
 
 [node name="ColNicheBack" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 3.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.65, 3.6, 0)
 shape = SubResource("Box_ColNicheBack")
 
 [node name="ColNicheHead" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 5.475, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.175, 5.45, 0)
 shape = SubResource("Box_ColNicheHead")
 
 [node name="Parapet" type="StaticBody3D" parent="."]
@@ -81,15 +78,6 @@ shape = SubResource("Box_ColParapet")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.5, 0)
 shape = SubResource("Box_ColColonnette")
 
-[node name="Debris" type="StaticBody3D" parent="."]
-collision_layer = 16
-collision_mask = 0
-editor_description = "Завал поперёк входа: внутрь не войти, взгляду не мешает."
-
-[node name="ColBarricade" type="CollisionShape3D" parent="Debris"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.6, 0)
-shape = SubResource("Box_ColBarricade")
-
 [node name="Wall" parent="Wall/Model"]
 layers = 4
 
@@ -97,18 +85,24 @@ layers = 4
 layers = 4
 
 [node name="Beams" parent="Wall/Model"]
-layers = 4
+layers = 16
 
 [node name="Irons" parent="Wall/Model"]
-layers = 4
+layers = 16
 
 [node name="Hole" parent="Wall/Model"]
-layers = 4
+layers = 16
 
 [node name="WallDetail" parent="Wall/Model"]
 layers = 4
 
 [node name="Niche" parent="Wall/Model"]
+layers = 16
+
+[node name="InnerTrim" parent="Wall/Model"]
+layers = 16
+
+[node name="InnerDetail" parent="Wall/Model"]
 layers = 16
 
 [node name="GalleryWeb" parent="Vault"]
