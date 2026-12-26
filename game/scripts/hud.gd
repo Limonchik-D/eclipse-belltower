@@ -30,6 +30,7 @@ signal retry_requested
 var _prompt_text: String = ""
 var _hint_text: String = ""
 var _is_caught_input_ready: bool = false
+var _are_lines_held: bool = false
 var _stamina_tween: Tween
 var _counter_tween: Tween
 var _item_tween: Tween
@@ -181,6 +182,18 @@ func is_line_shown() -> bool:
 	return line_panel.visible
 
 
+## Открыт Помянник: строки и титр акта под ним не видны, поэтому ждут, пока его закроют.
+func hold_lines(is_held: bool) -> void:
+	_are_lines_held = is_held
+	for tween: Tween in [_line_tween, _act_title_tween]:
+		if tween == null or not tween.is_valid():
+			continue
+		if is_held:
+			tween.pause()
+		else:
+			tween.play()
+
+
 ## Сколько секунд строка стоит на экране, не считая появления и угасания.
 func get_line_time(text: String) -> float:
 	return maxf(line_duration, text.length() * line_seconds_per_char)
@@ -200,11 +213,15 @@ func _show_line(text: String, duration: float) -> void:
 	_line_tween.tween_interval(duration)
 	_line_tween.tween_property(line_panel, "modulate:a", 0.0, line_fade_out)
 	_line_tween.tween_callback(line_panel.hide)
+	if _are_lines_held:
+		_line_tween.pause()
 
 
 func show_act_title(text: String) -> void:
 	act_title_label.text = text
 	_act_title_tween = _show_for(act_title, _act_title_tween, 0.7, act_title_duration)
+	if _are_lines_held:
+		_act_title_tween.pause()
 
 
 func show_caught_overlay() -> void:

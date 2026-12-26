@@ -6,6 +6,8 @@ signal touched(line: String)
 
 @export var prompt: String = "E — прочесть надпись"
 @export_multiline var line: String = ""
+## Заголовок записи в Помяннике.
+@export var journal_title: String = ""
 
 
 func get_interact_prompt() -> String:

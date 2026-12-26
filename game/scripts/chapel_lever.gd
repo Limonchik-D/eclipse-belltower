@@ -29,7 +29,7 @@ signal noise_made(world_position: Vector3, radius: float)
 ## Раз в сколько секунд цепь скрежещет, пока игрок держит E. Первый раз — сразу.
 @export var lever_strain_noise_interval: float = 0.6
 ## Лязг храповика, когда рычаг встал.
-@export var lever_pull_noise_radius: float = 22.0
+@export var lever_pull_noise_radius: float = 23.5
 
 var is_pulled: bool = false
 ## Цепи всей пятёрки ещё ходят: рычаг не поддаётся.

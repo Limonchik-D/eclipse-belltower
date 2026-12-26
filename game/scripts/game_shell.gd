@@ -7,6 +7,8 @@ enum State { TITLE, PLAYING, PAUSED, TRANSITION, CAUGHT }
 
 @export var fade_out_duration: float = 0.7
 @export var fade_in_duration: float = 0.9
+## Помянник открывается на столько метров дальше от Звонаря, чем захлопывается, иначе он мигал бы на границе.
+@export var journal_reopen_margin: float = 1.0
 
 var state: State = State.TITLE
 var act_level: ActLevel
@@ -16,6 +18,7 @@ var _fade_tween: Tween
 @onready var player: PlayerController = $Player
 @onready var hud: GameHud = $HUD
 @onready var lightning: LightningController = $LightningController
+@onready var _journal: JournalOverlay = $JournalOverlay
 @onready var _manga_post: MangaPostProcess = $Player/Head/Camera3D/MangaPostProcess
 @onready var _act_slot: Node3D = $ActSlot
 @onready var _kill_sequence: KillSequence = $KillSequence
@@ -34,6 +37,7 @@ func _ready() -> void:
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_act_end.main_menu_requested.connect(ChapterManager.return_to_title)
 	hud.retry_requested.connect(_on_retry_requested)
+	_journal.closed.connect(_on_journal_closed)
 	player.lantern_toggled.connect(AudioManager.set_lantern_open)
 	player.interact_prompt_changed.connect(hud.set_interact_prompt)
 	player.hold_progress_changed.connect(hud.set_hold_progress)
@@ -44,7 +48,19 @@ func _ready() -> void:
 	ChapterManager.begin(self)
 
 
+## Помянник не останавливает мир, поэтому захлопнуть его может и Звонарь.
+func _physics_process(_delta: float) -> void:
+	if _journal.is_open and act_level.is_journal_threatened():
+		_journal.close_by_threat()
+
+
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("journal") and _can_open_journal():
+		get_viewport().set_input_as_handled()
+		player.set_reading(true)
+		hud.hold_lines(true)
+		_journal.open()
+		return
 	if not event.is_action_pressed("pause_game"):
 		return
 	if state == State.PLAYING:
@@ -57,6 +73,8 @@ func _input(event: InputEvent) -> void:
 
 func mount_act(level: ActLevel) -> void:
 	act_level = level
+	_journal.clear()
+	level.clue_read.connect(_journal.record)
 	_act_slot.add_child(level)
 	level.setup(player, hud, lightning)
 	level.player_caught.connect(_on_player_caught)
@@ -104,6 +122,7 @@ func resume_after_cover() -> void:
 ## Затемнение. Игрок идёт дальше, пока экран не станет чёрным: переход без рывка.
 func cover() -> void:
 	state = State.TRANSITION
+	_journal.close()
 	_fade_rect.visible = true
 	await _fade_to(1.0, fade_out_duration)
 	player.set_controls_enabled(false)
@@ -155,6 +174,23 @@ func start_play_from_black() -> void:
 	await uncover()
 
 
+## Открытая карточка или окно засова держат player.is_reading: книжка поверх них не открывается.
+func _can_open_journal() -> bool:
+	return (
+		state == State.PLAYING
+		and not get_tree().paused
+		and ChapterManager.has_journal
+		and player.controls_enabled
+		and not player.is_reading
+		and not act_level.is_journal_threatened(journal_reopen_margin)
+	)
+
+
+func _on_journal_closed() -> void:
+	player.set_reading(false)
+	hud.hold_lines(false)
+
+
 func _pause() -> void:
 	state = State.PAUSED
 	player.set_controls_enabled(false)
@@ -181,6 +217,7 @@ func _on_player_caught(killer: FacelessBellringer) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.CAUGHT
+	_journal.close_by_threat()
 	AudioManager.reset_effects()
 	hud.hide_for_kill_sequence()
 	_kill_sequence.play(player, killer)

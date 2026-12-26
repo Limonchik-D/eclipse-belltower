@@ -24,6 +24,8 @@ var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
 ## Решается в Акте II и живёт до новой игры.
 var novice_fate: NoviceFate = NoviceFate.UNDECIDED
+## Помянник взят. Живёт до новой игры; записи и заметки хранит сам JournalOverlay, и только в пределах акта.
+var has_journal: bool = false
 ## Послушник погиб, пока игрок уходил в эту дверь: на затемнении, загрузке или в темноте. Не сохраняется: после «Продолжить» и смерти Звонарь ходит как обычно.
 var is_novice_just_lost: bool = false
 ## Отладочный запуск акта (F9, F6, --act): прогресс не пишется, сохранение игрока цело. Снимает его выход в главное меню.
@@ -50,6 +52,7 @@ var dawn_tint_intensity: float = 0.0:
 ## Акт, с которого можно продолжить. NONE — сохранения нет. Новая игра его не стирает: оно сменится при входе в Акт II.
 var saved_act: Acts.Id = Acts.Id.NONE
 var _saved_fate: NoviceFate = NoviceFate.UNDECIDED
+var _saved_has_journal: bool = false
 var _save_path: String = SAVE_PATH
 var _is_test_run: bool = false
 
@@ -97,16 +100,19 @@ func launch_standalone(act: Acts.Id) -> void:
 	_direct_act = act
 	is_debug_launch = not _is_test_run
 	novice_fate = NoviceFate.UNDECIDED
+	has_journal = false
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
 ## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
+## В Акт III игрок приходит с Помянником, как после обычного прохождения. Без него — запуск через F6 или --act=3.
 func launch_debug(act: Acts.Id, fate: NoviceFate) -> void:
 	get_tree().paused = false
 	AudioManager.reset()
 	is_debug_launch = true
 	_direct_act = act
 	novice_fate = fate
+	has_journal = act >= Acts.Id.TRANSEPT
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
@@ -121,6 +127,7 @@ func continue_game() -> void:
 		return
 	_direct_act = saved_act
 	novice_fate = _saved_fate
+	has_journal = _saved_has_journal
 	get_tree().change_scene_to_file(SHELL_SCENE)
 	# Пока scene жива, begin() возьмёт акт из памяти, а не с диска
 	await get_tree().scene_changed
@@ -133,6 +140,7 @@ func return_to_title() -> void:
 	is_debug_launch = false
 	is_player_ghost = false
 	novice_fate = NoviceFate.UNDECIDED
+	has_journal = false
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
@@ -232,9 +240,11 @@ func _write_save(completed_act: Acts.Id = Acts.Id.NONE) -> void:
 		return
 	saved_act = current_act
 	_saved_fate = novice_fate
+	_saved_has_journal = has_journal
 	var file := ConfigFile.new()
 	file.set_value(SAVE_SECTION, "current_act", saved_act)
 	file.set_value(SAVE_SECTION, "novice_fate", _saved_fate)
+	file.set_value(SAVE_SECTION, "has_journal", _saved_has_journal)
 	if completed_act != Acts.Id.NONE:
 		file.set_value(SAVE_SECTION, "completed_act", completed_act)
 	var error := file.save(_save_path)
@@ -246,6 +256,7 @@ func _write_save(completed_act: Acts.Id = Acts.Id.NONE) -> void:
 func _read_save() -> void:
 	saved_act = Acts.Id.NONE
 	_saved_fate = NoviceFate.UNDECIDED
+	_saved_has_journal = false
 	var file := ConfigFile.new()
 	if file.load(_save_path) != OK:
 		return
@@ -256,6 +267,9 @@ func _read_save() -> void:
 		return
 	saved_act = act as Acts.Id
 	_saved_fate = fate as NoviceFate
+	# В сохранениях до фазы 4В.1 ключа нет: книжка ждёт у входа в Акт III
+	var journal: Variant = file.get_value(SAVE_SECTION, "has_journal", false)
+	_saved_has_journal = journal is bool and journal
 
 
 func _read_act_argument() -> Acts.Id:

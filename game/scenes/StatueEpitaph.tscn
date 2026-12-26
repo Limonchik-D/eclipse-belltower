@@ -14,6 +14,7 @@ size = Vector3(0.3, 0.7, 0.75)
 editor_description = "Доска с эпитафией на западной грани постамента. Лицо в +X. На камне — начало строки, целиком её даёт E."
 script = ExtResource("1")
 line = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
+journal_title = "НА ПОСТАМЕНТЕ СТАТУИ"
 
 [node name="Model" parent="." instance=ExtResource("2")]
 

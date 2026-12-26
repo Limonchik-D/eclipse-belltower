@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/journal_entry.gd" id="1"]
+
+[node name="JournalEntry" type="VBoxContainer"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+script = ExtResource("1")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 16
+text = "ЗАГОЛОВОК УЛИКИ"
+autowrap_mode = 2
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.84, 0.84, 1)
+theme_override_constants/line_spacing = -5
+theme_override_font_sizes/font_size = 17
+text = "Точный текст улики."
+autowrap_mode = 2

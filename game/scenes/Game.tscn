@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/InteractiveMenu.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DevPanel.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ActEndScreen.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/ui/JournalOverlay.tscn" id="18"]
 
 [node name="Game" type="Node"]
 process_mode = 3
@@ -32,6 +33,9 @@ script = ExtResource("7")
 [node name="NarrativeOverlay" parent="." instance=ExtResource("12")]
 
 [node name="HUD" parent="." instance=ExtResource("13")]
+
+[node name="JournalOverlay" parent="." instance=ExtResource("18")]
+process_mode = 1
 
 [node name="MenuLayer" type="CanvasLayer" parent="."]
 layer = 25

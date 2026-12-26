@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/journal_overlay.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GothicFrame.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/JournalEntry.tscn" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="page"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.05, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.3, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="page_focus"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.05, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.75, 0.75, 1)
+
+[node name="JournalOverlay" type="CanvasLayer"]
+editor_description = "Помянник. Слева улики, вписанные сами, справа заметки игрока. Открывает его GameShell по J или Tab."
+layer = 22
+script = ExtResource("1")
+entry_scene = ExtResource("5")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Panel" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -290.0
+offset_right = 500.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" parent="Root/Panel" instance=ExtResource("3")]
+layout_mode = 1
+
+[node name="Spine" type="ColorRect" parent="Root/Panel"]
+editor_description = "Переплёт между страницами."
+layout_mode = 0
+offset_left = 499.0
+offset_top = 44.0
+offset_right = 501.0
+offset_bottom = 496.0
+mouse_filter = 2
+color = Color(0.55, 0.55, 0.55, 1)
+
+[node name="RecordsTitle" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 480.0
+offset_bottom = 68.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
+text = "Записи"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RecordsTitleRule" type="TextureRect" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 72.0
+offset_right = 410.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+
+[node name="NotesTitle" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 34.0
+offset_right = 960.0
+offset_bottom = 68.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 24
+text = "Заметки углём"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NotesTitleRule" type="TextureRect" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 590.0
+offset_top = 72.0
+offset_right = 890.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 48.0
+offset_top = 90.0
+offset_right = 480.0
+offset_bottom = 492.0
+horizontal_scroll_mode = 0
+
+[node name="Page" type="VBoxContainer" parent="Root/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="EmptyLabel" type="Label" parent="Root/Panel/Scroll/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+text = "Листы пусты."
+horizontal_alignment = 1
+
+[node name="Entries" type="VBoxContainer" parent="Root/Panel/Scroll/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Notes" type="TextEdit" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 524.0
+offset_top = 90.0
+offset_right = 952.0
+offset_bottom = 492.0
+theme_override_colors/background_color = Color(0, 0, 0, 0)
+theme_override_colors/font_color = Color(0.92, 0.92, 0.92, 1)
+theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/font_placeholder_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_colors/caret_color = Color(1, 1, 1, 1)
+theme_override_colors/selection_color = Color(0.4, 0.4, 0.4, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("page")
+theme_override_styles/focus = SubResource("page_focus")
+placeholder_text = "Записать углём…"
+context_menu_enabled = false
+emoji_menu_enabled = false
+drag_and_drop_selection_enabled = false
+wrap_mode = 1
+caret_blink = true
+
+[node name="CloseButton" type="Button" parent="Root/Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 390.0
+offset_top = 500.0
+offset_right = 610.0
+offset_bottom = 544.0
+focus_mode = 0
+theme_type_variation = &"MenuItem"
+theme_override_font_sizes/font_size = 22
+text = "Закрыть"

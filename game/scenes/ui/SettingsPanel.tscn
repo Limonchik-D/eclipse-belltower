@@ -274,6 +274,24 @@ theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "A"
 
+[node name="JournalAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Помянник (дневник улик)"
+
+[node name="JournalKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "J / Tab"
+
+[node name="JournalPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Back"
+
 [node name="PauseAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)

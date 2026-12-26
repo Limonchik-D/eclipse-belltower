@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/PilgrimKneeling.tscn" id="pilgrim_kneeling"]
 [ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="pilgrim_crawling"]
 [ext_resource type="PackedScene" path="res://scenes/IronPrybar.tscn" id="iron_prybar"]
+[ext_resource type="PackedScene" path="res://scenes/JournalPickup.tscn" id="journal_pickup"]
 [ext_resource type="Script" path="res://scripts/bellringer_sighting.gd" id="sighting"]
 [ext_resource type="Script" path="res://scripts/acts/act2_nave_emporia.gd" id="act"]
 [ext_resource type="PackedScene" path="res://assets/models/nave_pier.glb" id="nave_pier"]
@@ -200,13 +201,14 @@ size = Vector3(0.1, 11.4, 6)
 [sub_resource type="BoxOccluder3D" id="Occ_Newel"]
 size = Vector3(1.3, 14, 1.3)
 
-[node name="Act2_Nave_Emporia" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+[node name="Act2_Nave_Emporia" type="Node3D" node_paths=PackedStringArray("journal_pickup", "entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
 act = 2
 act_title = "АКТ II — НЕФ СОБОРА"
 ambience = &"NaveWind"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/CheckpointNaveEntrance")
+journal_pickup = NodePath("Interactables/JournalPickup")
 footstep_reverb_room_size = 0.86
 footstep_reverb_wet = 0.52
 
@@ -214,6 +216,10 @@ footstep_reverb_wet = 0.52
 environment = SubResource("Env_crypt")
 
 [node name="Interactables" type="Node3D" parent="." unique_id=157058054 groups=["navmesh_source"]]
+
+[node name="JournalPickup" parent="Interactables" instance=ExtResource("journal_pickup")]
+editor_description = "На сиденье первой целой скамьи слева от прохода: справа книжку закрывал бы фонарь в руке героя."
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -1.65, 3.05, -27.45)
 
 [node name="IronSealLeft" parent="Interactables" unique_id=30300011 instance=ExtResource("21")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.9, 2.55, -49)

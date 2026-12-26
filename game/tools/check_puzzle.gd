@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка «Света Окна-Розы» и засова Врат: улики, штурвалы, лучи, окно засова, оба порядка открытия, звуки и утварь Послушника.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_puzzle.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- clues, -- rose, -- lock, -- novice и -- props в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- clues, -- rose, -- lock, -- novice, -- props и -- journal в конце команды.
 
 const FRAME: float = 1.0 / 60.0
 ## Проход за Вратами: сюда Звонарь не заходит и не видит.
@@ -56,6 +56,9 @@ func _run() -> void:
 		_check_novice()
 	if parts.is_empty() or "props" in parts:
 		await _check_props()
+	if parts.is_empty() or "journal" in parts:
+		await _load_act()
+		await _check_journal()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -532,6 +535,78 @@ func _distance_to_stone(act: Node3D, own: Node3D, from: Vector3, direction: Vect
 		if not hit.is_empty():
 			nearest = minf(nearest, from.distance_to(mesh.global_transform * (hit.position as Vector3)))
 	return nearest
+
+
+## Помянник: лежит на скамье у входа, вписывает прочитанное до и после подбора, без дублей. Заметки и записи смерть не стирает.
+func _check_journal() -> void:
+	var chapters := root.get_node("ChapterManager")
+	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
+	var pickup: Node3D = _act.journal_pickup
+	var triangles := 0
+	var shadows := 0
+	for mesh: MeshInstance3D in pickup.find_children("*", "MeshInstance3D", true, false):
+		shadows += int(mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		for surface: int in mesh.mesh.get_surface_count():
+			triangles += (mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	_check("Помянник: до 600 треугольников, без теней, тела нет", triangles > 0 and triangles <= 600 and shadows == 0 and pickup.find_children("*", "PhysicsBody3D", true, false).is_empty(), "%d" % triangles)
+	_check("Помянник: у входа в неф", pickup.global_position.distance_to(_act.entry_point.global_position) < 6.0, "%.1f м" % pickup.global_position.distance_to(_act.entry_point.global_position))
+	_tap("journal")
+	await _frames(3)
+	_check("Помянника нет: J молчит", not chapters.has_journal and not journal.is_open and not _player.is_reading)
+	# До подбора: киот под прицелом и карточка «О СУДЬЕ»
+	await _stand(Vector3(-9.6, 14.2, -26.9), Vector3(-11.6, 15.5, -27.6))
+	await _read_clue("Clue_Lectern_N3", Vector3(-6.9, 14.2, -41.0), Vector3(-5.7, 15.2, -41.0))
+	await _stand(Vector3(-1.2, 2.6, -26.3), pickup.global_position + Vector3.UP * 0.05)
+	_check("Помянник: «E — взять помянник»", _prompt() == "E — взять помянник", _prompt())
+	_hud.clear()
+	_tap("interact")
+	await _wait(0.6)
+	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Помянник [J / Tab]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
+	_check("Подбор: мысль", _hud.line_panel.visible and _hud.line_label.text.contains("Чистые листы и обломок угля. В темноте память подводит быстрее ног."), _hud.line_label.text)
+	_check("Подбор: книжки на скамье больше нет, флаг стоит", chapters.has_journal and not pickup.get_node("Model").visible and pickup.get_interact_prompt() == "")
+	var expected: Array[Array] = [["КИОТ НА ГАЛЕРЕЕ", "Знак «Затмение»"]]
+	expected.append(_clue_text("Clue_Lectern_N3", "О СУДЬЕ"))
+	_check("Записи: прочитанное до подбора вписано", _journal_entries(journal) == expected, str(_journal_entries(journal)))
+	await _read_clue("RoseTablet", Vector3(1.35, 14.2, -16.4), Vector3(1.35, 15.3, -15.2))
+	await _read_clue("Clue_Relief_S5", Vector3(9.8, 14.2, -59.6), Vector3(11.7, 15.5, -59.6))
+	await _read_clue("Clue_Crawling_N5", Vector3(-9.6, 14.2, -59.2), Vector3(-11.7, 15.3, -59.6))
+	await _read_clue("Clue_Lectern_N3", Vector3(-6.9, 14.2, -41.0), Vector3(-5.7, 15.2, -41.0))
+	await _read_clue("RoseTablet", Vector3(1.35, 14.2, -16.4), Vector3(1.35, 15.3, -15.2))
+	expected.append(_clue_text("RoseTablet", "ТАБЛИЧКА У ОКНА-РОЗЫ"))
+	expected.append(_clue_text("Clue_Relief_S5", "О СВИДЕТЕЛЕ"))
+	expected.append(_clue_text("Clue_Crawling_N5", "О СТРАЖЕ"))
+	_check("Записи Акта II: пять улик в порядке нахождения, дословно, без дублей", _journal_entries(journal) == expected, "%d" % _journal_entries(journal).size())
+	_tap("journal")
+	await _wait(0.4)
+	_check("J открывает: записи на странице, строки «Листы пусты.» нет", journal.is_open and journal.visible and _player.is_reading and not journal.get_node("%EmptyLabel").visible and not paused)
+	journal.get_node("%Notes").text = "Шаг, глаз, ладонь"
+	_tap("journal")
+	await _frames(3)
+	_bellringer.player_caught.emit()
+	await _run_until(func() -> bool: return _hud._is_caught_input_ready, 20.0)
+	_shell._on_retry_requested()
+	await _wait(0.5)
+	_check("После гибели записи, заметки и книжка на месте", _shell.state == 1 and chapters.has_journal and _journal_entries(journal) == expected and journal.get_node("%Notes").text == "Шаг, глаз, ладонь" and not pickup.get_node("Model").visible)
+
+
+func _read_clue(clue: String, point: Vector3, target: Vector3) -> void:
+	await _stand(point, target)
+	_tap("interact")
+	await _wait(0.6)
+	await _key(KEY_ESCAPE)
+	await _wait(0.5)
+
+
+func _clue_text(clue: String, title: String) -> Array:
+	return [title, _act.get_node("SecondFloorPoints/" + clue).card.caption]
+
+
+## Что написано на левой странице: заголовок и текст каждой записи сверху вниз.
+func _journal_entries(journal: CanvasLayer) -> Array[Array]:
+	var entries: Array[Array] = []
+	for entry: Node in journal.get_node("%Entries").get_children():
+		entries.append([entry.get_node("Title").text, entry.get_node("Text").text])
+	return entries
 
 
 func _solve_rose() -> void:

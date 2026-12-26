@@ -4,6 +4,8 @@ extends Node3D
 ## Если запустить сцену акта отдельно (F6), она сама поднимет оболочку и начнёт игру с этого акта.
 
 signal player_caught(killer: FacelessBellringer)
+## Игрок прочитал улику: её вписывает Помянник. Прочитанное до подбора тоже не пропадает.
+signal clue_read(title: String, text: String)
 
 @export var act: Acts.Id = Acts.Id.NONE
 ## Титр акта. Когда его показать, решает сам акт.
@@ -12,6 +14,10 @@ signal player_caught(killer: FacelessBellringer)
 @export var entry_point: Marker3D
 ## Где игрок возрождается после смерти.
 @export var checkpoint_point: Marker3D
+@export_group("Помянник")
+## Книжка, которую можно взять в этом акте. Если Помянник уже у игрока, она исчезает.
+@export var journal_pickup: PickupItem
+@export var journal_thought: String = "Чистые листы и обломок угля. В темноте память подводит быстрее ног."
 @export_group("Звук")
 ## Фоновая петля акта: имя узла в AudioManager.tscn.
 @export var ambience: StringName = &"CryptAmbience"
@@ -52,6 +58,12 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 	for receiver: Node in get_tree().get_nodes_in_group(&"lightning_receiver"):
 		if is_ancestor_of(receiver):
 			lightning.intensity_changed.connect(Callable(receiver, &"set_lightning_intensity"))
+	if journal_pickup == null:
+		return
+	if ChapterManager.has_journal:
+		journal_pickup.queue_free()
+	else:
+		journal_pickup.taken.connect(_on_journal_taken)
 
 
 ## Игрок получил управление. Акты дополняют этот метод своей логикой.
@@ -87,6 +99,23 @@ func _on_act_change_failed(_act: Acts.Id) -> void:
 	_creak_tween.kill()
 	_exit_door.close()
 	AudioManager.play_ambience(ambience)
+
+
+## Звонарь не даёт читать Помянник. margin — запас, м: открыть книжку можно чуть дальше, чем она захлопнется.
+func is_journal_threatened(_margin: float = 0.0) -> bool:
+	return false
+
+
+## Запись появляется, как только карточка открылась: Звонарь может оборвать чтение, но не память.
+func _record_engraving(is_reading: bool, engraving: Engraving) -> void:
+	if is_reading:
+		clue_read.emit(engraving.journal_title if engraving.card.title.is_empty() else engraving.card.title, engraving.card.caption)
+
+
+func _on_journal_taken() -> void:
+	ChapterManager.has_journal = true
+	hud.show_item(journal_pickup.item_name, journal_pickup.icon)
+	hud.show_thought(journal_thought)
 
 
 ## Возврат акта в состояние контрольной точки после смерти игрока.

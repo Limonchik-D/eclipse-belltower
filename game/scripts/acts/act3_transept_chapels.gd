@@ -64,6 +64,7 @@ func _ready() -> void:
 	_chronicle.reading_changed.connect(_on_chronicle_reading_changed)
 	for engraving: Engraving in _get_engravings():
 		engraving.reading_changed.connect(_on_reading_changed.bind(engraving))
+		engraving.reading_changed.connect(_record_engraving.bind(engraving))
 	_puzzle.lever_gripped.connect(_on_lever_gripped)
 	_puzzle.lever_pulled.connect(_on_lever_pulled)
 	_puzzle.series_failed.connect(_on_series_failed)
@@ -82,6 +83,7 @@ func start() -> void:
 	_arrival_door.close()
 	_tower_door.touched.connect(hud.show_thought)
 	_epitaph.touched.connect(hud.show_thought)
+	_epitaph.touched.connect(func(line: String) -> void: clue_read.emit(_epitaph.journal_title, line))
 	player.lantern_toggled.connect(_on_lantern_toggled)
 	_on_lantern_toggled(player.lantern_open)
 	_bellringer.set_player(player)
@@ -211,14 +213,11 @@ func _on_chronicle_reading_changed(is_reading: bool) -> void:
 
 ## Южный боковой проход рядом, но за глухой преградой: там Звонарь чтению не мешает.
 func _is_threatened() -> bool:
-	if _bellringer.ai_state == FacelessBellringer.AIState.INACTIVE:
-		return false
-	var distance := _bellringer.global_position.distance_to(player.global_position)
-	return (
-		_bellringer.ai_state == FacelessBellringer.AIState.CHASE
-		or distance < panel_touch_distance
-		or (distance < panel_threat_distance and _bellringer.perception.has_line_of_sight())
-	)
+	return is_journal_threatened()
+
+
+func is_journal_threatened(margin: float = 0.0) -> bool:
+	return _bellringer.is_disturbing(panel_threat_distance + margin, panel_touch_distance + margin)
 
 
 func _cancel_reveal() -> void:

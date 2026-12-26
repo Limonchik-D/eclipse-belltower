@@ -3,6 +3,8 @@ extends Node3D
 ## Резной знак, который можно только узнать: под прицелом видно его имя. Имена — те же, что на штурвалах Розы.
 
 @export var prompt: String = "Знак «Затмение»"
+## Заголовок записи в Помяннике. Пустой — знак туда не попадает.
+@export var journal_title: String = ""
 
 
 func get_interact_prompt() -> String:

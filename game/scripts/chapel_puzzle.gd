@@ -22,7 +22,7 @@ signal noise_made(world_position: Vector3, radius: float)
 @export var rearm_delay: float = 2.5
 @export_group("Шум для врагов")
 ## Срыв трёх цепей. Слышен от последнего рычага: там стоит игрок.
-@export var lever_reset_noise_radius: float = 28.0
+@export var lever_reset_noise_radius: float = 45.0
 
 ## Решение переживает смерть игрока, незаконченная тройка — нет.
 var chapels_solved: bool = false

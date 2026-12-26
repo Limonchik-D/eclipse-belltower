@@ -35,6 +35,7 @@ func _run() -> void:
 	await _open_game()
 	await _check_door(false, 6.0)
 	await _check_pause_exits()
+	await _check_journal()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -466,6 +467,178 @@ func _check_seals() -> void:
 		act.get_node("Interactables/" + ["IronSealLeft", "IronSealRight", "IronSealAltar"][index]).interact()
 	await _wait(1.6)
 	_check("Три печати без кода: Врата держит засов", not gates.is_open and _hud.line_label.text.contains(act.thought_bolt_holds), _hud.line_label.text)
+
+
+## Помянник: клавиши печатают в заметках и не управляют игрой, закрывается с одного нажатия, Звонарь захлопывает его без потери текста.
+func _check_journal() -> void:
+	var controls := (load("res://scenes/ui/SettingsPanel.tscn") as PackedScene).instantiate()
+	_check("Настройки: строка Помянника", controls.find_child("JournalAction", true, false).text == "Помянник (дневник улик)" and controls.find_child("JournalKeys", true, false).text == "J / Tab")
+	controls.free()
+	_chapters.launch_standalone(2)
+	await _wait(1.0)
+	var deadline := Time.get_ticks_msec() + 40000
+	while (current_scene == null or current_scene.get("state") != 1) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	_shell = current_scene
+	_hud = _shell.hud
+	_player = _shell.player
+	_shell.lightning.set_process(false)
+	var act: Node3D = _shell.act_level
+	var bellringer: CharacterBody3D = act.get_node("FacelessBellringer")
+	var states: Dictionary = bellringer.get_script().get_script_constant_map()["AIState"]
+	var far := Vector3(0.0, 2.6, -68.0)
+	bellringer.set_physics_process(false)
+	bellringer.global_position = far
+	await _wait(5.0)
+	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
+	var notes: TextEdit = journal.get_node("%Notes")
+	await _key(KEY_TAB)
+	_check("Помянник не взят: Tab молчит", not journal.is_open)
+	_chapters.has_journal = true
+	await _key(KEY_TAB)
+	_check("Tab открывает, мир идёт дальше", journal.is_open and _player.is_reading and not paused and _shell.state == 1 and not notes.has_focus())
+	_check("Пустые страницы: «Листы пусты.» и «Записать углём…»", journal.get_node("%EmptyLabel").is_visible_in_tree() and journal.get_node("%EmptyLabel").text == "Листы пусты." and notes.placeholder_text == "Записать углём…")
+	# Книжка на скамье ещё лежит: под прицелом у игрока есть что взять, но E не должна до неё дойти
+	await _key(KEY_TAB)
+	var pickup: Node3D = act.journal_pickup
+	await _stand(pickup.global_position + Vector3(0.4, -0.45, 1.1), pickup.global_position + Vector3.UP * 0.05)
+	var had_target: bool = _prompt() == pickup.prompt
+	_hud.show_thought("Проверка")
+	await _frames(5)
+	await _key(KEY_TAB)
+	await _wait(8.0)
+	_check("Мысль ждёт, пока книжка открыта", journal.is_open and _hud.line_panel.visible)
+	var spot := _player.global_position
+	var view := _player.rotation.y
+	var lantern: bool = _player.lantern_open
+	await _hold_keys([KEY_W, KEY_D, KEY_F, KEY_E], 0.5)
+	_check("Без курсора в поле: игрок стоит, фонарь и действие молчат, книжка открыта", journal.is_open and _is_still(spot, view) and _player.lantern_open == lantern and notes.text == "" and had_target and not pickup.is_taken)
+	await _key(KEY_J)
+	_check("J без курсора в поле закрывает", not journal.is_open and not _player.is_reading)
+	await _wait(3.0)
+	_check("Книжку закрыли: мысль договорена, страница свободна", _hud.line_panel.visible and is_equal_approx(_hud.line_panel.modulate.a, 1.0))
+	await _wait(4.0)
+	_check("Мысль погасла в свой срок", not _hud.line_panel.visible)
+	var dev: CanvasLayer = _shell.get_node("DevPanel")
+	dev.open()
+	await _key(KEY_TAB)
+	_check("Панель F9 открыта: Tab книжку не открывает", dev.visible and not journal.is_open)
+	dev.close()
+	await _key(KEY_J)
+	await _key(KEY_ENTER)
+	_check("Enter ставит курсор в поле и ничего не печатает", journal.is_open and notes.has_focus() and notes.text == "")
+	spot = _player.global_position
+	for letter: String in "wasdefj":
+		await _type(OS.find_keycode_from_string(letter), letter)
+	await _type(KEY_J, "о")
+	await _hold_keys([KEY_W, KEY_A, KEY_S, KEY_D], 0.5)
+	_check("Курсор в поле: W A S D E F J печатаются", notes.text == "wasdefjо" and journal.is_open, notes.text)
+	_check("Курсор в поле: игрок стоит, фонарь и действие молчат", not pickup.is_taken and _is_still(spot, view) and _player.lantern_open == lantern and _player.velocity.length() < 0.05)
+	await _key(KEY_ESCAPE)
+	_check("Esc из поля: закрыто с одного нажатия, паузы нет", not journal.is_open and not journal.visible and not paused and _shell.state == 1 and not _player.is_reading)
+	await _key(KEY_J)
+	_check("Открыли снова: текст на месте", journal.is_open and notes.text == "wasdefjо")
+	notes.grab_focus()
+	await _key(KEY_TAB)
+	_check("Tab из поля: закрыто, табуляции в тексте нет", not journal.is_open and notes.text == "wasdefjо")
+	await _key(KEY_J)
+	journal.get_node("%CloseButton").pressed.emit()
+	await _frames(2)
+	_check("«Закрыть»: закрыто", not journal.is_open and not _player.is_reading and journal.get_node("%CloseButton").text == "Закрыть")
+	# Предел длины и знаки, которых нет в шрифте
+	await _key(KEY_J)
+	notes.grab_focus()
+	notes.text = "а".repeat(journal.notes_max_length)
+	journal._on_notes_changed()
+	await _type(KEY_F, "б")
+	_check("Заметки: больше предела не ложится", notes.text == "а".repeat(journal.notes_max_length), "%d" % notes.text.length())
+	notes.text = "Лука 1374"
+	journal._on_notes_changed()
+	notes.set_caret_column(4)
+	for letter: String in ["漢", String.chr(0x1F600), String.chr(0x2764)]:
+		notes.insert_text_at_caret(letter)
+		await _frames(2)
+	_check("Заметки: иероглиф и эмодзи не ложатся, курсор на месте, Ctrl+Z их не возвращает", notes.text == "Лука 1374" and notes.get_caret_column() == 4 and not notes.has_undo(), "%s, %d" % [notes.text, notes.get_caret_column()])
+	await _key(KEY_ESCAPE)
+	# Угроза. Звонарь смотрит на игрока: 6 м на виду, 3 м в любом случае, погоня откуда угодно
+	for case: Array in [["ближе 6 м на виду", 5.5, 0.0, "PATROL", true], ["6,5 м на виду", 6.5, 0.0, "PATROL", false], ["5,5 м за стеной", 5.5, 1.0, "PATROL", false], ["2,5 м за стеной", 2.5, 1.0, "PATROL", true], ["погоня с 40 м", 40.0, 0.0, "CHASE", true]]:
+		await _key(KEY_J)
+		notes.grab_focus()
+		var was_open: bool = journal.is_open
+		var wall: StaticBody3D = null
+		if case[2] > 0.0:
+			wall = _build_wall(_player.global_position + Vector3(0.0, 0.0, -1.2))
+			await _frames(2)
+		bellringer.global_position = _player.global_position + Vector3(0.0, 0.0, -case[1])
+		bellringer.rotation.y = PI
+		bellringer.ai_state = states[case[3]]
+		await _frames(4)
+		_check("Помянник, Звонарь %s: %s" % [case[0], "захлопнут" if case[4] else "открыт"], was_open and journal.is_open != case[4] and _player.is_reading != case[4] and notes.text == "Лука 1374")
+		if case[4]:
+			lantern = _player.lantern_open
+			await _type(KEY_F, "а")
+			_check("Недопечатанная «а» фонарь не щёлкает", _player.lantern_open == lantern)
+			await _key(KEY_J)
+			_check("Пока он рядом, книжка не открывается", not journal.is_open and not _shell._can_open_journal())
+		bellringer.global_position = far
+		bellringer.ai_state = states["PATROL"]
+		if wall != null:
+			wall.free()
+		if journal.is_open:
+			await _key(KEY_ESCAPE)
+		await _wait(0.7)
+	lantern = _player.lantern_open
+	await _type(KEY_F, "а")
+	_check("Через полсекунды F снова слушается", _player.lantern_open != lantern)
+	await _key(KEY_J)
+	notes.grab_focus()
+	bellringer.player_caught.emit()
+	await _frames(3)
+	_check("Поимка закрывает Помянник, текст цел", not journal.is_open and notes.text == "Лука 1374" and _shell.state == 4)
+	_chapters.return_to_title()
+	await _wait(0.5)
+	_check("«Начать путь» — без Помянника, листы чистые", not _chapters.has_journal and current_scene.get_node("JournalOverlay/%Notes").text == "")
+
+
+func _is_still(spot: Vector3, view: float) -> bool:
+	return _player.global_position.distance_to(spot) < 0.01 and is_equal_approx(_player.rotation.y, view)
+
+
+func _build_wall(point: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(6.0, 6.0, 0.2)
+	wall.add_child(shape)
+	root.add_child(wall)
+	wall.global_position = point
+	return wall
+
+
+## Клавиша с буквой, как её шлёт система: и действие, и знак для поля ввода.
+func _type(key: Key, letter: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.unicode = letter.unicode_at(0) if pressed else 0
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _frames(2)
+
+
+## Клавиши зажаты без знаков: так видно, что читает их только опрос ввода.
+func _hold_keys(keys: Array[Key], seconds: float) -> void:
+	for pressed: bool in [true, false]:
+		for key: Key in keys:
+			var event := InputEventKey.new()
+			event.keycode = key
+			event.physical_keycode = key
+			event.pressed = pressed
+			Input.parse_input_event(event)
+		if pressed:
+			await _wait(seconds)
+	await _frames(2)
 
 
 func _is_hold_reset(seal: Node3D) -> bool:

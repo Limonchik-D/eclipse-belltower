@@ -258,6 +258,14 @@ func start_siege(door: Vector3, exit: Vector3) -> void:
 	_set_state(AIState.SIEGE)
 
 
+## Мешает читать: в погоне — на любом расстоянии, ближе touch_distance — даже из-за преграды, ближе sight_distance — если видит игрока.
+func is_disturbing(sight_distance: float, touch_distance: float) -> bool:
+	if ai_state == AIState.INACTIVE:
+		return false
+	var distance := global_position.distance_to(_player.global_position)
+	return ai_state == AIState.CHASE or distance < touch_distance or (distance < sight_distance and perception.has_line_of_sight())
+
+
 ## Ищет или преследует, то есть не просто обходит собор.
 func is_alarmed() -> bool:
 	return ai_state in [AIState.CHASE, AIState.INVESTIGATE, AIState.SEARCH]

@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 25.12.2026, фаза 4Б. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 26.12.2026, фаза 4В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -8,7 +8,7 @@
 
 | № | Что | Что сделать |
 |---|---|---|
-| 1 | 🔴 23 файла `.ogg` из записей ElevenLabs: колокол Звонаря, решётка, срыв лебёдки, печать, удар смерти, восемь звуков Послушника, штурвалы Розы, засов Врат и лязг прута | требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| 1 | 🔴 26 файлов `.ogg` из записей ElevenLabs: колокол Звонаря, решётка, срыв лебёдки, печать, удар смерти, восемь звуков Послушника, штурвалы Розы, засов Врат, лязг прута, срыв рычагов капелл и засов башни | требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Указать автора в титрах, текст ниже |
 | 3 | 🟡 7 исходников `.mp3` из `assets_raw/audio/` (на них построены 20 файлов `.ogg`) | Источник не записан. Подтвердить и сохранить ссылки на страницы |
 | 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
@@ -111,6 +111,7 @@
 | `assets/models/crypt_columbarium.glb` | Колумбарий Крипты: портал, три травеи нервюрных сводов, ниши с плитами, урнами и костями, эпитафия | 31 227 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/crypt_ceiling_grate.glb` | Кованая решётка продуха в своде колумбария | 2 988 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/winch_pin.glb` | Железный клин храповика с кольцом | 332 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
+| `assets/models/journal_pickup.glb` | «Помянник»: раскрытая книжка в потёртой коже, ремешки и обломок угля | 512 | Blender, `tools/build_journal_pickup.py` | ✅ Своя работа |
 | `assets/models/crypt_skeleton.glb` | Скелет в капюшоне у надгробия, Акт I. Карта нормалей 1024², материал `mat_crypt_skeleton.tres` | 3 945 | Hi3D Pro. Сборка: `tools/build_pilgrims.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/crypt_memorial.glb` | Саркофаг с местом под надпись, Акт I: замкнутый короб и крышка с рельефным крестом | 896 | Blender, `tools/build_crypt_memorial.py` | ✅ Своя работа |
 | `assets/models/crypt_pit.glb` | «Яма Сомневающихся»: колодец грубой кладки 2 × 2 × 2.2 м, обвязка проёма, дно | 2 198 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
@@ -256,6 +257,7 @@
 | `lantern_close.wav` | Фонарь закрыт | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
 | `lever_pull.wav` | Рычаг лебёдки | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
 | `water_drip.wav` | Капли воды | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `journal_rustle.wav` | Шорох листа: Помянник взят, открыт, закрыт | Синтез, `tools/gen_journal_sfx.py` | ✅ Своя работа |
 | `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `chain_snap.wav` | Срыв цепи печати | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `belltower_door_open.wav` | Открываются врата средокрестия | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
@@ -307,6 +309,7 @@
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/ui/items/iron_prybar.svg` | Иконка прута в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/winch_pin.svg` | Иконка клина в плашке взятого предмета | Claude Code | ✅ Своя работа |
+| `assets/ui/items/journal.svg` | Иконка Помянника в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/textures/flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png` | Кадры-вспышки пробуждения: дорога к собору, двор и врата, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходники: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
 | `assets/textures/flash_03_eclipse_ritual.png` | Кадр-вспышка хроники, Акт III: ритуал Затмения, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
 | `assets/textures/crypt_plinth_scratches.png`, `crypt_epitaph_scratches.png` | Надпись на надгробии Крипты и эпитафия колумбария | `tools/draw_door_scratches.py` | ✅ Своя работа |

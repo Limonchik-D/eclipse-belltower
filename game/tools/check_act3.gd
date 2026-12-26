@@ -15,8 +15,10 @@ const SHELTER_EXPOSURE: float = 2.5
 const HALF_SHELTER_EXPOSURE: float = 6.5
 ## За статуей взгляд закрывает её камень. Полоса узкая, до статуи здесь было 16%.
 const STATUE_SHADOW_EXPOSURE: float = 10.0
+## Читатель эпитафии стоит за плечом арки или за ракой: заметно тише открытого места.
+const READER_EXPOSURE: float = 11.0
 ## Читатель хроники виден не чаще, чем игрок на открытом месте.
-const READER_EXPOSURE: float = 16.0
+const CHRONICLE_READER_EXPOSURE: float = 16.0
 ## Столько секунд хватает стамины.
 const SPRINT_SEC: float = 3.4
 const MAX_STILL: float = 0.5
@@ -25,22 +27,21 @@ const APSE: Vector3 = Vector3(0.0, 0.0, -22.2)
 const OPEN_SPOT: Vector3 = Vector3(0.0, 0.0, -3.6)
 ## Здесь игрок не мешает обходу: глухой торец южного бокового прохода за западной дверью.
 const AWAY: Vector3 = Vector3(8.6, 0.0, 13.0)
-## Свободное место перед гробницей и место читателя за плечом арки, в координатах капеллы.
+## Свободное место перед гробницей, в координатах капеллы.
 const CHAPEL_FLOOR: Vector3 = Vector3(-2.2, 0.0, -0.3)
-const CHAPEL_CORNER: Vector3 = Vector3(-2.2, 0.0, -1.85)
-## Место читателя хроники, в координатах пюпитра.
+## Место читателя хроники и эпитафий, в координатах пюпитра.
 const READER: Vector3 = Vector3(0.0, 0.05, 0.95)
 const CHRONICLE: String = "Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой."
 const CHRONICLE_THOUGHT: String = "Они заперли небо своими руками. Ради покоя."
 const EPITAPH: String = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
 const EPITAPHS: Array[Array] = [
-	["КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД", "Погребён в 1355 году. Кто держит посох на крышке — первым скрепил обет Вечной Ночи. Ансельма похоронили двадцатью тремя годами позже."],
+	["КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД", "Погребён в 1355 году. Тот, кто держит посох на крышке, первым скрепил обет Вечной Ночи. Ансельма похоронили двадцатью тремя годами позже."],
 	["КАПЕЛЛА II · БРАТ АНСЕЛЬМ", "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на тринадцать лет раньше Ансельма."],
 	["КАПЕЛЛА III · ДИАКОН ЛУКА", "Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня."],
 	["КАПЕЛЛА IV · ЕПИСКОП ВАРФОЛОМЕЙ", "Оставил в камне лазы для беглецов. Он отверг обет и ушёл до ночи Затмения. Трое достойных не предали свет."],
 	["КАПЕЛЛА V · ИМЯ СБИТО", "1369 год. Имя стёрто его же рукой, когда он выбрал колокол вместо лица. Гроб пуст. Он велел гасить каждый огонь."],
 ]
-const PLAQUE: Array = ["ЗАСОВ КОЛОКОЛЬНИ", "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ подписал обет Вечной Ночи и не сжёг чужой фонарь."]
+const PLAQUE: Array = ["ЗАСОВ КОЛОКОЛЬНИ", "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ скрепил обет Вечной Ночи и не сжёг чужой фонарь."]
 const NEEDS_LIGHT: String = "Открой фонарь, чтобы прочесть"
 ## Где стоит игрок у рычага, в координатах капеллы.
 const LEVER_STAND: Vector3 = Vector3(-1.75, 0.05, 1.75)
@@ -106,6 +107,8 @@ func _run() -> void:
 		await _check_series()
 		await _check_hearing()
 		await _check_finale()
+	if parts.is_empty() or "journal" in parts:
+		await _check_journal()
 	if parts.is_empty() or "senses" in parts:
 		await _check_senses()
 		await _check_flash()
@@ -330,7 +333,12 @@ func _check_furnishing() -> void:
 	var blocked: Array[String] = []
 	for i: int in range(1, 6):
 		# Пюпитр, рычаг и проходы: здесь встанет игрок
-		for spot: Vector3 in [CHAPEL_CORNER, Vector3(-1.6, 0.0, -1.85), Vector3(-1.48, 0.0, 1.92), Vector3(-2.0, 0.0, 1.9), Vector3(-2.0, 0.0, -1.9)]:
+		var chapel: Node3D = _act.get_node("Cathedral/Chapels/Chapel_%d" % i)
+		var spots: Array[Vector3] = [chapel.to_local(_reader_spot(i)), Vector3(-1.6, 0.0, -1.85), Vector3(-1.48, 0.0, 1.92), Vector3(-2.0, 0.0, 1.9)]
+		# У глухой боковой стены прохода нет, место занимает пюпитр
+		if chapel.get_node("SideS").scene_file_path.ends_with("ChapelSideDoor.tscn"):
+			spots.append(Vector3(-2.0, 0.0, -1.9))
+		for spot: Vector3 in spots:
 			var shape := CylinderShape3D.new()
 			shape.radius = 0.4
 			shape.height = 1.4
@@ -839,7 +847,7 @@ func _check_chase() -> void:
 func _check_spots_reachable(map: RID) -> void:
 	var spots: Dictionary[String, Vector3] = {}
 	for i: int in range(1, 6):
-		spots["капелла %d" % i] = _in_chapel(i, CHAPEL_CORNER)
+		spots["капелла %d" % i] = _reader_spot(i)
 	for niche: Array in _niches():
 		spots[niche[0]] = niche[1]
 	var lost: Array[String] = []
@@ -949,8 +957,8 @@ func _shelters() -> Array[Array]:
 	for i: int in range(1, 6):
 		var chapel: Node3D = _act.get_node("Cathedral/Chapels/Chapel_%d" % i)
 		list.append(["капелла %d" % i, [chapel.to_global(Vector3(-1.48, 0.0, 1.92)), chapel.to_global(Vector3(-1.48, 0.0, -1.92))], SHELTER_EXPOSURE])
-	list.append(["читатель эпитафии", range(1, 6).map(func(i: int) -> Vector3: return _in_chapel(i, CHAPEL_CORNER)), READER_EXPOSURE])
-	list.append(["читатель хроники", [(_act.get_node("Interactables/Chronicle") as Node3D).to_global(READER)], READER_EXPOSURE])
+		list.append(["читатель эпитафии %d" % i, [_reader_spot(i)], READER_EXPOSURE])
+	list.append(["читатель хроники", [(_act.get_node("Interactables/Chronicle") as Node3D).to_global(READER)], CHRONICLE_READER_EXPOSURE])
 	return list
 
 
@@ -1032,7 +1040,7 @@ func _check_reading() -> void:
 	var epitaph: Node3D = panels[4][1]
 	# Название, место Звонаря (капелла IV), погоня ли, закроется ли карточка
 	for case: Array in [["погоня издалека", FAR_POST, true, true], ["5.2 м на виду", _in_chapel(4, Vector3(2.2, 0.0, 1.0)), false, true],
-			["3.4 м за плечом арки", _in_chapel(4, Vector3(1.2, 0.0, -1.85)), false, false], ["7.5 м на виду", _in_chapel(4, Vector3(4.6, 0.0, 1.8)), false, false], ["2.5 м", _in_chapel(4, Vector3(0.3, 0.0, -1.85)), false, true], ["далеко", FAR_POST, false, false]]:
+			["4.5 м за плечом арки", _in_chapel(4, Vector3(1.2, 0.0, -1.85)), false, false], ["7.5 м на виду", _in_chapel(4, Vector3(4.6, 0.0, 1.8)), false, false], ["2.5 м за стеной капеллы", _in_chapel(4, Vector3(-3.2, 0.0, -3.4)), false, true], ["далеко", FAR_POST, false, false]]:
 		_place_bellringer(FAR_POST, 0.0)
 		_bellringer._set_state(_ai_states["PATROL"])
 		await _stand(epitaph.to_global(READER), epitaph.to_global(Vector3(0.0, 1.1, 0.0)))
@@ -1083,7 +1091,7 @@ func _check_levers() -> void:
 		var time := await _until(func() -> bool: return lever.is_pulled, 3.0)
 		Input.action_release("interact")
 		await _frames(3)
-		_check("Рычаг %d: 1.2 с, скрежет 7 м, лязг 22 м" % i, absf(time - 1.2) < 0.1 and noises.size() >= 3 and noises.slice(0, -1).all(func(radius: float) -> bool: return radius == 7.0) and noises[-1] == 22.0, "%.2f с, %s" % [time, noises])
+		_check("Рычаг %d: 1.2 с, скрежет 7 м, лязг 23,5 м" % i, absf(time - 1.2) < 0.1 and noises.size() >= 3 and noises.slice(0, -1).all(func(radius: float) -> bool: return radius == 7.0) and noises[-1] == 23.5, "%.2f с, %s" % [time, noises])
 		_check("Рычаг %d: груз и цепь поднялись, подсказка сменилась" % i, lever._weight.position.y > weight_low + 0.15 and is_equal_approx(lever._chain.position.y, lever._weight.position.y) and _prompt() == "Противовес опущен", _prompt())
 		_check("Счётчик «Противовесы: 1 / 3»", _hud.seal_counter.visible and _hud.seal_counter_label.text == "Противовесы: 1 / 3", _hud.seal_counter_label.text)
 		await _wait(3.0)
@@ -1160,7 +1168,7 @@ func _check_series() -> void:
 		await _wait(0.7)
 		_check("Тройка %s: счётчик 2 / 3, на третьем молчит, 0.8 с тишины" % [series], text == "Противовесы: 2 / 3" and is_silent and noises.is_empty() and step > 0.4 and _lever(series[2]).is_pulled, "%s, засов %.2f м" % [text, step])
 		await _wait(0.2)
-		_check("Тройка %s: срыв слышно на 28 м" % [series], noises == [28.0] and (_audio.find_child("ChapelLeversReset", true, false) as AudioStreamPlayer).playing, str(noises))
+		_check("Тройка %s: срыв слышно на 45 м" % [series], noises == [45.0] and (_audio.find_child("ChapelLeversReset", true, false) as AudioStreamPlayer).playing, str(noises))
 		_check("Тройка %s: мысль %s" % [series, "звучит" if is_first else "не повторяется"], (_hud.line_panel.visible and _hud.line_label.text.contains("Цепи сорвались обратно. Не те имена — или не тот порядок.")) == is_first)
 		await _wait(0.8)
 		var raised: bool = [1, 2, 3, 4, 5].all(func(i: int) -> bool: return not _lever(i).is_pulled and is_zero_approx(_lever(i)._pull))
@@ -1267,7 +1275,7 @@ func _check_hearing() -> void:
 			if not hears:
 				deaf.pull[str(patrol.name)] = deaf.pull.get(str(patrol.name), 0) + 1
 			_noises = 0
-			_perception.hear_noise(point, 28.0)
+			_perception.hear_noise(point, _act.get_node("ChapelPuzzle").lever_reset_noise_radius)
 			reset += int(_noises > 0)
 			if _noises == 0:
 				deaf.reset[str(patrol.name)] = deaf.reset.get(str(patrol.name), 0) + 1
@@ -1283,7 +1291,7 @@ func _check_hearing() -> void:
 			_bellringer.set_physics_process(false)
 	print("  не слышат рычаг: %s" % deaf.pull)
 	print("  не слышат срыв: %s" % deaf.reset)
-	_check("Лязг слышно от %d из 75 пар «рычаг — точка обхода», срыв от %d" % [pulled, reset], pulled == 46 and reset == 54)
+	_check("Лязг слышно от %d из 75 пар «рычаг — точка обхода», срыв от %d" % [pulled, reset], pulled == 50 and reset == 75)
 	_check("Звонарь доходит до каждого рычага", lost.is_empty() and walks == pulled, "%d раз, дольше всего %.1f с %s" % [walks, slowest, str(lost.slice(0, 4))])
 	_report_inside("Дорога к рычагам")
 
@@ -1344,6 +1352,99 @@ func _check_finale() -> void:
 	await _wait(1.2)
 	_find()
 	_check("После рубежа «Продолжить» ведёт в начало Акта III", _chapters.current_act == 3 and _player.controls_enabled and not root.disable_3d and not _act.get_node("ChapelPuzzle").chapels_solved)
+
+
+## Помянник в Акте III: запасная книжка у входа, автозапись восьми улик, чистые листы в новом акте, флаг в сохранении.
+func _check_journal() -> void:
+	await _open_act(2)
+	_shell.lightning.set_process(false)
+	_bellringer.set_physics_process(false)
+	_chapters.has_journal = true
+	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
+	journal.record("О СУДЬЕ", "Текст")
+	journal.get_node("%Notes").insert_text_at_caret("Заметка Акта II")
+	await _chapters.change_act(3)
+	_find()
+	_check("Переход в Акт III: листы чистые, Помянник при игроке", _chapters.has_journal and journal.get_node("%Entries").get_child_count() == 0 and journal.get_node("%Notes").text == "" and not journal.get_node("%Notes").has_undo() and journal.get_node("%EmptyLabel").visible)
+	_check("Помянник есть: запасной книжки у входа нет", not is_instance_valid(_act.journal_pickup))
+	var file := ConfigFile.new()
+	file.load(_chapters._save_path)
+	_check("Помянник записан в сохранение", file.get_value("progress", "has_journal", false) == true)
+	for has_key: bool in [true, false]:
+		if not has_key:
+			file.erase_section_key("progress", "has_journal")
+			file.save(_chapters._save_path)
+		_chapters.return_to_title()
+		await _wait(0.5)
+		_check("Главное меню: Помянника нет", not _chapters.has_journal)
+		_chapters._read_save()
+		var old := current_scene.get_instance_id()
+		_chapters.continue_game()
+		await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
+		_find()
+		await _wait(1.2)
+		_check("«Продолжить», %s" % ("Помянник взят" if has_key else "старое сохранение без ключа: книжка лежит у входа"), _chapters.has_journal == has_key and is_instance_valid(_act.journal_pickup) != has_key)
+	_chapters.launch_debug(3, 0)
+	await _frames(4)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
+	_find()
+	await _wait(1.2)
+	_check("F9 в Акт III: Помянник выдан сразу", _chapters.has_journal and not is_instance_valid(_act.journal_pickup))
+	_chapters.return_to_title()
+	await _wait(0.5)
+
+	await _open_quiet_act()
+	journal = _shell.get_node("JournalOverlay")
+	var pickup: Node3D = _act.journal_pickup
+	_check("Помянника нет: книжка у входа в Средокрестие", not _chapters.has_journal and pickup != null and pickup.global_position.distance_to(_act.entry_point.global_position) < 4.0)
+	await _stand(pickup.global_position + Vector3(0.0, 0.05, 1.2), pickup.global_position + Vector3.UP * 0.05)
+	_check("Книжка в Акте III: «E — взять помянник»", _prompt() == "E — взять помянник", _prompt())
+	_tap("interact")
+	await _frames(3)
+	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Помянник [J / Tab]" and _hud.item_notice.visible)
+	var expected: Array[Array] = []
+	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
+	var statue: Node3D = _act.get_node("Cathedral/Choir/StatuePlinth/Epitaph")
+	for round_index: int in 2:
+		for i: int in [4, 1, 5, 2, 3]:
+			await _read_with(_act.get_node("Cathedral/Chapels/Chapel_%d/Epitaph" % i), READER, Vector3(0.0, 1.1, 0.0))
+			if round_index == 0:
+				expected.append(EPITAPHS[i - 1])
+		await _read_with(_act.get_node("Interactables/TowerPlaque"), Vector3(1.5, -1.57, 0.0), Vector3.ZERO)
+		await _read_with(chronicle, READER, Vector3(0.0, 1.1, 0.0))
+		statue.interact()
+		await _frames(2)
+	expected.append(PLAQUE)
+	expected.append(["ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ", CHRONICLE])
+	expected.append(["НА ПОСТАМЕНТЕ СТАТУИ", EPITAPH])
+	var entries: Array[Array] = []
+	for entry: Node in journal.get_node("%Entries").get_children():
+		entries.append([entry.get_node("Title").text, entry.get_node("Text").text])
+	_check("Записи Акта III: восемь улик в порядке нахождения, дословно, без дублей", entries == expected, "%d" % entries.size())
+	_place_bellringer(FAR_POST, 0.0)
+	_tap("journal")
+	await _wait(0.5)
+	var scroll: ScrollContainer = journal.get_node("%Scroll")
+	var page: Control = journal.get_node("%Entries")
+	_check("Помянник: длинный список прокручивается, шире страницы не становится", journal.is_open and page.size.y > scroll.size.y and page.size.x <= scroll.size.x, "%.0f из %.0f" % [page.size.y, scroll.size.y])
+	# Отсчёт выхода Звонаря книжка не держит: иначе он ждал бы вечно
+	_check("Помянник не считается чтением улики", not _act._is_busy_reading())
+	_chapters.complete_act()
+	await _frames(3)
+	_check("Затемнение конца акта закрывает Помянник", not journal.is_open and not _player.is_reading)
+	await _wait(3.0)
+
+
+func _read_with(item: Node3D, reader: Vector3, target: Vector3) -> void:
+	await _stand(item.to_global(reader), item.to_global(target))
+	_tap("interact")
+	await _wait(0.5)
+	_tap("interact")
+	await _wait(0.4)
+
+
+func _reader_spot(chapel: int) -> Vector3:
+	return (_act.get_node("Cathedral/Chapels/Chapel_%d/Epitaph" % chapel) as Node3D).to_global(Vector3(READER.x, 0.0, READER.z))
 
 
 func _in_chapel(index: int, point: Vector3) -> Vector3:

@@ -25,6 +25,8 @@ const TOTAL_SEALS: int = 3
 @export_group("Осмотр")
 ## Ближе этого Звонарь обрывает осмотр записки или засова. Погоня обрывает его на любом расстоянии.
 @export var panel_threat_distance: float = 6.0
+## Помянник он захлопывает ближе panel_threat_distance, только если видит игрока, а ближе этого — даже из-за преграды.
+@export var journal_touch_distance: float = 3.0
 @export_group("Уход в Акт III")
 ## Шаги героя за дверью, когда экран уже чёрный.
 @export_range(1, 10) var steps_in_darkness: int = 3
@@ -73,6 +75,7 @@ func _ready() -> void:
 	_crossing_gates.reading_changed.connect(_on_reading_changed.bind(_crossing_gates.code_lock))
 	for engraving: Engraving in _engravings:
 		engraving.reading_changed.connect(_on_reading_changed.bind(engraving.card))
+		engraving.reading_changed.connect(_record_engraving.bind(engraving))
 		if engraving != _rose_tablet:
 			engraving.reading_changed.connect(func(_is_reading: bool) -> void: _has_read_clue = true)
 	for wheel: RoseWheel in _rose.wheels:
@@ -163,8 +166,11 @@ func _on_entrance_flashed() -> void:
 	tween.tween_callback(show_act_title)
 
 
-## У Врат Средокрестия игрок видит, сколько цепей ещё держится.
+## У Врат Средокрестия игрок видит, сколько цепей ещё держится. Имя знака на киоте он читает прямо под прицелом.
 func _on_look_target_changed(target: Node) -> void:
+	var carving := target as CarvedSign
+	if carving != null and not carving.journal_title.is_empty():
+		clue_read.emit(carving.journal_title, carving.prompt)
 	if target == _crossing_gates and not _crossing_gates.is_open:
 		hud.show_seal_counter(_seals_broken, TOTAL_SEALS)
 
@@ -234,6 +240,10 @@ func _on_first_projection_finished() -> void:
 func _on_reading_changed(is_reading: bool, panel: CanvasLayer) -> void:
 	_open_panel = panel if is_reading else null
 	player.set_reading(is_reading)
+
+
+func is_journal_threatened(margin: float = 0.0) -> bool:
+	return _bellringer.is_disturbing(panel_threat_distance + margin, journal_touch_distance + margin)
 
 
 func _is_threatened() -> bool:
