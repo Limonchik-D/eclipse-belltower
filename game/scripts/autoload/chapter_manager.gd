@@ -26,12 +26,18 @@ var is_changing_act: bool = false
 var novice_fate: NoviceFate = NoviceFate.UNDECIDED
 ## Записи паломника взяты. Флаг живёт до новой игры; сами улики и заметки хранит сам JournalOverlay, и только в пределах акта.
 var has_journal: bool = false
+## Герой ранен на звоннице: хромает до конца игры. Акт V начинается уже с раной.
+var player_wounded: bool = false
+## Звонарь упал в колодец вместе с колоколом.
+var bellringer_defeated: bool = false
 ## Послушник погиб, пока игрок уходил в эту дверь: на затемнении, загрузке или в темноте. Не сохраняется: после «Продолжить» и смерти Звонарь ходит как обычно.
 var is_novice_just_lost: bool = false
 ## Отладочный запуск акта (F9, F6, --act): прогресс не пишется, сохранение игрока цело. Снимает его выход в главное меню.
 var is_debug_launch: bool = false
 ## Отладка: Звонарь не видит игрока и не ловит. Снимает выход в главное меню.
 var is_player_ghost: bool = false
+## Отладка: Акт IV начинается сразу у входа на звонницу, трап уже лежит.
+var is_belfry_launch: bool = false
 ## Искусственная задержка загрузки акта, с. Только для проверок: так виден переход на медленном диске.
 var debug_load_delay: float = 0.0
 
@@ -86,6 +92,11 @@ func begin(shell: GameShell) -> void:
 	var skip_title := _direct_act != Acts.Id.NONE
 	var first_act: Acts.Id = _direct_act if skip_title else Acts.FIRST
 	_direct_act = Acts.Id.NONE
+	# Рана получена в Акте IV: с него всё начинается заново, а Акт V её помнит
+	current_act = first_act
+	player_wounded = first_act >= Acts.Id.COURTYARD
+	bellringer_defeated = player_wounded
+	red_accent_intensity = 1.0 if player_wounded else 0.0
 	_mount(first_act, load(Acts.SCENES[first_act]) as PackedScene)
 	if skip_title:
 		_shell.start_play_from_black()
@@ -107,13 +118,14 @@ func launch_standalone(act: Acts.Id) -> void:
 
 ## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
 ## В Акт III игрок приходит с записями паломника, как после обычного прохождения. Без них — запуск Акта III через F6 или --act=3: там книжку можно подобрать. В Акте IV подбирать негде, записи выдаёт любой запуск.
-func launch_debug(act: Acts.Id, fate: NoviceFate) -> void:
+func launch_debug(act: Acts.Id, fate: NoviceFate, at_belfry: bool = false) -> void:
 	get_tree().paused = false
 	AudioManager.reset()
 	is_debug_launch = true
 	_direct_act = act
 	novice_fate = fate
 	has_journal = act >= Acts.Id.TRANSEPT
+	is_belfry_launch = at_belfry
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 

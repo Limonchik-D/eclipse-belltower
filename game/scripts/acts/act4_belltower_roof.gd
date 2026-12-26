@@ -1,6 +1,6 @@
 extends ActLevel
-## Акт IV: башня-колокольня, четыре яруса, и свинцовая крыша. Путь на ярус 3 открывает упавший трап.
-## Колокол, схватка и ранение — Фаза 5Б, сцены на крыше — Фаза 5В: здесь для них готовы узлы и маркеры.
+## Акт IV: башня-колокольня, четыре яруса, и свинцовая крыша. Путь на ярус 3 открывает упавший трап, путь на крышу — упавший колокол.
+## Схваткой на звоннице управляет BelfryDuel. Сцены на крыше — Фаза 5В: здесь для них готовы узлы и маркеры.
 
 ## Пауза перед вспышкой при входе: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 1.4
@@ -28,11 +28,12 @@ extends ActLevel
 @export var emerge_chimes_sec: Vector2 = Vector2(3.0, 1.4)
 ## Сколько секунд после гибели игрока его нет.
 @export var respawn_grace_sec: float = 6.0
+@export_group("Звонница")
+## Выше этого игрок на звоннице: здесь он теперь и возрождается.
+@export var belfry_height: float = 20.8
 @export_group("Крыша")
 ## Ниже этой высоты глаз крыши не видно ни из одного проёма: она не рисуется.
 @export var roof_visible_height: float = 17.0
-## В отладочном запуске дверь на крышу открыта для осмотра. В игре её откроет обрушение колокола.
-@export var open_roof_in_debug: bool = true
 
 ## Сколько ещё ждать Звонаря. Меньше нуля — он уже в башне.
 var _emerge_left: float = 0.0
@@ -40,6 +41,7 @@ var _emerge_chimes: int = 0
 ## После гибели срок задан, высота игрока его не сокращает.
 var _is_respawned: bool = false
 var _is_trap_seen: bool = false
+var _is_belfry_reached: bool = false
 var _open_card: EngravingCard
 var _is_leaving: bool = false
 var _previous_far: float = 0.0
@@ -47,6 +49,8 @@ var _previous_far: float = 0.0
 @onready var _bellringer: FacelessBellringer = $FacelessBellringer
 @onready var _porch: Marker3D = $SpawnPoints/BellringerPorch
 @onready var _trap_checkpoint: Marker3D = $SpawnPoints/CheckpointTrap
+@onready var _belfry_checkpoint: Marker3D = $SpawnPoints/CheckpointBelfry
+@onready var _duel: BelfryDuel = $Tower/Belfry/BelfryDuel
 @onready var _gate: TowerGate = $Interactables/TowerGate
 @onready var _clockwork: TowerClockwork = $Tower/TowerClockwork
 @onready var _note: Engraving = $Interactables/PredecessorNote
@@ -64,6 +68,7 @@ func _ready() -> void:
 	_clockwork.trap_released.connect(_on_trap_released)
 	_clockwork.trap_landed.connect(_on_trap_landed)
 	_descent.finished.connect(_on_descent)
+	_duel.started.connect(func() -> void: _emerge_left = -1.0)
 	set_physics_process(false)
 
 
@@ -84,7 +89,10 @@ func start() -> void:
 	_clockwork.noise_made.connect(_bellringer.perception.hear_noise)
 	_clockwork.jammed.connect(hud.show_thought)
 	_roof_door.touched.connect(hud.show_thought)
-	_roof_door.is_unlocked = open_roof_in_debug and ChapterManager.is_debug_launch
+	_duel.setup(player, hud, lightning)
+	if ChapterManager.is_belfry_launch:
+		ChapterManager.is_belfry_launch = false
+		_start_at_belfry()
 	set_physics_process(true)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
@@ -102,16 +110,31 @@ func _physics_process(delta: float) -> void:
 		_is_trap_seen = true
 		if not _clockwork.is_lowered():
 			hud.show_thought(trap_thought)
+	if not _is_belfry_reached and player.global_position.y >= belfry_height:
+		_is_belfry_reached = true
+		ChapterManager.save_checkpoint(_belfry_checkpoint)
+
+
+## Панель отладки: игрок у входа на звонницу, трап лежит, Звонаря в башне нет, пока не взят топор.
+func _start_at_belfry() -> void:
+	_clockwork.lower_at_once()
+	_emerge_left = -1.0
+	player.place_at(_belfry_checkpoint.global_transform)
 
 
 ## Сделанное в башне остаётся: трап лежит, записка прочитана. Звонарь снова входит снизу.
+## Кто дошёл до звонницы, начинает схватку заново: Звонарь придёт, когда игрок возьмёт топор.
 func reset_to_checkpoint() -> void:
 	_clockwork.settle()
 	_bellringer.set_active(false)
 	_gate.reset_gate(_bellringer)
 	_emerge_chimes = 0
-	_emerge_left = respawn_grace_sec
 	_is_respawned = true
+	if _is_belfry_reached:
+		_emerge_left = -1.0
+		_duel.reset()
+	else:
+		_emerge_left = respawn_grace_sec
 
 
 func finish_in_darkness() -> void:

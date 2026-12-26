@@ -108,6 +108,17 @@ func is_lowered() -> bool:
 	return state == State.LOWERED
 
 
+## Запуск сразу со звонницы: механизм уже отработал.
+func lower_at_once() -> void:
+	_wedge_handle.is_done = true
+	_pawl_handle.is_done = true
+	_drop_wedge(_wedge)
+	_drop_wedge(_wedge_iron)
+	_set_trap_angle(deg_to_rad(lowered_angle_deg))
+	state = State.LOWERED
+	trap_landed.emit()
+
+
 ## Возрождение игрока: сделанное остаётся. Если трап ещё падал, он уже лежит.
 func settle() -> void:
 	if state != State.FALLING:

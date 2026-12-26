@@ -16,6 +16,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorOpen.tres" id="StairDoorOpen"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/ThoughtAccent.tres" id="ThoughtAccent"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/WakeBreath.tres" id="WakeBreath"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/WoundSlash.tres" id="WoundSlash"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FlashPulse.tres" id="FlashPulse"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBellFar.tres" id="FuneralBellFar"]
@@ -116,6 +117,12 @@ bus = &"SFX"
 [node name="FlashPulse" type="AudioStreamPlayer" parent="Events"]
 editor_description = "Глухой удар сердца под кадром-вспышкой."
 stream = ExtResource("FlashPulse")
+volume_db = 2.0
+bus = &"SFX"
+
+[node name="WoundSlash" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Крюк рассекает руку: под кадром ранения."
+stream = ExtResource("WoundSlash")
 volume_db = 2.0
 bus = &"SFX"
 

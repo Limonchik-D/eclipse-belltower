@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_roof_grille_gable.glb" id="act4_roof_grille_gable"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Convex_Grille"]
+points = PackedVector3Array(-3.68, 0.7038, -0.06, -3.68, 2.854, -0.06, 0, 4.8, -0.06, 3.68, 2.854, -0.06, 3.68, 0.7038, -0.06, -3.68, 0.7038, 0.06, -3.68, 2.854, 0.06, 0, 4.8, 0.06, 3.68, 2.854, 0.06, 3.68, 0.7038, 0.06)
+
+[node name="RoofGrilleGable" type="Node3D"]
+editor_description = "То же, узкая: между контрфорсами двух башен. Стойки подпёрты с запада."
+
+[node name="Model" parent="." instance=ExtResource("act4_roof_grille_gable")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Convex_Grille")

@@ -12,6 +12,23 @@
 [ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_counterweight.glb" id="act4_counterweight"]
 
+[ext_resource type="Script" path="res://scripts/great_bell.gd" id="great_bell"]
+[ext_resource type="Script" path="res://scripts/hold_handle.gd" id="hold_handle"]
+[ext_resource type="Script" path="res://scripts/tap_handle.gd" id="tap_handle"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_tie.glb" id="act4_bell_tie"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_wedge.glb" id="act4_bell_wedge"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_ringer_deck.glb" id="act4_ringer_deck"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_frame_chunk.glb" id="act4_frame_chunk"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/SealChainStrain.tres" id="SealChainStrain"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/SealChainSnap.tres" id="SealChainSnap"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceGrilleBreak.tres" id="NoviceGrilleBreak"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBeamFall.tres" id="NoviceBeamFall"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainBreak.tres" id="NoviceChainBreak"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="FuneralBell"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellFall.tres" id="BellFall"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellImpact.tres" id="BellImpact"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PortcullisGrind.tres" id="PortcullisGrind"]
+
 [sub_resource type="Curve3D" id="Curve_WeightEast_Chain"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, -8.3, 0),
@@ -37,8 +54,59 @@ mesh = ExtResource("chain_link")
 [sub_resource type="BoxShape3D" id="Box_0p42_4_0p42"]
 size = Vector3(0.42, 4, 0.42)
 
+[sub_resource type="BoxShape3D" id="Box_wedge"]
+size = Vector3(0.6, 0.5, 0.36)
+
+[sub_resource type="BoxShape3D" id="Box_pin"]
+size = Vector3(0.9, 0.7, 0.8)
+
+[sub_resource type="CylinderShape3D" id="Cyl_wreck"]
+height = 2.8
+radius = 1.3
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_sparks"]
+direction = Vector3(1, 0.4, 0)
+spread = 55.0
+initial_velocity_min = 2.0
+initial_velocity_max = 6.5
+gravity = Vector3(0, -9, 0)
+scale_min = 0.4
+scale_max = 1.3
+
+[sub_resource type="StandardMaterial3D" id="StdMat_spark"]
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_spark"]
+material = SubResource("StdMat_spark")
+size = Vector2(0.028, 0.028)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(0.9, 0.05, 0.4)
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 0.6
+initial_velocity_max = 2.8
+gravity = Vector3(0, -3, 0)
+damping_min = 0.6
+damping_max = 1.2
+scale_min = 0.5
+scale_max = 2.2
+
+[sub_resource type="StandardMaterial3D" id="StdMat_dust"]
+shading_mode = 0
+albedo_color = Color(0.72, 0.72, 0.72, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+material = SubResource("StdMat_dust")
+size = Vector2(0.03, 0.03)
+
 [node name="GreatBell" type="Node3D"]
-editor_description = "Погребальный колокол на раме над колодцем. Начало координат — ось башни на полу звонницы. В 5Б: Pin выходит из проушины вдоль +X, Swing падает в колодец вместе с колоколом, хомутом и маховиком."
+editor_description = "Погребальный колокол на раме над колодцем. Начало координат — ось башни на полу звонницы. Клин держит тягу на северо-западном столбе, штифт — серьгу под маховиком. Обрушением управляет BelfryDuel."
+script = ExtResource("great_bell")
 
 [node name="Frame" parent="." instance=ExtResource("act4_bell_frame")]
 
@@ -55,16 +123,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.2, 0)
 
 [node name="Bracket" parent="." instance=ExtResource("act4_bell_bracket")]
-editor_description = "Проушина на балке рамы."
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.3, 4.39, 1.05)
+editor_description = "Проушина на ригеле между южными столбами."
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.3, 2.63, 0)
 
 [node name="Pin" parent="." instance=ExtResource("act4_bell_pin")]
-editor_description = "Фиксирующий штифт: проходит между спицами маховика."
-transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.39, 1.05)
+editor_description = "Главный штифт: проходит сквозь прорезь серьги под ободом маховика."
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.63, 0)
 
 [node name="PinSpot" type="Marker3D" parent="."]
-editor_description = "Место у штифта: сюда игрок бьёт клиновым топором в 5Б."
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.95, 0, 1.05)
+editor_description = "Место у штифта: отсюда по нему бьют топором."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.1, 0, 0)
 gizmo_extents = 0.4
 
 [node name="Rope" parent="." instance=ExtResource("act4_bell_rope")]
@@ -120,11 +188,11 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="PostNW" type="CollisionShape3D" parent="Posts"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 2, 2.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.84, 2, 2.19)
 shape = SubResource("Box_0p42_4_0p42")
 
 [node name="PostNE" type="CollisionShape3D" parent="Posts"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 2, -2.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.84, 2, -2.19)
 shape = SubResource("Box_0p42_4_0p42")
 
 [node name="PostSW" type="CollisionShape3D" parent="Posts"]
@@ -134,3 +202,186 @@ shape = SubResource("Box_0p42_4_0p42")
 [node name="PostSE" type="CollisionShape3D" parent="Posts"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 2, -2.19)
 shape = SubResource("Box_0p42_4_0p42")
+
+[node name="Tie" parent="." instance=ExtResource("act4_bell_tie")]
+editor_description = "Тяга от клина по столбу и балке к скобе на оси колокола."
+
+[node name="Wedge" parent="." instance=ExtResource("act4_bell_wedge")]
+editor_description = "Клин-стопор: выбит — тяга подпрыгивает, колокол качается."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.84, 1.29, 2.45)
+
+[node name="WedgeHandle" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.88, 1.3, 2.56)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hold_handle")
+hold_duration = 1.2
+
+[node name="Col" type="CollisionShape3D" parent="WedgeHandle"]
+shape = SubResource("Box_wedge")
+
+[node name="HitSfx" type="AudioStreamPlayer3D" parent="WedgeHandle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("NoviceGrilleBreak")
+volume_db = -3
+unit_size = 8
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="PinHandle" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 2.6, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("tap_handle")
+
+[node name="Col" type="CollisionShape3D" parent="PinHandle"]
+shape = SubResource("Box_pin")
+
+[node name="HitSfx" type="AudioStreamPlayer3D" parent="PinHandle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("NoviceGrilleBreak")
+volume_db = 2
+unit_size = 8
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="Sparks" type="GPUParticles3D" parent="PinHandle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.03, 0)
+cast_shadow = 0
+layers = 7
+emitting = false
+amount = 70
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("PPM_sparks")
+draw_pass_1 = SubResource("QuadMesh_spark")
+
+[node name="Deck" parent="." instance=ExtResource("act4_ringer_deck")]
+editor_description = "Настил звонаря у восточного края колодца, под губой колокола. Навигации здесь нет."
+
+[node name="Dust" type="GPUParticles3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.1, -1.6)
+cast_shadow = 0
+layers = 7
+emitting = false
+amount = 110
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("PPM_dust")
+draw_pass_1 = SubResource("QuadMesh_dust")
+
+[node name="BreakSfx" type="AudioStreamPlayer3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1.6)
+stream = ExtResource("NoviceBeamFall")
+volume_db = 2
+unit_size = 10
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="Chunk" parent="." instance=ExtResource("act4_frame_chunk")]
+editor_description = "Обломок рамы: появляется при обрушении и летит в засов двери на крышу."
+transform = Transform3D(0.90631, -0.42262, 0, 0.42262, 0.90631, 0, 0, 0, 1, 2, 3.4, -2)
+visible = false
+
+[node name="ChunkPeak" type="Marker3D" parent="."]
+editor_description = "Верх дуги обломка."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 3.6, -4)
+gizmo_extents = 0.4
+
+[node name="ChunkHit" type="Marker3D" parent="."]
+editor_description = "Здесь обломок бьёт в засов."
+transform = Transform3D(0.28017, 0.19617, 0.93969, -0.57358, 0.81915, 0, -0.76975, -0.53899, 0.34202, 4.25, 1.35, -5.75)
+gizmo_extents = 0.4
+
+[node name="ChunkFloor" type="Marker3D" parent="."]
+editor_description = "Здесь он остаётся лежать."
+transform = Transform3D(0.81915, 0.07983, 0.56799, 0, 0.99027, -0.13917, -0.57358, 0.114, 0.81118, 3.35, 0.14, -5)
+gizmo_extents = 0.4
+
+[node name="PinFloor" type="Marker3D" parent="."]
+editor_description = "Сюда падает штифт."
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 3.7, 0.07, 1.3)
+gizmo_extents = 0.4
+
+[node name="WedgeFloor" type="Marker3D" parent="."]
+editor_description = "Сюда вылетает клин."
+transform = Transform3D(0.81915, -0.57358, -0, 0, 0, -1, 0.57358, 0.81915, 0, -1.15, 0.07, 2.85)
+gizmo_extents = 0.4
+
+[node name="Wreck" type="Marker3D" parent="."]
+editor_description = "Где останавливается ось качания: колокол лежит на дне колодца."
+transform = Transform3D(0.99255, -0.12037, -0.01906, 0.12187, 0.98033, 0.15527, 0, -0.15643, 0.98769, 0.05, -17.75, 0.05)
+gizmo_extents = 0.4
+
+[node name="ImpactSfx" type="AudioStreamPlayer3D" parent="Wreck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("BellImpact")
+volume_db = 6
+unit_size = 22
+max_distance = 120
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="WreckBody" type="StaticBody3D" parent="."]
+editor_description = "Груда на ярусе 1. Включается, когда колокол упал."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="WreckBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("Cyl_wreck")
+disabled = true
+
+[node name="CreakSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+stream = ExtResource("SealChainStrain")
+volume_db = 2
+unit_size = 10
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="SnapSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+stream = ExtResource("SealChainSnap")
+volume_db = 3
+unit_size = 12
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="PullSfx" type="AudioStreamPlayer3D" parent="Rope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+stream = ExtResource("SealChainStrain")
+volume_db = 0
+unit_size = 8
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="TollSfx" type="AudioStreamPlayer3D" parent="Swing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+stream = ExtResource("FuneralBell")
+volume_db = 1
+unit_size = 14
+max_distance = 90
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+max_polyphony = 3
+
+[node name="FallSfx" type="AudioStreamPlayer3D" parent="Swing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+stream = ExtResource("BellFall")
+volume_db = 5
+unit_size = 18
+max_distance = 90
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0

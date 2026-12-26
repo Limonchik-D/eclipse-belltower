@@ -27,6 +27,17 @@ signal hold_progress_changed(ratio: float)
 @export var sprint_noise_radius: float = 14.0
 ## Насколько шаг на бегу громче обычного.
 @export var sprint_step_boost_db: float = 4.0
+@export_group("Ранение")
+## Раненый бежит медленнее, но всё ещё быстрее погони (3.6).
+@export var wounded_sprint_speed: float = 3.9
+## Хромота: на каждый второй шаг взгляд проседает и кренится, а сам шаг тише.
+@export var limp_dip: float = 0.045
+@export var limp_roll_deg: float = 1.5
+@export var limp_step_db: float = -4.0
+## С какой доли просадки шаг считается шагом раненой ноги.
+@export_range(0.0, 1.0) var limp_step_threshold: float = 0.3
+## Как быстро гаснет толчок от удара.
+@export var shove_damping: float = 6.0
 @export_group("Фонарь")
 ## Как далеко слышен щелчок шторки фонаря.
 @export var lantern_toggle_noise_radius: float = 5.5
@@ -89,6 +100,7 @@ var _head_base_y: float = 1.58
 var _kill_tremble: float = 0.0
 var _kill_light_dimmed: bool = false
 var _shake_trauma: float = 0.0
+var _shove: Vector3
 # Яркость открытого фонаря задаётся на узлах LanternSpot и LanternOmni в Player.tscn
 var _lantern_spot_energy: float = 0.0
 var _lantern_omni_energy: float = 0.0
@@ -222,6 +234,7 @@ func place_at(point: Transform3D) -> void:
 	_wall_shift = 0.0
 	_shake_trauma = 0.0
 	_kill_tremble = 0.0
+	_shove = Vector3.ZERO
 	_kill_light_dimmed = false
 	lantern_rig.visible = has_lantern
 	lantern_rig.position = _rig_base_pos
@@ -241,6 +254,11 @@ func set_lantern_open(is_open: bool) -> void:
 
 func add_camera_shake(amount: float) -> void:
 	_shake_trauma = clampf(_shake_trauma + amount, 0.0, 1.0)
+
+
+## Удар отбрасывает, но управление остаётся: игрок может тут же бежать.
+func shove(push: Vector3) -> void:
+	_shove = push
 
 
 func toggle_lantern() -> void:
@@ -335,7 +353,8 @@ func _physics_process(delta: float) -> void:
 	# Horizontal movement
 	var input_vec := Vector2.ZERO if is_reading else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	_update_sprint(delta, input_vec.length_squared() > 0.01)
-	var move_speed := sprint_speed if is_sprinting else walk_speed
+	var run_speed := wounded_sprint_speed if ChapterManager.player_wounded else sprint_speed
+	var move_speed := run_speed if is_sprinting else walk_speed
 	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 	var move_damp := 1.0 - exp(-10.0 * delta)
 	var stop_damp := 1.0 - exp(-12.0 * delta)
@@ -347,10 +366,14 @@ func _physics_process(delta: float) -> void:
 		velocity.z = lerpf(velocity.z, 0.0, stop_damp)
 
 	move_and_slide()
+	if _shove.length_squared() > 0.01:
+		move_and_collide(_shove * delta)
+		_shove *= exp(-shove_damping * delta)
 
 	# Smooth head bob and heavy leather boot footsteps
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var cam_target_pos := Vector3.ZERO
+	var limp := 0.0
 	if is_on_floor() and horiz_speed > 0.35:
 		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, sprint_speed / walk_speed)
 		_bob_phase += delta * bob_frequency * speed_ratio
@@ -361,15 +384,22 @@ func _physics_process(delta: float) -> void:
 			sin_bob * bob_amplitude,
 			0.0
 		)
+		if ChapterManager.player_wounded:
+			limp = pow(maxf(cos_half, 0.0), 2.0)
+			cam_target_pos.y -= limp * limp_dip
 		# Trigger footstep at bottom of stride
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
-			AudioManager.play(&"PlayerFootsteps", sprint_step_boost_db if is_sprinting else 0.0)
+			var step_db := sprint_step_boost_db if is_sprinting else 0.0
+			# Раненую ногу герой бережёт: ступает тише
+			AudioManager.play(&"PlayerFootsteps", step_db + (limp_step_db if limp > limp_step_threshold else 0.0))
 			if is_sprinting:
 				noise_made.emit(global_position, sprint_noise_radius)
 		_last_step_sin = sin_bob
 
 	var cam_damp := 1.0 - exp(-9.0 * delta)
 	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
+	if ChapterManager.player_wounded:
+		camera.rotation.z = lerpf(camera.rotation.z, limp * deg_to_rad(limp_roll_deg), cam_damp)
 
 	if not is_reading:
 		_set_look_target(_find_interactable())

@@ -27,3 +27,10 @@ func interact() -> void:
 	_zone_shape.set_deferred(&"disabled", true)
 	_take_sfx.play()
 	taken.emit()
+
+
+## Предмет снова на своём месте: акт начинает эпизод заново.
+func put_back() -> void:
+	is_taken = false
+	_model.show()
+	_zone_shape.set_deferred(&"disabled", false)

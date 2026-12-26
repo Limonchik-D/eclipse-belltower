@@ -291,6 +291,35 @@ def stair_turret(stone, trim, tracery, iron, dark):
         timber(iron, (-0.26, cy + 0.78, -2.6 + 0.32 * k), (0.26, cy + 0.78, -2.6 + 0.32 * k), 0.032, 0.032)
 
 
+def roof_grille(half):
+    """Кованая решётка с пиками поперёк ската нефа: здесь крыша для игрока кончается. half — полуширина. Начало — ось конька на уровне желоба."""
+    def build(iron):
+        slope = lambda x: 0.10 + (RISE - 0.10) * (1.0 - abs(x) / EAVES)
+        at = lambda x, h: Vector((x, 0.0, slope(x) + h))
+        for s in (-1, 1):
+            count = round(half / 0.24)
+            step = half / count
+            for h, size in ((0.22, 0.05), (1.34, 0.05), (1.58, 0.035)):
+                timber(iron, at(0.0, h), at(s * half, h), size, size * 0.8)
+            for k in range(0 if s > 0 else 1, count + 1):
+                x = s * step * k
+                if k % 6 == 0:
+                    # Опорная стойка с шатровым навершием, вбита в свинец
+                    timber(iron, at(x, -0.15), at(x, 1.95), 0.085, 0.085, up=(1, 0, 0))
+                    lathe(iron, Matrix.Translation(at(x, 1.93)), [(0.05, 0.0), (0.085, 0.04), (0.03, 0.09), (0.06, 0.16), (0.004, 0.40)], 6, smooth=False)
+                    timber(iron, at(x, 1.2), Vector((x, -0.75 if half < EAVES - 1.0 else 0.75, slope(x) + 0.02)), 0.045, 0.045)
+                    continue
+                tall = 1.78 if k % 2 else 1.70
+                timber(iron, at(x, 0.02), at(x, tall), 0.030, 0.030, up=(1, 0, 0), caps=False)
+                lathe(iron, Matrix.Translation(at(x, tall - 0.02)), [(0.014, 0.0), (0.042, 0.06), (0.003, 0.24)], 4, smooth=False)
+            # Кольца между верхними тягами
+            for k in range(count):
+                x = s * step * (k + 0.5)
+                ring = [at(x, 1.46) + Vector((0.075 * math.cos(b), 0, 0.075 * math.sin(b))) for b in (math.tau * i / 8 for i in range(8))]
+                sweep(iron, ring, rect(0.018, 0.018), Vector((0, 1, 0)), closed=True)
+    return build
+
+
 def courtyard(stone, trim, lead, dark):
     """Клуатр внизу: двор с колодцем, четыре крыла с аркадами, сторожевая башня и ограда. Нужен только силуэт сверху. Начало — центр двора на земле."""
     rng = random.Random(9)
@@ -367,6 +396,8 @@ ROOF_LEAD = forge.material("RoofLead", 0.35)
 MODULES = {
     "act4_roof_bay": (roof_bay, {"Lead": [ROOF_LEAD], **SHELL, "Glass": [M["GLASS"]], "Leading": [M["TRIM"], M["SHADE"], M["LEAD"]]}),
     "act4_cresting": (lambda iron: cresting(iron, 0.0, BAY), {"Iron": [M["IRON"]]}),
+    "act4_roof_grille": (roof_grille(5.1), {"Iron": [M["IRON"]]}),
+    "act4_roof_grille_gable": (roof_grille(3.68), {"Iron": [M["IRON"]]}),
     "act4_flyer": (flyer, SHELL),
     "act4_aisle_roof": (aisle_roof, {"Lead": [ROOF_LEAD], "Stone": [M["STONE"]], "Trim": [M["TRIM"], M["SHADE"]]}),
     "act4_transept_roof": (transept_roof, {"Lead": [ROOF_LEAD], **SHELL}),

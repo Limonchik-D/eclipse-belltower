@@ -202,21 +202,26 @@ def ground_floor(stone, trim):
 
 # ---------------------------------------------------------------- марши
 def stone_steps(stone, trim, place, base, solid):
-    """Каменный марш вдоль стены. place: u — по ходу, t — от стены внутрь зала. solid — кладка до пола."""
+    """Каменный марш вдоль стены, замкнутое тело: проступь с валиком, подступёнок, оба бока и низ. place: u — по ходу, t — от стены внутрь зала.
+    solid — кладка до пола, иначе снизу наклонная плита толщиной 0.4 м."""
     width, run, rise = INNER - STAIR, 2 * CORNER / STEPS, FLIGHT / STEPS
     front = place(0, 0, 1) - place(0, 0, 0)
     back = place(0, 0, 0) - place(1, 0, 0)
+    across = lambda u0, w0, u1, w1: [place(u0, w0, 0), place(u1, w1, 0), place(u1, w1, width), place(u0, w0, width)]
+    bottom = lambda i: 0.0 if solid else base + rise * i - 0.40
     for i in range(STEPS):
         u, w = -CORNER + run * i, base + rise * (i + 1)
-        add_face(stone, [place(u - 0.03, w, 0), place(u + run, w, 0), place(u + run, w, width), place(u - 0.03, w, width)], UP, 0)
-        add_face(trim, [place(u - 0.03, w, 0), place(u - 0.03, w, width), place(u - 0.03, w - 0.05, width), place(u - 0.03, w - 0.05, 0)], back, 0)
-        add_face(trim, [place(u, w - 0.05, 0), place(u, w - 0.05, width), place(u, w - rise, width), place(u, w - rise, 0)], back, 0)
-        if solid:
-            add_face(stone, [place(u, 0, width), place(u + run, 0, width), place(u + run, w, width), place(u, w, width)], front, 0)
-        else:
-            z0, z1 = base + rise * i - 0.40, base + rise * (i + 1) - 0.40
-            add_face(stone, [place(u, z0, width), place(u + run, z1, width), place(u + run, w, width), place(u, w, width)], front, 0)
-            add_face(stone, [place(u, z0, 0), place(u + run, z1, 0), place(u + run, z1, width), place(u, z0, width)], DOWN, 0)
+        add_face(stone, across(u - 0.03, w, u + run, w), UP, 0)
+        add_face(trim, across(u - 0.03, w, u - 0.03, w - 0.05), back, 0)
+        add_face(trim, across(u - 0.03, w - 0.05, u, w - 0.05), DOWN, 0)
+        add_face(trim, across(u, w - 0.05, u, w - rise), back, 0)
+        add_face(stone, across(u, bottom(i), u + run, bottom(i + 1)), DOWN, 0)
+        for t, out in ((0.0, -1), (width, 1)):
+            add_face(stone, [place(u, bottom(i), t), place(u + run, bottom(i + 1), t), place(u + run, w, t), place(u, w, t)], front * out, 0)
+            add_face(trim, [place(u - 0.03, w - 0.05, t), place(u, w - 0.05, t), place(u, w, t), place(u - 0.03, w, t)], front * out, 0)
+    if not solid:
+        add_face(stone, across(-CORNER, base - 0.40, -CORNER, base), back, 0)
+    add_face(stone, across(CORNER, bottom(STEPS), CORNER, base + FLIGHT), -back, 0)
 
 
 def stair_stone(stone, trim, rail):
@@ -226,8 +231,7 @@ def stair_stone(stone, trim, rail):
     stone_steps(stone, trim, a, 0.0, True)
     stone_steps(stone, trim, b, FLIGHT, False)
     # Угловая площадка на глухом столпе с аркатурой
-    box(stone, (-INNER, -INNER, 0.0), (-CORNER, -CORNER, FLIGHT), 0, skip=((0, 0, -1), (-1, 0, 0), (0, -1, 0)))
-    box(stone, (-CORNER, -INNER, FLIGHT - 0.4), (-CORNER + 0.001, -STAIR, FLIGHT), 0)
+    box(stone, (-INNER, -INNER, 0.0), (-CORNER, -CORNER, FLIGHT), 0)
     for place in (turned_wall(-CORNER, -INNER + 1.0, 0.0), turned_wall(-INNER + 1.0, -CORNER, 90.0)):
         blind_lancet(trim, 0.0, 0.62, 0.35, 2.1, 0.85, place, 0.15, 0.10, trefoil=True)
         beam(trim, -1.0, 1.0, [(0.0, FLIGHT - 0.34), (0.06, FLIGHT - 0.22), (0.08, FLIGHT - 0.06), (0.05, FLIGHT), (0.0, FLIGHT)], place, 0)
@@ -242,7 +246,7 @@ def stair_stone(stone, trim, rail):
 
 
 def oak_steps(oak, iron, place, base, seed):
-    """Дубовый марш: две косоуры, проступи без подступёнков, перила со стороны зала."""
+    """Дубовый марш: две косоуры, проступи, подступёнки, сплошная подшивка снизу и перила со стороны зала."""
     width, run, rise = INNER - STAIR, 2 * CORNER / STEPS, FLIGHT / STEPS
     rng = random.Random(seed)
     ramp = sloped(place, SLOPE, base + FLIGHT / 2)
@@ -251,6 +255,14 @@ def oak_steps(oak, iron, place, base, seed):
     for i in range(STEPS):
         u, w = -CORNER + run * (i + 0.5), base + rise * (i + 1)
         board(oak, place(u - 0.01, w - 0.035 + rng.uniform(-0.006, 0), 0.0), place(u - 0.01, w - 0.035, width), run + 0.03 - rng.uniform(0, 0.03), 0.07)
+        riser = u - run / 2 + 0.03
+        board(oak, place(riser, w - 0.07 - (rise - 0.07) / 2, 0.0), place(riser, w - 0.07 - (rise - 0.07) / 2, width), rise - 0.05, 0.035, up=place(1, 0, 0) - place(0, 0, 0))
+    # Подшивка: доски вдоль марша внахлёст, сквозь ступени снизу ничего не просвечивает
+    for k in range(6):
+        t, drop = width * (k + 0.5) / 6, -0.41 - 0.018 * (k % 2)
+        joint = rng.uniform(-1.6, 1.6)
+        for a, b in ((-CORNER, joint), (joint, CORNER)):
+            board(oak, ramp(a, drop, t), ramp(b, drop, t), width / 6 + 0.02, 0.03)
     oak_rail(oak, iron, -CORNER + 0.1, CORNER - 0.1, sloped(place_at(place, width - 0.09), SLOPE, base + FLIGHT / 2), 0.97, seed)
 
 
@@ -387,17 +399,17 @@ def bell_opening(stone, trim, tracery, oak, place, u, seed, half=OPEN_HALF):
         bar(tracery, circle_path(rose, half * 0.34, 14), 0.13, middle, b, view, 0, closed=True)
         bar(tracery, foil_path(rose, half * 0.16, half * 0.14, [0, 90, 180, 270], 3), 0.07, middle, b, view, 0, closed=True)
     view = lambda a, w, t: place(u + a, w, t)
-    # Жалюзи: наклонные доски, половина выбита ветром
+    # Жалюзи: в каждом свету дубовая коробка из двух стоек и порога, доски врезаны в стойки. Половина выбита ветром, обломки держатся за откос
     for s in (-1, 1):
+        for a, thick in ((0.115, 0.07), (half - 0.02, 0.10)):
+            timber(oak, view(s * a, OPEN_SILL - 0.02, middle), view(s * a, OPEN_SPRING + 0.05, middle), thick, 0.36, up=place(0, 0, 1) - place(0, 0, 0))
+        timber(oak, view(s * 0.09, OPEN_SILL + 0.05, middle), view(s * (half + 0.03), OPEN_SILL + 0.05, middle), 0.36, 0.08)
         for k in range(6):
             if rng.random() < 0.52:
                 continue
             w, sag = 1.9 + k * 0.56, rng.choice((0.0, 0.0, 0.0, 0.22, -0.18))
-            broken = rng.random() < 0.3
-            a, b = (0.09, half - 0.05) if s > 0 else (-half + 0.05, -0.09)
-            if broken:
-                b = a + (b - a) * 0.55
-            board(oak, view(a, w, -0.70), view(b, w + sag, -0.70), 0.42, 0.045, up=place(0, 0.80, 0.60) - place(0, 0, 0))
+            inner = 0.11 if rng.random() >= 0.3 else half * 0.48
+            board(oak, view(s * (half + 0.02), w, middle), view(s * inner, w + sag, middle), 0.42, 0.045, up=place(0, 0.80, 0.60) - place(0, 0, 0))
     return (u, arch, 0.30)
 
 
@@ -542,36 +554,47 @@ def belfry_roof(oak, dark, iron):
 # ---------------------------------------------------------------- рама и ярмо колокола
 AXIS_Z = 4.15           # ось качания над полом звонницы
 POST = 2.19
+POST_NORTH = 1.84       # северная ферма сдвинута к колодцу: между перилами и полосой марша проходит игрок
+
+
+PIN_Z = AXIS_Z - 1.52   # штифт проходит сквозь серьгу под ободом маховика
+
+
+def frame_x(side):
+    return POST if side > 0 else -POST_NORTH
 
 
 def bell_frame(oak, iron):
     """Дубовая рама над колодцем: четыре столба, обвязка, раскосы крест-накрест и подшипники ярма на западной и восточной фермах."""
     for x in (-1, 1):
         for y in (-1, 1):
-            timber(oak, (x * POST, y * POST, 0.0), (x * POST, y * POST, 6.3), 0.36, 0.36, up=(1, 0, 0))
+            timber(oak, (frame_x(x), y * POST, 0.0), (frame_x(x), y * POST, 6.3), 0.36, 0.36, up=(1, 0, 0))
             for h in (0.06, 2.2, AXIS_Z - 0.55, 6.0):
-                c = (x * POST, y * POST)
+                c = (frame_x(x), y * POST)
                 slab(iron, [(c[0] - 0.19, c[1] - 0.19), (c[0] + 0.19, c[1] - 0.19), (c[0] + 0.19, c[1] + 0.19), (c[0] - 0.19, c[1] + 0.19)], [(0, h), (0, h + 0.10)], 0)
         # Фермы вдоль оси Y несут подшипники
-        timber(oak, (x * POST, -POST - 0.25, AXIS_Z - 0.42), (x * POST, POST + 0.25, AXIS_Z - 0.42), 0.34, 0.40)
+        timber(oak, (frame_x(x), -POST - 0.25, AXIS_Z - 0.42), (frame_x(x), POST + 0.25, AXIS_Z - 0.42), 0.34, 0.40)
         for s in (-1, 1):
-            timber(oak, (x * POST, s * (POST - 0.12), 1.35), (x * POST, s * 0.25, AXIS_Z - 0.60), 0.20, 0.24)
-            timber(oak, (s * (POST - 0.12), x * POST, 4.75), (s * 0.55, x * POST, 6.05), 0.18, 0.22)
-        timber(oak, (-POST - 0.25, x * POST, 6.12), (POST + 0.25, x * POST, 6.12), 0.32, 0.38)
-        timber(oak, (x * POST, -POST - 0.25, 6.12), (x * POST, POST + 0.25, 6.12), 0.32, 0.38)
+            timber(oak, (frame_x(x), s * (POST - 0.12), 1.35), (frame_x(x), s * 0.25, AXIS_Z - 0.60), 0.20, 0.24)
+            timber(oak, (frame_x(s) - s * 0.12, x * POST, 4.75), (s * 0.55, x * POST, 6.05), 0.18, 0.22)
+        timber(oak, (-POST_NORTH - 0.25, x * POST, 6.12), (POST + 0.25, x * POST, 6.12), 0.32, 0.38)
+        timber(oak, (frame_x(x), -POST - 0.25, 6.12), (frame_x(x), POST + 0.25, 6.12), 0.32, 0.38)
+        if x > 0:
+            # Ригель под маховиком: на нём проушина главного штифта, до неё достают топором с настила
+            timber(oak, (frame_x(x), -POST, PIN_Z - 0.61), (frame_x(x), POST, PIN_Z - 0.61), 0.30, 0.30)
         # Подшипник: чугунная подушка со щеками и болтами
-        slab(iron, [(x * POST - 0.21, -0.32), (x * POST + 0.21, -0.32), (x * POST + 0.21, 0.32), (x * POST - 0.21, 0.32)], [(0.0, AXIS_Z - 0.23), (0.0, AXIS_Z - 0.10), (-0.06, AXIS_Z - 0.05)], 0)
+        slab(iron, [(frame_x(x) - 0.21, -0.32), (frame_x(x) + 0.21, -0.32), (frame_x(x) + 0.21, 0.32), (frame_x(x) - 0.21, 0.32)], [(0.0, AXIS_Z - 0.23), (0.0, AXIS_Z - 0.10), (-0.06, AXIS_Z - 0.05)], 0)
         for y in (-0.17, 0.17):
-            box(iron, (x * POST - 0.13, y - 0.05, AXIS_Z - 0.12), (x * POST + 0.13, y + 0.05, AXIS_Z + 0.13))
-        hoop(iron, Matrix.Translation((x * POST - 0.09, 0, AXIS_Z)) @ Matrix.Rotation(math.radians(90), 4, "Y"), [(0.10, 0.0), (0.16, 0.0), (0.16, 0.18), (0.10, 0.18)], 10)
+            box(iron, (frame_x(x) - 0.13, y - 0.05, AXIS_Z - 0.12), (frame_x(x) + 0.13, y + 0.05, AXIS_Z + 0.13))
+        hoop(iron, Matrix.Translation((frame_x(x) - 0.09, 0, AXIS_Z)) @ Matrix.Rotation(math.radians(90), 4, "Y"), [(0.10, 0.0), (0.16, 0.0), (0.16, 0.18), (0.10, 0.18)], 10)
 
 
 def headstock(oak, iron):
     """Дубовая балка-хомут колокола: ось качания в начале координат, вдоль X. Скобы обнимают корону колокола."""
-    timber(oak, (-1.72, 0, 0.02), (1.72, 0, 0.02), 0.52, 0.56, chamfer=0.12)
+    timber(oak, (-1.42, 0, 0.02), (1.72, 0, 0.02), 0.52, 0.56, chamfer=0.12)
     timber(oak, (-1.18, 0, 0.44), (1.18, 0, 0.44), 0.42, 0.34, chamfer=0.16)
     for s in (-1, 1):
-        lathe(iron, Matrix.Translation((s * 1.70, 0, 0)) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"), [(0.30, 0.0), (0.30, 0.06), (0.13, 0.09), (0.095, 0.14), (0.095, 0.66), (0.05, 0.69)], 10)
+        lathe(iron, Matrix.Translation((1.70 if s > 0 else -1.40, 0, 0)) @ Matrix.Rotation(math.radians(90 * s), 4, "Y"), [(0.30, 0.0), (0.30, 0.06), (0.13, 0.09), (0.095, 0.14), (0.095, 0.66), (0.05, 0.69)], 10)
     for x in (-0.52, -0.18, 0.18, 0.52):
         # Кованая скоба: по бокам балки вниз, крюк под корону
         loop = [Vector((x, y, z)) for y, z in ((0.10, -0.92), (0.24, -0.80), (0.30, -0.50), (0.30, 0.40), (0.23, 0.63), (0.0, 0.66), (-0.23, 0.63), (-0.30, 0.40), (-0.30, -0.50), (-0.24, -0.80), (-0.10, -0.92))]
@@ -592,6 +615,13 @@ def flywheel(oak, iron):
         joint = d * (R - 0.10)
         side = Vector((0, -d.z, d.y))
         timber(iron, joint - side * 0.16 + Vector((0.10, 0, 0)), joint + side * 0.16 + Vector((0.10, 0, 0)), 0.09, 0.02, up=(1, 0, 0))
+    # Серьга с прорезью под ободом: в ней ходит штифт, колокол качается в пределах прорези
+    low = PIN_Z - AXIS_Z
+    box(iron, (-0.05, -0.19, low + 0.07), (0.04, 0.19, low + 0.17))
+    box(iron, (-0.05, -0.19, low - 0.15), (0.04, 0.19, low - 0.07))
+    for s in (-1, 1):
+        box(iron, (-0.05, min(s * 0.12, s * 0.19), low - 0.07), (0.04, max(s * 0.12, s * 0.19), low + 0.07))
+        timber(iron, (0.045, s * 0.15, low + 0.10), (0.045, s * 0.20, low + 0.36), 0.05, 0.02, up=(1, 0, 0))
     lathe(iron, Matrix.Translation((-0.17, 0, 0)) @ turn, [(0.13, 0.0), (0.24, 0.02), (0.24, 0.10), (0.20, 0.13), (0.20, 0.21), (0.24, 0.24), (0.24, 0.32), (0.13, 0.34)], 12)
 
 

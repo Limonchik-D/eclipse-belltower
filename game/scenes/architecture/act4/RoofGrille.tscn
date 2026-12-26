@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_roof_grille.glb" id="act4_roof_grille"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Convex_Grille"]
+points = PackedVector3Array(-5.1, -0.04712, -0.06, -5.1, 2.103, -0.06, 0, 4.8, -0.06, 5.1, 2.103, -0.06, 5.1, -0.04712, -0.06, -5.1, -0.04712, 0.06, -5.1, 2.103, 0.06, 0, 4.8, 0.06, 5.1, 2.103, 0.06, 5.1, -0.04712, 0.06)
+
+[node name="RoofGrille" type="Node3D"]
+editor_description = "Кованая решётка с пиками поперёк ската: дальше крыша для игрока кончается. Столкновение точно по решётке. Начало координат — ось конька на уровне желоба."
+
+[node name="Model" parent="." instance=ExtResource("act4_roof_grille")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Convex_Grille")

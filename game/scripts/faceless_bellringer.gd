@@ -6,7 +6,7 @@ signal state_changed(new_state: int)
 ## Осада: предупредительные удары прозвучали, через siege_warning_sec он войдёт.
 signal siege_warned
 
-enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH, SIEGE }
+enum AIState { INACTIVE, PATROL, CHASE, INVESTIGATE, SEARCH, SIEGE, ERRAND }
 
 ## Какую позу показывает модель. На шум Звонарь идёт походкой патруля, только быстрее: темп задаёт скорость.
 const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
@@ -16,6 +16,7 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 	AIState.INVESTIGATE: BellringerVisual.State.PATROL,
 	AIState.SEARCH: BellringerVisual.State.SEARCH,
 	AIState.SIEGE: BellringerVisual.State.PATROL,
+	AIState.ERRAND: BellringerVisual.State.CHASE,
 }
 
 @export_group("Скорости")
@@ -111,6 +112,10 @@ var ai_state: AIState = AIState.INACTIVE
 var last_known_pos: Vector3
 ## Игрок заперся там, куда Звонарь идёт осадой. Пока это так, увиденное не сбивает его с осады.
 var is_player_besieged: bool = false
+## Он всё время знает, где игрок, и гонится за ним. Включает схватка на звоннице.
+var is_relentless: bool = false
+## Поимка смертельна. Пока выключено, он может пройти сквозь игрока и не тронуть.
+var can_catch: bool = true
 
 var _player: PlayerController
 var _rng := RandomNumberGenerator.new()
@@ -141,6 +146,9 @@ var _is_stair_chimed: bool = false
 var _siege_exit: Vector3
 ## Меньше нуля, пока он идёт к двери.
 var _siege_warning_left: float = 0.0
+var _errand_speed: float = 0.0
+## На кого смотреть, пока он стоит с поручением.
+var _errand_target: Node3D
 
 
 func _ready() -> void:
@@ -248,6 +256,8 @@ func reset_patrol() -> void:
 	_upper_grace = upper_patrol_grace_sec
 	_stair_avoid_left = stair_avoid_max_sec
 	is_player_besieged = false
+	is_relentless = false
+	can_catch = true
 	_set_state(AIState.PATROL)
 	_go_to_patrol_point(0)
 
@@ -258,6 +268,24 @@ func start_siege(door: Vector3, exit: Vector3) -> void:
 	_siege_warning_left = -1.0
 	_agent.target_position = door
 	_set_state(AIState.SIEGE)
+
+
+## Идёт к точке и ни на что не отвлекается: ни на игрока, ни на шум. Скорость 0 — стоит на месте и смотрит на target.
+func start_errand(point: Vector3, speed: float, target: Node3D = null) -> void:
+	_errand_speed = speed
+	_errand_target = target
+	_agent.target_position = point
+	_set_state(AIState.ERRAND)
+
+
+func is_errand_done() -> bool:
+	return ai_state == AIState.ERRAND and _agent.is_navigation_finished()
+
+
+## Поручение снято: дальше он снова сам решает, что делать.
+func end_errand() -> void:
+	perception.reset()
+	_start_investigation(_player.global_position)
 
 
 ## Мешает читать: в погоне — на любом расстоянии, ближе touch_distance — даже из-за преграды, ближе sight_distance — если видит игрока.
@@ -290,7 +318,12 @@ func _physics_process(delta: float) -> void:
 		return
 
 	perception.update(delta)
-	if perception.is_player_detected and not (ai_state == AIState.SIEGE and is_player_besieged):
+	if ai_state == AIState.ERRAND:
+		pass
+	elif is_relentless:
+		last_known_pos = _player.global_position
+		_start_chase()
+	elif perception.is_player_detected and not (ai_state == AIState.SIEGE and is_player_besieged):
 		last_known_pos = perception.last_seen_position
 		_start_chase()
 	elif ai_state == AIState.CHASE:
@@ -317,6 +350,10 @@ func _physics_process(delta: float) -> void:
 			_look_around(delta)
 		AIState.SIEGE:
 			speed = _advance_siege(delta)
+		AIState.ERRAND:
+			speed = _errand_speed
+			if _errand_target != null:
+				_turn_towards(_errand_target.global_position, delta)
 
 	if ai_state != AIState.SEARCH:
 		_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, 0.0, 1.0 - exp(-6.0 * delta))
@@ -333,7 +370,8 @@ func _physics_process(delta: float) -> void:
 ## Игрок на расстоянии вытянутой руки, на том же этаже и не за стеной.
 func _can_catch(to_player: Vector3) -> bool:
 	return (
-		_player.controls_enabled
+		can_catch
+		and _player.controls_enabled
 		and not ChapterManager.is_player_ghost
 		and Vector2(to_player.x, to_player.z).length() <= catch_distance
 		and absf(to_player.y) < catch_height
@@ -410,7 +448,7 @@ func _start_investigation(point: Vector3) -> void:
 ## Шум или свет фонаря рядом: Звонарь идёт к этой точке и по пути разворачивается к ней.
 func _on_disturbance(point: Vector3, radius: float) -> void:
 	# В погоне Звонарь верит глазам, а не слуху, а от осады его не отвлечь
-	if ai_state in [AIState.INACTIVE, AIState.CHASE, AIState.SIEGE] or _caught_emitted:
+	if ai_state in [AIState.INACTIVE, AIState.CHASE, AIState.SIEGE, AIState.ERRAND] or _caught_emitted:
 		return
 	if ai_state != AIState.INVESTIGATE:
 		_play_alert_toll()
@@ -640,8 +678,13 @@ func _update_spatial_audio(delta: float, dist_to_player: float) -> void:
 		var interval := chime_interval_alert if is_alerted else chime_interval_calm
 		_chime_timer = stair_chime_interval if _is_on_stairs(global_position.y) else _rng.randf_range(interval.x, interval.y)
 
+	update_threat(dist_to_player)
+
+
+## Пульс и дыхание игрока. На настиле звонницы Звонаря ведёт схватка, она зовёт это сама.
+func update_threat(distance: float) -> void:
 	if _player.controls_enabled:
-		AudioManager.set_threat(dist_to_player, _get_tension(dist_to_player))
+		AudioManager.set_threat(distance, _get_tension(distance))
 	else:
 		AudioManager.clear_threat()
 

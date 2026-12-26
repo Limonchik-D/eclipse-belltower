@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/belfry_duel.gd" id="belfry_duel"]
+[ext_resource type="PackedScene" path="res://scenes/WedgeAxe.tscn" id="WedgeAxe"]
+[ext_resource type="PackedScene" path="res://assets/models/wedge_axe.glb" id="wedge_axe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="PanicFlashOverlay"]
+[ext_resource type="PackedScene" path="res://scenes/BloodSplash.tscn" id="BloodSplash"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash_04_wound_crimson.png" id="flash_04"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_wound_vignette.gdshader" id="vignette"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/HookScrape.tres" id="HookScrape"]
+
+[sub_resource type="ShaderMaterial" id="vignette_mat"]
+resource_local_to_scene = true
+shader = ExtResource("vignette")
+shader_parameter/strength = 0.0
+
+[node name="BelfryDuel" type="Node3D"]
+editor_description = "Схватка на звоннице. Начало координат — ось башни на полу звонницы. Порядок фаз — в scripts/belfry_duel.gd."
+script = ExtResource("belfry_duel")
+wound_flash = ExtResource("flash_04")
+blood_scene = ExtResource("BloodSplash")
+
+[node name="WedgeAxe" parent="." instance=ExtResource("WedgeAxe")]
+editor_description = "Топор вбит в юго-восточный столб рамы: виден от входа на звонницу."
+transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, 2.19, 1.18, -2.52)
+
+[node name="FlightFoot" type="Marker3D" parent="."]
+editor_description = "Низ марша на звонницу: отсюда поднимается Звонарь."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.5, -7, 4.2)
+gizmo_extents = 0.4
+
+[node name="DeckEntry" type="Marker3D" parent="."]
+editor_description = "Отсюда он шагает через цепь на настил."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1.05, 0, -3)
+gizmo_extents = 0.4
+
+[node name="DeckStand" type="Marker3D" parent="."]
+editor_description = "Здесь он звонит: рука у верёвки."
+transform = Transform3D(-0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, -0.61566, 1.12, 0.065, -1.74)
+gizmo_extents = 0.4
+
+[node name="ShaftDark" type="Marker3D" parent="."]
+editor_description = "Сюда, во тьму колодца, колокол утягивает Звонаря. Наклон маркера — наклон тела."
+transform = Transform3D(1, 0, 0, 0, 0.62161, 0.78333, 0, -0.78333, 0.62161, 1.12, -19, -1.04)
+gizmo_extents = 0.4
+
+[node name="AxeRaised" type="Marker3D" parent="."]
+editor_description = "Топор занесён. Положение относительно камеры игрока, а не сцены."
+transform = Transform3D(0.6956, 0.6537, 0.29802, -0.21315, 0.58392, -0.78333, -0.68608, 0.48136, 0.54551, 0.42, -0.02, -0.55)
+gizmo_extents = 0.1
+
+[node name="AxeStruck" type="Marker3D" parent="."]
+editor_description = "Топор в ударе. Положение относительно камеры игрока, а не сцены."
+transform = Transform3D(0.97366, -0.20007, 0.10934, 0.07305, 0.72803, 0.68164, -0.21598, -0.6557, 0.72347, 0.1, -0.12, -0.78)
+gizmo_extents = 0.1
+
+[node name="AxeSwing" type="Node3D" parent="."]
+editor_description = "Топор во взмахе: на долю секунды появляется перед камерой игрока."
+top_level = true
+visible = false
+
+[node name="Model" parent="AxeSwing" instance=ExtResource("wedge_axe")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 0, 0.1, 0)
+
+[node name="Blood" type="Node3D" parent="."]
+editor_description = "Сюда падают капли крови. На каждую попытку схватки — заново."
+
+[node name="ScrapeSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -3)
+stream = ExtResource("HookScrape")
+volume_db = 3
+unit_size = 8
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="WoundFlash" parent="." instance=ExtResource("PanicFlashOverlay")]
+duration = 0.4
+accent = &"WoundSlash"
+
+[node name="WoundVignette" type="CanvasLayer" parent="."]
+layer = 5
+visible = false
+
+[node name="Frame" type="ColorRect" parent="WoundVignette"]
+material = SubResource("vignette_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

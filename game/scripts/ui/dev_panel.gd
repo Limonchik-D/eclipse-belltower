@@ -16,6 +16,7 @@ var _focus_owner: Control
 @onready var _act_buttons: Array[Button] = [%ActIButton, %ActIIButton, %ActIIIButton, %ActIVButton]
 ## По порядку NoviceFate.
 @onready var _fate_buttons: Array[Button] = [%UndecidedButton, %SavedButton, %AbandonedButton]
+@onready var _belfry_button: Button = %BelfryButton
 @onready var _ghost_button: Button = %GhostButton
 
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 		return
 	for i: int in _act_buttons.size():
 		_act_buttons[i].pressed.connect(_launch.bind(i + 1))
+	_belfry_button.pressed.connect(_launch.bind(Acts.Id.BELLTOWER, true))
 	_ghost_button.toggled.connect(_on_ghost_toggled)
 
 
@@ -63,10 +65,10 @@ func close() -> void:
 		_focus_owner.grab_focus()
 
 
-func _launch(act: int) -> void:
+func _launch(act: int, at_belfry: bool = false) -> void:
 	var fate := _fate_buttons.find_custom(func(button: Button) -> bool: return button.button_pressed)
 	hide()
-	ChapterManager.launch_debug(act as Acts.Id, fate as ChapterManager.NoviceFate)
+	ChapterManager.launch_debug(act as Acts.Id, fate as ChapterManager.NoviceFate, at_belfry)
 
 
 func _on_ghost_toggled(is_on: bool) -> void:

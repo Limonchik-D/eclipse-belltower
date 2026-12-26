@@ -29,7 +29,7 @@ uniform float ink_fleck_strength : hint_range(0.0, 0.2) = 0.014;
 
 group_uniforms accents;
 uniform float red_accent_intensity : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 blood_color : source_color = vec3(0.55, 0.03, 0.04);
+uniform vec3 blood_color : source_color = vec3(0.55, 0.035, 0.035);
 uniform float dawn_tint_intensity : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 dawn_color : source_color = vec3(1.0, 0.95, 0.86);
 

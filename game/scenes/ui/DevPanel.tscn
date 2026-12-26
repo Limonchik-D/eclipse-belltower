@@ -145,3 +145,8 @@ text = "Акт III (Капеллы)"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Акт IV (Колокольня)"
+
+[node name="BelfryButton" type="Button" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "На звонницу (Ярус 4)"

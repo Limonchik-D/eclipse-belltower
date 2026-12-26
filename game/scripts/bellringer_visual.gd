@@ -94,6 +94,12 @@ func play_kill_strike() -> void:
 	set_state(State.KILL_STRIKE)
 
 
+## Рывок верёвки: тот же клип с самого начала, даже если он только что отыграл.
+func pull_rope() -> void:
+	state = State.KILL_STRIKE
+	(animation_tree["parameters/playback"] as AnimationNodeStateMachinePlayback).start(STATE_NAMES[state])
+
+
 ## Вернуть модель в исходную позу после сцены смерти.
 func reset_pose() -> void:
 	head_yaw = 0.0

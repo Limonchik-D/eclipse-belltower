@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" path="res://assets/models/act4_roof_door.glb" id="act4_roof_door"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorOpen.tres" id="StairDoorOpen"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateLockJam.tres" id="GateLockJam"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_door_bar.glb" id="act4_door_bar"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBeamFall.tres" id="NoviceBeamFall"]
 
 [sub_resource type="BoxShape3D" id="Box_1p4_3_0p2"]
 size = Vector3(1.4, 3, 0.2)
 
 [node name="RoofDoor" type="StaticBody3D"]
-editor_description = "Дверь со звонницы на свинцовую крышу. +Z — в звонницу. До обрушения колокола заперта, в отладочном запуске открывается."
+editor_description = "Дверь со звонницы на свинцовую крышу. +Z — в звонницу. Держит её брус в скобах: его срывает обломок рамы."
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("roof_door")
@@ -36,5 +38,33 @@ stream = ExtResource("GateLockJam")
 volume_db = 0
 unit_size = 6
 max_distance = 24
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="Bar" parent="." instance=ExtResource("act4_door_bar")]
+editor_description = "Засов: дубовый брус в кованых скобах, уже треснувший посередине."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.3)
+
+[node name="BarLeftFloor" type="Marker3D" parent="."]
+editor_description = "Сюда падает левая половина засова."
+transform = Transform3D(0.46947, 0.15332, 0.86953, 0, 0.98481, -0.17365, -0.88295, 0.08152, 0.46234, -0.25, 0.06, 0.75)
+gizmo_extents = 0.4
+
+[node name="BarRightFloor" type="Marker3D" parent="."]
+editor_description = "Сюда падает правая."
+transform = Transform3D(0.66913, 0.10343, -0.73591, 0, 0.99027, 0.13917, 0.74314, -0.09312, 0.66262, 0.35, 0.06, 0.6)
+gizmo_extents = 0.4
+
+[node name="BarIronFloor" type="Marker3D" parent="."]
+editor_description = "Сюда падают сорванные скобы."
+transform = Transform3D(0.91355, 0.40278, 0.05661, 0, 0.13917, -0.99027, -0.40674, 0.90465, 0.12714, 0.15, 0.09, 1.35)
+gizmo_extents = 0.4
+
+[node name="BreakSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.3)
+stream = ExtResource("NoviceBeamFall")
+volume_db = 3
+unit_size = 9
+max_distance = 60
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0

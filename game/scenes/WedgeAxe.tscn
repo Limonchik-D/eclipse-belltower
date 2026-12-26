@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/wedge_axe.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/ui/items/wedge_axe.svg" id="icon"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PrybarTake.tres" id="PrybarTake"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.6, 0.95, 0.55)
+
+[node name="WedgeAxe" type="Node3D"]
+editor_description = "Клиновой топор плотника: E берёт его. Рукоять вдоль Y, лезвие на +Z."
+script = ExtResource("1")
+prompt = "E — взять клиновой топор"
+item_name = "Клиновой топор"
+icon = ExtResource("icon")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.1)
+shape = SubResource("zone")
+
+[node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("PrybarTake")
+unit_size = 6.0
+max_distance = 20.0
+bus = &"SFX"

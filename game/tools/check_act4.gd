@@ -1,8 +1,9 @@
 extends SceneTree
-## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет.
+## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act4.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- palette в конце команды.
+## Цвет кадра headless не рисует: часть palette нужна ещё раз с окном, той же командой без --headless.
 ## Аргумент запуска проверяется отдельно: -- arg --act=4
 
 const FRAME: float = 1.0 / 60.0
@@ -28,6 +29,16 @@ const TO_TIER_3: Array[Vector3] = [Vector3(3.6, 7, 4.3), Vector3(2.6, 7, 4.6), V
 const TO_BELFRY: Array[Vector3] = [Vector3(-2.8, 14, -4.3), Vector3(-2.4, 14, -3.1), Vector3(3.0, 14, -3.1), Vector3(3.2, 14, 2.4), Vector3(4.5, 14, 4.6), Vector3(-4.6, 17.5, 4.6), Vector3(-4.6, 21, -4.4)]
 const TO_ROOF_DOOR: Array[Vector3] = [Vector3(3.4, 21, -4.2), Vector3(4.3, 21, -5.0)]
 ## По северному желобу, через конёк у горгульи, по южному желобу к башенке.
+const RING: Array[Vector3] = [Vector3(3.7, 21, -3.7), Vector3(3.7, 21, 3.7), Vector3(-2.84, 21, 3.7), Vector3(-2.84, 21, -3.7)]
+const AXE_SPOT: Vector3 = Vector3(2.4, 21.05, -3.7)
+const WEDGE_SPOT: Vector3 = Vector3(-2.6, 21.05, 3.5)
+const PIN_SPOT: Vector3 = Vector3(3.1, 21.05, 0.0)
+const PALETTE_VIEWS: Array[Array] = [
+	[Vector3(-2.6, 21.05, -4.2), Vector3(2.0, 22.5, -2.0), "звонница"],
+	[Vector3(3.8, 21.05, 3.8), Vector3(0.0, 23.0, 0.0), "колокол"],
+	[Vector3(4.55, 21.05, -9.5), Vector3(10.7, 24.0, -27.9), "крыша"],
+]
+const WOUND_THOUGHT: String = "Больно. Значит, я ещё здесь."
 const ROOF: Array[Vector3] = [Vector3(4.55, 21, -8.5), Vector3(4.55, 21, -29.6), Vector3(10.7, 24, -29.8), Vector3(16.85, 21, -29.8), Vector3(16.85, 21, -39.2)]
 
 var _failed: int = 0
@@ -58,6 +69,7 @@ func _run() -> void:
 	var steps: Dictionary[String, Callable] = {
 		"save": _check_save, "dev": _check_dev_panel, "arrival": _check_arrival, "trap": _check_trap, "walk": _check_walk,
 		"roof": _check_roof, "patrol": _check_patrol, "chase": _check_chase, "pockets": _check_pockets, "look": _check_look,
+		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "palette": _check_palette,
 	}
 	if "arg" in parts:
 		_check("Аргумент --act=4: отладочный запуск с записями паломника", _chapters._direct_act == 4 and _chapters.is_debug_launch and _chapters.has_journal)
@@ -100,7 +112,7 @@ func _check_save() -> void:
 	_check("Переход: Акт IV, Акт III выгружен", _chapters.current_act == 4 and _shell.find_children("Act3*", "", true, false).is_empty())
 	_check("Переход: судьба и записи паломника при игроке, листы чистые", _chapters.novice_fate == 1 and _chapters.has_journal and journal.get_node("%Entries").get_child_count() == 0)
 	_check("Сохранено: акт 4, судьба, записи", _saved("current_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
-	_check("Алый канал в Фазе 5А не включён", _chapters.red_accent_intensity == 0.0 and _chapters.dawn_tint_intensity == 0.0)
+	_check("До ранения алый канал выключен", _chapters.red_accent_intensity == 0.0 and _chapters.dawn_tint_intensity == 0.0)
 	_check("Камера видит шпиль", _player.camera.far == _act.camera_far)
 	var far: float = _act._previous_far
 	await _continue_from_title("АКТ IV: «Продолжить»")
@@ -166,12 +178,19 @@ func _check_dev_panel() -> void:
 	_find()
 	_check("Из панели: Акт IV, судьба, записи паломника, отладочная пометка", _chapters.current_act == 4 and _chapters.novice_fate == 2 and _chapters.has_journal and _chapters.is_debug_launch)
 	_check("Из панели: сохранение не тронуто", FileAccess.get_file_as_bytes(_chapters._save_path) == save)
-	_check("В отладочном запуске дверь на крышу отперта", _act.get_node("Interactables/RoofDoor").is_unlocked)
+	_check("В отладочном запуске дверь на крышу заперта, как в игре", not _act.get_node("Interactables/RoofDoor").is_unlocked)
 	_press_f9()
 	await _frames(2)
 	_check("F9 в Акте IV: выбрана его кнопка", root.gui_get_focus_owner() == current_scene.get_node("DevPanel")._act_buttons[3])
-	_press_f9()
-	await _frames(2)
+	var belfry: Button = current_scene.get_node("DevPanel")._belfry_button
+	_check("F9: кнопка «На звонницу (Ярус 4)»", belfry.text == "На звонницу (Ярус 4)" and belfry.is_visible_in_tree())
+	old = current_scene.get_instance_id()
+	belfry.pressed.emit()
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
+	await _wait(1.2)
+	_find()
+	_check("Со звонницы: игрок у входа, трап лежит, точка возрождения здесь", _player.global_position.distance_to(_belfry_spot()) < 0.5 and _clockwork.is_lowered() and _chapters._checkpoint_marker == _act.get_path_to(_act.get_node("SpawnPoints/CheckpointBelfry")) and _act._navigation.navigation_mesh == _act.lowered_navmesh)
+	_check("Со звонницы: Звонаря нет, сохранение не тронуто", not _bellringer.visible and _act._emerge_left < 0.0 and FileAccess.get_file_as_bytes(_chapters._save_path) == save)
 	_chapters.return_to_title()
 	await _wait(0.5)
 
@@ -329,6 +348,7 @@ func _check_walk() -> void:
 	_check("Дверь на крышу заперта", _prompt() == door.prompt_locked, _prompt())
 	_tap("interact")
 	await _frames(4)
+	_check("Звонница: контрольная точка у входа", _chapters._checkpoint_marker == _act.get_path_to(_act.get_node("SpawnPoints/CheckpointBelfry")))
 	_check("Дверь на крышу: мысль, створка на месте", not door.is_open and _hud.is_line_shown())
 	# Края: сквозь перила и балки не провалиться
 	var fell: Array[Vector3] = []
@@ -343,7 +363,7 @@ func _check_walk() -> void:
 	_check("С ярусов не свалиться", fell.is_empty(), str(fell))
 
 
-## Отладочный запуск: дверь открыта, крыша, горгулья, парапет, спуск и экран конца акта.
+## Засов сорван: дверь открыта, крыша, горгулья, парапет, спуск и экран конца акта.
 func _check_roof() -> void:
 	_chapters.launch_debug(4, 1)
 	await _frames(4)
@@ -355,6 +375,8 @@ func _check_roof() -> void:
 	_check("Внизу крыша не рисуется", not _act._roof.visible)
 	_player.global_position = Vector3(4.3, 21.05, -4.6)
 	var door: Node3D = _act.get_node("Interactables/RoofDoor")
+	door.burst_open()
+	await _wait(door.bar_drop_duration + door.ajar_duration + 0.2)
 	await _stand(_player.global_position, door.global_position + Vector3.UP * 1.5)
 	_check("Дверь: «E — выйти на крышу»", _prompt() == "E — выйти на крышу" and _act._roof.visible, _prompt())
 	_tap("interact")
@@ -362,6 +384,7 @@ func _check_roof() -> void:
 	_check("Крыша пешком: желоб, конёк у горгульи, южный желоб", await _walk(ROOF, 45.0), str(_player.global_position))
 	await _stand(_player.global_position, _act.get_node("Interactables/Descent").global_position)
 	_check("Спуск: подсказка", _prompt() == "E — спуститься", _prompt())
+	_report_walls("Крыша", Vector3(4.55, 21.0, -20.0))
 	# С крыши не упасть
 	var fell: Array[Vector3] = []
 	for spot: Vector3 in [Vector3(4.55, 21.05, -20.0), Vector3(16.85, 21.05, -20.0), Vector3(10.7, 24.0, -10.0), Vector3(10.7, 24.1, -40.0), Vector3(4.55, 21.05, -41.5), Vector3(16.85, 21.05, -8.5)]:
@@ -601,6 +624,438 @@ func _check_look() -> void:
 		_check("%s: 4000–5000 треугольников, высота %.1f–%.1f м" % [item[1], item[2], item[3]], mesh.mesh.get_faces().size() / 3 in range(4000, 5001) and height >= item[2] and height <= item[3], "%d, %.2f м" % [mesh.mesh.get_faces().size() / 3, height])
 	for path: String in ["Tower/Belfry/GreatBell/Swing/Headstock", "Tower/Belfry/GreatBell/Swing/Flywheel", "Tower/Belfry/GreatBell/Pin", "SpawnPoints/BelfryDuelPlayer", "SpawnPoints/CourtyardLookoutSpot", "SpawnPoints/Act5DescentSpot", "SpawnPoints/GargoyleSpot"]:
 		_check("Для фаз 5Б–5В готово: %s" % path.get_file(), _act.has_node(path))
+
+
+## Полный круг вокруг колокола: игрок шагом и бегом в обе стороны, Звонарь погоней. Никто нигде не цепляется.
+func _check_belfry() -> void:
+	await _open_quiet_act()
+	await _lower_trap()
+	_bellringer.set_active(false)
+	for is_back: bool in [false, true]:
+		for is_running: bool in [false, true]:
+			var ring := RING.duplicate()
+			if is_back:
+				ring.reverse()
+			ring.append(ring[0])
+			_player.global_position = ring[0] + Vector3.UP * 0.05
+			var slow := {"now": 0, "worst": 0, "spot": Vector3.ZERO}
+			var watch := func() -> void:
+				slow.now = slow.now + 1 if _player.get_real_velocity().length() < 1.6 else 0
+				if slow.now > slow.worst:
+					slow.worst = slow.now
+					slow.spot = _player.global_position
+			await _frames(10)
+			physics_frame.connect(watch)
+			if is_running:
+				_player.stamina_duration = 60.0
+				Input.action_press("sprint")
+			var done := await _walk(ring.slice(1), 16.0)
+			Input.action_release("sprint")
+			physics_frame.disconnect(watch)
+			_check("Круг вокруг колокола, игрок %s %s" % ["бегом" if is_running else "шагом", "по часовой" if is_back else "против часовой"], done and slow.worst < 24, "заминка %.2f с у %s" % [slow.worst * FRAME, slow.spot])
+	# Звонарь: за точкой, которая всё время на четверть круга впереди
+	_player.set_physics_process(false)
+	_player.global_position = Vector3(0.0, 40.0, 0.0)
+	for is_back: bool in [false, true]:
+		_bellringer.set_active(true)
+		_bellringer.can_catch = false
+		var ring := RING.duplicate()
+		if is_back:
+			ring.reverse()
+		ring.append(ring[0])
+		_place_bellringer(ring[0], 0.0)
+		physics_frame.connect(_track_inside)
+		var time := 0.0
+		var still := 0.0
+		var longest := 0.0
+		var last := _bellringer.global_position
+		for point: Vector3 in ring.slice(1):
+			_bellringer.start_errand(point, _bellringer.chase_speed)
+			while _flat(_bellringer.global_position, point) > 0.9 and time < 30.0:
+				await physics_frame
+				time += FRAME
+				still = still + FRAME if _bellringer.global_position.distance_to(last) < 0.01 else 0.0
+				longest = maxf(longest, still)
+				last = _bellringer.global_position
+		_check("Круг вокруг колокола, Звонарь %s" % ("по часовой" if is_back else "против часовой"), time < 14.0 and longest < 0.3, "%.1f с, стоял %.2f с" % [time, longest])
+		_report_inside("Круг Звонаря")
+	_bellringer.set_active(false)
+	_report_walls("Звонница", Vector3(3.6, 21.0, -3.7))
+
+
+## Схватка от топора до открытой двери настоящими нажатиями E.
+func _check_duel() -> void:
+	await _open_belfry()
+	var duel: Node3D = _act._duel
+	var bell: Node3D = duel.bell
+	var phases: Dictionary = duel.get_script().get_script_constant_map()["Phase"]
+	var door: Node3D = _act.get_node("Interactables/RoofDoor")
+	_check("До ранения: алого нет, герой цел", _chapters.red_accent_intensity == 0.0 and not _chapters.player_wounded and not _chapters.bellringer_defeated)
+	await _stand(WEDGE_SPOT, bell.wedge_handle.global_position)
+	_check("Клин без топора не взять", _prompt() == duel.prompt_wedge_no_axe, _prompt())
+	await _hold(1.5)
+	_check("Клин без топора на месте", not bell.is_wedge_out)
+	await _stand(PIN_SPOT, bell.pin_handle.global_position)
+	_check("Штифт без топора не достать", _prompt() == duel.prompt_pin_no_axe, _prompt())
+	_tap("interact")
+	await _wait(0.6)
+	_check("Штифт без топора на месте", not bell.is_fallen)
+	await _stand(AXE_SPOT, duel._axe.global_position)
+	_check("Топор: подсказка", _prompt() == "E — взять клиновой топор", _prompt())
+	_tap("interact")
+	await _frames(6)
+	_check("Топор взят: плашка с иконкой", duel.has_axe() and _hud.item_notice.visible and duel._axe.icon != null and not duel._axe._model.visible)
+	_player.global_position = Vector3(3.6, 21.05, 3.6)
+	var time := await _until(func() -> bool: return _bellringer.visible, 10.0)
+	_check("Звонарь приходит с нижнего яруса не сразу", absf(time - duel.summon_sec) < 0.4 and _bellringer.global_position.y < 15.0, "%.1f с" % time)
+	_caught = false
+	time = await _until(func() -> bool: return duel.phase == phases["LUNGE"], 25.0)
+	_check("Он находит игрока и замахивается", duel.phase == phases["LUNGE"], "%.1f с" % time)
+	# Уворот
+	_player.global_position = Vector3(-2.84, 21.05, -3.6)
+	await _wait(duel.lunge_windup_sec + 0.1)
+	_check("От замаха можно уйти: раны нет, охота идёт дальше", duel.phase == phases["HUNT"] and not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0)
+	time = await _until(func() -> bool: return _chapters.player_wounded, 20.0)
+	await _frames(2)
+	_check("Рана: удар ранит, а не убивает", _chapters.player_wounded and not _caught and _player.controls_enabled, "%.1f с" % time)
+	_check("Рана: кадр-вспышка 0.40 с", duel._flash.is_flashing and duel._flash._frame.texture.resource_path.ends_with("flash_04_wound_crimson.png") and is_equal_approx(duel._flash.duration, 0.4))
+	_check("Рана: кровь под ногами", duel._blood.get_child_count() >= 1)
+	await _wait(duel.accent_rise_sec * 0.5)
+	_check("Алый растёт плавно", _chapters.red_accent_intensity > 0.2 and _chapters.red_accent_intensity < 0.9, "%.2f" % _chapters.red_accent_intensity)
+	await _wait(duel.accent_rise_sec * 0.5 + 0.1)
+	_check("red_accent_intensity == 1.0", _chapters.red_accent_intensity == 1.0)
+	await _wait(0.6)
+	_check("Мысль №5", _hud.line_label.text.contains(WOUND_THOUGHT) and duel.wound_thought == WOUND_THOUGHT, _hud.line_label.text)
+	# Хромота и скорость: замер на свободном полу у восточной стены
+	_player.stamina_duration = 3.5
+	await _until(func() -> bool: return duel.phase == phases["TO_ROPE"], 5.0)
+	_caught = false
+	_player.global_position = _bellringer.global_position + Vector3(0.5, 0.05, 0.0)
+	await _wait(0.4)
+	_check("По пути к верёвке он безвреден", not _caught)
+	_check("Раненый бежит быстрее погони, но медленнее здорового", _player.wounded_sprint_speed > _bellringer.chase_speed and _player.wounded_sprint_speed < _player.sprint_speed)
+	_player.global_position = Vector3(-2.7, 21.05, -4.4)
+	_player.rotation.y = -PI * 0.5
+	var limp := {"low": 0.0, "roll": 0.0, "speed": 0.0}
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	for i: int in 80:
+		await physics_frame
+		limp.low = minf(limp.low, _player.camera.position.y)
+		limp.roll = maxf(limp.roll, _player.camera.rotation.z)
+		limp.speed = maxf(limp.speed, _flat(_player.velocity, Vector3.ZERO))
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	_check("Хромота: взгляд проседает и кренится", limp.roll > deg_to_rad(0.6) and limp.low < -0.04, "крен %.1f°, просадка %.3f м" % [rad_to_deg(limp.roll), limp.low])
+	_check("Раненый спринт", limp.speed > 3.7 and limp.speed < 4.0, "%.2f м/с" % limp.speed)
+	_check("Кровь тянется следом", duel._blood.get_child_count() >= 3, "%d" % duel._blood.get_child_count())
+	# Окно без выбитого клина
+	await _stand(PIN_SPOT, bell.pin_handle.global_position)
+	await _until(func() -> bool: return duel.is_window_open(), 15.0)
+	await _wait(0.2)
+	_check("Окно открыто, но раму держит клин", _prompt() == duel.prompt_pin_wedged, _prompt())
+	_tap("interact")
+	await _wait(0.5)
+	_check("Штифт с клином не выбить", not bell.is_fallen and duel.phase == phases["RINGING"])
+	time = await _until(func() -> bool: return duel.phase == phases["CHASE"], 12.0)
+	await _frames(3)
+	_check("Не успел: он сходит с настила и гонится насмерть", _bellringer.can_catch and _bellringer.ai_state == _ai_states["CHASE"], "%.1f с" % time)
+	# Клин во время погони: Звонарь далеко
+	_player.global_position = Vector3(0.0, 40.0, 0.0)
+	_player.set_physics_process(false)
+	await _until(func() -> bool: return duel.phase == phases["TO_ROPE"], 10.0)
+	_check("Погоня кончается, он снова идёт звонить", duel.phase == phases["TO_ROPE"] and not _bellringer.can_catch)
+	_player.set_physics_process(true)
+	await _stand(WEDGE_SPOT, bell.wedge_handle.global_position)
+	_check("Клин: подсказка", _prompt() == "E — выбить клин", _prompt())
+	await _hold(0.7)
+	await _frames(4)
+	_check("Клин отпустили рано: он на месте", not bell.is_wedge_out and bell._wedge.position.is_equal_approx(bell._wedge_rest.origin))
+	await _hold(1.35)
+	await _wait(0.7)
+	_check("Клин выбит: лежит на полу, тяга подпрыгнула", bell.is_wedge_out and absf(bell._wedge.global_position.y - 21.07) < 0.05 and bell._tie.position.y > bell._tie_rest.y + 0.08)
+	var bell_sway := 0.0
+	for i: int in 200:
+		await physics_frame
+		bell_sway = maxf(bell_sway, absf(rad_to_deg(bell._swing.rotation.x)))
+	_check("Колокол закачался", bell_sway > 0.8, "%.1f°" % bell_sway)
+	await _stand(PIN_SPOT, bell.pin_handle.global_position)
+	_player.global_position = Vector3(0.0, 40.0, 0.0)
+	_player.set_physics_process(false)
+	await _until(func() -> bool: return duel.phase != phases["RINGING"], 12.0)
+	# Клин выбит, но Звонарь не на настиле: колокол мимо него не уронить ни в одной фазе
+	for name: String in ["CHASE", "TO_ROPE", "MOUNTING"]:
+		await _until(func() -> bool: return duel.phase == phases[name], 30.0)
+		var is_reached: bool = duel.phase == phases[name]
+		var prompt: String = bell.pin_handle.prompt
+		bell.pin_handle.interact()
+		await _frames(2)
+		_check("Вне окна (%s): штифт не поддаётся" % name, is_reached and not bell.is_fallen and duel.phase == phases[name] and prompt == duel.prompt_pin_early, prompt)
+	await _until(func() -> bool: return duel.is_window_open(), 30.0)
+	_player.set_physics_process(true)
+	await _stand(PIN_SPOT, bell.pin_handle.global_position)
+	_check("Окно: Звонарь на настиле под колоколом, верёвка натянута", _bellringer.global_position.distance_to(duel._deck_stand.global_position) < 0.1 and bell.is_ringing)
+	_check("Окно: подсказка", _prompt() == "E — выбить главный штифт!", _prompt())
+	_tap("interact")
+	await _wait(0.5)
+	_check("Штифт выбит с одного удара", bell.is_fallen and duel.phase == phases["COLLAPSE"])
+	time = await _until(func() -> bool: return _chapters.bellringer_defeated, 6.0)
+	_check("Звонаря утянуло в колодец: bellringer_defeated", _chapters.bellringer_defeated and not _bellringer.visible and _bellringer.ai_state == _ai_states["INACTIVE"] and _bellringer.collision_layer == 0)
+	await _wait(3.0)
+	var lip: float = bell._swing.to_global(Vector3(0.0, -3.2, 0.0)).y
+	_check("Колокол лежит на дне башни", absf(lip) < 0.5 and not bell._wreck_shape.disabled, "%.2f м" % lip)
+	_check("Обломок сорвал засов: дверь приоткрыта", door.is_unlocked and absf(rad_to_deg(angle_difference(door._closed_yaw, door._leaf.rotation.y)) - door.ajar_angle_deg) < 0.5)
+	_check("Штифт больше ничего не предлагает", _prompt() == "", _prompt())
+	_check("Рана и алый остаются", _chapters.player_wounded and _chapters.red_accent_intensity == 1.0)
+	await _wait(12.0)
+	_check("Звон прекратился навсегда", not bell._toll_sfx.playing and not _bellringer.visible and not _bellringer.chime_3d.playing, "колокол %s, колокольчик %s" % [bell._toll_sfx.playing, _bellringer.chime_3d.playing])
+	_check("Со звонницы к двери", await _walk([Vector3(3.6, 21, -3.7), Vector3(4.3, 21, -4.8)], 10.0))
+	await _stand(_player.global_position, door.global_position + Vector3.UP * 1.5)
+	_tap("interact")
+	await _wait(door.open_duration + 0.3)
+	_check("Крыша открыта: игрок выходит через дверь", await _walk([Vector3(4.55, 21, -9.5)], 8.0), str(_player.global_position))
+	_check("Рана — и на крыше", _chapters.player_wounded)
+	_chapters.return_to_title()
+	await _wait(0.6)
+	_check("Главное меню и новая игра: раны нет", not _chapters.player_wounded and not _chapters.bellringer_defeated and _chapters.red_accent_intensity == 0.0)
+
+
+## Гибель на ярусе 4 возвращает ко входу на звонницу, схватка начинается заново. Две попытки подряд, вторая — до победы.
+func _check_retry() -> void:
+	await _open_belfry()
+	var duel: Node3D = _act._duel
+	var bell: Node3D = duel.bell
+	var phases: Dictionary = duel.get_script().get_script_constant_map()["Phase"]
+	for attempt: int in 2:
+		await _stand(AXE_SPOT, duel._axe.global_position)
+		_tap("interact")
+		await _frames(4)
+		_check("Попытка %d: топор взят" % (attempt + 1), duel.has_axe())
+		duel._phase_time = duel.summon_sec
+		await _until(func() -> bool: return _chapters.player_wounded, 30.0)
+		bell.knock_wedge_out()
+		await _until(func() -> bool: return duel.phase == phases["CHASE"], 30.0)
+		_caught = false
+		var time := await _until(func() -> bool: return _caught, duel.chase_sec + 0.5)
+		_check("Попытка %d: погоня после ранения смертельна" % (attempt + 1), _caught, "%.1f с" % time)
+		await _wait(0.5)
+		_check("Попытка %d: игрока поймали, схватка его больше не трогает" % (attempt + 1), _bellringer._caught_emitted)
+		_chapters.respawn()
+		_caught = false
+		await _wait(0.5)
+		_check("Попытка %d: игрок у входа на звонницу" % (attempt + 1), _player.global_position.distance_to(_belfry_spot()) < 0.5, str(_player.global_position))
+		_check("Попытка %d: раны, крови и алого нет" % (attempt + 1), not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0 and duel._blood.get_child_count() == 0 and not duel._vignette_layer.visible)
+		_check("Попытка %d: топор и клин на месте, Звонаря нет" % (attempt + 1), not duel.has_axe() and duel._axe._model.visible and not bell.is_wedge_out and bell._wedge.transform.is_equal_approx(bell._wedge_rest) and duel.phase == phases["WAITING"] and not _bellringer.visible)
+		_check("Попытка %d: трап лежит, ярусы 1–2 заново не проходить" % (attempt + 1), _clockwork.is_lowered() and _act._navigation.navigation_mesh == _act.lowered_navmesh)
+		await _wait(_act.respawn_grace_sec + 2.0)
+		_check("Попытка %d: без топора Звонарь не приходит" % (attempt + 1), not _bellringer.visible)
+	# Настоящая сцена смерти на последних мгновениях погони: схватка замирает и не сбивает ему удар
+	var visual: Node3D = _bellringer.visual
+	await _stand(AXE_SPOT, duel._axe.global_position)
+	_tap("interact")
+	await _frames(4)
+	var door: Node3D = _act.get_node("Interactables/RoofDoor")
+	_check("Дверь: с топором другая мысль", door.is_axe_tried)
+	duel._phase_time = duel.summon_sec
+	await _until(func() -> bool: return duel.phase == phases["TO_ROPE"], 40.0)
+	await _wait(0.5)
+	_check("К верёвке он идёт шагом, а не застыв в ударе", _anim(visual) == &"move", _anim(visual))
+	_player.set_physics_process(false)
+	_player.global_position = Vector3(0.0, 40.0, 0.0)
+	await _until(func() -> bool: return duel.phase == phases["RINGING"], 30.0)
+	var pulls := 0
+	var was_pulling := false
+	while duel.phase == phases["RINGING"]:
+		var is_pulling := _anim(visual) == &"kill_strike"
+		if is_pulling and not was_pulling:
+			pulls += 1
+		was_pulling = is_pulling
+		await physics_frame
+	_check("Каждый удар колокола он тянет верёвку заново", pulls == duel._tolls and pulls == 3, "рывков %d, ударов %d" % [pulls, duel._tolls])
+	await _until(func() -> bool: return duel.phase == phases["CHASE"], 5.0)
+	for handler: Callable in [_act._on_player_caught, duel._on_player_caught]:
+		_bellringer.player_caught.connect(handler)
+	_player.set_physics_process(true)
+	_player.global_position = duel._deck_entry.global_position + Vector3(0.0, 0.05, -0.9)
+	await _until(func() -> bool: return _shell.state != 1, 6.0)
+	duel._phase_time = duel.chase_sec - 0.2
+	await _wait(0.8)
+	_check("Сцена смерти: погоня не кончается посреди удара", _shell.state != 1 and duel.phase == phases["CHASE"] and visual.state == 4 and _anim(visual) == &"kill_strike", "фаза %d, %s" % [duel.phase, _anim(visual)])
+	await _wait(3.0)
+	_check("Сцена смерти: колокол за ней молчит", duel.phase == phases["CHASE"] and not bell.is_ringing)
+	_shell._on_retry_requested()
+	await _wait(1.0)
+	for handler: Callable in [_act._on_player_caught, duel._on_player_caught]:
+		_bellringer.player_caught.disconnect(handler)
+	_check("«Повторить»: схватка снова с начала, у двери прежняя мысль", duel.phase == phases["WAITING"] and duel.is_physics_processing() and not door.is_axe_tried and _player.global_position.distance_to(_belfry_spot()) < 0.5)
+	# Гибель посреди каждой фазы не ломает следующую попытку
+	for phase: String in ["SUMMONED", "LUNGE", "STAGGER", "MOUNTING", "RINGING", "DISMOUNTING"]:
+		await _stand(AXE_SPOT, duel._axe.global_position)
+		_tap("interact")
+		await _frames(4)
+		if phase != "SUMMONED":
+			duel._phase_time = duel.summon_sec
+		await _until(func() -> bool: return duel.phase == phases[phase], 40.0)
+		var reached: bool = duel.phase == phases[phase]
+		_chapters.respawn()
+		await _wait(1.5)
+		_check("Сброс из фазы %s" % phase, reached and duel.phase == phases["WAITING"] and not _bellringer.visible and _chapters.red_accent_intensity == 0.0 and not _chapters.player_wounded and not bell.is_ringing and not duel.has_axe())
+
+
+## Строгий фильтр цвета. До ранения в кадре ни одного цветного пикселя, после — только серые и глубокий алый: R > G, R > B, |G - B| <= 3.
+func _check_palette() -> void:
+	var print: Image = (load("res://assets/textures/flash_04_wound_crimson.png") as Texture2D).get_image()
+	var count := _count_colours(print, 1)
+	_check("Гравюра ранения: только серые и алые точки", count.y == 0 and count.x > 1000 and print.get_format() in [Image.FORMAT_RGB8, Image.FORMAT_RGBA8], "алых %d, чужих %d" % [count.x, count.y])
+	if DisplayServer.get_name() == "headless":
+		print("ПРОПУСК  Цвет кадра: headless не рисует, нужен запуск с окном")
+		return
+	await _open_belfry()
+	var duel: Node3D = _act._duel
+	var bell: Node3D = duel.bell
+	for view: Array in PALETTE_VIEWS:
+		for is_flash: bool in [false, true]:
+			count = await _count_frame(view[0], view[1], is_flash)
+			_check("До ранения, %s, %s" % [view[2], "вспышка" if is_flash else "фонарь"], count == Vector2i.ZERO, "цветных точек %d" % (count.x + count.y))
+	# Кровь лежит, но алый канал ещё закрыт: она чёрная
+	_player.global_position = Vector3(3.6, 21.05, -3.6)
+	duel._blood_left = 4
+	duel._spill(Vector3(3.6, 21.05, -3.6), 1.7)
+	duel._blood_left = 0
+	count = await _count_frame(Vector3(2.4, 21.05, -4.4), Vector3(3.6, 21.0, -3.6), true)
+	_check("Кровь без алого канала — тушь", count == Vector2i.ZERO, "цветных точек %d" % (count.x + count.y))
+	# Вспышка с первого, негативного кадра, рост канала и виньетка
+	_bellringer.set_player(_player)
+	duel._wound_player()
+	var worst := 0
+	var reds := 0
+	for i: int in 40:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		count = _count_colours(root.get_texture().get_image(), 4)
+		reds = maxi(reds, count.x)
+		worst = maxi(worst, count.y)
+	_check("Ранение кадр за кадром: негатив, рост алого, виньетка", worst == 0 and reds > 1000, "алых до %d, чужих %d" % [reds, worst])
+	await _wait(3.5)
+	_check("Канал открыт", _chapters.red_accent_intensity == 1.0)
+	for view: Array in PALETTE_VIEWS:
+		for is_flash: bool in [false, true]:
+			count = await _count_frame(view[0], view[1], is_flash)
+			_check("После ранения, %s, %s" % [view[2], "вспышка" if is_flash else "фонарь"], count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
+	count = await _count_frame(Vector3(2.4, 21.05, -4.4), Vector3(3.6, 21.0, -3.6), false)
+	_check("Кровь на полу алая", count.x > 300 and count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
+
+
+func _count_frame(spot: Vector3, target: Vector3, is_flash: bool) -> Vector2i:
+	await _stand(spot, target)
+	for i: int in 4:
+		_shell.lightning.intensity_changed.emit(1.0 if is_flash else 0.0)
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var count := _count_colours(root.get_texture().get_image(), 1)
+	_shell.lightning.intensity_changed.emit(0.0)
+	return count
+
+
+## x — алых точек, y — точек любого другого цвета.
+func _count_colours(image: Image, step: int) -> Vector2i:
+	var rgb := image.duplicate() as Image
+	rgb.convert(Image.FORMAT_RGB8)
+	var data := rgb.get_data()
+	var count := Vector2i.ZERO
+	for i: int in range(0, data.size(), 3 * step):
+		var r := data[i]
+		var g := data[i + 1]
+		var b := data[i + 2]
+		if r == g and g == b:
+			continue
+		if r > g and r > b and absi(g - b) <= 3:
+			count.x += 1
+		else:
+			count.y += 1
+	return count
+
+
+## Невидимых стен нет: там, где игрока останавливает коллизия, в полуметре за ней есть и видимая деталь.
+func _report_walls(title: String, start: Vector3) -> void:
+	const STEP: float = 0.5
+	var space := root.world_3d.direct_space_state
+	var meshes: Array[Array] = []
+	for mesh: MeshInstance3D in _act.find_children("*", "MeshInstance3D", true, false):
+		if mesh.is_visible_in_tree() and mesh.mesh != null and mesh.global_position.y > 5.0 - 30.0:
+			meshes.append([mesh, mesh.global_transform * mesh.get_aabb(), null])
+	# Цепь в проёме перил — MultiMesh, лучом её не поймать: сверяемся с её кривой
+	var chain: Path3D = _act.get_node("Tower/Belfry/RailChainEast/Chain")
+	var seen: Dictionary[Vector3i, bool] = {}
+	var open: Array[Vector3] = [start]
+	var ghosts: Array[Vector3] = []
+	var walls := 0
+	var index := 0
+	while index < open.size() and index < 4000:
+		var from := open[index]
+		index += 1
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var to := from + side * STEP
+			var eye := from + Vector3.UP * 0.9
+			var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + side * (STEP + 0.6), 17, [_player.get_rid()]))
+			if not wall.is_empty():
+				walls += 1
+				var at := chain.to_local(wall.position)
+				var is_chain := at.distance_to(chain.curve.get_closest_point(at)) < 0.6
+				if not is_chain and not _is_wall_seen(meshes, from, side, eye.distance_to(wall.position) + 0.5):
+					ghosts.append(wall.position)
+				continue
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.8, to + Vector3.DOWN * 0.8, 17, [_player.get_rid()]))
+			if hit.is_empty():
+				continue
+			to.y = hit.position.y
+			var key := Vector3i(roundi(to.x / STEP), roundi(to.y / 0.8), roundi(to.z / STEP))
+			if to.y < _act.belfry_height:
+				continue
+			if not seen.has(key):
+				seen[key] = true
+				open.append(to)
+	_check(title + ": невидимых стен нет", ghosts.is_empty() and walls > 40, "проверено %d, без видимой преграды %d %s" % [walls, ghosts.size(), str(ghosts.slice(0, 6))])
+
+
+func _is_wall_seen(meshes: Array[Array], from: Vector3, side: Vector3, distance: float) -> bool:
+	# Между балясинами и прутьями решётки луч проскакивает: смотрим и чуть левее, и чуть правее
+	var across := side.cross(Vector3.UP)
+	var shifts: Array[Vector3] = [Vector3.UP * -0.4, Vector3.UP * 0.4]
+	for i: int in range(-4, 5):
+		shifts.append(across * 0.05 * i)
+	for shift: Vector3 in shifts:
+		var a := from + Vector3.UP * 0.9 + shift
+		var b := a + side * distance
+		for entry: Array in meshes:
+			if (entry[1] as AABB).intersects_segment(a, b) == null:
+				continue
+			var mesh := entry[0] as MeshInstance3D
+			if entry[2] == null:
+				entry[2] = mesh.mesh.generate_triangle_mesh()
+			var inverse := mesh.global_transform.affine_inverse()
+			if not (entry[2] as TriangleMesh).intersect_segment(inverse * a, inverse * b).is_empty():
+				return true
+	return false
+
+
+## Акт IV сразу у входа на звонницу, без молний.
+func _open_belfry() -> void:
+	_chapters.launch_debug(4, 1, true)
+	await _frames(4)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
+	_find()
+	await _wait(3.6)
+	_shell.lightning.set_process(false)
+	_hud.clear()
+
+
+func _anim(visual: Node3D) -> StringName:
+	return visual.animation_tree["parameters/playback"].get_current_node()
+
+
+func _belfry_spot() -> Vector3:
+	return (_act.get_node("SpawnPoints/CheckpointBelfry") as Node3D).global_position
 
 
 ## Сверкни сейчас молния — увидел бы Звонарь игрока, стоящего здесь? Тот же расчёт, что в BellringerPerception.
