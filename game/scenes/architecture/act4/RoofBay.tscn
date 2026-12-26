@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_roof_bay.glb" id="act4_roof_bay"]
+
+[sub_resource type="BoxShape3D" id="Box_2p2_0p4_6"]
+size = Vector3(2.2, 0.4, 6)
+
+[sub_resource type="ConvexPolygonShape3D" id="Convex_Slopes"]
+points = PackedVector3Array(-5.2, 0, 0, 0, 2.85, 0, 5.2, 0, 0, 5.2, -0.4, 0, -5.2, -0.4, 0, -5.2, 0, -6, 0, 2.85, -6, 5.2, 0, -6, 5.2, -0.4, -6, -5.2, -0.4, -6)
+
+[sub_resource type="BoxShape3D" id="Box_0p32_1p3_6"]
+size = Vector3(0.32, 1.3, 6)
+
+[sub_resource type="BoxOccluder3D" id="Occ_14_0p1_6"]
+size = Vector3(14, 0.1, 6)
+
+[node name="RoofBay" type="Node3D"]
+editor_description = "Травея свинцовой крыши, 6 м на восток (-Z). Начало координат — ось конька на уровне желоба. По желобам ходят, через скаты можно перейти."
+
+[node name="Model" parent="." instance=ExtResource("act4_roof_bay")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="GutterN" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, -0.2, -3)
+shape = SubResource("Box_2p2_0p4_6")
+
+[node name="GutterS" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, -0.2, -3)
+shape = SubResource("Box_2p2_0p4_6")
+
+[node name="Slopes" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Convex_Slopes")
+
+[node name="Parapets" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="ParapetN" type="CollisionShape3D" parent="Parapets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.24, 0.65, -3)
+shape = SubResource("Box_0p32_1p3_6")
+
+[node name="ParapetS" type="CollisionShape3D" parent="Parapets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.24, 0.65, -3)
+shape = SubResource("Box_0p32_1p3_6")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -3)
+occluder = SubResource("Occ_14_0p1_6")

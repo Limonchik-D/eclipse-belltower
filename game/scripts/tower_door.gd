@@ -30,6 +30,7 @@ var is_unlocked: bool = false
 var _is_opening: bool = false
 var _lift: float = 0.0
 var _bolt_tween: Tween
+var _leaf_tween: Tween
 ## Цепь → её нижний конец и длина, когда засов лежит на месте.
 var _chain_ends: Dictionary[ChainRun, Vector3] = {}
 var _chain_lengths: Dictionary[ChainRun, float] = {}
@@ -68,10 +69,20 @@ func interact() -> void:
 	_is_opening = true
 	# Скрип — общее событие: он длиннее затемнения
 	AudioManager.play(&"StairDoorOpen")
-	var tween := create_tween().set_parallel()
-	tween.tween_method(_set_angle, 0.0, open_angle_deg, open_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_wind_sfx, "volume_db", _wind_sfx.volume_db + wind_boost_db, open_duration)
+	_leaf_tween = create_tween().set_parallel()
+	_leaf_tween.tween_method(_set_angle, 0.0, open_angle_deg, open_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_leaf_tween.tween_property(_wind_sfx, "volume_db", _wind_sfx.volume_db + wind_boost_db, open_duration)
 	opening.emit()
+
+
+## Акт IV не загрузился: створки снова закрыты, врата можно открыть ещё раз.
+func close() -> void:
+	if _leaf_tween != null:
+		_leaf_tween.kill()
+	_set_angle(0.0)
+	_wind_sfx.volume_db -= wind_boost_db
+	_is_opening = false
+	AudioManager.play(&"StairDoorClose")
 
 
 ## Опущено count рычагов, тройка ещё не полная.

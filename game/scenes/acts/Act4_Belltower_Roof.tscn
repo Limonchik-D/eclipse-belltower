@@ -1,0 +1,846 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/acts/act4_belltower_roof.gd" id="act4_belltower_roof"]
+[ext_resource type="NavigationMesh" path="res://scenes/acts/act4_belltower_navmesh.tres" id="act4_belltower_navmesh"]
+[ext_resource type="Shader" path="res://assets/shaders/storm_sky.gdshader" id="storm_sky"]
+[ext_resource type="Script" path="res://scripts/storm_sky.gd" id="storm_sky_"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/GroundFloor.tscn" id="GroundFloor"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallPlain.tscn" id="WallPlain"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallGate.tscn" id="WallGate"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallNiche.tscn" id="WallNiche"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/TierCorner.tscn" id="TierCorner"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/StairStone.tscn" id="StairStone"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_counterweight.glb" id="act4_counterweight"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/TierFloorStone.tscn" id="TierFloorStone"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallNicheSide.tscn" id="WallNicheSide"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/StairOakB.tscn" id="StairOakB"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailStone4.tscn" id="RailStone4"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailStone7.tscn" id="RailStone7"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailStone2.tscn" id="RailStone2"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailOak4.tscn" id="RailOak4"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailOak2.tscn" id="RailOak2"]
+[ext_resource type="PackedScene" path="res://scenes/TowerClockwork.tscn" id="TowerClockwork"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/TierFloorRotten.tscn" id="TierFloorRotten"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/StairOakA.tscn" id="StairOakA"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/EdgeBeam.tscn" id="EdgeBeam"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailOak7.tscn" id="RailOak7"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/Lumber.tscn" id="Lumber"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/BelfryWall.tscn" id="BelfryWall"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/BelfryWallDoor.tscn" id="BelfryWallDoor"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_belfry_corner.glb" id="act4_belfry_corner"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_belfry_roof.glb" id="act4_belfry_roof"]
+[ext_resource type="PackedScene" path="res://scenes/GreatBell.tscn" id="GreatBell"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofBay.tscn" id="RoofBay"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/Cresting.tscn" id="Cresting"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_aisle_roof.glb" id="act4_aisle_roof"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_flyer.glb" id="act4_flyer"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_transept_roof.glb" id="act4_transept_roof"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_spire.glb" id="act4_spire"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_roof_bay.glb" id="act4_roof_bay"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_west_gable.glb" id="act4_west_gable"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_belfry_wall.glb" id="act4_belfry_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_tower_crown.glb" id="act4_tower_crown"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_tower_flank.glb" id="act4_tower_flank"]
+[ext_resource type="PackedScene" path="res://scenes/RidgeGargoyle.tscn" id="RidgeGargoyle"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_stair_turret.glb" id="act4_stair_turret"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_courtyard.glb" id="act4_courtyard"]
+[ext_resource type="PackedScene" path="res://scenes/TowerGate.tscn" id="TowerGate"]
+[ext_resource type="PackedScene" path="res://scenes/RoofDoor.tscn" id="RoofDoor"]
+[ext_resource type="PackedScene" path="res://scenes/clues/PredecessorNote.tscn" id="PredecessorNote"]
+[ext_resource type="Script" path="res://scripts/hold_handle.gd" id="hold_handle"]
+[ext_resource type="Script" path="res://scripts/lightning_rig.gd" id="lightning_rig"]
+[ext_resource type="Script" path="res://scripts/rain_volume.gd" id="rain_volume"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/NaveWind.tres" id="NaveWind"]
+[ext_resource type="NavigationMesh" path="res://scenes/acts/act4_belltower_navmesh_raised.tres" id="act4_belltower_navmesh_raised"]
+[ext_resource type="PackedScene" path="res://scenes/FacelessBellringer.tscn" id="FacelessBellringer"]
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("storm_sky")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+process_mode = 1
+radiance_size = 0
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.0
+reflected_light_source = 1
+
+[sub_resource type="BoxShape3D" id="Box_15_8_0p7"]
+size = Vector3(15, 8, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_11p44_8p4_0p85"]
+size = Vector3(11.44, 8.4, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box_3p8_8_0p85"]
+size = Vector3(3.8, 8, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box_2p5_3p6_2p5"]
+size = Vector3(2.5, 3.6, 2.5)
+
+[sub_resource type="BoxShape3D" id="Box_1p3_2_0p4"]
+size = Vector3(1.3, 2, 0.4)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1.5, 16)
+direction = Vector3(0.24, -1, 0.12)
+spread = 2.0
+initial_velocity_min = 17.0
+initial_velocity_max = 21.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.7
+scale_max = 1.3
+collision_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StdMat_rain"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.9, 0.9, 0.9, 0.7)
+cull_mode = 2
+distance_fade_mode = 1
+distance_fade_min_distance = 1.2
+distance_fade_max_distance = 3.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_rain"]
+material = SubResource("StdMat_rain")
+size = Vector2(0.018, 0.7)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_ash"]
+emission_shape = 3
+emission_box_extents = Vector3(5, 9.5, 5)
+direction = Vector3(0.2, -0.3, 0.1)
+spread = 65.0
+initial_velocity_min = 0.08
+initial_velocity_max = 0.3
+gravity = Vector3(0, -0.035, 0)
+scale_min = 0.6
+scale_max = 1.65
+
+[sub_resource type="StandardMaterial3D" id="StdMat_ash"]
+shading_mode = 0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_ash"]
+material = SubResource("StdMat_ash")
+size = Vector2(0.032, 0.032)
+
+[node name="Act4_Belltower_Roof" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+editor_description = "Акт IV. Ноль — ось башни на полу яруса 1. Запад +Z, восток -Z, север -X, юг +X. Полы ярусов: 0, 7, 14, 21 м. План: docs/architecture/04_STAGE3_ACT4_PLAN.md."
+script = ExtResource("act4_belltower_roof")
+lowered_navmesh = ExtResource("act4_belltower_navmesh")
+act = 4
+act_title = "АКТ IV — СВЕТ, КОТОРОГО НЕ ЖДАЛИ"
+entry_point = NodePath("SpawnPoints/EntryPoint")
+checkpoint_point = NodePath("SpawnPoints/CheckpointEntrance")
+ambience = &"NaveWind"
+footstep_reverb_room_size = 0.7
+footstep_reverb_wet = 0.42
+
+[node name="StormSky" type="WorldEnvironment" parent="." groups=["lightning_receiver"]]
+editor_description = "Грозовое небо и затмение за шпилем. Света в сцену не даёт."
+environment = SubResource("Env")
+script = ExtResource("storm_sky_")
+
+[node name="Tower" type="Node3D" parent="." groups=["navmesh_source"]]
+editor_description = "Башня-колокольня. Всё внутри попадает в навмеш: после правок запустить tools/bake_act4_navmesh.gd."
+
+[node name="Tier1" type="Node3D" parent="Tower"]
+editor_description = "Ярус 1: врата за спиной, каменная лестница вдоль A и B."
+
+[node name="Floor" parent="Tower/Tier1" instance=ExtResource("GroundFloor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallA" parent="Tower/Tier1" instance=ExtResource("WallPlain")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
+
+[node name="WallB" parent="Tower/Tier1" instance=ExtResource("WallPlain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="WallC" parent="Tower/Tier1" instance=ExtResource("WallGate")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5.5)
+
+[node name="WallD" parent="Tower/Tier1" instance=ExtResource("WallNiche")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 0)
+
+[node name="CornerAB" parent="Tower/Tier1" instance=ExtResource("TierCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 5.5)
+
+[node name="CornerDA" parent="Tower/Tier1" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 5.5)
+
+[node name="CornerCD" parent="Tower/Tier1" instance=ExtResource("TierCorner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -5.5)
+
+[node name="CornerBC" parent="Tower/Tier1" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
+
+[node name="Stair" parent="Tower/Tier1" instance=ExtResource("StairStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="FallenWeight" parent="Tower/Tier1" instance=ExtResource("act4_counterweight")]
+editor_description = "Сорвавшийся противовес на дне колодца."
+transform = Transform3D(0.12714, -0.90465, 0.40674, 0.99027, 0.13917, 0, -0.05661, 0.40278, 0.91355, -0.95, 0.46, 0.25)
+
+[node name="Tier2" type="Node3D" parent="Tower"]
+editor_description = "Ярус 2: часовой привод, противовес и откидной трап."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+
+[node name="Floor" parent="Tower/Tier2" instance=ExtResource("TierFloorStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallA" parent="Tower/Tier2" instance=ExtResource("WallPlain")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
+
+[node name="WallB" parent="Tower/Tier2" instance=ExtResource("WallPlain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="WallC" parent="Tower/Tier2" instance=ExtResource("WallNicheSide")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5.5)
+
+[node name="WallD" parent="Tower/Tier2" instance=ExtResource("WallNiche")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 0)
+
+[node name="CornerAB" parent="Tower/Tier2" instance=ExtResource("TierCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 5.5)
+
+[node name="CornerDA" parent="Tower/Tier2" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 5.5)
+
+[node name="CornerCD" parent="Tower/Tier2" instance=ExtResource("TierCorner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -5.5)
+
+[node name="CornerBC" parent="Tower/Tier2" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
+
+[node name="Stair" parent="Tower/Tier2" instance=ExtResource("StairOakB")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="RailNorth" parent="Tower/Tier2" instance=ExtResource("RailStone4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, 0)
+
+[node name="RailSouth" parent="Tower/Tier2" instance=ExtResource("RailStone4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, 0)
+
+[node name="RailWest" parent="Tower/Tier2" instance=ExtResource("RailStone4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 2.05)
+
+[node name="RailEast" parent="Tower/Tier2" instance=ExtResource("RailStone4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -2.05)
+
+[node name="RailStrip" parent="Tower/Tier2" instance=ExtResource("RailStone7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.58, 0, 0)
+
+[node name="RailStripWest" parent="Tower/Tier2" instance=ExtResource("RailStone2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.6, 0, 3.6)
+
+[node name="FenceUnderTrap" parent="Tower/Tier2" instance=ExtResource("RailOak4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, 3.82)
+
+[node name="FenceUnderTrapEnd" parent="Tower/Tier2" instance=ExtResource("RailOak2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 0, 4.6)
+
+[node name="TowerClockwork" parent="Tower" instance=ExtResource("TowerClockwork")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+
+[node name="Tier3" type="Node3D" parent="Tower"]
+editor_description = "Ярус 3: ветхие подмости, Предшественник и штабель, за которым можно спрятаться."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
+
+[node name="Floor" parent="Tower/Tier3" instance=ExtResource("TierFloorRotten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallA" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
+
+[node name="WallB" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="WallC" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5.5)
+
+[node name="WallD" parent="Tower/Tier3" instance=ExtResource("WallNiche")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 0)
+
+[node name="CornerAB" parent="Tower/Tier3" instance=ExtResource("TierCorner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 5.5)
+
+[node name="CornerDA" parent="Tower/Tier3" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 5.5)
+
+[node name="CornerCD" parent="Tower/Tier3" instance=ExtResource("TierCorner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -5.5)
+
+[node name="CornerBC" parent="Tower/Tier3" instance=ExtResource("TierCorner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
+
+[node name="StairA" parent="Tower/Tier3" instance=ExtResource("StairOakA")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="StairB" parent="Tower/Tier3" instance=ExtResource("StairOakB")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="RailNorth" parent="Tower/Tier3" instance=ExtResource("RailOak4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, 0)
+
+[node name="RailWest" parent="Tower/Tier3" instance=ExtResource("RailOak4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 2.05)
+
+[node name="EdgeEast" parent="Tower/Tier3" instance=ExtResource("EdgeBeam")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -2.05)
+
+[node name="EdgeSouth" parent="Tower/Tier3" instance=ExtResource("EdgeBeam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, 0)
+
+[node name="RailStrip" parent="Tower/Tier3" instance=ExtResource("RailOak7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.58, 0, 0)
+
+[node name="RailStripWest" parent="Tower/Tier3" instance=ExtResource("RailOak2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.6, 0, 3.6)
+
+[node name="FenceUnderStair" parent="Tower/Tier3" instance=ExtResource("RailOak4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.5, 0, 3.82)
+
+[node name="FenceUnderStairEnd" parent="Tower/Tier3" instance=ExtResource("RailOak2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0, 4.6)
+
+[node name="Lumber" parent="Tower/Tier3" instance=ExtResource("Lumber")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.5, 0, -5.45)
+
+[node name="Belfry" type="Node3D" parent="Tower"]
+editor_description = "Ярус 4: звонница. Восемь открытых проёмов, колокол на раме над колодцем, дверь на крышу."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 0)
+
+[node name="Floor" parent="Tower/Belfry" instance=ExtResource("TierFloorStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallA" parent="Tower/Belfry" instance=ExtResource("BelfryWall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
+
+[node name="WallB" parent="Tower/Belfry" instance=ExtResource("BelfryWall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="WallC" parent="Tower/Belfry" instance=ExtResource("BelfryWallDoor")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5.5)
+
+[node name="WallD" parent="Tower/Belfry" instance=ExtResource("BelfryWall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 0)
+
+[node name="CornerAB" parent="Tower/Belfry" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 5.5)
+
+[node name="CornerDA" parent="Tower/Belfry" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 5.5)
+
+[node name="CornerCD" parent="Tower/Belfry" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -5.5)
+
+[node name="CornerBC" parent="Tower/Belfry" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
+
+[node name="RailNorth" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 0, 0)
+
+[node name="RailSouth" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 0, 0)
+
+[node name="RailWest" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 2.19)
+
+[node name="RailEast" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -2.19)
+
+[node name="RailStrip" parent="Tower/Belfry" instance=ExtResource("RailOak7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.58, 0, 0)
+
+[node name="RailStripWest" parent="Tower/Belfry" instance=ExtResource("RailOak2")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.6, 0, 3.6)
+
+[node name="Ceiling" parent="Tower/Belfry" instance=ExtResource("act4_belfry_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="GreatBell" parent="Tower/Belfry" instance=ExtResource("GreatBell")]
+
+[node name="Roof" type="Node3D" parent="."]
+editor_description = "Свинцовая крыша нефа, заготовка Фазы 5В. Начало координат — ось конька на уровне желоба. Рисуется, только когда глаза игрока выше roof_visible_height."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 21, 0)
+
+[node name="Nave" type="Node3D" parent="Roof"]
+
+[node name="Bay1" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.9)
+
+[node name="Cresting1" parent="Roof/Nave" instance=ExtResource("Cresting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.9)
+
+[node name="AisleS1" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.9)
+
+[node name="AisleN1" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -12.9)
+
+[node name="Bay2" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.9)
+
+[node name="Cresting2" parent="Roof/Nave" instance=ExtResource("Cresting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.9)
+
+[node name="AisleS2" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.9)
+
+[node name="AisleN2" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -18.9)
+
+[node name="FlyerS1" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.9)
+
+[node name="FlyerN1" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -12.9)
+
+[node name="Bay3" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.9)
+
+[node name="Cresting3" parent="Roof/Nave" instance=ExtResource("Cresting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.9)
+
+[node name="AisleS3" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.9)
+
+[node name="AisleN3" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -24.9)
+
+[node name="FlyerS2" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.9)
+
+[node name="FlyerN2" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -18.9)
+
+[node name="Bay4" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.9)
+
+[node name="AisleS4" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.9)
+
+[node name="AisleN4" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -30.9)
+
+[node name="FlyerS3" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.9)
+
+[node name="FlyerN3" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -24.9)
+
+[node name="Bay5" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.9)
+
+[node name="Cresting5" parent="Roof/Nave" instance=ExtResource("Cresting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.9)
+
+[node name="AisleS5" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.9)
+
+[node name="AisleN5" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -36.9)
+
+[node name="FlyerS4" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.9)
+
+[node name="FlyerN4" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -30.9)
+
+[node name="Bay6" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36.9)
+
+[node name="Cresting6" parent="Roof/Nave" instance=ExtResource("Cresting")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36.9)
+
+[node name="AisleS6" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36.9)
+
+[node name="AisleN6" parent="Roof/Nave" instance=ExtResource("act4_aisle_roof")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -42.9)
+
+[node name="FlyerS5" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36.9)
+
+[node name="FlyerN5" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -36.9)
+
+[node name="Crossing" type="Node3D" parent="Roof"]
+editor_description = "Трансепт и шпиль над Средокрестием. Внутрь шпиля не попасть."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -49)
+
+[node name="Transept" parent="Roof/Crossing" instance=ExtResource("act4_transept_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Spire" parent="Roof/Crossing" instance=ExtResource("act4_spire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="BetweenTowers" type="Node3D" parent="Roof"]
+editor_description = "Кровля между двумя западными башнями: видна из южных проёмов звонницы. Травеи сжаты вдвое по ширине."
+
+[node name="BayEast" parent="Roof/BetweenTowers" instance=ExtResource("act4_roof_bay")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
+
+[node name="BayWest" parent="Roof/BetweenTowers" instance=ExtResource("act4_roof_bay")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.1)
+
+[node name="GableEast" parent="Roof/BetweenTowers" instance=ExtResource("act4_west_gable")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.9)
+
+[node name="GableWest" parent="Roof/BetweenTowers" instance=ExtResource("act4_west_gable")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.6)
+
+[node name="SouthTower" type="Node3D" parent="Roof"]
+editor_description = "Южная западная башня. Только силуэт: внутрь не попасть."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 0, 0)
+
+[node name="WallA" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
+
+[node name="WallB" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
+
+[node name="WallC" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -5.5)
+
+[node name="WallD" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, 0)
+
+[node name="CornerAB" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 5.5)
+
+[node name="CornerDA" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.5, 0, 5.5)
+
+[node name="CornerCD" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -5.5)
+
+[node name="CornerBC" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_corner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
+
+[node name="Crown" parent="Roof/SouthTower" instance=ExtResource("act4_tower_crown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+
+[node name="Ceiling" parent="Roof/SouthTower" instance=ExtResource("act4_belfry_roof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Flank" parent="Roof/SouthTower" instance=ExtResource("act4_tower_flank")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -21, -6.9)
+
+[node name="NorthTower" type="Node3D" parent="Roof"]
+editor_description = "Верх и бока самой колокольни, какими их видно с крыши."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 0, 0)
+
+[node name="Crown" parent="Roof/NorthTower" instance=ExtResource("act4_tower_crown")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+
+[node name="FlankEast" parent="Roof/NorthTower" instance=ExtResource("act4_tower_flank")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -21, -6.9)
+
+[node name="FlankNorth" parent="Roof/NorthTower" instance=ExtResource("act4_tower_flank")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.9, -21, 0)
+
+[node name="Gargoyle" parent="Roof" instance=ExtResource("RidgeGargoyle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93, -27.9)
+
+[node name="StairTurret" parent="Roof" instance=ExtResource("act4_stair_turret")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -40.2)
+
+[node name="Courtyard" parent="Roof" instance=ExtResource("act4_courtyard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, -21, -21.9)
+
+[node name="Bounds" type="StaticBody3D" parent="Roof"]
+editor_description = "Торцы крыши: трансепт, щипец между башнями, южная башня, лестничная башенка."
+collision_layer = 1
+collision_mask = 0
+
+[node name="TranseptWall" type="CollisionShape3D" parent="Roof/Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -43.25)
+shape = SubResource("Box_15_8_0p7")
+
+[node name="WestGable" type="CollisionShape3D" parent="Roof/Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -7.375)
+shape = SubResource("Box_11p44_8p4_0p85")
+
+[node name="SouthTowerWall" type="CollisionShape3D" parent="Roof/Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 4, -7.375)
+shape = SubResource("Box_3p8_8_0p85")
+
+[node name="Turret" type="CollisionShape3D" parent="Roof/Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.8, -41.75)
+shape = SubResource("Box_2p5_3p6_2p5")
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="TowerGate" parent="Interactables" instance=ExtResource("TowerGate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.62)
+
+[node name="RoofDoor" parent="Interactables" instance=ExtResource("RoofDoor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 21, -6.2)
+
+[node name="PredecessorNote" parent="Interactables" instance=ExtResource("PredecessorNote")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.88, 14, -3)
+
+[node name="Descent" type="Area3D" parent="Interactables"]
+editor_description = "Спуск во двор. Пока вместо Акта V — экран конца акта."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 22.1, -40.3)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hold_handle")
+prompt = "E — спуститься"
+hold_duration = 0.6
+
+[node name="Col" type="CollisionShape3D" parent="Interactables/Descent"]
+shape = SubResource("Box_1p3_2_0p4")
+
+[node name="Lighting" type="Node3D" parent="." groups=["lightning_receiver"]]
+editor_description = "Слои: 1 — ярусы 1–3; 2 — звонница; 3 — крыша; 5 — ниши, их молния не освещает. Все лампы без теней."
+script = ExtResource("lightning_rig")
+
+[node name="LightningTowerWest" type="SpotLight3D" parent="Lighting"]
+editor_description = "Сквозь окна северо-запада: ярусы 1–3."
+transform = Transform3D(0.69122, 0.39798, -0.60318, 0, 0.83468, 0.55073, 0.72264, -0.38068, 0.57695, -22, 30, 20)
+visible = false
+light_energy = 17
+light_cull_mask = 1
+spot_range = 56
+spot_attenuation = 0.85
+spot_angle = 40
+
+[node name="LightningTowerSouth" type="SpotLight3D" parent="Lighting"]
+editor_description = "С юго-востока: ярусы 1–3."
+transform = Transform3D(-0.4886, -0.56025, 0.66887, 0, 0.76661, 0.64212, -0.87251, 0.31374, -0.37457, 24, 32, -14)
+visible = false
+light_energy = 15
+light_cull_mask = 1
+spot_range = 56
+spot_attenuation = 0.85
+spot_angle = 40
+
+[node name="LightningBelfryNorth" type="SpotLight3D" parent="Lighting"]
+editor_description = "Сквозь северные проёмы: звонница и колокол."
+transform = Transform3D(-0.43382, 0.31048, -0.84582, 0, 0.93875, 0.34459, 0.901, 0.14949, -0.40725, -26, 36, -12)
+visible = false
+light_energy = 17
+light_cull_mask = 2
+spot_range = 50
+spot_attenuation = 0.85
+spot_angle = 34
+
+[node name="LightningBelfryWest" type="SpotLight3D" parent="Lighting"]
+editor_description = "Сквозь западные и южные проёмы."
+transform = Transform3D(0.901, -0.14949, 0.40725, 0, 0.93875, 0.34459, -0.43382, -0.31048, 0.84582, 12, 35, 26)
+visible = false
+light_energy = 14
+light_cull_mask = 2
+spot_range = 50
+spot_attenuation = 0.85
+spot_angle = 34
+
+[node name="LightningRoofNorth" type="SpotLight3D" parent="Lighting"]
+editor_description = "С северо-запада: северный скат, парапет, аркбутаны, шпиль и двор."
+transform = Transform3D(0.43987, 0.5478, -0.71164, 0, 0.79242, 0.60998, 0.89806, -0.26831, 0.34856, -38, 66, -6)
+visible = false
+light_energy = 24
+light_cull_mask = 4
+spot_range = 130
+spot_attenuation = 0.85
+spot_angle = 52
+
+[node name="LightningRoofWest" type="SpotLight3D" parent="Lighting"]
+editor_description = "С юго-запада: горгулья, южный скат, башни."
+transform = Transform3D(0.90182, -0.23262, 0.36416, 0, 0.84274, 0.53833, -0.43212, -0.48547, 0.75999, 34, 60, 14)
+visible = false
+light_energy = 20
+light_cull_mask = 4
+spot_range = 130
+spot_attenuation = 0.85
+spot_angle = 48
+
+[node name="LightningGargoyle" type="SpotLight3D" parent="Lighting"]
+editor_description = "Узкий луч только на горгулью (слой 6): из дверей башни она светлая на грозовом небе."
+transform = Transform3D(0.96018, 0.04774, -0.27528, 0, 0.9853, 0.17086, 0.27938, -0.16406, 0.94606, 2, 31, 2)
+visible = false
+light_energy = 17
+light_cull_mask = 32
+spot_range = 48
+spot_attenuation = 0.85
+spot_angle = 7
+
+[node name="Atmosphere" type="Node3D" parent="."]
+
+[node name="Rain" type="GPUParticles3D" parent="Atmosphere"]
+editor_description = "Косой ливень вокруг камеры. Под кровлю звонницы не попадает: его гасит RainShelter."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 33, 0)
+cast_shadow = 0
+amount = 1100
+lifetime = 1.05
+preprocess = 1.0
+fixed_fps = 0
+visibility_aabb = AABB(-20, -26, -20, 40, 30, 40)
+transform_align = 3
+process_material = SubResource("PPM_rain")
+draw_pass_1 = SubResource("QuadMesh_rain")
+script = ExtResource("rain_volume")
+
+[node name="RainShelter" type="GPUParticlesCollisionBox3D" parent="Atmosphere"]
+editor_description = "Кровля звонницы: капли на ней гаснут."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 31.1, 0)
+size = Vector3(13.9, 1.6, 13.9)
+
+[node name="AshParticles" type="GPUParticles3D" parent="Atmosphere"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+amount = 140
+lifetime = 9.0
+preprocess = 3.5
+process_material = SubResource("PPM_ash")
+draw_pass_1 = SubResource("QuadMesh_ash")
+
+[node name="BelfryWind" type="AudioStreamPlayer3D" parent="Atmosphere"]
+editor_description = "Ветер в проёмах звонницы: чем выше, тем громче."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26, 0)
+stream = ExtResource("NaveWind")
+volume_db = 2
+unit_size = 7
+max_distance = 60
+autoplay = true
+bus = &"SFX"
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="EntryPoint" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -4.2)
+gizmo_extents = 0.6
+
+[node name="CheckpointEntrance" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.05, -4.2)
+gizmo_extents = 0.6
+
+[node name="CheckpointTrap" type="Marker3D" parent="SpawnPoints"]
+editor_description = "Возрождение, когда трап уже лежит."
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.1, 7.05, -4.4)
+gizmo_extents = 0.6
+
+[node name="BellringerPorch" type="Marker3D" parent="SpawnPoints"]
+editor_description = "Притвор за вратами: отсюда входит Звонарь."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -9.4)
+gizmo_extents = 0.6
+
+[node name="BelfryDuelPlayer" type="Marker3D" parent="SpawnPoints"]
+editor_description = "5Б: игрок у штифта колокола."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 21.05, 1.05)
+gizmo_extents = 0.6
+
+[node name="BelfryDuelBellringer" type="Marker3D" parent="SpawnPoints"]
+editor_description = "5Б: Звонарь выходит с лестницы."
+transform = Transform3D(-0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, -0.5, -3, 21, -4.3)
+gizmo_extents = 0.6
+
+[node name="CourtyardLookoutSpot" type="Marker3D" parent="SpawnPoints"]
+editor_description = "5В, Такт 2: вид с парапета в тёмный двор."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.25, 21.05, -21.9)
+gizmo_extents = 0.6
+
+[node name="GargoyleSpot" type="Marker3D" parent="SpawnPoints"]
+editor_description = "5В, Такт 1: отсюда горгулья видна на фоне шпиля."
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 4.55, 21.05, -9.5)
+gizmo_extents = 0.6
+
+[node name="Act5DescentSpot" type="Marker3D" parent="SpawnPoints"]
+editor_description = "Аварийный спуск у контрфорса: отсюда начнётся Акт V."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 21.05, -39.3)
+gizmo_extents = 0.6
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+editor_description = "Сначала здесь карта с поднятым трапом. Когда он ложится, акт ставит lowered_navmesh."
+navigation_mesh = ExtResource("act4_belltower_navmesh_raised")
+
+[node name="PatrolRoute" type="Node3D" parent="."]
+editor_description = "Обход ярусов 1 и 2, порядок — в patrol_points. На маршах точек нет: разминуться там негде."
+
+[node name="UpperPatrolRoute" type="Node3D" parent="."]
+editor_description = "Обход ярусов 2 и 3, пока игрок выше трапа. На звонницу обход не ведёт."
+
+[node name="GateHall" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -4)
+gizmo_extents = 0.6
+
+[node name="CornerCD1" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -3.9)
+gizmo_extents = 0.6
+
+[node name="MarchFoot1" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 4.3)
+gizmo_extents = 0.6
+
+[node name="ExitBC2" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 7, -4.3)
+gizmo_extents = 0.6
+
+[node name="Wedge" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 7, -3)
+gizmo_extents = 0.6
+
+[node name="Pawl" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 7, 2.9)
+gizmo_extents = 0.6
+
+[node name="ExitBC2Back" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 7, -4)
+gizmo_extents = 0.6
+
+[node name="UnderMarch1" type="Marker3D" parent="PatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -1)
+gizmo_extents = 0.6
+
+[node name="UpperBC2" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 7, -4)
+gizmo_extents = 0.6
+
+[node name="UpperCD2" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 7, -3.6)
+gizmo_extents = 0.6
+
+[node name="TrapFoot" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 7, 4.5)
+gizmo_extents = 0.6
+
+[node name="UpperBC3" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 14, -4.3)
+gizmo_extents = 0.6
+
+[node name="Lumber" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 14, -3.4)
+gizmo_extents = 0.6
+
+[node name="Predecessor" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 14, -2.9)
+gizmo_extents = 0.6
+
+[node name="MarchFoot3" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 14, 4.2)
+gizmo_extents = 0.6
+
+[node name="UpperAB3" type="Marker3D" parent="UpperPatrolRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 14, 2.8)
+gizmo_extents = 0.6
+
+[node name="FacelessBellringer" parent="." node_paths=PackedStringArray("patrol_points", "upper_patrol_points") instance=ExtResource("FacelessBellringer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -9.4)
+floor_heights = Array[float]([0.0, 7.0, 14.0, 21.0])
+upstairs_height = 13.0
+downstairs_height = 8.5
+patrol_points = [NodePath("../PatrolRoute/GateHall"), NodePath("../PatrolRoute/CornerCD1"), NodePath("../PatrolRoute/MarchFoot1"), NodePath("../PatrolRoute/ExitBC2"), NodePath("../PatrolRoute/Wedge"), NodePath("../PatrolRoute/Pawl"), NodePath("../PatrolRoute/ExitBC2Back"), NodePath("../PatrolRoute/UnderMarch1")]
+upper_patrol_points = [NodePath("../UpperPatrolRoute/UpperBC2"), NodePath("../UpperPatrolRoute/UpperCD2"), NodePath("../UpperPatrolRoute/TrapFoot"), NodePath("../UpperPatrolRoute/UpperBC3"), NodePath("../UpperPatrolRoute/Lumber"), NodePath("../UpperPatrolRoute/Predecessor"), NodePath("../UpperPatrolRoute/MarchFoot3"), NodePath("../UpperPatrolRoute/UpperAB3")]
+
+[node name="EditorWorkLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 40, 0)
+visible = false
+light_energy = 0.9
+editor_only = true

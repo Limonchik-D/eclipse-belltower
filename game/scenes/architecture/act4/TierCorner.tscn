@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_corner.glb" id="act4_corner"]
+
+[sub_resource type="BoxShape3D" id="Box_0p42_6p65_0p42"]
+size = Vector3(0.42, 6.65, 0.42)
+
+[node name="TierCorner" type="Node3D"]
+editor_description = "Пучок тяг в углу башни. Угол зала — в начале координат, зал в сторону +X и -Z."
+
+[node name="Model" parent="." instance=ExtResource("act4_corner")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21, 3.325, -0.21)
+shape = SubResource("Box_0p42_6p65_0p42")

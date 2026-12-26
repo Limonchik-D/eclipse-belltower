@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_edge_beam.glb" id="act4_edge_beam"]
+
+[sub_resource type="BoxShape3D" id="Box_0p28_0p6_4"]
+size = Vector3(0.28, 0.6, 4)
+
+[node name="EdgeBeam" type="Node3D"]
+editor_description = "Брус вместо сгнивших перил, 4 м вдоль Z. Через него не перешагнуть. Слой 5."
+
+[node name="Model" parent="." instance=ExtResource("act4_edge_beam")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Box_0p28_0p6_4")

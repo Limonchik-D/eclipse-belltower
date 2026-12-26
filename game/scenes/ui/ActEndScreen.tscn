@@ -57,7 +57,7 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 34
-text = "Конец Акта III — Цена Послушания"
+text = "Конец Акта IV — в разработке"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
@@ -72,7 +72,7 @@ expand_mode = 1
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Путь на Башню-Колокольню в разработке"
+text = "Колокол ещё висит. Путь во двор откроется позже"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_frame.glb" id="act4_bell_frame"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_headstock.glb" id="act4_bell_headstock"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_flywheel.glb" id="act4_bell_flywheel"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_great_bell.glb" id="tower_great_bell"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_bracket.glb" id="act4_bell_bracket"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_pin.glb" id="act4_bell_pin"]
+[ext_resource type="Script" path="res://scripts/wind_sway.gd" id="wind_sway"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_bell_rope.glb" id="act4_bell_rope"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_counterweight.glb" id="act4_counterweight"]
+
+[sub_resource type="Curve3D" id="Curve_WeightEast_Chain"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, -8.3, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="MultiMesh" id="MM_WeightEast_Chain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="Curve3D" id="Curve_WeightWest_Chain"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, -11.6, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="MultiMesh" id="MM_WeightWest_Chain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="BoxShape3D" id="Box_0p42_4_0p42"]
+size = Vector3(0.42, 4, 0.42)
+
+[node name="GreatBell" type="Node3D"]
+editor_description = "Погребальный колокол на раме над колодцем. Начало координат — ось башни на полу звонницы. В 5Б: Pin выходит из проушины вдоль +X, Swing падает в колодец вместе с колоколом, хомутом и маховиком."
+
+[node name="Frame" parent="." instance=ExtResource("act4_bell_frame")]
+
+[node name="Swing" type="Node3D" parent="."]
+editor_description = "Ось качания."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.15, 0)
+
+[node name="Headstock" parent="Swing" instance=ExtResource("act4_bell_headstock")]
+
+[node name="Flywheel" parent="Swing" instance=ExtResource("act4_bell_flywheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 0, 0)
+
+[node name="Bell" parent="Swing" instance=ExtResource("tower_great_bell")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.2, 0)
+
+[node name="Bracket" parent="." instance=ExtResource("act4_bell_bracket")]
+editor_description = "Проушина на балке рамы."
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.3, 4.39, 1.05)
+
+[node name="Pin" parent="." instance=ExtResource("act4_bell_pin")]
+editor_description = "Фиксирующий штифт: проходит между спицами маховика."
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 4.39, 1.05)
+
+[node name="PinSpot" type="Marker3D" parent="."]
+editor_description = "Место у штифта: сюда игрок бьёт клиновым топором в 5Б."
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.95, 0, 1.05)
+gizmo_extents = 0.4
+
+[node name="Rope" parent="." instance=ExtResource("act4_bell_rope")]
+editor_description = "Обрезок верёвки с обода маховика."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 4.15, -1.38)
+script = ExtResource("wind_sway")
+period = 6.1
+
+[node name="WeightEast" type="Node3D" parent="."]
+editor_description = "Противовес качается на ветру вместе с цепью."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 7.45, -1.5)
+script = ExtResource("wind_sway")
+sway_deg = Vector2(0.9, 0.7)
+period = 5.6
+phase = 0
+
+[node name="Chain" type="Path3D" parent="WeightEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+curve = SubResource("Curve_WeightEast_Chain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="WeightEast/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_WeightEast_Chain")
+layers = 3
+
+[node name="Model" parent="WeightEast" instance=ExtResource("act4_counterweight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.3, 0)
+
+[node name="WeightWest" type="Node3D" parent="."]
+editor_description = "Противовес качается на ветру вместе с цепью."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 7.45, 1.5)
+script = ExtResource("wind_sway")
+sway_deg = Vector2(0.9, 0.7)
+period = 6.8
+phase = 0.4
+
+[node name="Chain" type="Path3D" parent="WeightWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+curve = SubResource("Curve_WeightWest_Chain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="WeightWest/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_WeightWest_Chain")
+layers = 3
+
+[node name="Model" parent="WeightWest" instance=ExtResource("act4_counterweight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.6, 0)
+
+[node name="Posts" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="PostNW" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 2, 2.19)
+shape = SubResource("Box_0p42_4_0p42")
+
+[node name="PostNE" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 2, -2.19)
+shape = SubResource("Box_0p42_4_0p42")
+
+[node name="PostSW" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 2, 2.19)
+shape = SubResource("Box_0p42_4_0p42")
+
+[node name="PostSE" type="CollisionShape3D" parent="Posts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 2, -2.19)
+shape = SubResource("Box_0p42_4_0p42")

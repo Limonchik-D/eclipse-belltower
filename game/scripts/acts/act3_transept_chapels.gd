@@ -252,21 +252,30 @@ func _on_series_failed() -> void:
 
 func _on_chapels_solved() -> void:
 	_tower_door.release_bolt()
+	ChapterManager.preload_act(Acts.Id.BELLTOWER)
 	hud.show_thought(solved_thought)
 
 
-## Акта IV ещё нет: за порогом игру ждёт экран конца акта.
+## Створки поддались: за порогом Акт IV.
 func _on_tower_opening() -> void:
 	_is_leaving = true
+	if not ChapterManager.act_change_failed.is_connected(_on_act_change_failed):
+		ChapterManager.act_change_failed.connect(_on_act_change_failed)
 	var tween := create_tween()
 	tween.tween_interval(door_fade_delay)
-	tween.tween_callback(ChapterManager.complete_act)
+	tween.tween_callback(ChapterManager.change_act.bind(Acts.Id.BELLTOWER))
+
+
+## Башня не загрузилась: створки захлопнулись, игрок остался в соборе.
+func _on_act_change_failed(_act: Acts.Id) -> void:
+	_is_leaving = false
+	_tower_door.close()
 
 
 func finish_in_darkness() -> void:
 	super()
 	_bellringer.set_active(false)
-	# Игрок успел открыть табличку у портала: под экраном конца акта она съела бы нажатие
+	# Игрок успел открыть табличку у портала: в Акте IV она осталась бы на экране
 	if _open_card != null:
 		_open_card.close()
 

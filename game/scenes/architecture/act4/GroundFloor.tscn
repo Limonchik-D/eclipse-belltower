@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_ground_floor.glb" id="act4_ground_floor"]
+
+[sub_resource type="BoxShape3D" id="Box_11_0p4_11"]
+size = Vector3(11, 0.4, 11)
+
+[sub_resource type="BoxShape3D" id="Box_3p9_0p32_3p9"]
+size = Vector3(3.9, 0.32, 3.9)
+
+[node name="GroundFloor" type="Node3D"]
+editor_description = "Пол яруса 1 и оклад колодца."
+
+[node name="Model" parent="." instance=ExtResource("act4_ground_floor")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Floor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("Box_11_0p4_11")
+
+[node name="ShaftCurb" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+shape = SubResource("Box_3p9_0p32_3p9")

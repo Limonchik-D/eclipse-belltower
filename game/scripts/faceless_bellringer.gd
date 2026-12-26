@@ -43,8 +43,10 @@ const VISUAL_STATES: Dictionary[AIState, BellringerVisual.State] = {
 @export var head_scan_angle_deg: float = 35.0
 @export var body_scan_angle_deg: float = 26.0
 @export_group("Этажи")
-## Полы нефа и эмпор. Всё, что между ними, — винтовая лестница.
-@export var floor_heights: Vector2 = Vector2(2.55, 14.15)
+## Полы этажей снизу вверх. Всё, что между ними, — лестница.
+@export var floor_heights: Array[float] = [2.55, 14.15]
+## Ближе этого к полу он ещё на этаже, а не на лестнице.
+@export var floor_margin: float = 0.6
 ## Выше этого игрок считается поднявшимся, ниже следующего — спустившимся. Разрыв нужен, чтобы обход не дёргался на лестнице.
 @export var upstairs_height: float = 12.0
 @export var downstairs_height: float = 5.0
@@ -534,7 +536,9 @@ func get_path_length_to(point: Vector3) -> float:
 
 
 func _is_on_stairs(height: float) -> bool:
-	return height > floor_heights.x + 0.6 and height < floor_heights.y - 0.6
+	if height < floor_heights[0] or height > floor_heights[-1]:
+		return false
+	return floor_heights.all(func(level: float) -> bool: return absf(height - level) > floor_margin)
 
 
 ## Обход ведёт в башню, где сейчас игрок. Разминуться на винтовой лестнице негде, поэтому какое-то время он туда не идёт.

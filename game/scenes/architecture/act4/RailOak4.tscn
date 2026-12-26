@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_rail_oak_4.glb" id="act4_rail_oak_4"]
+
+[sub_resource type="BoxShape3D" id="Box_0p24_1p08_4"]
+size = Vector3(0.24, 1.08, 4)
+
+[node name="RailOak4" type="Node3D"]
+editor_description = "Дубовые перила, 4 м вдоль Z. Слой 5 «мебель»: взгляду не мешает."
+
+[node name="Model" parent="." instance=ExtResource("act4_rail_oak_4")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+shape = SubResource("Box_0p24_1p08_4")

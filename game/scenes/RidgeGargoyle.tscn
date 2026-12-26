@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/broken_gargoyle.glb" id="broken_gargoyle"]
+
+[sub_resource type="BoxShape3D" id="Box_1p12_1p95_1p12"]
+size = Vector3(1.12, 1.95, 1.12)
+
+[sub_resource type="BoxShape3D" id="Box_1p4_1p5_1p1"]
+size = Vector3(1.4, 1.5, 1.1)
+
+[node name="RidgeGargoyle" type="Node3D"]
+editor_description = "Сломанная горгулья на коньковом пьедестале. Начало координат — на коньке, +Z — на запад, к выходу из башни."
+
+[node name="Model" parent="." instance=ExtResource("broken_gargoyle")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Pedestal" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("Box_1p12_1p95_1p12")
+
+[node name="Sculpt" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("Box_1p4_1p5_1p1")

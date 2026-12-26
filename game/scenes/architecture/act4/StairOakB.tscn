@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_stair_oak_b.glb" id="act4_stair_oak_b"]
+
+[sub_resource type="BoxShape3D" id="Box_2_0p3_2"]
+size = Vector3(2, 0.3, 2)
+
+[sub_resource type="BoxShape3D" id="Box_0p34_3p2_0p34"]
+size = Vector3(0.34, 3.2, 0.34)
+
+[sub_resource type="BoxShape3D" id="Box_1p8_0p3_7p82624"]
+size = Vector3(1.8, 0.3, 7.82624)
+
+[sub_resource type="BoxShape3D" id="Box_0p16_1_6p87624"]
+size = Vector3(0.16, 1, 6.87624)
+
+[node name="StairOakB" type="Node3D"]
+editor_description = "Дубовая площадка в углу AB на столбах и марш вдоль стены B. Начало координат — ось башни на полу яруса. Под ступенями гладкий пандус."
+
+[node name="Model" parent="." instance=ExtResource("act4_stair_oak_b")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Landing" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.35, 4.5)
+shape = SubResource("Box_2_0p3_2")
+
+[node name="Post" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.6, 3.63)
+shape = SubResource("Box_0p34_3p2_0p34")
+
+[node name="Rails" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="RampB" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, -4.6, 5.1159, 0.12695)
+shape = SubResource("Box_1p8_0p3_7p82624")
+
+[node name="RailB" type="CollisionShape3D" parent="Rails"]
+transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, -3.79, 5.90932, -0.00715)
+shape = SubResource("Box_0p16_1_6p87624")

@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_wall_gate.glb" id="act4_wall_gate"]
+[ext_resource type="Material" path="res://assets/shaders/mat_void.tres" id="mat_void"]
+
+[sub_resource type="BoxShape3D" id="Box_1p95_7_3p8"]
+size = Vector3(1.95, 7, 3.8)
+
+[sub_resource type="BoxShape3D" id="Box_1p95_7_1p05"]
+size = Vector3(1.95, 7, 1.05)
+
+[sub_resource type="BoxShape3D" id="Box_1p95_1p7_3p4"]
+size = Vector3(1.95, 1.7, 3.4)
+
+[sub_resource type="BoxShape3D" id="Box_2p85_6_0p4"]
+size = Vector3(2.85, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_0p4_6_4p2"]
+size = Vector3(0.4, 6, 4.2)
+
+[sub_resource type="BoxShape3D" id="Box_4p8_0p35_3p4"]
+size = Vector3(4.8, 0.35, 3.4)
+
+[sub_resource type="BoxShape3D" id="Box_0p45_2p86_0p85"]
+size = Vector3(0.45, 2.86, 0.85)
+
+[sub_resource type="BoxShape3D" id="Box_1p95_4p28_2p75"]
+size = Vector3(1.95, 4.28, 2.75)
+
+[sub_resource type="BoxShape3D" id="Box_0p4_2p86_3p25"]
+size = Vector3(0.4, 2.86, 3.25)
+
+[sub_resource type="BoxShape3D" id="Box_1p95_0p35_3p05"]
+size = Vector3(1.95, 0.35, 3.05)
+
+[sub_resource type="BoxShape3D" id="Box_1p5_2p86_0p4"]
+size = Vector3(1.5, 2.86, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_1p5_0p48_0p3"]
+size = Vector3(1.5, 0.48, 0.3)
+
+[sub_resource type="BoxMesh" id="Dark_SideL"]
+material = ExtResource("mat_void")
+size = Vector3(2.7, 6.4, 0.08)
+
+[sub_resource type="BoxMesh" id="Dark_SideR"]
+material = ExtResource("mat_void")
+size = Vector3(2.7, 6.4, 0.08)
+
+[sub_resource type="BoxMesh" id="Dark_Back"]
+material = ExtResource("mat_void")
+size = Vector3(0.1, 6.4, 3.6)
+
+[sub_resource type="BoxMesh" id="Dark_Top"]
+material = ExtResource("mat_void")
+size = Vector3(2.7, 0.1, 3.6)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_7_3p8"]
+size = Vector3(0.1, 7, 3.8)
+
+[node name="WallGate" type="Node3D"]
+editor_description = "Стена C яруса 1: портал из собора, за ним притвор, и ниша рядом. Створки — отдельная сцена TowerGate. +X — в зал, начало координат — середина стены на полу."
+
+[node name="Model" parent="." instance=ExtResource("act4_wall_gate")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ColG" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 3.5, 3.6)
+shape = SubResource("Box_1p95_7_3p8")
+
+[node name="ColM" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 3.5, -2.225)
+shape = SubResource("Box_1p95_7_1p05")
+
+[node name="GateLintel" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 6.15, 0)
+shape = SubResource("Box_1p95_1p7_3p4")
+
+[node name="PorchL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.375, 3, 1.9)
+shape = SubResource("Box_2p85_6_0p4")
+
+[node name="PorchR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.375, 3, -1.9)
+shape = SubResource("Box_2p85_6_0p4")
+
+[node name="PorchBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3, 0)
+shape = SubResource("Box_0p4_6_4p2")
+
+[node name="PorchFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.175, 0)
+shape = SubResource("Box_4p8_0p35_3p4")
+
+[node name="JambR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 1.43, -5.075)
+shape = SubResource("Box_0p45_2p86_0p85")
+
+[node name="Lintel" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 4.86, -4.125)
+shape = SubResource("Box_1p95_4p28_2p75")
+
+[node name="NicheBack" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.15, 1.43, -4.275)
+shape = SubResource("Box_0p4_2p86_3p25")
+
+[node name="NicheFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, -0.175, -4.275)
+shape = SubResource("Box_1p95_0p35_3p05")
+
+[node name="NicheEnd" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.43, -6)
+shape = SubResource("Box_1p5_2p86_0p4")
+
+[node name="NicheLintel" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.96, -5.65)
+shape = SubResource("Box_1p5_0p48_0p3")
+
+[node name="PorchDark" type="Node3D" parent="."]
+editor_description = "Темнота притвора: стены за створками, света там нет."
+
+[node name="SideL" type="MeshInstance3D" parent="PorchDark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 3.2, 1.76)
+cast_shadow = 0
+mesh = SubResource("Dark_SideL")
+
+[node name="SideR" type="MeshInstance3D" parent="PorchDark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 3.2, -1.76)
+cast_shadow = 0
+mesh = SubResource("Dark_SideR")
+
+[node name="Back" type="MeshInstance3D" parent="PorchDark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.85, 3.2, 0)
+cast_shadow = 0
+mesh = SubResource("Dark_Back")
+
+[node name="Top" type="MeshInstance3D" parent="PorchDark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 6, 0)
+cast_shadow = 0
+mesh = SubResource("Dark_Top")
+
+[node name="Occluder" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 3.5, -3.6)
+occluder = SubResource("Occ_0p1_7_3p8")
+
+[node name="OccluderL" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 3.5, 3.6)
+occluder = SubResource("Occ_0p1_7_3p8")

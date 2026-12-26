@@ -140,3 +140,8 @@ text = "Акт II (Неф)"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Акт III (Капеллы)"
+
+[node name="ActIVButton" type="Button" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Акт IV (Колокольня)"

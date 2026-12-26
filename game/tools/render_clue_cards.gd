@@ -1,5 +1,5 @@
 extends SceneTree
-## Картинки карточек: крупные планы самих предметов из сцен Актов II и III. Нужно окно, headless не рисует:
+## Картинки карточек: крупные планы самих предметов из сцен Актов II–IV. Нужно окно, headless не рисует:
 ## godot --path game -s res://tools/render_clue_cards.gd -- chronicle_last_service
 ## После «--» — имена картинок, без них перерисуются все.
 ## Серые PNG 3:4 в assets/textures/. Перерисовать, если изменилась модель улики.
@@ -8,6 +8,7 @@ const OUT: String = "res://assets/textures/%s.png"
 const SIZE: Vector2i = Vector2i(960, 1280)
 const ACT_II: String = "res://scenes/acts/Act2_Nave_Emporia.tscn"
 const ACT_III: String = "res://scenes/acts/Act3_Transept_Chapels.tscn"
+const ACT_IV: String = "res://scenes/acts/Act4_Belltower_Roof.tscn"
 ## Имя картинки, сцена, предмет, глаз и точка взгляда в координатах предмета, угол зрения.
 const SHOTS: Array[Array] = [
 	["clue_rose_tablet", ACT_II, "SecondFloorPoints/RoseTablet", Vector3(0.0, 2.35, 1.95), Vector3(0.0, 1.14, 0.0), 40.0],
@@ -21,6 +22,7 @@ const SHOTS: Array[Array] = [
 	["epitaph_chapel_4", ACT_III, "Cathedral/Chapels/Chapel_4/Tomb", Vector3(2.7, 1.9, 1.5), Vector3(0.0, 1.05, 0.0), 54.0],
 	["epitaph_chapel_5", ACT_III, "Cathedral/Chapels/Chapel_5/Tomb", Vector3(2.0, 2.3, -0.5), Vector3(0.0, 0.75, 0.0), 54.0],
 	["chronicle_last_service", ACT_III, "Interactables/Chronicle", Vector3(-0.1, 2.2, 1.45), Vector3(0.0, 1.16, 0.0), 47.0],
+	["predecessor_note", ACT_IV, "Interactables/PredecessorNote", Vector3(1.0, 1.35, 1.75), Vector3(0.16, 0.42, 0.1), 44.0],
 ]
 
 

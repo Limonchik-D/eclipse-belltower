@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/engraving.gd" id="engraving"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_predecessor.glb" id="tower_predecessor"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_rope_coil.glb" id="act4_rope_coil"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_note.glb" id="act4_note"]
+[ext_resource type="Texture2D" path="res://assets/textures/predecessor_note.png" id="predecessor_note"]
+[ext_resource type="PackedScene" path="res://scenes/ui/EngravingCard.tscn" id="EngravingCard"]
+
+[sub_resource type="BoxShape3D" id="Box_1p4_1_1"]
+size = Vector3(1.4, 1, 1)
+
+[sub_resource type="BoxShape3D" id="Box_0p84_1p05_0p9"]
+size = Vector3(0.84, 1.05, 0.9)
+
+[node name="PredecessorNote" type="Node3D"]
+editor_description = "Предшественник: поднял трап, забил клин, забрал верёвку колокола. Сидит спиной к стене, +Z — куда он смотрит. Записка приколота рядом."
+script = ExtResource("engraving")
+prompt = "E — прочесть записку"
+needs_light = true
+
+[node name="Model" parent="." instance=ExtResource("tower_predecessor")]
+
+[node name="RopeCoil" parent="." instance=ExtResource("act4_rope_coil")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -0.72, 0, 0.42)
+
+[node name="Note" parent="." instance=ExtResource("act4_note")]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, 0.66, 0.012, 0.34)
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.5, 0.15)
+shape = SubResource("Box_1p4_1_1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+editor_description = "Тело. Слой 5 «мебель»."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("Box_0p84_1p05_0p9")
+
+[node name="Card" parent="." instance=ExtResource("EngravingCard")]
+texture = ExtResource("predecessor_note")
+title = "ЗАПИСКА НА ПОДМОСТЯХ"
+caption = "За окном серело. Я ударил в колокол. Снова черно. Рук не чую. Верёвку забрал. Колокол надо уронить."

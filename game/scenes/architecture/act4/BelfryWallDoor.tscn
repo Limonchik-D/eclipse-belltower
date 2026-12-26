@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_belfry_wall_door.glb" id="act4_belfry_wall_door"]
+
+[sub_resource type="BoxShape3D" id="Box_1p4_1p6_9p1"]
+size = Vector3(1.4, 1.6, 9.1)
+
+[sub_resource type="BoxShape3D" id="Box_1p4_3_0p5"]
+size = Vector3(1.4, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_1p4_3_1p4"]
+size = Vector3(1.4, 3, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_1p5_0p35_1p4"]
+size = Vector3(1.5, 0.35, 1.4)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_1p1_9p1"]
+size = Vector3(0.1, 1.1, 9.1)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_3p4_11"]
+size = Vector3(0.1, 3.4, 11)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_5p5_1p5"]
+size = Vector3(0.1, 5.5, 1.5)
+
+[sub_resource type="BoxOccluder3D" id="Occ_0p1_5p5_1p45"]
+size = Vector3(0.1, 5.5, 1.45)
+
+[node name="BelfryWallDoor" type="Node3D"]
+editor_description = "Стена звонницы C: два проёма и дверь на крышу. Полотно двери — сцена RoofDoor. +X — в звонницу, начало координат — середина стены на полу."
+
+[node name="Model" parent="." instance=ExtResource("act4_belfry_wall_door")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="SillL" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.8, 0.95)
+shape = SubResource("Box_1p4_1p6_9p1")
+
+[node name="SillR" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.5, -5.25)
+shape = SubResource("Box_1p4_3_0p5")
+
+[node name="Lintel" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 4.5, -4.3)
+shape = SubResource("Box_1p4_3_1p4")
+
+[node name="DoorFloor" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, -0.175, -4.3)
+shape = SubResource("Box_1p5_0p35_1p4")
+
+[node name="Occluder1" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.55, 0.95)
+occluder = SubResource("Occ_0p1_1p1_9p1")
+
+[node name="Occluder2" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 8.3, 0)
+occluder = SubResource("Occ_0p1_3p4_11")
+
+[node name="Occluder3" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 3.85, 1)
+occluder = SubResource("Occ_0p1_5p5_1p5")
+
+[node name="Occluder4" type="OccluderInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 3.85, -2.875)
+occluder = SubResource("Occ_0p1_5p5_1p45")

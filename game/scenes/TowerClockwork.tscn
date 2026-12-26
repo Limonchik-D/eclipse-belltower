@@ -1,0 +1,273 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tower_clockwork.gd" id="tower_clockwork"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_clockwork.glb" id="act4_clockwork"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_trap.glb" id="act4_trap"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_sheave.glb" id="act4_sheave"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_counterweight.glb" id="act4_counterweight"]
+[ext_resource type="Script" path="res://scripts/hold_handle.gd" id="hold_handle"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/SealChainStrain.tres" id="SealChainStrain"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/RoseWheelLock.tres" id="RoseWheelLock"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GateLockJam.tres" id="GateLockJam"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PortcullisGrind.tres" id="PortcullisGrind"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
+
+[sub_resource type="BoxShape3D" id="Box_7p42_0p3_1p8"]
+size = Vector3(7.42, 0.3, 1.8)
+
+[sub_resource type="BoxShape3D" id="Box_6p65_1p05_0p16"]
+size = Vector3(6.65, 1.05, 0.16)
+
+[sub_resource type="Curve3D" id="Curve_TrapChain"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.43, 3.98, 0.5, 0, 0, 0, 0, 0, 0, -0.48, 4.1, 0.52, 0, 0, 0, 0, 0, 0, -0.6, 4.15, 0.55, 0, 0, 0, 0, 0, 0, -0.72, 4.1, 0.57, 0, 0, 0, 0, 0, 0, -0.77, 3.98, 0.58, 0, 0, 0, 0, 0, 0, -0.938, 1.5, 0.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="MultiMesh" id="MM_TrapChain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="Curve3D" id="Curve_WeightChain"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 3.98, 0, 0, 0, 0, 0, 0, 0, -0.03, 4.1, 0, 0, 0, 0, 0, 0, 0, -0.15, 4.15, 0, 0, 0, 0, 0, 0, 0, -3.68, 4.15, -0.22, 0, 0, 0, 0, 0, 0, -3.8, 4.1, -0.22, 0, 0, 0, 0, 0, 0, -3.85, 3.98, -0.22, 0, 0, 0, 0, 0, 0, -3.85, -0.05, -0.22),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="MultiMesh" id="MM_WeightChain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="BoxShape3D" id="Box_1p1_4p8_3p15"]
+size = Vector3(1.1, 4.8, 3.15)
+
+[sub_resource type="BoxShape3D" id="Box_1p15_3_2p5"]
+size = Vector3(1.15, 3, 2.5)
+
+[sub_resource type="BoxShape3D" id="Box_5p3_2p5_2p1"]
+size = Vector3(5.3, 2.5, 2.1)
+
+[sub_resource type="BoxShape3D" id="Box_3_2_1p9"]
+size = Vector3(3, 2, 1.9)
+
+[sub_resource type="BoxShape3D" id="Box_0p5_0p7_0p7"]
+size = Vector3(0.5, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_0p6_1p2_0p5"]
+size = Vector3(0.6, 1.2, 0.5)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_dust"]
+emission_shape = 3
+emission_box_extents = Vector3(0.4, 0.05, 0.9)
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.9
+gravity = Vector3(0, -1.6, 0)
+damping_min = 0.6
+damping_max = 1.2
+scale_min = 0.5
+scale_max = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StdMat_dust"]
+shading_mode = 0
+albedo_color = Color(0.72, 0.72, 0.72, 1)
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_dust"]
+material = SubResource("StdMat_dust")
+size = Vector2(0.03, 0.03)
+
+[node name="TowerClockwork" type="Node3D"]
+editor_description = "Часовой привод откидного трапа, ярус 2. Начало координат — ось башни на полу яруса. Груз — цепь — барабан — вал — цепь — трап; на валу храповик со стопором и цевки часового хода. Клин заколочен в цевки у большого колеса, стопор — у храповика."
+script = ExtResource("tower_clockwork")
+
+[node name="Model" parent="." instance=ExtResource("act4_clockwork")]
+
+[node name="Trap" parent="." instance=ExtResource("act4_trap")]
+editor_description = "Откидной трап. Петля — в начале координат, поднятый лежит вдоль +X."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.5, 4.6)
+
+[node name="ChainEye" type="Marker3D" parent="Trap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.212, 0.1, -0.85)
+gizmo_extents = 0.2
+
+[node name="Body" type="StaticBody3D" parent="Trap"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Deck" type="CollisionShape3D" parent="Trap/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.69, -0.15, 0)
+shape = SubResource("Box_7p42_0p3_1p8")
+
+[node name="Rail" type="StaticBody3D" parent="Trap"]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Trap/Rail"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.325, 0.525, -0.82)
+shape = SubResource("Box_6p65_1p05_0p16")
+
+[node name="TrapSheave" parent="." instance=ExtResource("act4_sheave")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 6.08, 3.6)
+
+[node name="WeightSheaveA" parent="." instance=ExtResource("act4_sheave")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 6.08, 1.62)
+
+[node name="WeightSheaveB" parent="." instance=ExtResource("act4_sheave")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 6.08, 1.4)
+
+[node name="TrapChain" type="Path3D" parent="."]
+editor_description = "От барабана через блок к проушине трапа. Последнюю точку ведёт трап."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2.1, 3.05)
+curve = SubResource("Curve_TrapChain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="TrapChain"]
+cast_shadow = 0
+multimesh = SubResource("MM_TrapChain")
+
+[node name="WeightChain" type="Path3D" parent="."]
+editor_description = "Со второго барабана через два блока к противовесу в колодце."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 2.1, 1.62)
+curve = SubResource("Curve_WeightChain")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="WeightChain"]
+cast_shadow = 0
+multimesh = SubResource("MM_WeightChain")
+
+[node name="Counterweight" parent="." instance=ExtResource("act4_counterweight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.05, 1.4)
+
+[node name="Frame" type="StaticBody3D" parent="."]
+editor_description = "Клеть колёс и козлы вала. Слой 5 «мебель»."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Cage" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 2.4, -2.775)
+shape = SubResource("Box_1p1_4p8_3p15")
+
+[node name="Trestles" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.925, 1.5, 2.4)
+shape = SubResource("Box_1p15_3_2p5")
+
+[node name="DropZone" type="Area3D" parent="."]
+editor_description = "Место, куда упадёт трап. Пока здесь игрок или Звонарь, стопор не сорвать."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.25, 4.45)
+collision_layer = 0
+collision_mask = 10
+monitorable = false
+
+[node name="Col" type="CollisionShape3D" parent="DropZone"]
+shape = SubResource("Box_5p3_2p5_2p1")
+
+[node name="DropBarrier" type="StaticBody3D" parent="."]
+editor_description = "Включается, только пока трап летит: под него никто не войдёт."
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="DropBarrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1, 4.55)
+shape = SubResource("Box_3_2_1p9")
+disabled = true
+
+[node name="WedgeHandle" type="Area3D" parent="."]
+editor_description = "Шаг 1: клин в цевках у большого колеса."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.28, 2.1, -1.86)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hold_handle")
+prompt = "E — расшатать клин"
+hold_duration = 1.4
+
+[node name="Col" type="CollisionShape3D" parent="WedgeHandle"]
+shape = SubResource("Box_0p5_0p7_0p7")
+
+[node name="PawlHandle" type="Area3D" parent="."]
+editor_description = "Шаг 2: рукоять стопора храповика."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.95, 1.55, 2.3)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("hold_handle")
+prompt = "E — сорвать стопор"
+prompt_blocked = "Сначала выйди из-под трапа"
+hold_duration = 1.2
+
+[node name="Col" type="CollisionShape3D" parent="PawlHandle"]
+shape = SubResource("Box_0p6_1p2_0p5")
+
+[node name="WedgeFloor" type="Marker3D" parent="."]
+editor_description = "Куда падает выбитый клин. Отсюда расходится лязг."
+transform = Transform3D(0.81118, -0.114, 0.57358, 0.13917, 0.99027, 0, -0.56799, 0.07983, 0.81915, 3.9, 0.11, -2.05)
+gizmo_extents = 0.2
+
+[node name="TrapFoot" type="Marker3D" parent="."]
+editor_description = "Подножие трапа. Сюда на грохот приходит Звонарь."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.02, 4.3)
+gizmo_extents = 0.4
+
+[node name="Dust" type="GPUParticles3D" parent="TrapFoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 0.3)
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.92
+process_material = SubResource("PPM_dust")
+draw_pass_1 = SubResource("QuadMesh_dust")
+
+[node name="StrainSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.8, 0)
+stream = ExtResource("SealChainStrain")
+volume_db = -5
+unit_size = 5
+max_distance = 18
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="WedgeSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.8, -1.9)
+stream = ExtResource("RoseWheelLock")
+volume_db = 2
+unit_size = 8
+max_distance = 36
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="JamSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 2.4, 2.3)
+stream = ExtResource("GateLockJam")
+volume_db = -2
+unit_size = 6
+max_distance = 24
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="RunSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.4, 0)
+stream = ExtResource("PortcullisGrind")
+volume_db = 4
+unit_size = 10
+max_distance = 60
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="LandSfx" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.2, 4.4)
+stream = ExtResource("GateSlam")
+volume_db = 6
+unit_size = 16
+max_distance = 90
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0

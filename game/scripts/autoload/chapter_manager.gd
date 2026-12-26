@@ -70,6 +70,7 @@ func _ready() -> void:
 	_read_save()
 	_direct_act = _read_act_argument()
 	is_debug_launch = _direct_act != Acts.Id.NONE
+	has_journal = _direct_act >= Acts.Id.BELLTOWER
 
 
 func _exit_tree() -> void:
@@ -100,12 +101,12 @@ func launch_standalone(act: Acts.Id) -> void:
 	_direct_act = act
 	is_debug_launch = not _is_test_run
 	novice_fate = NoviceFate.UNDECIDED
-	has_journal = false
+	has_journal = act >= Acts.Id.BELLTOWER
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
 ## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
-## В Акт III игрок приходит с записями паломника, как после обычного прохождения. Без них — запуск через F6 или --act=3.
+## В Акт III игрок приходит с записями паломника, как после обычного прохождения. Без них — запуск Акта III через F6 или --act=3: там книжку можно подобрать. В Акте IV подбирать негде, записи выдаёт любой запуск.
 func launch_debug(act: Acts.Id, fate: NoviceFate) -> void:
 	get_tree().paused = false
 	AudioManager.reset()
@@ -267,8 +268,11 @@ func _read_save() -> void:
 		return
 	saved_act = act as Acts.Id
 	_saved_fate = fate as NoviceFate
-	# В сохранениях до фазы 4В.1 ключа нет: книжка ждёт у входа в Акт III
-	var journal: Variant = file.get_value(SAVE_SECTION, "has_journal", false)
+	# Рубеж акта записан, когда следующего ещё не было в игре. Теперь он есть: продолжаем с него
+	if file.get_value(SAVE_SECTION, "completed_act", Acts.Id.NONE) == act and Acts.SCENES.has(act + 1):
+		saved_act = (act + 1) as Acts.Id
+	# В сохранениях до фазы 4В.1 ключа нет: книжка ждёт у входа в Акт III, а дальше взять её негде, и она уже при игроке
+	var journal: Variant = file.get_value(SAVE_SECTION, "has_journal", saved_act >= Acts.Id.BELLTOWER)
 	_saved_has_journal = journal is bool and journal
 
 

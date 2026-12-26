@@ -1301,7 +1301,7 @@ func _check_quiet(ok: bool, text: String, list: Array[String]) -> void:
 		list.append(text)
 
 
-## Портал: открыть, уйти в темноту, рубеж в сохранении, экран конца акта, главное меню, «Продолжить».
+## Портал: открыть, уйти в темноту, оказаться в Акте IV, рубеж в сохранении, главное меню.
 func _check_finale() -> void:
 	await _open_quiet_act()
 	var door: Node3D = _act.get_node("Interactables/TowerDoor")
@@ -1321,37 +1321,21 @@ func _check_finale() -> void:
 	await _frames(2)
 	_check("Табличка открылась, пока створки идут", _act.get_node("Interactables/TowerPlaque").card.is_open)
 	_check("За порогом Звонарь не ловит", _shell.state != 4)
-	var screen: Control = _shell.get_node("MenuLayer/ActEndScreen")
-	await _until(func() -> bool: return screen.visible, 6.0)
-	await _wait(1.2)
-	var words: String = " ".join(screen.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
-	_check("Экран конца акта", screen.visible and not _shell._fade_rect.visible and words == "Конец Акта III — Цена Послушания Путь на Башню-Колокольню в разработке", words)
-	_check("Табличка под экраном конца акта закрыта", not _act.get_node("Interactables/TowerPlaque").card.is_open)
-	_check("Под экраном: Звонаря нет, управления нет, курсор виден", not _bellringer.visible and not _player.controls_enabled and not _hud.hud_root.visible)
 	_tap("pause_game")
 	await _frames(3)
-	_check("Esc на экране конца акта паузу не ставит", not paused and not _shell.get_node("MenuLayer/PauseMenu").visible)
+	_check("Esc за порогом паузу не ставит", not paused and not _shell.get_node("MenuLayer/PauseMenu").visible)
+	await _until_loaded(func() -> bool: return is_instance_valid(_shell) and _shell.act_level != null and _shell.act_level != _act and _shell.state == 1)
+	_check("За вратами — Акт IV, экрана конца акта нет", _chapters.current_act == 4 and _shell.act_level.name == "Act4_Belltower_Roof" and not _shell.get_node("MenuLayer/ActEndScreen").visible)
+	await _wait(1.2)
+	_check("Акт III выгружен, управление у игрока", not is_instance_valid(_act) and _shell.player.controls_enabled and not _shell._fade_rect.visible)
 	var file := ConfigFile.new()
 	file.load(_chapters._save_path)
-	_check("Рубеж Акта III записан", file.get_value("progress", "completed_act", -1) == 3 and file.get_value("progress", "current_act", -1) == 3)
-	var button: Button = screen.get_node("%MainMenuButton")
-	_check("Кнопка «В главное меню» под фокусом", button.text == "В главное меню" and button.has_focus())
-	var old := current_scene.get_instance_id()
-	button.pressed.emit()
-	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 0)
+	_check("Рубеж Акта IV записан", file.get_value("progress", "current_act", -1) == 4)
+	_chapters.return_to_title()
+	await _wait(0.5)
 	_chapters._read_save()
-	_shell = current_scene
-	var resume: Button = _shell.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
-	_check("Главное меню: «Продолжить (Акт III)» на месте", _chapters.saved_act == 3 and resume.text == "Продолжить (Акт III)", resume.text)
-	_shell._main_menu.open(_chapters.saved_act)
-	old = _shell.get_instance_id()
-	resume.pressed.emit()
-	var deadline := Time.get_ticks_msec() + LOAD_LIMIT_MS
-	while (current_scene == null or current_scene.get_instance_id() == old or current_scene.get("state") != 1) and Time.get_ticks_msec() < deadline:
-		await process_frame
-	await _wait(1.2)
-	_find()
-	_check("После рубежа «Продолжить» ведёт в начало Акта III", _chapters.current_act == 3 and _player.controls_enabled and not root.disable_3d and not _act.get_node("ChapelPuzzle").chapels_solved)
+	var resume: Button = current_scene.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
+	_check("Главное меню: «Продолжить (Акт IV)»", _chapters.saved_act == 4 and resume.text == "Продолжить (Акт IV)", resume.text)
 
 
 ## Записи паломника в Акте III: запасная книжка у входа, автозапись восьми улик, чистые листы в новом акте, флаг в сохранении.

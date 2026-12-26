@@ -23,12 +23,14 @@ var _asked_by: Button
 
 func _ready() -> void:
 	_resume_button.pressed.connect(resume_requested.emit)
-	_settings_button.pressed.connect(_open_settings)
+	_settings_button.pressed.connect(_settings.open)
 	_main_menu_button.pressed.connect(_ask_to_leave.bind(_main_menu_button))
 	_quit_button.pressed.connect(_ask_to_leave.bind(_quit_button))
 	_stay_button.pressed.connect(_stay)
 	_leave_button.pressed.connect(_leave)
-	_settings.closed.connect(_on_settings_closed)
+	_settings.closed.connect(_settings_button.grab_focus)
+	# Под настройками самой паузы не видно, как бы их ни открыли
+	_settings.visibility_changed.connect(_on_settings_visibility_changed)
 
 
 func _input(event: InputEvent) -> void:
@@ -42,7 +44,6 @@ func _input(event: InputEvent) -> void:
 
 func open() -> void:
 	show()
-	_panel.show()
 	_confirm.hide()
 	_items.show()
 	_resume_button.grab_focus()
@@ -54,14 +55,8 @@ func close() -> void:
 	hide()
 
 
-func _open_settings() -> void:
-	_panel.hide()
-	_settings.open()
-
-
-func _on_settings_closed() -> void:
-	_panel.show()
-	_settings_button.grab_focus()
+func _on_settings_visibility_changed() -> void:
+	_panel.visible = not _settings.visible
 
 
 func _ask_to_leave(asked_by: Button) -> void:

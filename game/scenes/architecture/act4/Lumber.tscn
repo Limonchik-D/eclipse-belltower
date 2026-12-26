@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_lumber.glb" id="act4_lumber"]
+
+[sub_resource type="BoxShape3D" id="Box_1p2_2p6_2p72"]
+size = Vector3(1.2, 2.6, 2.72)
+
+[node name="Lumber" type="Node3D"]
+editor_description = "Штабель брёвен у стены, лицо в +X. За ним можно спрятаться: взгляд он заслоняет."
+
+[node name="Model" parent="." instance=ExtResource("act4_lumber")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.3, 0)
+shape = SubResource("Box_1p2_2p6_2p72")
