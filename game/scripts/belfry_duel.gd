@@ -106,6 +106,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _deck_entry: Marker3D = $DeckEntry
 @onready var _deck_stand: Marker3D = $DeckStand
 @onready var _blood: Node3D = $Blood
+@onready var _hook_blood: Node3D = $HookBlood
 @onready var _flash: PanicFlashOverlay = $WoundFlash
 @onready var _vignette_layer: CanvasLayer = $WoundVignette
 @onready var _vignette: ShaderMaterial = ($WoundVignette/Frame as ColorRect).material
@@ -149,6 +150,7 @@ func reset() -> void:
 	for drop: Node in _blood.get_children():
 		drop.queue_free()
 	_blood_left = 0
+	_hook_blood.hide()
 	ChapterManager.player_wounded = false
 	ChapterManager.red_accent_intensity = 0.0
 	_axe.put_back()
@@ -156,6 +158,17 @@ func reset() -> void:
 	bell.reset()
 	_set_phase(Phase.WAITING)
 	set_physics_process(true)
+
+
+## Панель отладки: колокол упал, Звонарь повержен, герой ранен.
+func lie_finished() -> void:
+	ChapterManager.player_wounded = true
+	ChapterManager.red_accent_intensity = 1.0
+	_hook_blood.show()
+	_axe.is_taken = true
+	_axe.hide()
+	bell.lie_fallen()
+	_finish_bellringer()
 
 
 func _physics_process(delta: float) -> void:
@@ -277,6 +290,7 @@ func _wound_player() -> void:
 	_player.add_camera_shake(wound_shake)
 	_flash.flash(wound_flash)
 	_blood_left = blood_count
+	_hook_blood.show()
 	_spill(_player.global_position, blood_first_size)
 	_wound_tween = create_tween().set_parallel()
 	_wound_tween.tween_property(ChapterManager, "red_accent_intensity", 1.0, accent_rise_sec)

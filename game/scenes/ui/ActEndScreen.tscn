@@ -57,7 +57,7 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 34
-text = "Конец Акта IV — в разработке"
+text = "Конец Акта IV — Свет, которого не ждали"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
@@ -72,7 +72,7 @@ expand_mode = 1
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Колокол ещё висит. Путь во двор откроется позже"
+text = "Двор собора и финал (Акт V) в разработке"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -7,17 +7,19 @@ render_mode cull_front, depth_draw_never, diffuse_lambert, specular_disabled, am
 // Width of the rim as a part of the distance to the camera: the same few pixels near and far.
 uniform float width : hint_range(0.0, 0.02) = 0.0035;
 uniform float max_width = 0.09;
+// 0 hides the rim: the figure must stay a plain black silhouette (the false miracle on the roof).
+instance uniform float shown : hint_range(0.0, 1.0) = 1.0;
 uniform float light_needed : hint_range(0.0, 2.0) = 0.25;
 
 void vertex() {
 	float away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	VERTEX += NORMAL * min(away * width, max_width);
+	VERTEX += NORMAL * min(away * width, max_width) * shown;
 }
 
 void fragment() {
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = 1.0;
-	ALPHA = 1.0;
+	ALPHA = step(0.5, shown);
 }
 
 void light() {

@@ -115,6 +115,24 @@ func reset() -> void:
 	wedge_handle.is_done = false
 
 
+## Панель отладки: колокол уже на дне колодца, настила нет, брус лежит у двери.
+func lie_fallen() -> void:
+	is_fallen = true
+	is_wedge_out = true
+	set_process(false)
+	pin_handle.prompt = ""
+	wedge_handle.is_done = true
+	_swing.transform = _wreck.transform
+	_pin.transform = _pin_floor.transform
+	_wedge.transform = _wedge_floor.transform
+	_tie.position = _tie_rest + Vector3.UP * tie_jump
+	_chunk.transform = _chunk_floor.transform
+	_chunk.show()
+	for part: Node3D in [_joists, _joist_iron, _rope] + _planks + _weights:
+		part.hide()
+	_wreck_shape.set_deferred(&"disabled", false)
+
+
 ## Клин выходит рывками, пока по нему бьют.
 func loosen_wedge(ratio: float) -> void:
 	_wedge.position = _wedge_rest.origin + Vector3.RIGHT * wedge_pull * ratio

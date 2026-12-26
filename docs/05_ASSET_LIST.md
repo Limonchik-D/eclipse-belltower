@@ -224,10 +224,14 @@
 | `assets/models/act4_spire.glb` | Акт IV. Ажурный шпиль над Средокрестием | 19 272 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_west_gable.glb` | Акт IV. Западный щипец Нефа | 1 322 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_stair_turret.glb` | Акт IV. Лестничная башенка со спуском в Акт V | 2 137 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_courtyard.glb` | Акт IV. Силуэт двора: ограда, часовня, деревья | 4 394 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_courtyard.glb` | Акт IV. Силуэт клуатра с северной стороны: ограда, часовня, деревья | 4 394 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_tower_flank.glb` | Акт IV. Стены башни ниже крыши снаружи | 1 250 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille.glb` | Акт IV. Кованая решётка через желоб и скат, вместо невидимой стены | 4 936 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille_gable.glb` | Акт IV. Та же решётка у щипца между башнями | 3 584 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_frame_hook.glb` | Акт IV. Ржавый такелажный крюк на раме колокола и щепа вокруг него. Без тени | 209 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_gargoyle_banner.glb` | Акт IV. Обрывок тёмного стяга на древке у горгульи, качает шейдер. Без тени | 186 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_roof_bay_breach.glb` | Акт IV. Травея крыши с проломом в южном парапете: виден двор | 5 076 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_yard.glb` | Акт IV. Южный двор под проломом: ограда с дренажной аркой, склеп, дорожка. Без тени | 3 232 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/tower_great_bell.glb` | Акт IV. Большой Погребальный колокол. Материал `mat_tower_great_bell.tres` | 4 800 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/broken_gargoyle.glb` | Акт IV. Расколотая горгулья на коньке: фигура 4 800 и готический пьедестал отдельным мешем. Родной постамент срезан. Материал `mat_broken_gargoyle.tres` | 7 979 | Фигура — Hi3D Pro, пьедестал свой: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/tower_predecessor.glb` | Акт IV. Мёртвый Предшественник на подмостях, тень выключена. Материал `mat_tower_predecessor.tres` | 3 888 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
@@ -363,9 +367,12 @@
 | `ui_panic_flash.gdshader` | Кадр-вспышка: негатив, серая печать и алый без искажений | Claude Code | ✅ Своя работа |
 | `rose_beam.gdshader` | Лучи Окна-Розы | Claude Code | ✅ Своя работа |
 | `sigil_glow.gdshader` | Вспышка плиты: белый камень, чёрный знак, гаснет штрихами | Claude Code | ✅ Своя работа |
-| `storm_sky.gdshader` | Небо Акта IV: рваные тучи, затмение, отсвет молнии | Claude Code | ✅ Своя работа |
+| `storm_sky.gdshader` | Небо Акта IV: рваные тучи, затмение, отсвет молнии, светлый разрыв над горгульей | Claude Code | ✅ Своя работа |
 | `rain_ink.gdshaderinc`, `rain_sheet.gdshader`, `rain_drop.gdshader` | Ливень: косые слои с порывами и ближние капли, под кровлей пусто | Claude Code | ✅ Своя работа |
-| `manga_halo.gdshader` | Светлый контур вокруг горгульи: силуэт не тонет в резьбе шпиля | Claude Code | ✅ Своя работа |
+| `manga_halo.gdshader` | Светлый контур вокруг горгульи: силуэт не тонет в резьбе шпиля. На время ложного чуда гаснет | Claude Code | ✅ Своя работа |
+| `storm_shaft.gdshader` | Столб света за горгульей: аддитивный ч/б конус без источника света | Claude Code | ✅ Своя работа |
+| `banner_cloth.gdshader` | Качание стяга на ветру | Claude Code | ✅ Своя работа |
+| `novice_light.gdshader` | Огонёк Послушника во дворе: белая точка с ореолом, всегда лицом к камере | Claude Code | ✅ Своя работа |
 | `blood_decal.gdshader` | Капли крови на полу. Без алого канала они чёрные | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
 
@@ -382,7 +389,7 @@
 | `assets/ui/items/wedge_axe.svg` | Иконка топора в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/textures/flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png` | Кадры-вспышки пробуждения: дорога к собору, двор и врата, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходники: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
 | `assets/textures/flash_03_eclipse_ritual.png` | Кадр-вспышка хроники, Акт III: ритуал Затмения, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
-| `assets/textures/flash_04_wound_crimson.png` | Кадр-вспышка ранения, Акт IV: 1920 × 1080, `RGB8` без потерь. Все точки серые или алые, вычищено в `tools/clean_flash_04.py` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google для Steam |
+| `assets/textures/flash_04_wound_crimson.png` | Кадр-вспышка ранения, Акт IV: 1920 × 1080, `RGB8` без потерь. Все точки серые или алые, вычищено в `tools/clean_flash_04.py`. В Фазе 5В переимпортировано с каноничного исходника | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google для Steam |
 | `assets/textures/crypt_plinth_scratches.png`, `crypt_epitaph_scratches.png` | Надпись на надгробии Крипты и эпитафия колумбария | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/clue_guard_scratches.png` | Надпись о Страже на стене эмпоры | `tools/draw_door_scratches.py` | ✅ Своя работа |

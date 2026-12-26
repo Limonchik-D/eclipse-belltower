@@ -1,8 +1,8 @@
 extends SceneTree
-## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка.
+## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка, ложное чудо, огонёк Послушника и спуск.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act4.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- palette в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- miracle, -- novice, -- descent, -- palette в конце команды.
 ## Цвет кадра headless не рисует: часть palette нужна ещё раз с окном, той же командой без --headless.
 ## Аргумент запуска проверяется отдельно: -- arg --act=4
 
@@ -37,7 +37,10 @@ const PALETTE_VIEWS: Array[Array] = [
 	[Vector3(-2.6, 21.05, -4.2), Vector3(2.0, 22.5, -2.0), "звонница"],
 	[Vector3(3.8, 21.05, 3.8), Vector3(0.0, 23.0, 0.0), "колокол"],
 	[Vector3(4.55, 21.05, -9.5), Vector3(10.7, 24.0, -27.9), "крыша"],
+	[Vector3(16.95, 21.05, -32.9), Vector3(55.0, 1.0, -37.0), "двор из пролома"],
+	[Vector3(3.6, 21.05, 0.4), Vector3(2.3, 22.6, 1.1), "крюк на раме"],
 ]
+const ROOF_THOUGHT: String = "Смотрит. Но рук не подаст."
 const WOUND_THOUGHT: String = "Больно. Значит, я ещё здесь."
 const ROOF: Array[Vector3] = [Vector3(4.55, 21, -8.5), Vector3(4.55, 21, -29.6), Vector3(10.7, 24, -29.8), Vector3(16.85, 21, -29.8), Vector3(16.85, 21, -39.2)]
 
@@ -69,7 +72,7 @@ func _run() -> void:
 	var steps: Dictionary[String, Callable] = {
 		"save": _check_save, "dev": _check_dev_panel, "arrival": _check_arrival, "trap": _check_trap, "walk": _check_walk,
 		"roof": _check_roof, "patrol": _check_patrol, "chase": _check_chase, "pockets": _check_pockets, "look": _check_look,
-		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "palette": _check_palette,
+		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "miracle": _check_miracle, "novice": _check_novice, "descent": _check_descent, "palette": _check_palette,
 	}
 	if "arg" in parts:
 		_check("Аргумент --act=4: отладочный запуск с записями паломника", _chapters._direct_act == 4 and _chapters.is_debug_launch and _chapters.has_journal)
@@ -191,8 +194,32 @@ func _check_dev_panel() -> void:
 	_find()
 	_check("Со звонницы: игрок у входа, трап лежит, точка возрождения здесь", _player.global_position.distance_to(_belfry_spot()) < 0.5 and _clockwork.is_lowered() and _chapters._checkpoint_marker == _act.get_path_to(_act.get_node("SpawnPoints/CheckpointBelfry")) and _act._navigation.navigation_mesh == _act.lowered_navmesh)
 	_check("Со звонницы: Звонаря нет, сохранение не тронуто", not _bellringer.visible and _act._emerge_left < 0.0 and FileAccess.get_file_as_bytes(_chapters._save_path) == save)
+	await _check_roof_button(save)
 	_chapters.return_to_title()
 	await _wait(0.5)
+
+
+## «На крышу (5В)»: схватка позади, рана, открытая дверь, судьба Послушника из панели.
+func _check_roof_button(save: PackedByteArray) -> void:
+	_press_f9()
+	await _frames(2)
+	var panel: CanvasLayer = current_scene.get_node("DevPanel")
+	(panel._fate_buttons[1] as Button).button_pressed = true
+	_check("F9: кнопка «На крышу (5В)»", panel._roof_button.text == "На крышу (5В)" and panel._roof_button.is_visible_in_tree())
+	var old := current_scene.get_instance_id()
+	panel._roof_button.pressed.emit()
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
+	await _wait(1.2)
+	_find()
+	var door: Node3D = _act.get_node("Interactables/RoofDoor")
+	var duel: Node3D = _act._duel
+	_check("На крышу: рана, алый, Звонарь повержен, судьба из панели", _chapters.player_wounded and _chapters.bellringer_defeated and _chapters.red_accent_intensity == 1.0 and _chapters.novice_fate == 1)
+	_check("На крышу: дверь распахнута, игрок у порога", door.is_open and door._shape.disabled and _player.global_position.distance_to(_act.get_node("SpawnPoints/RoofLaunch").global_position) < 0.5)
+	_check("На крышу: колокол на дне, топора и Звонаря нет, кровь у крюка", duel.bell.is_fallen and duel.bell._swing.global_position.y < 10.0 and not duel._axe.visible and not _bellringer.visible and duel._hook_blood.visible)
+	_check("На крышу: сохранение не тронуто", _chapters.is_debug_launch and FileAccess.get_file_as_bytes(_chapters._save_path) == save)
+	_check("На крышу: выйти можно сразу", await _walk([Vector3(4.55, 21, -8.0)], 4.0), str(_player.global_position))
+	await _wait(8.0)
+	_check("На крышу: Звонарь не приходит", not _bellringer.visible and _act._emerge_left < 0.0)
 
 
 ## Врата за спиной, вспышка, титр, приход Звонаря по высоте и по времени.
@@ -383,7 +410,7 @@ func _check_roof() -> void:
 	await _wait(door.open_duration + 0.3)
 	_check("Крыша пешком: желоб, конёк у горгульи, южный желоб", await _walk(ROOF, 45.0), str(_player.global_position))
 	await _stand(_player.global_position, _act.get_node("Interactables/Descent").global_position)
-	_check("Спуск: подсказка", _prompt() == "E — спуститься", _prompt())
+	_check("Спуск: подсказка", _prompt() == "E — спуститься во двор собора", _prompt())
 	_report_walls("Крыша", Vector3(4.55, 21.0, -20.0))
 	# С крыши не упасть
 	var fell: Array[Vector3] = []
@@ -399,13 +426,197 @@ func _check_roof() -> void:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(4.3, 22.6, -6.9), gargoyle, 17)
 	var hit := root.world_3d.direct_space_state.intersect_ray(query)
 	_check("Горгулья видна прямо из двери", hit.is_empty() or (hit.position as Vector3).distance_to(gargoyle) < 1.2)
-	await _stand(Vector3(16.85, 21.05, -38.9), _act.get_node("Interactables/Descent").global_position)
-	await _hold(0.8)
-	var screen: Control = _shell.get_node("MenuLayer/ActEndScreen")
-	await _until(func() -> bool: return screen.visible, 6.0)
-	await _wait(1.2)
-	var words: String = " ".join(screen.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text))
-	_check("Экран «Конец Акта IV — в разработке»", screen.visible and words.begins_with("Конец Акта IV — в разработке"), words)
+
+
+## Такт 1: разрыв туч, столб и затишье издали, распад вблизи, одна мысль.
+func _check_miracle() -> void:
+	await _open_roof(1)
+	var miracle: Node3D = _act._miracle
+	var phases: Dictionary = miracle.get_script().get_script_constant_map()["Phase"]
+	var ambience := AudioServer.get_bus_index(&"Ambience")
+	var loud := AudioServer.get_bus_volume_db(ambience)
+	var thoughts: Array[int] = [0]
+	_hud.line_panel.visibility_changed.connect(func() -> void: thoughts[0] += int(_hud.line_panel.visible and _hud.line_label.text.contains(ROOF_THOUGHT)))
+	_check("Такт 1: в дверях чуда ещё нет", miracle.phase == phases["WAITING"] and not miracle._shaft.visible and miracle.amount == 0.0)
+	await _stand(_player.global_position, Vector3(4.3, 22.6, 5.0))
+	await _stand(Vector3(4.55, 21.05, -9.6), Vector3(4.55, 22.6, 0.0))
+	await _wait(1.0)
+	_check("Такт 1: спиной к горгулье свет не встаёт", miracle.phase == phases["WAITING"])
+	await _stand(_player.global_position, miracle.gargoyle.global_position + Vector3.UP * 1.5)
+	await _until(func() -> bool: return miracle.phase == phases["SHINING"], 2.0)
+	await _wait(miracle.open_sec + 0.2)
+	_check("Такт 1: взгляд вдоль конька раскрывает тучи и столб", miracle.amount == 1.0 and miracle._shaft.visible and miracle.sky._material.get_shader_parameter(&"rent") == 1.0)
+	_check("Такт 1: ветер и ливень стихли, но не до нуля", AudioServer.get_bus_volume_db(ambience) < loud - 10.0 and AudioServer.get_bus_volume_db(ambience) > -60.0 and miracle.wind.volume_db < miracle._wind_db - 10.0, "%.0f дБ" % (AudioServer.get_bus_volume_db(ambience) - loud))
+	_check("Такт 1: столб без тени, молния ждёт, мысли ещё нет", miracle._shaft.cast_shadow == 0 and _shell.lightning.is_held and thoughts[0] == 0 and miracle._shaft.find_children("*", "Light3D", true, false).is_empty())
+	var began: float = miracle._phase_time
+	await _walk([Vector3(4.55, 21, -17.0)], 6.0)
+	_check("Такт 1: до порога свет держится", miracle.phase == phases["SHINING"] and miracle.amount == 1.0, "%.1f м, %.1f с" % [miracle._get_distance(), miracle._phase_time - began])
+	await _walk([Vector3(4.55, 21, -20.6)], 6.0)
+	_check("Такт 1: ближе порога столб гаснет", miracle.phase == phases["FADING"] and miracle.fade_distance >= 9.0 and miracle.fade_distance <= 10.0, "%.1f м" % miracle._get_distance())
+	var flashes: Array[int] = [0]
+	_shell.lightning.flashed.connect(func() -> void: flashes[0] += 1)
+	var time := await _until(func() -> bool: return miracle.phase == phases["DARK"], 3.0)
+	_check("Такт 1: погас за ~1.5 с, ветер вернулся", is_equal_approx(miracle.fade_sec, 1.5) and time < 1.6 and miracle.amount == 0.0 and not miracle._shaft.visible and is_equal_approx(AudioServer.get_bus_volume_db(ambience), loud) and is_equal_approx(miracle.wind.volume_db, miracle._wind_db))
+	time = await _until(func() -> bool: return thoughts[0] > 0, 2.0)
+	_check("Такт 1: мысль №6 через полсекунды", thoughts[0] == 1 and miracle.thought == ROOF_THOUGHT and absf(time - miracle.thought_delay_sec) < 0.1, "%.2f с" % time)
+	_check("Такт 1: вспышка показала камень, молния снова идёт сама", flashes[0] == 1 and not _shell.lightning.is_held)
+	await _wait(6.0)
+	await _stand(Vector3(4.55, 21.05, -9.6), miracle.gargoyle.global_position)
+	await _wait(1.5)
+	await _walk([Vector3(4.55, 21, -21.0)], 8.0)
+	await _wait(1.0)
+	_check("Такт 1: чудо и мысль не повторяются", miracle.phase == phases["OVER"] and thoughts[0] == 1 and miracle.amount == 0.0)
+	# Бегом прямо сквозь сцену, ни разу не взглянув
+	await _open_roof(1)
+	miracle = _act._miracle
+	Input.action_press("sprint")
+	await _walk([Vector3(4.55, 21, -13.8)], 6.0)
+	_check("Такт 1: вблизи свет встаёт и без взгляда", miracle.phase == phases["SHINING"], "%.1f м" % miracle._get_distance())
+	await _walk(ROOF.slice(1), 25.0)
+	Input.action_release("sprint")
+	# Капли крови падают вслед за игроком
+	var drops: Array[Node] = _act.get_node("Roof/BloodTrail").get_children()
+	_check("Капли на крыше: 4–6, без тени", drops.size() in range(4, 7) and drops.all(func(drop: MeshInstance3D) -> bool: return drop.cast_shadow == 0 and drop.visible))
+	_check("Такт 1: пробежал мимо — всё погасло, буря на месте", miracle.phase == phases["OVER"] and miracle.amount == 0.0 and miracle.hush == 0.0)
+	# Стоит и смотрит: тучи закрываются сами
+	await _open_roof(1)
+	miracle = _act._miracle
+	await _stand(Vector3(4.55, 21.05, -9.6), miracle.gargoyle.global_position + Vector3.UP * 1.5)
+	time = await _until(func() -> bool: return miracle.phase == phases["DARK"], miracle.max_shine_sec + 4.0)
+	await _wait(1.0)
+	_check("Такт 1: игрок не подходит — свет гаснет сам, мысль ждёт", miracle.phase == phases["DARK"] and not _hud.is_line_shown(), "%.1f с" % time)
+	await _walk([Vector3(4.55, 21, -20.6)], 8.0)
+	_check("Такт 1: подошёл — мысль пришла", miracle.phase == phases["OVER"] and _hud.is_line_shown())
+
+
+## Такт 2: спасённый Послушник идёт к арке, хромая. Если его нет, двор пуст. Герой молчит.
+func _check_novice() -> void:
+	for fate: int in [1, 2, 0]:
+		await _open_roof(fate)
+		var title: String = ["Не решена", "Спасён", "Брошен"][fate]
+		var novice: Node3D = _act._novice_light
+		var phases: Dictionary = novice.get_script().get_script_constant_map()["Phase"]
+		await _stand(Vector3(16.85, 21.05, -25.0), novice.route[0].global_position)
+		await _wait(2.0)
+		_check(title + ": издали огонька нет", novice.phase == phases["WAITING"] and not novice.visible)
+		await _stand(novice.lookout.global_position, Vector3(10.7, 24.0, -33.0))
+		await _wait(2.0)
+		_check(title + ": у пролома спиной ко двору — тоже, молния ждёт", novice.phase == phases["WAITING"] and _shell.lightning.is_held)
+		_hud.show_thought("Проверка")
+		await _stand(_player.global_position, novice.route[0].global_position)
+		await _wait(2.0)
+		_check(title + ": пока на экране мысль, двор тёмен", novice.phase == phases["WAITING"])
+		_hud.clear()
+		_player.set_reading(true)
+		await _wait(2.5)
+		_check(title + ": за книжкой взгляд не считается", novice.phase == phases["WAITING"])
+		_player.set_reading(false)
+		var lines: Array[int] = [0]
+		_hud.line_panel.visibility_changed.connect(func() -> void: lines[0] += int(_hud.line_panel.visible))
+		if fate != 1:
+			var is_seen := false
+			for i: int in roundi((novice.empty_sec + 4.0) * 60.0):
+				await physics_frame
+				is_seen = is_seen or novice.is_visible_in_tree()
+			_check(title + ": во дворе ничего не движется, герой молчит", not is_seen and novice.phase == phases["OVER"] and lines[0] == 0)
+			_check(title + ": молния снова идёт", not _shell.lightning.is_held)
+			continue
+		await _until(func() -> bool: return novice.visible, 3.0)
+		var first: float = novice._flame.get_instance_shader_parameter(&"strength")
+		_check("Спасён: огонёк появляется и разгорается с нуля", novice.visible and novice.phase == phases["WALKING"] and first < 0.1, "%.2f" % first)
+		var eyes: Vector3 = _player.camera.global_position
+		var lowest := 0.0
+		var pace := Vector2(INF, 0.0)
+		var way := 0.0
+		var is_back := false
+		var seconds := 0.0
+		while novice.phase == phases["WALKING"] and seconds < 30.0:
+			for i: int in 15:
+				await physics_frame
+				lowest = maxf(lowest, novice._path.sample_baked(novice._get_way()).y - novice.global_position.y)
+			seconds += 0.25
+			var now: float = novice._get_way()
+			is_back = is_back or now < way
+			pace = Vector2(minf(pace.x, (now - way) * 4.0), maxf(pace.y, (now - way) * 4.0))
+			way = now
+		_check("Спасён: идёт неровно и проседает на больную ногу", not is_back and lowest > 0.2 and pace.y > pace.x * 3.0, "%.1f с, %.1f–%.1f м/с, просадка %.2f м" % [seconds, pace.x, pace.y, lowest])
+		_check("Спасён: у арки на краю ограды", _flat(novice.global_position, novice.route[-2].global_position) < 0.35, str(novice.global_position))
+		_check("Спасён: от пролома до арки взгляд ничто не закрывает", _is_clear(eyes, novice.route[-2].global_position))
+		var spot: Vector3 = novice.global_position
+		await _wait(novice.pause_sec - 0.5)
+		_check("Спасён: замер на 1.8–2.0 с", novice.phase == phases["PAUSED"] and novice.global_position == spot and novice.pause_sec >= 1.8 and novice.pause_sec <= 2.0)
+		await _until(func() -> bool: return novice.phase == phases["OVER"], 8.0)
+		_check("Спасён: ушёл за ограду и погас", not novice.visible and novice.global_position.x > novice.route[-2].global_position.x + 3.0 and not _is_clear(eyes, novice.global_position))
+		_check("Спасён: герой молчит, молния снова идёт", lines[0] == 0 and not _shell.lightning.is_held)
+		await _stand(Vector3(16.85, 21.05, -39.0), novice.route[0].global_position)
+		await _stand(novice.lookout.global_position, novice.route[0].global_position)
+		await _wait(3.0)
+		_check("Спасён: второй раз не приходит", not novice.visible and novice.phase == phases["OVER"])
+		var flame: MeshInstance3D = novice.get_node("Flame")
+		var lamp: OmniLight3D = novice.get_node("Lamp")
+		_check("Огонёк: без теней, малый радиус, светит только на двор", flame.cast_shadow == 0 and not lamp.shadow_enabled and lamp.omni_range <= 5.0 and lamp.light_cull_mask == 64 and _is_grey(lamp.light_color))
+
+
+## Луч сквозь видимые модели двора, аркбутанов и парапета.
+func _is_clear(from: Vector3, to: Vector3) -> bool:
+	for mesh: MeshInstance3D in _act.get_node("Roof").find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_visible_in_tree() or not mesh.mesh is ArrayMesh or (mesh.global_transform * mesh.get_aabb()).intersects_segment(from, to) == null:
+			continue
+		var inverse := mesh.global_transform.affine_inverse()
+		if not mesh.mesh.generate_triangle_mesh().intersect_segment(inverse * from, inverse * to).is_empty():
+			return false
+	return true
+
+
+## Спуск открыт сразу, даже мимо парапета: рубеж в сохранении, экран конца акта, «Продолжить» ведёт в Акт IV.
+func _check_descent() -> void:
+	for is_debug: bool in [false, true]:
+		if is_debug:
+			# Уходит к спуску, не досмотрев огонёк
+			await _open_roof(1)
+			await _stand(_act._novice_light.lookout.global_position, _act._novice_light.route[0].global_position)
+			_hud.clear()
+			await _until(func() -> bool: return _act._novice_light.visible, 8.0)
+		else:
+			await _open_act(4)
+			_chapters.novice_fate = 1
+			_chapters.has_journal = true
+		_shell.lightning.set_process(false)
+		var before := FileAccess.get_file_as_bytes(_chapters._save_path)
+		await _stand(Vector3(16.85, 21.05, -38.9), _act.get_node("Interactables/Descent").global_position)
+		_check("Спуск: замка нет", _prompt() == "E — спуститься во двор собора", _prompt())
+		var steps: Array[int] = [0]
+		var footsteps: AudioStreamPlayer = root.get_node("AudioManager")._events[&"PlayerFootsteps"]
+		var creak: AudioStreamPlayer = root.get_node("AudioManager")._events[&"StairDoorOpen"]
+		await _hold(0.8)
+		_check("Спуск: скрип створки", creak.playing)
+		var volume := {"last": INF}
+		var count := func() -> void:
+			if footsteps.playing and footsteps.volume_db < volume.last and _shell._fade_rect.modulate.a >= 1.0:
+				volume.last = footsteps.volume_db
+				steps[0] += 1
+		physics_frame.connect(count)
+		var screen: Control = _shell.get_node("MenuLayer/ActEndScreen")
+		await _until(func() -> bool: return screen.visible, 10.0)
+		physics_frame.disconnect(count)
+		await _wait(1.2)
+		_check("Спуск: шаги вниз в темноте, всё тише", steps[0] >= 4, "%d" % steps[0])
+		var words: Array = screen.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		_check("Экран конца Акта IV", screen.visible and "Конец Акта IV — Свет, которого не ждали" in words and "Двор собора и финал (Акт V) в разработке" in words, str(words))
+		_check("Экран: одна кнопка «В главное меню»", screen._main_menu_button.text == "В главное меню" and screen._main_menu_button.has_focus())
+		if is_debug:
+			var breath: AudioStreamPlayer = root.get_node("AudioManager")._events[&"ThoughtAccent"]
+			var is_breathing := false
+			for i: int in 900:
+				await physics_frame
+				is_breathing = is_breathing or breath.playing
+			_check("Под экраном конца акта крыша молчит", _act._novice_light.visible and not is_breathing and _act._novice_light.phase == 1)
+			_check("Отладочный запуск: файл не изменился", FileAccess.get_file_as_bytes(_chapters._save_path) == before)
+			continue
+		_check("Сохранено: completed_act 4, судьба, записи", _saved("completed_act") == 4 and _saved("current_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
+		await _continue_from_title("Акт IV пройден, Акта V нет")
+	_chapters.return_to_title()
+	await _wait(0.5)
 
 
 ## Полный нижний и полный верхний круг: Звонарь доходит до каждой точки, нигде не стоит и не режет углы.
@@ -594,12 +805,12 @@ func _check_look() -> void:
 	await _open_quiet_act()
 	var lights := _act.find_children("*", "Light3D", true, false)
 	var bad_lights := lights.filter(func(light: Light3D) -> bool:
-		return not light.editor_only and (not light is SpotLight3D and light.name != "KillSequenceLight" or light.shadow_enabled or not _is_grey(light.light_color) or (light is SpotLight3D and light.spot_angle > MAX_CONE)))
+		return not light.editor_only and (not light is SpotLight3D and light.name != "KillSequenceLight" and not (light is OmniLight3D and light.omni_range <= 5.0) or light.shadow_enabled or not _is_grey(light.light_color) or (light is SpotLight3D and light.spot_angle > MAX_CONE)))
 	_check("Лампы: конусы не шире 60°, без теней, белые", bad_lights.is_empty(), str(bad_lights))
 	var masks: Dictionary[int, int] = {}
 	for light: Node in _act.get_node("Lighting").get_children():
 		masks[light.light_cull_mask] = masks.get(light.light_cull_mask, 0) + 1
-	_check("Лампы разнесены по слоям: ярусы, звонница, крыша, горгулья", masks.keys().size() == 4 and masks.values().max() <= 2, str(masks))
+	_check("Лампы разнесены по слоям: ярусы, звонница, крыша, горгулья, двор", masks.keys().size() == 5 and masks.values().max() <= 2, str(masks))
 	var niches := _act.find_children("Niche", "MeshInstance3D", true, false)
 	_check("Нутро ниш молния не освещает", niches.size() == 5 and niches.all(func(mesh: MeshInstance3D) -> bool: return mesh.layers == 16), "%d ниш" % niches.size())
 	_check("Окклюдеры в перекрытиях и стенах", _act.find_children("*", "OccluderInstance3D", true, false).size() >= 40)
@@ -624,6 +835,10 @@ func _check_look() -> void:
 		_check("%s: 4000–5000 треугольников, высота %.1f–%.1f м" % [item[1], item[2], item[3]], mesh.mesh.get_faces().size() / 3 in range(4000, 5001) and height >= item[2] and height <= item[3], "%d, %.2f м" % [mesh.mesh.get_faces().size() / 3, height])
 	for path: String in ["Tower/Belfry/GreatBell/Swing/Headstock", "Tower/Belfry/GreatBell/Swing/Flywheel", "Tower/Belfry/GreatBell/Pin", "SpawnPoints/BelfryDuelPlayer", "SpawnPoints/CourtyardLookoutSpot", "SpawnPoints/Act5DescentSpot", "SpawnPoints/GargoyleSpot"]:
 		_check("Для фаз 5Б–5В готово: %s" % path.get_file(), _act.has_node(path))
+	for item: Array in [["Tower/Belfry/BelfryDuel/FrameHook", "Крюк на раме", 300], ["Roof/GargoyleBanner", "Стяг", 350], ["Roof/Courtyard/Yard", "Двор", 3500]]:
+		var parts := _act.get_node(item[0]).find_children("*", "MeshInstance3D", true, false)
+		var faces: int = parts.reduce(func(sum: int, part: MeshInstance3D) -> int: return sum + part.mesh.get_faces().size() / 3, 0)
+		_check("%s: до %d треугольников, без тени" % [item[1], item[2]], faces > 0 and faces <= item[2] and parts.all(func(part: MeshInstance3D) -> bool: return part.cast_shadow == 0), "%d" % faces)
 
 
 ## Полный круг вокруг колокола: игрок шагом и бегом в обе стороны, Звонарь погоней. Никто нигде не цепляется.
@@ -719,6 +934,8 @@ func _check_duel() -> void:
 	await _frames(2)
 	_check("Рана: удар ранит, а не убивает", _chapters.player_wounded and not _caught and _player.controls_enabled, "%.1f с" % time)
 	_check("Рана: кадр-вспышка 0.40 с", duel._flash.is_flashing and duel._flash._frame.texture.resource_path.ends_with("flash_04_wound_crimson.png") and is_equal_approx(duel._flash.duration, 0.4))
+	_check("Рана: виньетка под мыслями и плашками HUD", duel._vignette_layer.visible and duel._vignette_layer.layer < _hud.layer, "слой %d против %d" % [duel._vignette_layer.layer, _hud.layer])
+	_check("Рана: кровь у крюка на раме", duel._hook_blood.visible)
 	_check("Рана: кровь под ногами", duel._blood.get_child_count() >= 1)
 	await _wait(duel.accent_rise_sec * 0.5)
 	_check("Алый растёт плавно", _chapters.red_accent_intensity > 0.2 and _chapters.red_accent_intensity < 0.9, "%.2f" % _chapters.red_accent_intensity)
@@ -844,7 +1061,7 @@ func _check_retry() -> void:
 		_caught = false
 		await _wait(0.5)
 		_check("Попытка %d: игрок у входа на звонницу" % (attempt + 1), _player.global_position.distance_to(_belfry_spot()) < 0.5, str(_player.global_position))
-		_check("Попытка %d: раны, крови и алого нет" % (attempt + 1), not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0 and duel._blood.get_child_count() == 0 and not duel._vignette_layer.visible)
+		_check("Попытка %d: раны, крови и алого нет" % (attempt + 1), not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0 and duel._blood.get_child_count() == 0 and not duel._vignette_layer.visible and not duel._hook_blood.visible)
 		_check("Попытка %d: топор и клин на месте, Звонаря нет" % (attempt + 1), not duel.has_axe() and duel._axe._model.visible and not bell.is_wedge_out and bell._wedge.transform.is_equal_approx(bell._wedge_rest) and duel.phase == phases["WAITING"] and not _bellringer.visible)
 		_check("Попытка %d: трап лежит, ярусы 1–2 заново не проходить" % (attempt + 1), _clockwork.is_lowered() and _act._navigation.navigation_mesh == _act.lowered_navmesh)
 		await _wait(_act.respawn_grace_sec + 2.0)
@@ -943,6 +1160,31 @@ func _check_palette() -> void:
 			count = await _count_frame(view[0], view[1], is_flash)
 			_check("После ранения, %s, %s" % [view[2], "вспышка" if is_flash else "фонарь"], count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
 	count = await _count_frame(Vector3(2.4, 21.05, -4.4), Vector3(3.6, 21.0, -3.6), false)
+	var miracle: Node3D = _act._miracle
+	miracle._shaft.show()
+	miracle._set_amount(1.0)
+	var worst_roof := 0
+	for spot: Vector3 in [Vector3(4.55, 21.05, -9.5), Vector3(4.55, 21.05, -14.0), Vector3(4.55, 21.05, -19.0)]:
+		miracle.sky.set_rent(1.0, spot.direction_to(miracle._top.global_position))
+		worst_roof = maxi(worst_roof, (await _count_frame(spot, Vector3(10.7, 26.0, -27.9), false)).y)
+	miracle._shaft.hide()
+	miracle._set_amount(0.0)
+	_check("Столб света: чужих цветов нет", worst_roof == 0, "%d" % worst_roof)
+	var novice: Node3D = _act._novice_light
+	novice.set_physics_process(false)
+	novice.phase = 1
+	novice._phase_time = 3.0
+	novice._walk_time = 0.0
+	novice._walk(9.5)
+	novice.show()
+	_act.get_node("Atmosphere").hide()
+	var light := await _count_frame(Vector3(16.95, 21.05, -32.9), novice.global_position, false)
+	var lit_dots := _count_light(root.get_texture().get_image())
+	novice.hide()
+	await _count_frame(Vector3(16.95, 21.05, -32.9), novice.global_position, false)
+	var dark_dots := _count_light(root.get_texture().get_image())
+	_check("Огонёк: только белый и серый", light == Vector2i.ZERO, "%s" % light)
+	_check("Огонёк виден в темноте двора", lit_dots > 6 and dark_dots == 0, "светлых точек %d, без него %d" % [lit_dots, dark_dots])
 	_check("Кровь на полу алая", count.x > 300 and count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
 
 
@@ -954,6 +1196,15 @@ func _count_frame(spot: Vector3, target: Vector3, is_flash: bool) -> Vector2i:
 	await RenderingServer.frame_post_draw
 	var count := _count_colours(root.get_texture().get_image(), 1)
 	_shell.lightning.intensity_changed.emit(0.0)
+	return count
+
+
+## Светлые точки в середине кадра, 40 × 40.
+func _count_light(image: Image) -> int:
+	var count := 0
+	for x: int in 40:
+		for y: int in 40:
+			count += int(image.get_pixel(image.get_width() / 2 - 20 + x, image.get_height() / 2 - 20 + y).r > 0.8)
 	return count
 
 
@@ -1039,9 +1290,20 @@ func _is_wall_seen(meshes: Array[Array], from: Vector3, side: Vector3, distance:
 	return false
 
 
+## Открытая дверь на крышу, рана, судьба Послушника, без самопроизвольных молний.
+func _open_roof(fate: int) -> void:
+	_chapters.launch_debug(4, fate, 2)
+	await _frames(4)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
+	_find()
+	await _wait(3.6)
+	_shell.lightning.set_process(false)
+	_hud.clear()
+
+
 ## Акт IV сразу у входа на звонницу, без молний.
 func _open_belfry() -> void:
-	_chapters.launch_debug(4, 1, true)
+	_chapters.launch_debug(4, 1, 1)
 	await _frames(4)
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
 	_find()

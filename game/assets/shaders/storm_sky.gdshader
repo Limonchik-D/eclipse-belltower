@@ -11,6 +11,11 @@ uniform float flash_tone : hint_range(0.0, 1.5) = 0.85;
 uniform vec3 eclipse_direction = vec3(0.16, 0.62, -0.77);
 uniform float eclipse_radius = 0.055;
 uniform float corona_tone : hint_range(0.0, 2.0) = 0.9;
+// The false miracle: a narrow torn rent in the clouds. rent_direction points from the camera to the top of the light shaft.
+uniform float rent : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 rent_direction = vec3(0.26, 0.6, -0.75);
+uniform float rent_width = 0.13;
+uniform float rent_tone : hint_range(0.0, 2.0) = 0.95;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -36,6 +41,18 @@ float clouds(vec2 p) {
 	return sum;
 }
 
+// 1 in the clear gap, fading over ragged cloud edges.
+float rent_light(vec3 eye, float torn) {
+	vec2 ahead = normalize(rent_direction.xz);
+	if (dot(eye.xz, ahead) <= 0.0) {
+		return 0.0;
+	}
+	float side = eye.x * ahead.y - eye.z * ahead.x + 0.035 * sin(eye.y * 11.0) + 0.015 * sin(eye.y * 31.0 + 2.0);
+	float width = rent_width * rent * smoothstep(0.10, 0.55, eye.y) * (1.0 - 0.8 * smoothstep(0.7, 0.98, eye.y));
+	// Thick cloud eats into the gap
+	return rent * (1.0 - smoothstep(width * 0.55, width + 0.015, abs(side) + 0.05 * torn)) + 0.22 * rent * exp(-abs(side) * 9.0) * torn;
+}
+
 void sky() {
 	if (AT_HALF_RES_PASS) {
 		float height = max(EYEDIR.y, 0.0) + 0.22;
@@ -52,7 +69,11 @@ void sky() {
 		float away = acos(clamp(dot(EYEDIR, normalize(eclipse_direction)), -1.0, 1.0));
 		float ring = away - eclipse_radius;
 		float corona = exp(-max(ring, 0.0) * 34.0) + 0.35 * exp(-max(ring, 0.0) * 7.0);
-		tone += corona * corona_tone * (1.0 - 0.75 * torn);
+		// The eclipse steps back while the clouds are open: the light must not seem to come from it
+		tone += corona * corona_tone * (1.0 - 0.75 * torn) * (1.0 - 0.75 * rent);
+		if (rent > 0.0) {
+			tone = max(tone, rent_tone * rent_light(EYEDIR, torn));
+		}
 		// The moon is solid ink
 		tone *= smoothstep(-0.003, 0.003, ring);
 		COLOR = vec3(tone);

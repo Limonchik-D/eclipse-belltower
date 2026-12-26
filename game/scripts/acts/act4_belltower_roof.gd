@@ -1,6 +1,6 @@
 extends ActLevel
 ## Акт IV: башня-колокольня, четыре яруса, и свинцовая крыша. Путь на ярус 3 открывает упавший трап, путь на крышу — упавший колокол.
-## Схваткой на звоннице управляет BelfryDuel. Сцены на крыше — Фаза 5В: здесь для них готовы узлы и маркеры.
+## Схваткой на звоннице управляет BelfryDuel, двумя сценами на крыше — FalseMiracle и NoviceLight.
 
 ## Пауза перед вспышкой при входе: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 1.4
@@ -34,6 +34,13 @@ extends ActLevel
 @export_group("Крыша")
 ## Ниже этой высоты глаз крыши не видно ни из одного проёма: она не рисуется.
 @export var roof_visible_height: float = 17.0
+## Капля падает, когда до неё остаётся столько метров.
+@export var drop_distance: float = 0.8
+@export_group("Спуск во двор")
+## Шаги вниз уже в темноте: сколько их, пауза после здоровой и после больной ноги, на сколько каждый следующий тише.
+@export var descent_steps: int = 6
+@export var descent_step_sec: Vector2 = Vector2(0.45, 0.7)
+@export var descent_step_fade_db: float = -3.0
 
 ## Сколько ещё ждать Звонаря. Меньше нуля — он уже в башне.
 var _emerge_left: float = 0.0
@@ -57,6 +64,10 @@ var _previous_far: float = 0.0
 @onready var _roof_door: RoofDoor = $Interactables/RoofDoor
 @onready var _descent: HoldHandle = $Interactables/Descent
 @onready var _roof: Node3D = $Roof
+@onready var _blood_trail: Node3D = $Roof/BloodTrail
+@onready var _miracle: FalseMiracle = $Roof/FalseMiracle
+@onready var _novice_light: NoviceLight = $Roof/Courtyard/NoviceLight
+@onready var _roof_launch: Marker3D = $SpawnPoints/RoofLaunch
 @onready var _navigation: NavigationRegion3D = $NavigationRegion3D
 
 
@@ -90,9 +101,14 @@ func start() -> void:
 	_clockwork.jammed.connect(hud.show_thought)
 	_roof_door.touched.connect(hud.show_thought)
 	_duel.setup(player, hud, lightning)
-	if ChapterManager.is_belfry_launch:
-		ChapterManager.is_belfry_launch = false
-		_start_at_belfry()
+	_miracle.setup(player, hud, lightning)
+	_novice_light.setup(player, hud, lightning)
+	match ChapterManager.debug_spot:
+		ChapterManager.DebugSpot.BELFRY:
+			_start_at_belfry()
+		ChapterManager.DebugSpot.ROOF:
+			_start_on_roof()
+	ChapterManager.debug_spot = ChapterManager.DebugSpot.START
 	set_physics_process(true)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
@@ -113,6 +129,15 @@ func _physics_process(delta: float) -> void:
 	if not _is_belfry_reached and player.global_position.y >= belfry_height:
 		_is_belfry_reached = true
 		ChapterManager.save_checkpoint(_belfry_checkpoint)
+	if ChapterManager.player_wounded:
+		_drip_on_roof()
+
+
+## Раненый роняет редкие капли по дороге к коньку.
+func _drip_on_roof() -> void:
+	for drop: Node3D in _blood_trail.get_children():
+		if not drop.visible and player.global_position.distance_to(drop.global_position) <= drop_distance:
+			drop.show()
 
 
 ## Панель отладки: игрок у входа на звонницу, трап лежит, Звонаря в башне нет, пока не взят топор.
@@ -120,6 +145,14 @@ func _start_at_belfry() -> void:
 	_clockwork.lower_at_once()
 	_emerge_left = -1.0
 	player.place_at(_belfry_checkpoint.global_transform)
+
+
+## Панель отладки: схватка уже выиграна, игрок ранен и стоит у открытой двери на крышу.
+func _start_on_roof() -> void:
+	_start_at_belfry()
+	_duel.lie_finished()
+	_roof_door.stand_open()
+	player.place_at(_roof_launch.global_transform)
 
 
 ## Сделанное в башне остаётся: трап лежит, записка прочитана. Звонарь снова входит снизу.
@@ -140,8 +173,20 @@ func reset_to_checkpoint() -> void:
 func finish_in_darkness() -> void:
 	super()
 	_bellringer.set_active(false)
+	# Под экраном конца акта крыша молчит
+	_miracle.set_physics_process(false)
+	_novice_light.set_physics_process(false)
 	if _open_card != null:
 		_open_card.close()
+	if _is_leaving:
+		await _walk_down()
+
+
+## Экран уже чёрный: слышны только неровные шаги вниз по мокрому камню и ветер над крышей.
+func _walk_down() -> void:
+	for i: int in descent_steps:
+		AudioManager.play(&"PlayerFootsteps", descent_step_fade_db * i)
+		await get_tree().create_timer(descent_step_sec.x if i % 2 == 0 else descent_step_sec.y, false).timeout
 
 
 func is_journal_threatened(margin: float = 0.0) -> bool:
@@ -204,6 +249,7 @@ func _on_trap_landed() -> void:
 func _on_descent() -> void:
 	_descent.is_done = true
 	_is_leaving = true
+	AudioManager.play(&"StairDoorOpen")
 	ChapterManager.complete_act()
 
 

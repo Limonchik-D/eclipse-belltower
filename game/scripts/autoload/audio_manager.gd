@@ -15,6 +15,10 @@ const PAUSE_EFFECT_NAME: String = "PauseMuffle"
 @export var muffle_duration: float = 0.4
 @export var muffle_cutoff_hz: float = 400.0
 @export var muffle_volume_db: float = -6.0
+@export_group("Буря стихла")
+## Разрыв туч на крыше Акта IV: ветер и ливень уходят, но не до полной тишины.
+@export var hush_cutoff_hz: float = 900.0
+@export var hush_volume_db: float = -16.0
 @export_group("Меню паузы")
 ## За сколько секунд игра уходит «под воду» и возвращается.
 @export var pause_duration: float = 0.25
@@ -52,6 +56,7 @@ var _muffle_tween: Tween
 var _breath_tween: Tween
 var _pause_tween: Tween
 var _muffle_amount: float = 0.0
+var _hush_amount: float = 0.0
 var _pause_amount: float = 0.0
 ## Громкость шин PAUSED_BUSES вне паузы, как в default_bus_layout.tres.
 var _bus_volumes: Dictionary[StringName, float] = {}
@@ -124,6 +129,12 @@ func set_lantern_open(is_open: bool) -> void:
 	_muffle_tween.tween_method(_apply_muffle, _muffle_amount, 0.0 if is_open else 1.0, muffle_duration)
 
 
+## Насколько стихла буря: 0 — обычный эмбиент, 1 — почти тишина. Плавность задаёт сцена.
+func set_storm_hush(amount: float) -> void:
+	_hush_amount = amount
+	_update_ambience()
+
+
 ## Меню паузы уводит звук игры под воду. Твин живёт в автозагрузке: смена сцены и остановка игры его не прервут.
 func set_pause_muffled(is_muffled: bool) -> void:
 	_kill(_pause_tween)
@@ -159,6 +170,7 @@ func reset_effects() -> void:
 	_is_breath_held = false
 	_lantern_open = true
 	_kill(_muffle_tween)
+	_hush_amount = 0.0
 	_apply_muffle(0.0)
 	set_bellringer_behind_stone(false)
 
@@ -176,8 +188,14 @@ func reset() -> void:
 
 func _apply_muffle(amount: float) -> void:
 	_muffle_amount = amount
-	# Частота меняется в логарифмической шкале: так слух воспринимает её равномерно
-	_ambience_filter.cutoff_hz = OPEN_CUTOFF_HZ * pow(muffle_cutoff_hz / OPEN_CUTOFF_HZ, amount)
+	_update_ambience()
+
+
+## Частота меняется в логарифмической шкале: так слух воспринимает её равномерно. Из двух приглушений слышно более глухое.
+func _update_ambience() -> void:
+	var by_lantern := pow(muffle_cutoff_hz / OPEN_CUTOFF_HZ, _muffle_amount)
+	var by_hush := pow(hush_cutoff_hz / OPEN_CUTOFF_HZ, _hush_amount)
+	_ambience_filter.cutoff_hz = OPEN_CUTOFF_HZ * minf(by_lantern, by_hush)
 	_update_bus_volume(&"Ambience")
 
 
@@ -197,7 +215,7 @@ func _apply_pause_muffle(amount: float) -> void:
 func _update_bus_volume(bus: StringName) -> void:
 	var volume := _bus_volumes[bus] + pause_volume_db * _pause_amount
 	if bus == &"Ambience":
-		volume += muffle_volume_db * _muffle_amount
+		volume += muffle_volume_db * _muffle_amount + hush_volume_db * _hush_amount
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), volume)
 
 

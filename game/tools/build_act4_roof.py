@@ -77,8 +77,9 @@ def cresting(iron, y0, y1, step=0.5):
         lathe(iron, Matrix.Translation((0, y, RISE + 0.42)), [(0.012, 0.0), (0.036, 0.03), (0.012, 0.06), (0.028, 0.085), (0.004, 0.14)], 5)
 
 
-def roof_bay(lead, stone, trim, tracery, glass, leading):
-    """Травея крыши нефа: два ската, два желоба с парапетами и верх стены с окнами. Y от 0 до BAY."""
+def roof_bay(lead, stone, trim, tracery, glass, leading, breach=None):
+    """Травея крыши нефа: два ската, два желоба с парапетами и верх стены с окнами. Y от 0 до BAY.
+    breach — от и до какого Y южный парапет выломан."""
     place = along_wall()
     for s in (-1, 1):
         slope_sheet(lead, s * EAVES, 0.10, 0.0, RISE, 0.0, BAY, 8)
@@ -87,7 +88,8 @@ def roof_bay(lead, stone, trim, tracery, glass, leading):
         for y in (1.0, 3.0, 5.0):
             box(lead, (min(s * (EAVES + 0.08), s * WALK), y - 0.045, 0.0), (max(s * (EAVES + 0.08), s * WALK), y + 0.045, 0.035), 0, skip=((0, 0, -1),))
         side = lambda u, w, t, k=s: Vector((k * (WALK + 0.15 + t), u if k > 0 else BAY - u, w))
-        balustrade(tracery, 0.42, BAY - 0.42, side, 0, step=0.74)
+        for u0, u1 in ((0.42, breach[0]), (breach[1], BAY - 0.42)) if breach and s > 0 else ((0.42, BAY - 0.42),):
+            balustrade(tracery, u0, u1, side, 0, step=0.74)
         pinnacle(trim, tracery, s * (WALK + 0.15), 0.0, -0.05, 0.74, 3.9)
         # Наружная стена под парапетом
         wall = turned_wall(s * FACE, BAY / 2, 0.0 if s > 0 else 180.0)

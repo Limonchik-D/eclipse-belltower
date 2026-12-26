@@ -60,11 +60,26 @@ func interact() -> void:
 	tween.parallel().tween_callback(_shape.set_disabled.bind(true)).set_delay(open_duration * 0.5)
 
 
+## Панель отладки: засов уже лежит на полу, дверь распахнута.
+func stand_open() -> void:
+	is_unlocked = true
+	is_open = true
+	_leaf.rotation.y = _closed_yaw + deg_to_rad(open_angle_deg)
+	_shape.set_deferred(&"disabled", true)
+	for part: Array in _get_bar_parts():
+		(part[0] as Node3D).global_transform = (part[1] as Marker3D).global_transform
+
+
+## Части засова и места, куда они падают.
+func _get_bar_parts() -> Array[Array]:
+	return [[_bar_left, _bar_left_floor], [_bar_right, _bar_right_floor], [_bar_iron, _bar_iron_floor]]
+
+
 ## Обломок рамы сорвал засов: брус переломился, створка со скрипом отошла. Дальше её толкает игрок.
 func burst_open() -> void:
 	is_unlocked = true
 	_break_sfx.play()
-	for part: Array in [[_bar_left, _bar_left_floor], [_bar_right, _bar_right_floor], [_bar_iron, _bar_iron_floor]]:
+	for part: Array in _get_bar_parts():
 		var fall := create_tween().set_parallel()
 		fall.tween_property(part[0], "global_position", (part[1] as Marker3D).global_position, bar_drop_duration).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		fall.tween_property(part[0], "global_rotation", (part[1] as Marker3D).global_rotation, bar_drop_duration)

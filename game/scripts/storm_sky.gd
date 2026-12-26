@@ -7,3 +7,9 @@ extends WorldEnvironment
 
 func set_lightning_intensity(intensity: float) -> void:
 	_material.set_shader_parameter(&"lightning_flash", intensity)
+
+
+## Разрыв туч: 0 — его нет, 1 — раскрыт. direction — от камеры к верху столба света.
+func set_rent(amount: float, direction: Vector3) -> void:
+	_material.set_shader_parameter(&"rent", amount)
+	_material.set_shader_parameter(&"rent_direction", direction)

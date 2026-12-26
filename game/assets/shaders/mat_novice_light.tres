@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/novice_light.gdshader" id="1"]
+
+[resource]
+render_priority = 10
+shader = ExtResource("1")
+shader_parameter/core_radius = 0.17
+shader_parameter/core_angle = 0.0062
+shader_parameter/halo_tone = 0.22

@@ -9,6 +9,8 @@
 [ext_resource type="Shader" path="res://assets/shaders/ui_wound_vignette.gdshader" id="vignette"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/HookScrape.tres" id="HookScrape"]
 
+[ext_resource type="PackedScene" path="res://assets/models/act4_frame_hook.glb" id="act4_frame_hook"]
+
 [sub_resource type="ShaderMaterial" id="vignette_mat"]
 resource_local_to_scene = true
 shader = ExtResource("vignette")
@@ -23,6 +25,22 @@ blood_scene = ExtResource("BloodSplash")
 [node name="WedgeAxe" parent="." instance=ExtResource("WedgeAxe")]
 editor_description = "Топор вбит в юго-восточный столб рамы: виден от входа на звонницу."
 transform = Transform3D(1, 0, 0, 0, 0.93969, -0.34202, 0, 0.34202, 0.93969, 2.19, 1.18, -2.52)
+
+[node name="FrameHook" parent="." instance=ExtResource("act4_frame_hook")]
+editor_description = "Ржавый такелажный крюк и расщеплённый скол на южном ригеле рамы: об него и рвёт героя. Крюка в руках у Звонаря нет."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.34, 2.02, 1.1)
+
+[node name="HookBlood" type="Node3D" parent="."]
+editor_description = "Кровь на ригеле у крюка: видна после ранения."
+visible = false
+
+[node name="OnBeam" parent="HookBlood" instance=ExtResource("BloodSplash")]
+transform = Transform3D(0, 0.3, 0, -0.3, 0, 0, 0, 0, 0.3, 2.346, 1.98, 0.78)
+instance_shader_parameters/seed = 4.2
+
+[node name="OnFloor" parent="HookBlood" instance=ExtResource("BloodSplash")]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 0.5, 2.75, 0.016, 1.0)
+instance_shader_parameters/seed = 11.3
 
 [node name="FlightFoot" type="Marker3D" parent="."]
 editor_description = "Низ марша на звонницу: отсюда поднимается Звонарь."

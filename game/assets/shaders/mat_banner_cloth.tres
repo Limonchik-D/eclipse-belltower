@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/banner_cloth.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_tone = 0.2
+shader_parameter/hatch_density = 1.35
+shader_parameter/rim_strength = 0.5
+shader_parameter/sway = 0.16
+shader_parameter/speed = 7.5
+shader_parameter/waves = 6.0
+shader_parameter/gust = 0.12

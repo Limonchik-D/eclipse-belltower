@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/storm_shaft.gdshader" id="1"]
+
+[resource]
+render_priority = 10
+shader = ExtResource("1")
+shader_parameter/brightness = 0.34
+shader_parameter/edge_softness = 0.8
+shader_parameter/ray_count = 16.0

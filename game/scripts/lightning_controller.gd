@@ -10,6 +10,9 @@ signal intensity_changed(intensity: float)
 @export var min_interval: float = 8.0
 @export var max_interval: float = 15.0
 
+## Сцена просит темноты: сама молния не бьёт, отсчёт стоит. strike() работает и тогда.
+var is_held: bool = false
+
 var _time_left: float = 0.0
 var _tween: Tween
 var _rng := RandomNumberGenerator.new()
@@ -21,6 +24,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_held:
+		return
 	_time_left -= delta
 	if _time_left <= 0.0:
 		strike()

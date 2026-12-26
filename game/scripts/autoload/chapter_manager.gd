@@ -13,6 +13,8 @@ signal accents_changed(red_accent: float, dawn_tint: float)
 
 ## Судьба Послушника из Ниши Южной эмпоры. От неё зависят Акты IV–V.
 enum NoviceFate { UNDECIDED, SAVED, ABANDONED }
+## Откуда панель отладки начинает акт: с начала, а в Акте IV ещё со звонницы или с открытой двери на крышу.
+enum DebugSpot { START, BELFRY, ROOF }
 
 const SHELL_SCENE: String = "res://scenes/Game.tscn"
 const SAVE_PATH: String = "user://savegame.cfg"
@@ -36,8 +38,8 @@ var is_novice_just_lost: bool = false
 var is_debug_launch: bool = false
 ## Отладка: Звонарь не видит игрока и не ловит. Снимает выход в главное меню.
 var is_player_ghost: bool = false
-## Отладка: Акт IV начинается сразу у входа на звонницу, трап уже лежит.
-var is_belfry_launch: bool = false
+## Отладка: место, с которого начнётся акт. Акт забирает его один раз.
+var debug_spot: DebugSpot = DebugSpot.START
 ## Искусственная задержка загрузки акта, с. Только для проверок: так виден переход на медленном диске.
 var debug_load_delay: float = 0.0
 
@@ -118,14 +120,14 @@ func launch_standalone(act: Acts.Id) -> void:
 
 ## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
 ## В Акт III игрок приходит с записями паломника, как после обычного прохождения. Без них — запуск Акта III через F6 или --act=3: там книжку можно подобрать. В Акте IV подбирать негде, записи выдаёт любой запуск.
-func launch_debug(act: Acts.Id, fate: NoviceFate, at_belfry: bool = false) -> void:
+func launch_debug(act: Acts.Id, fate: NoviceFate, spot: DebugSpot = DebugSpot.START) -> void:
 	get_tree().paused = false
 	AudioManager.reset()
 	is_debug_launch = true
 	_direct_act = act
 	novice_fate = fate
 	has_journal = act >= Acts.Id.TRANSEPT
-	is_belfry_launch = at_belfry
+	debug_spot = spot
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
 
