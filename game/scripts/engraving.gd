@@ -10,7 +10,7 @@ signal reading_changed(is_reading: bool)
 @export var needs_light: bool = false
 @export var prompt_dark: String = "Открой фонарь, чтобы прочесть"
 
-## Заголовок записи в Помяннике, если на самой карточке заголовка нет.
+## Заголовок улики в «Записях паломника», если на самой карточке заголовка нет.
 @export var journal_title: String = ""
 
 var is_lit: bool = true

@@ -7,7 +7,7 @@ enum State { TITLE, PLAYING, PAUSED, TRANSITION, CAUGHT }
 
 @export var fade_out_duration: float = 0.7
 @export var fade_in_duration: float = 0.9
-## Помянник открывается на столько метров дальше от Звонаря, чем захлопывается, иначе он мигал бы на границе.
+## Книжка открывается на столько метров дальше от Звонаря, чем захлопывается, иначе он мигал бы на границе.
 @export var journal_reopen_margin: float = 1.0
 
 var state: State = State.TITLE
@@ -48,7 +48,18 @@ func _ready() -> void:
 	ChapterManager.begin(self)
 
 
-## Помянник не останавливает мир, поэтому захлопнуть его может и Звонарь.
+## Индикатор ждёт, пока экран свободен: под карточкой, в заставке и при гибели его нет. На паузе скрыт весь HUD.
+func _process(_delta: float) -> void:
+	hud.set_new_clue_shown(
+		_journal.has_new_entry()
+		and state == State.PLAYING
+		and ChapterManager.has_journal
+		and player.controls_enabled
+		and not player.is_reading
+	)
+
+
+## Книжка не останавливает мир, поэтому захлопнуть её может и Звонарь.
 func _physics_process(_delta: float) -> void:
 	if _journal.is_open and act_level.is_journal_threatened():
 		_journal.close_by_threat()

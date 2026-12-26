@@ -11,6 +11,11 @@ signal retry_requested
 @export var seal_counter_fade: float = 0.4
 @export_group("Взятый предмет")
 @export var item_notice_duration: float = 3.5
+@export_group("Новая запись")
+## Пульсация индикатора: от и до какой непрозрачности и за сколько секунд туда и обратно.
+@export_range(0.0, 1.0) var clue_pulse_min: float = 0.3
+@export_range(0.0, 1.0) var clue_pulse_max: float = 0.9
+@export var clue_pulse_period: float = 1.4
 @export_group("Мысли и речь")
 ## Сколько секунд строка держится на экране, самое меньшее.
 @export var line_duration: float = 4.5
@@ -34,6 +39,7 @@ var _are_lines_held: bool = false
 var _stamina_tween: Tween
 var _counter_tween: Tween
 var _item_tween: Tween
+var _clue_tween: Tween
 var _line_tween: Tween
 var _act_title_tween: Tween
 var _caught_tween: Tween
@@ -44,6 +50,7 @@ var _caught_tween: Tween
 @onready var item_notice: PanelContainer = $HudRoot/ItemNotice
 @onready var item_icon: TextureRect = $HudRoot/ItemNotice/Row/Icon
 @onready var item_label: Label = $HudRoot/ItemNotice/Row/Label
+@onready var new_clue_indicator: HBoxContainer = $HudRoot/NewClueIndicator
 @onready var reticle_dot: ColorRect = $HudRoot/ReticleDot
 @onready var hold_ring: HoldRing = $HudRoot/HoldRing
 @onready var prompt_panel: PanelContainer = $HudRoot/PromptPanel
@@ -66,6 +73,7 @@ var _caught_tween: Tween
 func _ready() -> void:
 	retry_button.pressed.connect(retry_requested.emit)
 	hud_root.hide()
+	new_clue_indicator.hide()
 	clear()
 
 
@@ -167,6 +175,21 @@ func show_item(text: String, icon: Texture2D) -> void:
 	_item_tween = _show_for(item_notice, _item_tween, seal_counter_fade, item_notice_duration)
 
 
+## Индикатор непрочитанной улики. Пока он виден, непрозрачность плавно ходит по синусоиде.
+func set_new_clue_shown(is_shown: bool) -> void:
+	if is_shown == new_clue_indicator.visible:
+		return
+	new_clue_indicator.visible = is_shown
+	if _clue_tween != null:
+		_clue_tween.kill()
+	if not is_shown:
+		return
+	new_clue_indicator.modulate.a = clue_pulse_min
+	_clue_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	_clue_tween.tween_property(new_clue_indicator, "modulate:a", clue_pulse_max, clue_pulse_period * 0.5)
+	_clue_tween.tween_property(new_clue_indicator, "modulate:a", clue_pulse_min, clue_pulse_period * 0.5)
+
+
 ## Мысль героя.
 func show_thought(text: String) -> void:
 	_show_line(thought_format % text, get_line_time(text))
@@ -182,7 +205,7 @@ func is_line_shown() -> bool:
 	return line_panel.visible
 
 
-## Открыт Помянник: строки и титр акта под ним не видны, поэтому ждут, пока его закроют.
+## Открыты «Записи паломника»: строки и титр акта под ним не видны, поэтому ждут, пока их закроют.
 func hold_lines(is_held: bool) -> void:
 	_are_lines_held = is_held
 	for tween: Tween in [_line_tween, _act_title_tween]:

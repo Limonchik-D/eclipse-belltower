@@ -6,7 +6,7 @@ signal touched(line: String)
 
 @export var prompt: String = "E — прочесть надпись"
 @export_multiline var line: String = ""
-## Заголовок записи в Помяннике.
+## Заголовок улики в «Записях паломника».
 @export var journal_title: String = ""
 
 

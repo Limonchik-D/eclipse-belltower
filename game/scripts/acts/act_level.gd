@@ -4,7 +4,7 @@ extends Node3D
 ## Если запустить сцену акта отдельно (F6), она сама поднимет оболочку и начнёт игру с этого акта.
 
 signal player_caught(killer: FacelessBellringer)
-## Игрок прочитал улику: её вписывает Помянник. Прочитанное до подбора тоже не пропадает.
+## Игрок прочитал улику: она попадает в «Записи паломника». Прочитанное до подбора тоже не пропадает.
 signal clue_read(title: String, text: String)
 
 @export var act: Acts.Id = Acts.Id.NONE
@@ -14,10 +14,10 @@ signal clue_read(title: String, text: String)
 @export var entry_point: Marker3D
 ## Где игрок возрождается после смерти.
 @export var checkpoint_point: Marker3D
-@export_group("Помянник")
-## Книжка, которую можно взять в этом акте. Если Помянник уже у игрока, она исчезает.
+@export_group("Записи паломника")
+## Книжка, которую можно взять в этом акте. Если записи паломника уже у игрока, она исчезает.
 @export var journal_pickup: PickupItem
-@export var journal_thought: String = "Чистые листы и обломок угля. В темноте память подводит быстрее ног."
+@export var journal_thought: String = "Записи паломника и обломок угля. В темноте память подводит быстрее ног."
 @export_group("Звук")
 ## Фоновая петля акта: имя узла в AudioManager.tscn.
 @export var ambience: StringName = &"CryptAmbience"
@@ -101,7 +101,7 @@ func _on_act_change_failed(_act: Acts.Id) -> void:
 	AudioManager.play_ambience(ambience)
 
 
-## Звонарь не даёт читать Помянник. margin — запас, м: открыть книжку можно чуть дальше, чем она захлопнется.
+## Звонарь не даёт читать записи паломника. margin — запас, м: открыть книжку можно чуть дальше, чем она захлопнется.
 func is_journal_threatened(_margin: float = 0.0) -> bool:
 	return false
 

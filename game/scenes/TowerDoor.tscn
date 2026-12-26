@@ -19,6 +19,7 @@ size = Vector3(0.36, 0.5, 4.5)
 size = Vector2(4.4, 6.8)
 
 [sub_resource type="Curve3D" id="Curve_bolt_l"]
+resource_local_to_scene = true
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.5, -3.04, 0),
 "tilts": PackedFloat32Array(0, 0)
@@ -26,6 +27,7 @@ _data = {
 point_count = 2
 
 [sub_resource type="Curve3D" id="Curve_bolt_r"]
+resource_local_to_scene = true
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.5, -3.04, 0),
 "tilts": PackedFloat32Array(0, 0)
@@ -33,6 +35,7 @@ _data = {
 point_count = 2
 
 [sub_resource type="Curve3D" id="Curve_weight"]
+resource_local_to_scene = true
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1.5, 0),
 "tilts": PackedFloat32Array(0, 0)

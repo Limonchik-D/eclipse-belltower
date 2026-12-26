@@ -1112,7 +1112,7 @@ func _check_levers() -> void:
 	# Мысль о порядке молчит, только если прочитаны и табличка, и эпитафия. Карточку, закрытую погоней, игрок не прочёл
 	_player.set_lantern_open(true)
 	var plaque: Node3D = _act.get_node("Interactables/TowerPlaque")
-	var epitaph: Node3D = _act.get_node("Cathedral/Chapels/Chapel_4/Epitaph")
+	var epitaph: Node3D = _act.get_node("Cathedral/Chapels/Chapel_1/Epitaph")
 	for step: Array in [["ничего", null, false, true], ["табличку, оборвала погоня", plaque, true, true], ["табличку", plaque, false, true], ["табличку и эпитафию", epitaph, false, false]]:
 		if step[1] != null:
 			step[1].interact()
@@ -1354,7 +1354,7 @@ func _check_finale() -> void:
 	_check("После рубежа «Продолжить» ведёт в начало Акта III", _chapters.current_act == 3 and _player.controls_enabled and not root.disable_3d and not _act.get_node("ChapelPuzzle").chapels_solved)
 
 
-## Помянник в Акте III: запасная книжка у входа, автозапись восьми улик, чистые листы в новом акте, флаг в сохранении.
+## Записи паломника в Акте III: запасная книжка у входа, автозапись восьми улик, чистые листы в новом акте, флаг в сохранении.
 func _check_journal() -> void:
 	await _open_act(2)
 	_shell.lightning.set_process(false)
@@ -1362,51 +1362,55 @@ func _check_journal() -> void:
 	_chapters.has_journal = true
 	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
 	journal.record("О СУДЬЕ", "Текст")
+	await _frames(2)
+	_check("Индикатор горит перед уходом из Акта II", _hud.new_clue_indicator.is_visible_in_tree())
 	journal.get_node("%Notes").insert_text_at_caret("Заметка Акта II")
 	await _chapters.change_act(3)
 	_find()
-	_check("Переход в Акт III: листы чистые, Помянник при игроке", _chapters.has_journal and journal.get_node("%Entries").get_child_count() == 0 and journal.get_node("%Notes").text == "" and not journal.get_node("%Notes").has_undo() and journal.get_node("%EmptyLabel").visible)
-	_check("Помянник есть: запасной книжки у входа нет", not is_instance_valid(_act.journal_pickup))
+	_check("Переход в Акт III: листы чистые, записи паломника при игроке", _chapters.has_journal and journal.get_node("%Entries").get_child_count() == 0 and journal.get_node("%Notes").text == "" and not journal.get_node("%Notes").has_undo() and journal.get_node("%EmptyLabel").visible)
+	_check("Переход в Акт III: индикатор погас", _chapters.has_journal and not journal.has_new_entry() and not _hud.new_clue_indicator.visible)
+	_check("Записи паломника есть: запасной книжки у входа нет", not is_instance_valid(_act.journal_pickup))
 	var file := ConfigFile.new()
 	file.load(_chapters._save_path)
-	_check("Помянник записан в сохранение", file.get_value("progress", "has_journal", false) == true)
+	_check("Записи паломника отмечены в сохранении", file.get_value("progress", "has_journal", false) == true)
 	for has_key: bool in [true, false]:
 		if not has_key:
 			file.erase_section_key("progress", "has_journal")
 			file.save(_chapters._save_path)
 		_chapters.return_to_title()
 		await _wait(0.5)
-		_check("Главное меню: Помянника нет", not _chapters.has_journal)
+		_check("Главное меню: записей паломника нет", not _chapters.has_journal)
 		_chapters._read_save()
 		var old := current_scene.get_instance_id()
 		_chapters.continue_game()
 		await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
 		_find()
 		await _wait(1.2)
-		_check("«Продолжить», %s" % ("Помянник взят" if has_key else "старое сохранение без ключа: книжка лежит у входа"), _chapters.has_journal == has_key and is_instance_valid(_act.journal_pickup) != has_key)
+		_check("«Продолжить», %s" % ("записи паломника взяты" if has_key else "старое сохранение без ключа: книжка лежит у входа"), _chapters.has_journal == has_key and is_instance_valid(_act.journal_pickup) != has_key)
 	_chapters.launch_debug(3, 0)
 	await _frames(4)
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
 	_find()
 	await _wait(1.2)
-	_check("F9 в Акт III: Помянник выдан сразу", _chapters.has_journal and not is_instance_valid(_act.journal_pickup))
+	_check("F9 в Акт III: записи паломника выданы сразу", _chapters.has_journal and not is_instance_valid(_act.journal_pickup))
 	_chapters.return_to_title()
 	await _wait(0.5)
 
 	await _open_quiet_act()
 	journal = _shell.get_node("JournalOverlay")
 	var pickup: Node3D = _act.journal_pickup
-	_check("Помянника нет: книжка у входа в Средокрестие", not _chapters.has_journal and pickup != null and pickup.global_position.distance_to(_act.entry_point.global_position) < 4.0)
+	_check("Записей паломника нет: книжка у входа в Средокрестие", not _chapters.has_journal and pickup != null and pickup.global_position.distance_to(_act.entry_point.global_position) < 4.0)
 	await _stand(pickup.global_position + Vector3(0.0, 0.05, 1.2), pickup.global_position + Vector3.UP * 0.05)
-	_check("Книжка в Акте III: «E — взять помянник»", _prompt() == "E — взять помянник", _prompt())
+	_check("Книжка в Акте III: «E — взять записи паломника»", _prompt() == "E — взять записи паломника", _prompt())
 	_tap("interact")
 	await _frames(3)
-	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Помянник [J / Tab]" and _hud.item_notice.visible)
+	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Записи паломника [J / Tab]" and _hud.item_notice.visible)
+	await _check_new_clue(journal)
 	var expected: Array[Array] = []
 	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
 	var statue: Node3D = _act.get_node("Cathedral/Choir/StatuePlinth/Epitaph")
 	for round_index: int in 2:
-		for i: int in [4, 1, 5, 2, 3]:
+		for i: int in [1, 4, 5, 2, 3]:
 			await _read_with(_act.get_node("Cathedral/Chapels/Chapel_%d/Epitaph" % i), READER, Vector3(0.0, 1.1, 0.0))
 			if round_index == 0:
 				expected.append(EPITAPHS[i - 1])
@@ -1426,13 +1430,34 @@ func _check_journal() -> void:
 	await _wait(0.5)
 	var scroll: ScrollContainer = journal.get_node("%Scroll")
 	var page: Control = journal.get_node("%Entries")
-	_check("Помянник: длинный список прокручивается, шире страницы не становится", journal.is_open and page.size.y > scroll.size.y and page.size.x <= scroll.size.x, "%.0f из %.0f" % [page.size.y, scroll.size.y])
+	_check("Записи паломника: длинный список прокручивается, шире страницы не становится", journal.is_open and page.size.y > scroll.size.y and page.size.x <= scroll.size.x, "%.0f из %.0f" % [page.size.y, scroll.size.y])
 	# Отсчёт выхода Звонаря книжка не держит: иначе он ждал бы вечно
-	_check("Помянник не считается чтением улики", not _act._is_busy_reading())
+	_check("Книжка не считается чтением улики", not _act._is_busy_reading())
 	_chapters.complete_act()
 	await _frames(3)
-	_check("Затемнение конца акта закрывает Помянник", not journal.is_open and not _player.is_reading)
+	_check("Затемнение конца акта закрывает записи паломника", not journal.is_open and not _player.is_reading)
 	await _wait(3.0)
+
+
+## Настоящая табличка Конрада: пока её читают, индикатора нет, потом он горит до открытия книжки.
+func _check_new_clue(journal: CanvasLayer) -> void:
+	var mark: Control = _hud.new_clue_indicator
+	var epitaph: Node3D = _act.get_node("Cathedral/Chapels/Chapel_1/Epitaph")
+	_place_bellringer(FAR_POST, 0.0)
+	_check("Индикатор: до первой улики его нет", not mark.visible)
+	await _stand(epitaph.to_global(READER), epitaph.to_global(Vector3(0.0, 1.1, 0.0)))
+	_tap("interact")
+	await _wait(0.5)
+	_check("Табличка Конрада открыта: улика вписана, индикатора под карточкой нет", epitaph.card.is_open and epitaph.card.title.contains("КОНРАД") and journal.has_new_entry() and not mark.visible, epitaph.card.title)
+	_tap("interact")
+	await _wait(0.4)
+	_check("Табличка Конрада прочитана: индикатор горит", not epitaph.card.is_open and mark.is_visible_in_tree())
+	_tap("journal")
+	await _frames(3)
+	_check("Книжку открыли: индикатор погас", journal.is_open and not mark.visible)
+	_tap("journal")
+	await _frames(3)
+	_check("Книжку закрыли: индикатор не вернулся", not journal.is_open and not mark.visible)
 
 
 func _read_with(item: Node3D, reader: Vector3, target: Vector3) -> void:

@@ -31,7 +31,7 @@ border_width_bottom = 1
 border_color = Color(0.75, 0.75, 0.75, 1)
 
 [node name="JournalOverlay" type="CanvasLayer"]
-editor_description = "Помянник. Слева улики, вписанные сами, справа заметки игрока. Открывает его GameShell по J или Tab."
+editor_description = "Записи паломника. Слева улики, вписанные сами, справа заметки игрока. Открывает их GameShell по J или Tab."
 layer = 22
 script = ExtResource("1")
 entry_scene = ExtResource("5")
@@ -92,7 +92,7 @@ offset_right = 480.0
 offset_bottom = 68.0
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 24
-text = "Записи"
+text = "Записи паломника"
 horizontal_alignment = 1
 vertical_alignment = 1
 

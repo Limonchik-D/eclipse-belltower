@@ -36,6 +36,7 @@ func _run() -> void:
 	await _check_door(false, 6.0)
 	await _check_pause_exits()
 	await _check_journal()
+	_check_old_name()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -469,10 +470,10 @@ func _check_seals() -> void:
 	_check("Три печати без кода: Врата держит засов", not gates.is_open and _hud.line_label.text.contains(act.thought_bolt_holds), _hud.line_label.text)
 
 
-## Помянник: клавиши печатают в заметках и не управляют игрой, закрывается с одного нажатия, Звонарь захлопывает его без потери текста.
+## Записи паломника: клавиши печатают в заметках и не управляют игрой, книжка закрывается с одного нажатия, Звонарь захлопывает её без потери текста.
 func _check_journal() -> void:
 	var controls := (load("res://scenes/ui/SettingsPanel.tscn") as PackedScene).instantiate()
-	_check("Настройки: строка Помянника", controls.find_child("JournalAction", true, false).text == "Помянник (дневник улик)" and controls.find_child("JournalKeys", true, false).text == "J / Tab")
+	_check("Настройки: строка записей паломника", controls.find_child("JournalAction", true, false).text == "Записи паломника (дневник улик)" and controls.find_child("JournalKeys", true, false).text == "J / Tab")
 	controls.free()
 	_chapters.launch_standalone(2)
 	await _wait(1.0)
@@ -493,7 +494,7 @@ func _check_journal() -> void:
 	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
 	var notes: TextEdit = journal.get_node("%Notes")
 	await _key(KEY_TAB)
-	_check("Помянник не взят: Tab молчит", not journal.is_open)
+	_check("Записи паломника не взяты: Tab молчит", not journal.is_open)
 	_chapters.has_journal = true
 	await _key(KEY_TAB)
 	_check("Tab открывает, мир идёт дальше", journal.is_open and _player.is_reading and not paused and _shell.state == 1 and not notes.has_focus())
@@ -545,6 +546,7 @@ func _check_journal() -> void:
 	journal.get_node("%CloseButton").pressed.emit()
 	await _frames(2)
 	_check("«Закрыть»: закрыто", not journal.is_open and not _player.is_reading and journal.get_node("%CloseButton").text == "Закрыть")
+	await _check_new_clue(act, journal)
 	# Предел длины и знаки, которых нет в шрифте
 	await _key(KEY_J)
 	notes.grab_focus()
@@ -573,7 +575,7 @@ func _check_journal() -> void:
 		bellringer.rotation.y = PI
 		bellringer.ai_state = states[case[3]]
 		await _frames(4)
-		_check("Помянник, Звонарь %s: %s" % [case[0], "захлопнут" if case[4] else "открыт"], was_open and journal.is_open != case[4] and _player.is_reading != case[4] and notes.text == "Лука 1374")
+		_check("Записи паломника, Звонарь %s: %s" % [case[0], "захлопнут" if case[4] else "открыт"], was_open and journal.is_open != case[4] and _player.is_reading != case[4] and notes.text == "Лука 1374")
 		if case[4]:
 			lantern = _player.lantern_open
 			await _type(KEY_F, "а")
@@ -592,12 +594,95 @@ func _check_journal() -> void:
 	_check("Через полсекунды F снова слушается", _player.lantern_open != lantern)
 	await _key(KEY_J)
 	notes.grab_focus()
+	act.clue_read.emit("УЛИКА 3", "Текст")
 	bellringer.player_caught.emit()
 	await _frames(3)
-	_check("Поимка закрывает Помянник, текст цел", not journal.is_open and notes.text == "Лука 1374" and _shell.state == 4)
+	_check("Индикатор: при гибели скрыт, хотя улика не просмотрена", journal.has_new_entry() and not _hud.new_clue_indicator.is_visible_in_tree())
+	_check("Поимка закрывает записи паломника, текст цел", not journal.is_open and notes.text == "Лука 1374" and _shell.state == 4)
 	_chapters.return_to_title()
 	await _wait(0.5)
-	_check("«Начать путь» — без Помянника, листы чистые", not _chapters.has_journal and current_scene.get_node("JournalOverlay/%Notes").text == "")
+	_check("«Начать путь» — без записей паломника, листы чистые", not _chapters.has_journal and current_scene.get_node("JournalOverlay/%Notes").text == "")
+
+
+## Индикатор новой улики: появляется с записью, пульсирует, гаснет, как только книжку открыли, и прячется под карточкой и паузой.
+func _check_new_clue(act: Node3D, journal: CanvasLayer) -> void:
+	var mark: Control = _hud.new_clue_indicator
+	_check("Индикатор: книжка пуста — его нет", not mark.visible)
+	_chapters.has_journal = false
+	act.clue_read.emit("УЛИКА 1", "Текст")
+	await _frames(3)
+	_check("Индикатор: книжка ещё не взята — его нет", not mark.visible)
+	_chapters.has_journal = true
+	await _frames(3)
+	_check("Индикатор: книжку взяли, прочитанное раньше ждёт в ней", mark.is_visible_in_tree() and mark.get_node("Label").text == "[J] Новая запись" and mark.get_node("Icon").texture.resource_path.ends_with("journal.svg"))
+	var font := (mark.get_node("Label") as Label).get_theme_font(&"font") as FontVariation
+	_check("Индикатор: шрифт Spectral", font.base_font.get_font_name().begins_with("Spectral"), font.base_font.get_font_name())
+	var low := 1.0
+	var high := 0.0
+	var peaks: Array[int] = []
+	var previous := mark.modulate.a
+	var was_rising := false
+	for frame: int in 240:
+		await process_frame
+		var alpha := mark.modulate.a
+		low = minf(low, alpha)
+		high = maxf(high, alpha)
+		if was_rising and alpha < previous:
+			peaks.append(frame)
+		if alpha != previous:
+			was_rising = alpha > previous
+		previous = alpha
+	var period := (peaks[1] - peaks[0]) / 60.0 if peaks.size() > 1 else 0.0
+	_check("Индикатор: пульс 0,3–0,9 за 1,4 с", absf(low - 0.3) < 0.02 and absf(high - 0.9) < 0.02 and absf(period - 1.4) < 0.05, "%.2f–%.2f, %.2f с" % [low, high, period])
+	var screen := root.get_visible_rect()
+	var area := mark.get_global_rect()
+	_hud.show_seal_counter(1, 3)
+	_hud.show_item("Записи паломника [J / Tab]", mark.get_node("Icon").texture)
+	await _frames(3)
+	_check("Индикатор: целиком на экране, счётчик и плашку предмета не закрывает", screen.encloses(area) and not area.intersects(_hud.seal_counter.get_global_rect()) and not area.intersects(_hud.item_notice.get_global_rect()), str(area))
+	_hud.clear()
+	_shell._pause()
+	await _frames(2)
+	_check("Индикатор: на паузе скрыт", not mark.is_visible_in_tree())
+	_shell._resume()
+	await _frames(2)
+	_check("Индикатор: после паузы вернулся", mark.is_visible_in_tree())
+	_player.set_reading(true)
+	await _frames(2)
+	_check("Индикатор: под карточкой улики скрыт", not mark.visible)
+	_player.set_reading(false)
+	for key: Key in [KEY_J, KEY_TAB]:
+		await _frames(2)
+		var was_shown := mark.is_visible_in_tree()
+		await _key(key)
+		_check("Индикатор: %s открывает книжку и гасит его" % OS.get_keycode_string(key), was_shown and journal.is_open and not mark.visible)
+		await _key(KEY_ESCAPE)
+		await _frames(2)
+		_check("Индикатор: книжку закрыли — не вернулся", not journal.is_open and not mark.visible)
+		act.clue_read.emit("УЛИКА 1", "Текст")
+		await _frames(2)
+		_check("Индикатор: повторное чтение его не зажигает", not mark.visible)
+		if key == KEY_J:
+			act.clue_read.emit("УЛИКА 2", "Текст")
+	# Остальные проверки книжки начинают с чистых листов
+	journal.clear()
+
+
+## Прежнее название книжки не осталось ни в одной сцене, скрипте или ресурсе, который видит игрок.
+func _check_old_name() -> void:
+	var found: Array[String] = []
+	var folders: Array[String] = ["res://scenes", "res://scripts", "res://assets/ui"]
+	var count := 0
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for child: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(child))
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() in ["tscn", "gd", "tres"]:
+				count += 1
+				if FileAccess.get_file_as_string(folder.path_join(file)).to_lower().contains("помян"):
+					found.append(file)
+	_check("Старого названия «Помянник» в игре нет", found.is_empty() and count > 50, "файлов %d %s" % [count, found])
 
 
 func _is_still(spot: Vector3, view: float) -> bool:
@@ -653,7 +738,7 @@ func _hold() -> void:
 ## Что сейчас видно на экране, кроме прицела.
 func _hud_items() -> Array[String]:
 	var items: Array[String] = []
-	for item: Control in [_hud.seal_counter, _hud.hold_ring, _hud.prompt_panel, _hud.stamina_line, _hud.line_panel, _hud.act_title, _hud.caught_overlay]:
+	for item: Control in [_hud.seal_counter, _hud.hold_ring, _hud.prompt_panel, _hud.stamina_line, _hud.new_clue_indicator, _hud.line_panel, _hud.act_title, _hud.caught_overlay]:
 		if item.is_visible_in_tree():
 			items.append(item.name)
 	return items

@@ -278,7 +278,7 @@ text = "A"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Помянник (дневник улик)"
+text = "Записи паломника (дневник улик)"
 
 [node name="JournalKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Controls"]
 layout_mode = 2

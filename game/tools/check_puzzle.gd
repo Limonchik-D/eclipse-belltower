@@ -537,7 +537,7 @@ func _distance_to_stone(act: Node3D, own: Node3D, from: Vector3, direction: Vect
 	return nearest
 
 
-## Помянник: лежит на скамье у входа, вписывает прочитанное до и после подбора, без дублей. Заметки и записи смерть не стирает.
+## Записи паломника: книжка лежит на скамье у входа, прочитанное вписывается до и после подбора, без дублей. Заметки и записи смерть не стирает.
 func _check_journal() -> void:
 	var chapters := root.get_node("ChapterManager")
 	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
@@ -548,21 +548,22 @@ func _check_journal() -> void:
 		shadows += int(mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 		for surface: int in mesh.mesh.get_surface_count():
 			triangles += (mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	_check("Помянник: до 600 треугольников, без теней, тела нет", triangles > 0 and triangles <= 600 and shadows == 0 and pickup.find_children("*", "PhysicsBody3D", true, false).is_empty(), "%d" % triangles)
-	_check("Помянник: у входа в неф", pickup.global_position.distance_to(_act.entry_point.global_position) < 6.0, "%.1f м" % pickup.global_position.distance_to(_act.entry_point.global_position))
+	_check("Записи паломника: до 600 треугольников, без теней, тела нет", triangles > 0 and triangles <= 600 and shadows == 0 and pickup.find_children("*", "PhysicsBody3D", true, false).is_empty(), "%d" % triangles)
+	_check("Записи паломника: у входа в неф", pickup.global_position.distance_to(_act.entry_point.global_position) < 6.0, "%.1f м" % pickup.global_position.distance_to(_act.entry_point.global_position))
 	_tap("journal")
 	await _frames(3)
-	_check("Помянника нет: J молчит", not chapters.has_journal and not journal.is_open and not _player.is_reading)
+	_check("Записей паломника нет: J молчит", not chapters.has_journal and not journal.is_open and not _player.is_reading)
 	# До подбора: киот под прицелом и карточка «О СУДЬЕ»
 	await _stand(Vector3(-9.6, 14.2, -26.9), Vector3(-11.6, 15.5, -27.6))
 	await _read_clue("Clue_Lectern_N3", Vector3(-6.9, 14.2, -41.0), Vector3(-5.7, 15.2, -41.0))
 	await _stand(Vector3(-1.2, 2.6, -26.3), pickup.global_position + Vector3.UP * 0.05)
-	_check("Помянник: «E — взять помянник»", _prompt() == "E — взять помянник", _prompt())
+	_check("Записи паломника: «E — взять записи паломника»", _prompt() == "E — взять записи паломника", _prompt())
 	_hud.clear()
 	_tap("interact")
 	await _wait(0.6)
-	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Помянник [J / Tab]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
-	_check("Подбор: мысль", _hud.line_panel.visible and _hud.line_label.text.contains("Чистые листы и обломок угля. В темноте память подводит быстрее ног."), _hud.line_label.text)
+	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Записи паломника [J / Tab]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
+	_check("Подбор: улики, прочитанные раньше, зажигают индикатор", _hud.new_clue_indicator.is_visible_in_tree())
+	_check("Подбор: мысль", _hud.line_panel.visible and _hud.line_label.text.contains("Записи паломника и обломок угля. В темноте память подводит быстрее ног."), _hud.line_label.text)
 	_check("Подбор: книжки на скамье больше нет, флаг стоит", chapters.has_journal and not pickup.get_node("Model").visible and pickup.get_interact_prompt() == "")
 	var expected: Array[Array] = [["КИОТ НА ГАЛЕРЕЕ", "Знак «Затмение»"]]
 	expected.append(_clue_text("Clue_Lectern_N3", "О СУДЬЕ"))
@@ -579,6 +580,7 @@ func _check_journal() -> void:
 	_tap("journal")
 	await _wait(0.4)
 	_check("J открывает: записи на странице, строки «Листы пусты.» нет", journal.is_open and journal.visible and _player.is_reading and not journal.get_node("%EmptyLabel").visible and not paused)
+	_check("Индикатор погас вместе с открытием", not _hud.new_clue_indicator.visible)
 	journal.get_node("%Notes").text = "Шаг, глаз, ладонь"
 	_tap("journal")
 	await _frames(3)

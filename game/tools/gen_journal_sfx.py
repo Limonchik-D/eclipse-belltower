@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Шорох пергамента для Помянника: assets/audio/journal_rustle.wav. Собственный синтез, без сторонних записей.
+"""Шорох пергамента для «Записей паломника»: assets/audio/journal_rustle.wav. Собственный синтез, без сторонних записей.
 
 Запуск из корня репозитория: python game/tools/gen_journal_sfx.py
 """

@@ -24,7 +24,7 @@ var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
 ## Решается в Акте II и живёт до новой игры.
 var novice_fate: NoviceFate = NoviceFate.UNDECIDED
-## Помянник взят. Живёт до новой игры; записи и заметки хранит сам JournalOverlay, и только в пределах акта.
+## Записи паломника взяты. Флаг живёт до новой игры; сами улики и заметки хранит сам JournalOverlay, и только в пределах акта.
 var has_journal: bool = false
 ## Послушник погиб, пока игрок уходил в эту дверь: на затемнении, загрузке или в темноте. Не сохраняется: после «Продолжить» и смерти Звонарь ходит как обычно.
 var is_novice_just_lost: bool = false
@@ -105,7 +105,7 @@ func launch_standalone(act: Acts.Id) -> void:
 
 
 ## Акт из панели отладки: сразу с начала, с выбранной судьбой Послушника, без записи на диск.
-## В Акт III игрок приходит с Помянником, как после обычного прохождения. Без него — запуск через F6 или --act=3.
+## В Акт III игрок приходит с записями паломника, как после обычного прохождения. Без них — запуск через F6 или --act=3.
 func launch_debug(act: Acts.Id, fate: NoviceFate) -> void:
 	get_tree().paused = false
 	AudioManager.reset()

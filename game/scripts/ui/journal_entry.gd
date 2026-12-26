@@ -1,6 +1,6 @@
 class_name JournalEntry
 extends VBoxContainer
-## Одна улика в Помяннике: заголовок и её точный текст.
+## Одна улика в «Записях паломника»: заголовок и её точный текст.
 
 @onready var _title: Label = $Title
 @onready var _text: Label = $Text

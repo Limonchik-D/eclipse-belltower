@@ -936,7 +936,7 @@ seen_from = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, 0)
 
 [node name="JournalPickup" parent="Interactables" instance=ExtResource("journal_pickup")]
-editor_description = "Запасная книжка для тех, кто прошёл мимо неё в нефе. Если Помянник уже взят, её здесь нет."
+editor_description = "Запасная книжка для тех, кто прошёл мимо неё в нефе. Если записи паломника уже взяты, её здесь нет."
 transform = Transform3D(0.965926, 0, -0.258819, 0, 1, 0, 0.258819, 0, 0.965926, -0.7, 0, 9.9)
 
 [node name="Chronicle" parent="Interactables" instance=ExtResource("ChronicleLectern")]
