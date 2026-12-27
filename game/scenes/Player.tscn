@@ -70,9 +70,14 @@ transform = Transform3D(0.985, 0, -0.174, 0, 1, 0, 0.174, 0, 0.985, 0.3, 0.26, -
 [node name="LanternModel" parent="Head/Camera3D/LanternRig" unique_id=1772995347 instance=ExtResource("2")]
 transform = Transform3D(0.76, 0, 0, 0, 0.76, 0, 0, 0, 0.76, 0, -0.2, 0)
 
+[node name="LanternShutter" parent="Head/Camera3D/LanternRig/LanternModel/LanternRoot/ShutterPivot"]
+instance_shader_parameters/is_stainable = 0.0
+
 [node name="MangaPostProcess" parent="Head/Camera3D" instance=ExtResource("3")]
 
 [node name="HeadSightPoint" type="Marker3D" parent="Head"]
 
 [node name="TorsoSightPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[editable path="Head/Camera3D/LanternRig/LanternModel"]

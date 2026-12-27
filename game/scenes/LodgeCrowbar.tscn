@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/act5_lodge_crowbar.glb" id="model"]
+[ext_resource type="Texture2D" path="res://assets/ui/items/crowbar.svg" id="icon"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/CrowbarTake.tres" id="CrowbarTake"]
+
+[sub_resource type="BoxShape3D" id="zone"]
+size = Vector3(0.5, 1.5, 0.6)
+
+[node name="LodgeCrowbar" type="Node3D"]
+editor_description = "Тяжёлый лом в скобе сторожки: E берёт его. Стоит на жале, лапа отогнута к -X."
+script = ExtResource("1")
+prompt = "E — взять железный лом"
+item_name = "Железный лом"
+icon = ExtResource("icon")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Iron" parent="Model" index="0"]
+layers = 256
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Col" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("zone")
+
+[node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("CrowbarTake")
+unit_size = 6.0
+max_distance = 20.0
+bus = &"SFX"
+
+[editable path="Model"]

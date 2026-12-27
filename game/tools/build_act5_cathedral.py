@@ -20,7 +20,7 @@ from act4_plan import BELFRY_WALL, INNER, box, box_at
 from act5_plan import UP, gablet, hood, plinth, portal, rose_window, weathering
 from build_act4_roof import BAY, DROP, FACE, HALF_TRANSEPT, M, PIER, RISE, ROOF_LEAD, SHELL, TRANSEPT_REACH, slope_sheet
 from build_act4_tower import pinnacle
-from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, grid, moulding, panel, pierced_panel, slab, stone_block, string_course, turned_wall)
+from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, circle_path, grid, moulding, panel, pierced_panel, slab, stone_block, string_course, turned_wall)
 
 ROOT = TOOLS.parents[1]
 GROUND = -21.0                  # земля от желоба
@@ -136,6 +136,10 @@ def transept_foot(stone, trim, tracery, glass, oak, iron):
     # Стекло и спицы в розе Акта IV: её обвод уже стоит на стене
     rose = lambda u, w, t: end(u, w, t + 0.31)
     rose_window(trim, tracery, glass, rose, (0.0, -4.2), 2.50, 12)
+    # Боковина обода до самой стены: снизу, со ступеней портала, за него видно
+    hub = rose(0.0, -4.2, 0.0)
+    rim = [[rose(u, w, t) for u, w in circle_path((0.0, -4.2), 2.92, 32)] for t in (-0.32, 0.0)]
+    grid(trim, rim, 0, lambda c: (c - hub) - Vector((c - hub).dot(rose(0, 0, 1) - rose(0, 0, 0)) * (rose(0, 0, 1) - rose(0, 0, 0))), closed=True)
     # Боковые стенки от крыши бокового нефа до торца
     for s in (-1, 1):
         side = turned_wall(0.0, s * HALF_TRANSEPT, 90.0 * s)

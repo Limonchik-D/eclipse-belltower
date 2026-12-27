@@ -7,11 +7,20 @@ uniform float cloud_scale = 2.6;
 uniform float cloud_speed = 0.012;
 uniform float cloud_tone : hint_range(0.0, 1.0) = 0.10;
 
-// The dawn hook: at 1 the clouds have parted and only torn shreds are left. 0 keeps the storm of Act IV.
+// The dawn of Act V: at 1 the clouds have parted and a pale morning shows between them. 0 keeps the storm of Act IV.
 uniform float clearing : hint_range(0.0, 1.0) = 0.0;
 // Pale rain haze along the horizon: hills and trees stand on it as black silhouettes.
 uniform float horizon_haze : hint_range(0.0, 1.0) = 0.0;
 uniform float haze_falloff = 7.0;
+
+// The one amber streak behind the cathedral. Its share goes out as warm chroma, and manga_post.gdshader turns it into colour.
+group_uniforms dawn;
+uniform float dawn_amber : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 dawn_heading = vec2(0.0, -1.0);
+// Height of the streak and its half-width, sine of the elevation.
+uniform float dawn_height = 0.105;
+uniform float dawn_width = 0.085;
+uniform float morning_tone : hint_range(0.0, 1.0) = 0.40;
 
 // Everything about the bolt is driven by storm_sky.gd from the flash of LightningController.
 group_uniforms lightning;
@@ -161,6 +170,17 @@ vec2 rent_light(vec3 eye, float torn) {
 	return vec2(1.0 - smoothstep(open - 0.12, open + 0.02, away), exp(-max(away - open, 0.0) * 1.5)) * smoothstep(0.0, 0.25, rent);
 }
 
+// x — brightness of the streak, y — share of amber in it. Long flat clouds cut it into bands.
+vec2 dawn_streak(vec3 eye) {
+	float facing = dot(normalize(eye.xz + vec2(0.0001)), dawn_heading);
+	float along = atan(eye.x * dawn_heading.y - eye.z * dawn_heading.x, dot(eye.xz, dawn_heading));
+	float bars = clouds(vec2(along * 3.0 + 7.0, eye.y * 46.0));
+	float height = (eye.y - dawn_height + 0.05 * (bars - 0.45)) / dawn_width;
+	float band = exp(-height * height) * smoothstep(-0.35, 0.75, facing);
+	float cut = smoothstep(0.30, 0.56, bars);
+	return vec2(band * mix(0.30, 1.0, cut), smoothstep(0.10, 0.55, band) * mix(0.45, 1.0, cut)) * dawn_amber;
+}
+
 void sky() {
 	if (AT_HALF_RES_PASS) {
 		float height = max(EYEDIR.y, 0.0) + 0.22;
@@ -173,11 +193,19 @@ void sky() {
 		ALPHA = 1.0;
 	} else {
 		float torn = HALF_RES_COLOR.r;
-		// The thin places give way first, so the breaks follow the clouds themselves
-		torn = max(torn - clearing, 0.0) / max(1.0 - clearing, 0.001);
 		float edge = 4.0 * torn * (1.0 - torn);
 		float loose = max(-dread, 0.0);
 		float tone = torn * mix(cloud_tone, pale_tone, loose) * (1.0 - max(dread, 0.0));
+
+		if (clearing > 0.0) {
+			// The thin places give way first: morning shows between the clouds, and the thick ones stay ink.
+			// Behind the cathedral they part for good: the spire must stand on a pale sky wherever the wind has carried them.
+			vec3 opening = normalize(vec3(dawn_heading.x, 0.42, dawn_heading.y));
+			float parted = torn * (1.0 - 0.72 * clearing * smoothstep(0.86, 0.98, dot(EYEDIR, opening)));
+			float gap = 1.0 - smoothstep(0.10, 0.80, parted);
+			float morning = morning_tone * (1.0 - 0.45 * smoothstep(0.1, 0.9, EYEDIR.y));
+			tone = mix(tone, max(morning * gap, 0.05 * torn) + 0.10 * edge, smoothstep(0.0, 0.35 + 0.65 * torn, clearing));
+		}
 
 		tone += horizon_haze * exp(-abs(EYEDIR.y) * haze_falloff) * (0.7 + 0.3 * torn);
 
@@ -190,15 +218,16 @@ void sky() {
 		float spin = atan(dot(EYEDIR, cross(across, to_sun)), dot(EYEDIR, across));
 		corona *= 0.82 + 0.18 * sin(spin * 23.0 + 3.0 * sin(spin * 5.0));
 		// The eclipse steps back while the clouds are open: the light must not seem to come from it
-		tone += corona * corona_tone * (1.0 + loose) * (1.0 - 0.75 * max(dread, 0.0)) * (1.0 - 0.55 * torn) * (1.0 - 0.75 * rent);
+		float behind = tone;
+		tone += (1.0 - clearing) * corona * corona_tone * (1.0 + loose) * (1.0 - 0.75 * max(dread, 0.0)) * (1.0 - 0.55 * torn) * (1.0 - 0.75 * rent);
 
 		if (rent > 0.0) {
 			vec2 gap = rent_light(EYEDIR, torn);
 			tone = max(tone + gap.y * (0.55 * edge + 0.12 * torn), rent_tone * gap.x);
 		}
-		// The moon is solid ink. When the seal gives way, it slips and leaves a crescent
+		// The moon is solid ink, and at dawn the whole eclipse dissolves into the sky behind it. When the seal gives way, it slips and leaves a crescent
 		float moon = acos(clamp(dot(EYEDIR, normalize(to_sun + across * eclipse_radius * slip * loose)), -1.0, 1.0));
-		tone *= smoothstep(-0.003, 0.003, moon - eclipse_radius);
+		tone = mix(behind * clearing, tone, smoothstep(-0.003, 0.003, moon - eclipse_radius));
 
 		if (lightning_flash > 0.0) {
 			vec3 strike = bolt_light(EYEDIR);
@@ -207,5 +236,9 @@ void sky() {
 			tone = tone * (1.0 - 0.9 * strike.z) + 2.0 * strike.x;
 		}
 		COLOR = vec3(tone);
+		if (dawn_amber > 0.0) {
+			vec2 streak = dawn_streak(EYEDIR);
+			COLOR = vec3(mix(tone, 0.62, 0.9 * streak.x)) * mix(vec3(1.0), vec3(1.0, 0.72, 0.36), streak.y);
+		}
 	}
 }

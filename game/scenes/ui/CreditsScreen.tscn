@@ -1,0 +1,285 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="theme"]
+[ext_resource type="Resource" path="res://assets/ui/credits_content.tres" id="content"]
+[ext_resource type="PackedScene" path="res://scenes/ui/CreditsEntry.tscn" id="entry"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GothicFrame.tscn" id="frame"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_ink_paper.gdshader" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_trefoil.svg" id="trefoil"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/title_rule.svg" id="title_rule"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/slider_diamond.svg" id="diamond"]
+[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Regular.ttf" id="font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Bold.ttf" id="font_bold"]
+
+[sub_resource type="ShaderMaterial" id="paper"]
+shader = ExtResource("paper")
+
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("font")
+spacing_glyph = 9
+
+[sub_resource type="FontVariation" id="title"]
+base_font = ExtResource("font_bold")
+spacing_glyph = 3
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="fade_down"]
+gradient = SubResource("fade")
+width = 4
+height = 128
+fill_to = Vector2(0, 1)
+
+[sub_resource type="GradientTexture2D" id="fade_up"]
+gradient = SubResource("fade")
+width = 4
+height = 128
+fill_from = Vector2(0, 1)
+fill_to = Vector2(0, 0)
+
+[node name="CreditsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("1")
+content = ExtResource("content")
+entry_scene = ExtResource("entry")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="FinalText" type="CenterContainer" parent="."]
+editor_description = "Три абзаца финального текста проявляются по одному."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="FinalText"]
+custom_minimum_size = Vector2(980, 0)
+layout_mode = 2
+theme_override_constants/separation = 44
+
+[node name="Paragraph1" type="Label" parent="FinalText/Box"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Paragraph2" type="Label" parent="FinalText/Box"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Paragraph3" type="Label" parent="FinalText/Box"]
+layout_mode = 2
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Roll" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Paper" type="ColorRect" parent="Roll"]
+material = SubResource("paper")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Roll"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -480.0
+offset_right = 480.0
+grow_horizontal = 2
+theme_override_constants/separation = 18
+
+[node name="Crest" type="TextureRect" parent="Roll/Content"]
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("trefoil")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Roll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("title")
+theme_override_font_sizes/font_size = 66
+text = "КОЛОКОЛЬНЯ ЗАТМЕНИЯ"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Roll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("wide")
+theme_override_font_sizes/font_size = 26
+text = "ECLIPSE BELLTOWER"
+horizontal_alignment = 1
+
+[node name="TitleRule" type="TextureRect" parent="Roll/Content"]
+custom_minimum_size = Vector2(460, 34)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("title_rule")
+expand_mode = 1
+
+[node name="GapTop" type="Control" parent="Roll/Content"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="Sections" type="VBoxContainer" parent="Roll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 74
+
+[node name="GapNote" type="Control" parent="Roll/Content"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+
+[node name="Note" type="PanelContainer" parent="Roll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GothicPanel"
+
+[node name="GothicFrame" parent="Roll/Content/Note" instance=ExtResource("frame")]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Roll/Content/Note"]
+layout_mode = 2
+theme_override_constants/margin_left = 92
+theme_override_constants/margin_top = 44
+theme_override_constants/margin_right = 92
+theme_override_constants/margin_bottom = 38
+
+[node name="VBox" type="VBoxContainer" parent="Roll/Content/Note/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="NoteHeading" type="Label" parent="Roll/Content/Note/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 29
+horizontal_alignment = 1
+
+[node name="Rule" type="TextureRect" parent="Roll/Content/Note/Margin/VBox"]
+custom_minimum_size = Vector2(320, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("title_rule")
+expand_mode = 1
+
+[node name="NoteText" type="Label" parent="Roll/Content/Note/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Diamond" type="TextureRect" parent="Roll/Content/Note/Margin/VBox"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("diamond")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Signature" type="Label" parent="Roll/Content/Note/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = SubResource("wide")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="FadeTop" type="TextureRect" parent="Roll"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("fade_down")
+expand_mode = 1
+
+[node name="FadeBottom" type="TextureRect" parent="Roll"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("fade_up")
+expand_mode = 1
+
+[node name="Hint" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -44.0
+offset_right = -28.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+theme_override_font_sizes/font_size = 16
+text = "Пробел — быстрее · Esc — пропустить"
+horizontal_alignment = 2
+
+[node name="LastWord" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 58
+text = "Живи."
+horizontal_alignment = 1
+vertical_alignment = 1

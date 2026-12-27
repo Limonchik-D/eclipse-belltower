@@ -1,14 +1,14 @@
 extends SceneTree
 ## Базовый аудит стыков Акта V: из мест, где может стоять игрок, лучи идут во все стороны по настоящим треугольникам, включая MultiMesh.
 ## Щель — луч, который первым встретил изнанку, а камня вплотную за ней нет, или ушёл в пустоту ниже линии холмов: там всегда должна быть земля, ограда или холм.
-## Отдельно лучи густо метут стыки: порог башенки, углы ограды, арку, брешь, ворота и склеп.
+## Отдельно лучи густо метут стыки: порог башенки, углы ограды, арку, брешь, ворота, склеп, портал и сторожку изнутри.
 ## Запуск из корня репозитория:
 ## godot --headless --path game -s res://tools/audit_act5_seams.gd
 ## Код выхода 1, если щели есть. Состояния арки независимы: -- saved и -- locked можно запустить одновременно. Меши по отдельности проверяет tools/audit_glb.py.
 
 const ACT: String = "res://scenes/acts/Act5_Courtyard_Dawn.tscn"
-## Отсюда расходится обход: двор и дорога.
-const SEEDS: Array[Vector3] = [Vector3(28.6, 0.0, -36.0), Vector3(62.9, 0.0, -10.0)]
+## Отсюда расходится обход: двор, дорога и комната сторожки.
+const SEEDS: Array[Vector3] = [Vector3(28.6, 0.0, -36.0), Vector3(62.9, 0.0, -10.0), Vector3(52.2, 0.1, -50.0)]
 const GRID: float = 0.5
 const EYES: float = 1.58
 const BODY: float = 0.5
@@ -27,7 +27,7 @@ const CRACK: float = 0.002
 const JOINTS: Array[Array] = [
 	["порог башенки", Vector3(25.4, 0.6, -39.9), Vector3(1.8, 1.4, 1.8)], ["дренажная арка", Vector3(56.5, 0.9, -41.0), Vector3(0.9, 1.1, 1.3)], ["глухая ограда и кованая", Vector3(56.5, 1.6, -23.6), Vector3(0.8, 1.8, 0.9)],
 	["юго-западный угол ограды", Vector3(56.5, 1.6, 4.4), Vector3(0.9, 1.8, 0.9)], ["юго-восточный угол ограды", Vector3(56.2, 1.8, -62.2), Vector3(1.2, 2.0, 1.2)], ["угол ограды у западной дороги", Vector3(56.5, 1.6, 48.4), Vector3(0.9, 1.8, 0.9)], ["брешь", Vector3(56.5, 0.8, -5.6), Vector3(0.7, 0.9, 2.2)],
-	["главные ворота", Vector3(37.2, 2.6, 3.6), Vector3(4.8, 2.8, 1.6)], ["ограда у башни собора", Vector3(28.6, 1.6, 4.4), Vector3(0.8, 1.8, 0.8)], ["ограда у нефа", Vector3(23.6, 1.8, -62.2), Vector3(0.8, 2.0, 0.8)], ["склеп", Vector3(47.6, 1.4, -31.6), Vector3(2.4, 1.6, 2.8)], ["неф и трансепт", Vector3(23.6, 4.0, -42.9), Vector3(0.6, 3.8, 0.5)], ["неф и башня", Vector3(23.6, 4.0, -7.0), Vector3(0.6, 3.8, 0.5)], ["сторожка", Vector3(52.4, 1.6, -49.6), Vector3(2.9, 1.9, 3.5)],
+	["главные ворота", Vector3(37.2, 2.6, 3.6), Vector3(4.8, 2.8, 1.6)], ["ограда у башни собора", Vector3(28.6, 1.6, 4.4), Vector3(0.8, 1.8, 0.8)], ["ограда у нефа", Vector3(23.6, 1.8, -62.2), Vector3(0.8, 2.0, 0.8)], ["склеп", Vector3(47.6, 1.4, -31.6), Vector3(2.4, 1.6, 2.8)], ["неф и трансепт", Vector3(23.6, 4.0, -42.9), Vector3(0.6, 3.8, 0.5)], ["неф и башня", Vector3(23.6, 4.0, -7.0), Vector3(0.6, 3.8, 0.5)], ["сторожка", Vector3(52.4, 1.6, -49.6), Vector3(2.9, 1.9, 3.5)], ["комната сторожки", Vector3(52.4, 1.4, -49.6), Vector3(1.9, 1.4, 2.4)], ["портал трансепта", Vector3(24.2, 2.2, -49.0), Vector3(0.8, 2.3, 2.6)],
 ]
 const JOINT_RAYS: int = 1500
 const JOINT_REACH: float = 9.0
@@ -60,6 +60,11 @@ func _run() -> void:
 		act.get_node("Atmosphere").free()
 		act.get_node("Yard/DrainageArch/StateLocked").visible = state == "locked"
 		act.get_node("Yard/DrainageArch/StateSaved").visible = state == "saved"
+		# Сторожка: содержимое ветки и дверь нараспашку, чтобы смотреть и изнутри
+		var lodge: WatchLodge = act.get_node("Yard/Lodge")
+		(lodge.get_node("StateSaved") as Node3D).visible = state == "saved"
+		(lodge.get_node("StateUntouched") as Node3D).visible = state == "locked"
+		(lodge.get_node("Door") as Node3D).rotation_degrees.y = lodge.door_open_deg
 		for body: CollisionObject3D in act.find_children("*", "CollisionObject3D", true, false):
 			body.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 		root.add_child(act)

@@ -1,6 +1,7 @@
 extends ActLevel
 ## Акт V: южный двор собора, ограда и дорога. Врагов нет, гроза уходит, герой еле идёт и роняет кровь.
 ## Дренажная арка открыта, только если Послушник спасён. Иначе он тащит обломок надгробия к бреши и перелезает через пики.
+## За оградой оба пути сходятся: последняя мысль, пригорок, рассвет над собором и конец игры.
 
 ## Пауза перед далёкой вспышкой при входе: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 1.6
@@ -15,6 +16,9 @@ extends ActLevel
 @export var thunder_delay: Vector2 = Vector2(2.2, 4.0)
 @export var rain_volume_db: float = -5.0
 @export var rain_fade_sec: float = 1.8
+## Под крышей сторожки дождь глуше: срез фильтра, Гц, и насколько быстро он меняется.
+@export var indoor_cutoff_hz: float = 1300.0
+@export var indoor_response: float = 6.0
 @export_group("Шаги")
 @export var mud_steps: StringName = &"MudSteps"
 @export var stone_steps: StringName = &"PlayerFootsteps"
@@ -24,25 +28,29 @@ extends ActLevel
 @export var gate_thought_distance: float = 3.0
 @export var prompt_rubble: String = "E — осмотреть завал"
 @export var rubble_line: String = "Камни до верха. Руками не разобрать."
-@export_group("Запертая арка")
-@export var prompt_lock: String = "E — проверить решётку"
-@export var lock_line: String = "Замок не поддаётся. Нужно искать другой выход."
-@export var lock_shake: float = 0.22
 @export_group("Брешь")
 @export var breach_line: String = "Высоко. Нужна опора под ноги."
 ## Вспышка показывает мокрую плиту через столько секунд после этих слов.
 @export var breach_flash_delay: float = 0.8
+@export_group("За оградой")
+@export_multiline var road_thought: String = "Темнота осталась. Но огонь был во мне."
+## Столько метров герой проходит по дороге, прежде чем это понять.
+@export var road_thought_walk: float = 4.0
 
 var _previous_far: float = 0.0
 var _is_gate_thought_said: bool = false
+var _is_road_thought_said: bool = false
+var _road_walked: float = 0.0
+var _last_place: Vector3
 var _ground: VisibleGround
 
 @onready var _arch_open: Node3D = $Yard/DrainageArch/StateSaved
 @onready var _arch_locked: Node3D = $Yard/DrainageArch/StateLocked
 @onready var _arch_lock_shape: CollisionShape3D = $Yard/DrainageArch/StateLocked/Body/Col
 @onready var _arch_pried_shape: CollisionShape3D = $Yard/DrainageArch/StateSaved/Body/Col
-@onready var _lock_handle: TapHandle = $Yard/DrainageArch/StateLocked/LockHandle
-@onready var _lock_rattle: AudioStreamPlayer3D = $Yard/DrainageArch/StateLocked/Rattle
+@onready var _arch_pry: ArchPry = $Yard/DrainageArch/StateLocked
+@onready var _lodge: WatchLodge = $Yard/Lodge
+@onready var _lodge_shelter: GPUParticlesCollisionBox3D = $Atmosphere/LodgeShelter
 @onready var _farewell: NoviceFarewell = $Yard/DrainageArch/StateSaved/Farewell
 @onready var _passage: LowPassage = $Yard/DrainageArch/Passage
 @onready var _rubble_handle: TapHandle = $Yard/MainGates/RubbleHandle
@@ -51,7 +59,12 @@ var _ground: VisibleGround
 @onready var _ground_model: Node3D = $Yard/Ground
 @onready var _blood_trail: BloodTrail = $BloodTrail
 @onready var _wounded: WoundedState = $Wounded
+@onready var _rain: RainVolume = $Atmosphere/Rain
 @onready var _rain_sound: AudioStreamPlayer = $Atmosphere/StormRain
+@onready var _rain_filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index(RainSound.FILTER_BUS), 0)
+@onready var _roadside: Marker3D = $Road/RoadsideSpot
+@onready var _dawn: DawnFinale = $DawnFinale
+@onready var _dawn_start: Marker3D = $Road/DawnDebugSpot
 
 
 func _ready() -> void:
@@ -78,8 +91,12 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 	_breach.climbed.connect(_blood_trail.restart)
 	_rubble_handle.prompt = prompt_rubble
 	_rubble_handle.struck.connect(_on_rubble_inspected)
-	_lock_handle.prompt = "" if is_saved else prompt_lock
-	_lock_handle.struck.connect(_on_lock_tried)
+	_arch_pry.setup(player, _wounded, not is_saved)
+	_arch_pry.line_ready.connect(hud.show_speech)
+	_lodge.setup(is_saved)
+	_lodge.line_ready.connect(hud.show_speech)
+	_lodge.crowbar_taken.connect(_on_crowbar_taken)
+	_lodge.reading_changed.connect(_on_reading_changed.bind(_lodge.record))
 
 
 func start() -> void:
@@ -88,7 +105,15 @@ func start() -> void:
 	if _arch_open.visible:
 		_farewell.setup(player)
 		_farewell.thought_ready.connect(hud.show_thought)
-		_farewell.note.reading_changed.connect(_on_note_reading_changed)
+		_farewell.note.reading_changed.connect(_on_reading_changed.bind(_farewell.note))
+	_dawn.setup(player, _wounded, lightning, _rain, _rain_sound)
+	_dawn.began.connect(_set_scene_playing.bind(true))
+	_dawn.finished.connect(ChapterManager.complete_act)
+	if ChapterManager.debug_spot == ChapterManager.DebugSpot.DAWN:
+		player.place_at(_dawn_start.global_transform)
+		_is_road_thought_said = true
+	ChapterManager.debug_spot = ChapterManager.DebugSpot.START
+	_last_place = player.global_position
 	set_physics_process(true)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
@@ -101,12 +126,15 @@ func _exit_tree() -> void:
 	if player != null:
 		player.camera.far = _previous_far
 		_wounded.release()
+	_rain_filter.cutoff_hz = AudioManager.OPEN_CUTOFF_HZ
 	if is_instance_valid(lightning):
 		lightning.reset()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_update_footsteps()
+	_muffle_rain(delta)
+	_follow_road()
 	if not _is_gate_thought_said and player.global_position.distance_to(_gate_spot.global_position) <= gate_thought_distance:
 		_say_gate_thought()
 
@@ -117,6 +145,25 @@ func _set_arch_open(is_open: bool) -> void:
 	_arch_locked.visible = not is_open
 	_arch_lock_shape.disabled = is_open
 	_arch_pried_shape.disabled = not is_open
+
+
+## Дождь стучит по кровле сторожки, а не вокруг головы.
+func _muffle_rain(delta: float) -> void:
+	var offset := (player.camera.global_position - _lodge_shelter.global_position).abs() - _lodge_shelter.size * 0.5
+	var is_indoors := maxf(offset.x, maxf(offset.y, offset.z)) < 0.0
+	_rain_filter.cutoff_hz = lerpf(_rain_filter.cutoff_hz, indoor_cutoff_hz if is_indoors else AudioManager.OPEN_CUTOFF_HZ, 1.0 - exp(-indoor_response * delta))
+
+
+## Мысль за оградой: герой уже выбрался и прошёл несколько шагов сам.
+func _follow_road() -> void:
+	var step := player.global_position - _last_place
+	_last_place = player.global_position
+	if _is_road_thought_said or is_intro_playing or player.global_position.x < _roadside.global_position.x:
+		return
+	_road_walked += Vector2(step.x, step.z).length()
+	if _road_walked >= road_thought_walk and not hud.is_line_shown():
+		_is_road_thought_said = true
+		hud.show_thought(road_thought)
 
 
 ## Двор и дорога — раскисшая земля, порог башенки — камень.
@@ -146,10 +193,9 @@ func _on_rubble_inspected() -> void:
 		hud.show_speech(rubble_line)
 
 
-func _on_lock_tried() -> void:
-	_lock_rattle.play()
-	player.add_camera_shake(lock_shake)
-	hud.show_speech(lock_line)
+func _on_crowbar_taken(crowbar: PickupItem) -> void:
+	hud.show_item(crowbar.item_name, crowbar.icon)
+	_arch_pry.arm()
 
 
 ## Герой ищет глазами опору, и далёкая вспышка освещает мокрое надгробие у тропы.
@@ -159,9 +205,9 @@ func _on_breach_inspected() -> void:
 		create_tween().tween_callback(lightning.strike).set_delay(breach_flash_delay)
 
 
-func _on_note_reading_changed(is_reading: bool) -> void:
+func _on_reading_changed(is_reading: bool, engraving: Engraving) -> void:
 	player.set_reading(is_reading)
-	_record_engraving(is_reading, _farewell.note)
+	_record_engraving(is_reading, engraving)
 
 
 ## Задержка грома задаётся до удара: он читает её на самом ярком кадре.

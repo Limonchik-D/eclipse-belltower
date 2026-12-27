@@ -25,6 +25,16 @@ extends WorldEnvironment
 	set(value):
 		horizon_haze = value
 		_paint_clouds()
+## Полоса рассвета у горизонта за собором. Цвет кадру даёт манга-постобработка, и только в небе.
+@export_range(0.0, 1.0) var dawn_amber_intensity: float = 0.0:
+	set(value):
+		dawn_amber_intensity = value
+		_paint_clouds()
+## Куда смотрит середина полосы: поворот от востока (-Z) к югу, град.
+@export_range(-180.0, 180.0) var dawn_azimuth_deg: float = 0.0:
+	set(value):
+		dawn_azimuth_deg = value
+		_paint_clouds()
 @export_group("Молния")
 ## Разряд бьёт в случайную сторону, но не дальше этого угла от взгляда: иначе половину молний никто бы не увидел.
 @export var bolt_spread_deg: float = 45.0
@@ -107,3 +117,6 @@ func _paint_clouds() -> void:
 		var sky_material := environment.sky.sky_material as ShaderMaterial
 		sky_material.set_shader_parameter(&"clearing", cloud_clearing)
 		sky_material.set_shader_parameter(&"horizon_haze", horizon_haze)
+		sky_material.set_shader_parameter(&"dawn_amber", dawn_amber_intensity)
+		var azimuth := deg_to_rad(dawn_azimuth_deg)
+		sky_material.set_shader_parameter(&"dawn_heading", Vector2(sin(azimuth), -cos(azimuth)))

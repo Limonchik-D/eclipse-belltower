@@ -79,6 +79,9 @@ _subresources={
 }
 },
 "nodes": {
+"PATH:Ceiling": {
+"mesh_instance/cast_shadow": 0
+},
 "PATH:Dark": {
 "mesh_instance/cast_shadow": 0
 },
@@ -86,6 +89,9 @@ _subresources={
 "mesh_instance/cast_shadow": 0
 },
 "PATH:Oak": {
+"mesh_instance/cast_shadow": 0
+},
+"PATH:Room": {
 "mesh_instance/cast_shadow": 0
 },
 "PATH:Tracery": {

@@ -1,7 +1,7 @@
 class_name RainVolume
 extends Node3D
 ## Косой ливень: ближние капли частицами и две завесы за ними. Идёт вокруг камеры. Под кровлей звонницы и в лестничной башенке сухо: эти места задают узлы tower и turret.
-## Ниже min_height башня закрыта камнем: дождя там нет. Все слои падают по одному вектору ветра.
+## Ниже min_height башня закрыта камнем: дождя там нет. Рассвет Акта V разрежает дождь через thinning. Все слои падают по одному вектору ветра.
 
 @export var min_height: float = 21.0
 ## На сколько выше глаз рождаются ближние капли.
@@ -20,6 +20,13 @@ extends Node3D
 @export var tower: GPUParticlesCollisionBox3D
 @export var turret: GPUParticlesCollisionBox3D
 
+## Дождь уходит: 0 — идёт, 1 — кончился.
+var thinning: float = 0.0:
+	set(value):
+		thinning = clampf(value, 0.0, 1.0)
+		for layer: GeometryInstance3D in [_drops, _sheets[0], _sheets[1]]:
+			layer.transparency = thinning
+
 var _time: float = 0.0
 
 @onready var _drops: GPUParticles3D = $Drops
@@ -37,7 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var eyes := get_viewport().get_camera_3d().global_position
-	var is_outside := eyes.y >= min_height
+	var is_outside := eyes.y >= min_height and thinning < 1.0
 	visible = is_outside
 	_drops.emitting = is_outside
 	if not is_outside:
@@ -48,7 +55,7 @@ func _process(delta: float) -> void:
 	# Два несозвучных периода: порывы не повторяются на слух и на глаз
 	var turn := TAU * _time / gust_period
 	var gust := 0.5 + 0.3 * sin(turn) + 0.2 * sin(turn * 2.63 + 1.1)
-	_drops.amount_ratio = lerpf(calm_ratio, 1.0, gust)
+	_drops.amount_ratio = lerpf(calm_ratio, 1.0, gust) * (1.0 - thinning)
 	var blow := wind * lerpf(gust_range.x, gust_range.y, gust)
 	_fall.direction = Vector3(blow.x, -1.0, blow.y)
 	for sheet: MeshInstance3D in _sheets:

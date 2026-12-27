@@ -116,6 +116,26 @@ func play_ambience(event: StringName) -> void:
 		_ambience_tween.chain().tween_callback(old_player.stop)
 
 
+## Петля появляется из тишины.
+func fade_in(event: StringName, seconds: float) -> void:
+	var player := _events[event]
+	player.volume_db = SILENT_DB
+	player.play()
+	create_tween().tween_property(player, "volume_db", _base_volumes[event], seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Всё, что ещё звучит, стихает до полной тишины.
+func fall_silent(seconds: float) -> void:
+	_kill(_ambience_tween)
+	_current_ambience = &""
+	for event: StringName in _events:
+		var player := _events[event]
+		if player.playing:
+			var tween := create_tween()
+			tween.tween_property(player, "volume_db", SILENT_DB, seconds)
+			tween.tween_callback(player.stop)
+
+
 func set_footstep_reverb(room_size: float, wet: float) -> void:
 	_footstep_reverb.room_size = room_size
 	_footstep_reverb.wet = wet

@@ -4,6 +4,7 @@
 [ext_resource type="NavigationMesh" path="res://scenes/acts/act4_belltower_navmesh.tres" id="act4_belltower_navmesh"]
 [ext_resource type="Shader" path="res://assets/shaders/storm_sky.gdshader" id="storm_sky"]
 [ext_resource type="Script" path="res://scripts/storm_sky.gd" id="storm_sky_"]
+[ext_resource type="PackedScene" path="res://scenes/WoundedState.tscn" id="WoundedState_scene"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/GroundFloor.tscn" id="GroundFloor"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallPlain.tscn" id="WallPlain"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallFlight.tscn" id="WallFlight"]
@@ -1180,6 +1181,9 @@ unit_size = 7
 max_distance = 60
 autoplay = true
 bus = &"SFX"
+
+[node name="Wounded" parent="." instance=ExtResource("WoundedState_scene")]
+editor_description = "Рана после удара Звонаря: в схватке слабая, на крыше и в башенке нарастает до той, что будет во дворе."
 
 [node name="SpawnPoints" type="Node3D" parent="."]
 

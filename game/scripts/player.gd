@@ -41,7 +41,7 @@ signal sprint_refused
 ## Как быстро гаснет толчок от удара.
 @export var shove_damping: float = 6.0
 @export_group("Из последних сил")
-## Акт V: бежать герой уже не может, только хромает. Шаг раненой ногой медленнее на долю weak_limp_drag, в среднем выходит около 1.8 м/с.
+## Акт V и спуск к нему: бежать герой уже не может, только хромает. Шаг раненой ногой медленнее на долю weak_limp_drag, в среднем выходит около 1.8 м/с.
 @export var weak_walk_speed: float = 1.95
 @export_range(0.0, 0.5) var weak_limp_drag: float = 0.2
 ## Шаги короче и чаще, чем положено при такой скорости.
@@ -80,7 +80,7 @@ signal sprint_refused
 @export var lantern_bob_damping: float = 8.0
 ## Материал железа фонаря в руке: по нему видно, открыта ли шторка.
 @export var viewmodel_material: ShaderMaterial
-## Сколько крови на фонаре, когда рука ранена.
+## Сколько крови на кольце и цепи фонаря, когда рука ранена.
 @export_range(0.0, 1.0) var lantern_blood: float = 0.72
 ## Куда смотрят враги, проверяя видимость игрока: голова и корпус.
 @export var sight_points: Array[Marker3D] = []
@@ -107,8 +107,10 @@ var has_lantern: bool = true
 ## Запас сил от 0 до 1.
 var stamina: float = 1.0
 var is_sprinting: bool = false
-## Герой еле идёт: Акт V включает это на весь акт.
+## Бежать герой уже не может: двор Акта V и лестничная башенка перед ним.
 var is_weak: bool = false
+## Насколько рана взяла своё: 0 — хромает, но дерётся, 1 — еле идёт. От неё зависят скорость, шаг и крен.
+var weakness: float = 0.0
 ## Вес раненой ноги в этот миг: 0 — опора на здоровую, 1 — нога подломилась.
 var limp: float = 0.0
 ## Скорость не выше этой, м/с: так герой тянет груз.
@@ -235,15 +237,21 @@ func set_head_pose(height: float, pitch: float, roll: float) -> void:
 	camera.rotation.z = roll
 
 
-## Акт V: рана берёт своё. Вместе со слабостью на фонаре появляется кровь с руки.
+## Сразу во всю силу или снова здоров. Плавно слабость наращивает WoundedState.
 func set_weak(enabled: bool) -> void:
 	is_weak = enabled
+	weakness = 1.0 if enabled else 0.0
+
+
+## Кровь с раненой руки стекла на кольцо, цепь и рёбра фонаря.
+func set_lantern_bloody(enabled: bool) -> void:
 	viewmodel_material.set_shader_parameter(&"blood", lantern_blood if enabled else 0.0)
 
 
 ## Всё, что акт поменял в герое, возвращается к обычному.
 func clear_act_state() -> void:
 	set_weak(false)
+	set_lantern_bloody(false)
 	speed_limit = INF
 	footstep_event = &"PlayerFootsteps"
 	burden = null
@@ -449,8 +457,7 @@ func _physics_process(delta: float) -> void:
 	_update_sprint(delta, input_vec.length_squared() > 0.01)
 	var run_speed := wounded_sprint_speed if ChapterManager.player_wounded else sprint_speed
 	var move_speed := run_speed if is_sprinting else walk_speed
-	if is_weak:
-		move_speed = weak_walk_speed * (1.0 - weak_limp_drag * limp)
+	move_speed = lerpf(move_speed, weak_walk_speed * (1.0 - weak_limp_drag * limp), weakness)
 	move_speed = minf(move_speed, speed_limit)
 	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 	var move_damp := 1.0 - exp(-10.0 * delta)
@@ -474,7 +481,7 @@ func _physics_process(delta: float) -> void:
 	var roll := 0.0
 	if is_on_floor() and horiz_speed > 0.35:
 		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, sprint_speed / walk_speed)
-		_bob_phase += delta * bob_frequency * speed_ratio * (weak_step_rate if is_weak else 1.0)
+		_bob_phase += delta * bob_frequency * speed_ratio * lerpf(1.0, weak_step_rate, weakness)
 		var sin_bob := sin(_bob_phase)
 		var cos_half := cos(_bob_phase * 0.5)
 		cam_target_pos = Vector3(
@@ -484,10 +491,9 @@ func _physics_process(delta: float) -> void:
 		)
 		if ChapterManager.player_wounded:
 			limp = pow(maxf(cos_half, 0.0), 2.0)
-			cam_target_pos.y -= limp * (weak_limp_dip if is_weak else limp_dip)
-			roll = limp * deg_to_rad(weak_limp_roll_deg if is_weak else limp_roll_deg)
-			if is_weak:
-				roll -= pow(maxf(-cos_half, 0.0), 2.0) * deg_to_rad(weak_limp_roll_deg) * weak_counter_roll
+			cam_target_pos.y -= limp * lerpf(limp_dip, weak_limp_dip, weakness)
+			roll = limp * deg_to_rad(lerpf(limp_roll_deg, weak_limp_roll_deg, weakness))
+			roll -= pow(maxf(-cos_half, 0.0), 2.0) * deg_to_rad(weak_limp_roll_deg) * weak_counter_roll * weakness
 		# Trigger footstep at bottom of stride
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
 			var step_db := sprint_step_boost_db if is_sprinting else 0.0

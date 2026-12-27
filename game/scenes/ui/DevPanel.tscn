@@ -160,3 +160,8 @@ text = "На крышу (5В)"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Акт V (Двор)"
+
+[node name="DawnButton" type="Button" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "К рассвету (6В)"

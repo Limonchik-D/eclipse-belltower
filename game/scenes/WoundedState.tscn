@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wounded_state.gd" id="wounded_state"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_wound_vignette.gdshader" id="vignette"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/PlayerBreath.tres" id="breath"]
+
+[sub_resource type="ShaderMaterial" id="Mat_wound"]
+resource_local_to_scene = true
+shader = ExtResource("vignette")
+shader_parameter/edge_start = 0.9
+shader_parameter/strength = 0.0
+
+[node name="WoundedState" type="Node"]
+editor_description = "Рана: алые края кадра в такт хромоте, сбитое дыхание, хрип вместо бега. Одна и та же в Актах IV и V."
+script = ExtResource("wounded_state")
+
+[node name="Vignette" type="CanvasLayer" parent="."]
+editor_description = "Слой 5: под субтитрами и подсказками."
+layer = 5
+visible = false
+
+[node name="Frame" type="ColorRect" parent="Vignette"]
+material = SubResource("Mat_wound")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Breath" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("breath")
+volume_db = -17.0
+bus = &"SFX"

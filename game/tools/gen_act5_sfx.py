@@ -1,8 +1,11 @@
-"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого. Чистый синтез, своя работа.
+"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого, лёгкая дверь башенки, лом у решётки, рассветный ветер и ровное дыхание. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
-    python game/tools/gen_act5_sfx.py
+    python game/tools/gen_act5_sfx.py                      все звуки
+    python game/tools/gen_act5_sfx.py dawn_wind calm_breath только названные
 """
+import sys
+
 import numpy as np
 
 import gen_duel_sfx as duel
@@ -122,12 +125,115 @@ def tired_gasp():
     return (air * rasp + 0.34 * groan) * shape
 
 
+def creak(t, rate, tones, decay):
+    """Сухая петля: рывки трения, каждый звенит в дереве и железе. rate — рывков в секунду по времени."""
+    phase = np.cumsum(rate) / SR
+    ticks = np.flatnonzero(np.diff(np.floor(phase)) > 0)
+    kicks = np.zeros(len(t))
+    kicks[ticks] = duel.rng.uniform(0.55, 1.0, len(ticks))
+    ring = time(0.05)
+    body = sum(g * np.sin(2 * np.pi * f * ring) for f, g in tones) * np.exp(-ring * decay)
+    size = len(t) + len(ring)
+    return np.fft.irfft(np.fft.rfft(kicks, size) * np.fft.rfft(body, size), size)[:len(t)]
+
+
+def turret_door_open():
+    # Узкая створка: щёлкает щеколда, доска отходит от камня, петли коротко скрипят. Без гула больших врат
+    duel.rng = np.random.default_rng(83)
+    t = time(1.5)
+    latch = iron(t, ((1480, 1.0), (2630, 0.7), (4150, 0.4)), 34.0) + 0.7 * noise(t, 1800, 6000) * np.exp(-t * 90)
+    second, on = after(t, 0.11)
+    drop = on * (iron(second, ((1190, 1.0), (2240, 0.6), (3720, 0.35)), 30.0) + 0.5 * noise(t, 1500, 5200) * np.exp(-second * 80))
+    push, on = after(t, 0.24)
+    wood = on * (0.9 * np.sin(2 * np.pi * 172 * push) * np.exp(-push * 34) + 0.7 * noise(t, 320, 1500) * np.exp(-push * 42))
+    at, on = after(t, 0.34)
+    swell = on * np.clip(at / 0.12, 0, 1) * np.exp(-((at - 0.30) / 0.30) ** 2)
+    hinge = creak(t, 58 + 74 * np.clip(at / 0.5, 0, 1) - 40 * np.clip((at - 0.5) / 0.4, 0, 1), ((640, 1.0), (1130, 0.8), (1870, 0.45)), 75.0)
+    return 0.75 * latch + 0.6 * drop + 1.0 * wood + 0.85 * hinge * swell + 0.10 * noise(t, 500, 2200) * swell
+
+
+def loop(signal, cross):
+    """Конец плавно перетекает в начало: петля без шва."""
+    n = int(SR * cross)
+    ramp = np.sqrt(np.linspace(0.0, 1.0, n))
+    signal[:n] = signal[:n] * ramp + signal[-n:] * ramp[::-1]
+    return signal[:-n]
+
+
+def dawn_wind():
+    # Петля: ровный мягкий ветер над полем и шорох сухой травы под ним
+    duel.rng = np.random.default_rng(91)
+    seconds, cross = 14.0, 2.0
+    t = time(seconds + cross)
+    gust = 0.62 + 0.38 * noise(t, 0.10, 0.45)
+    air = noise(t, 130, 520) * gust
+    high = noise(t, 480, 1300) * gust ** 2
+    grass = noise(t, 2300, 6500) * np.maximum(noise(t, 0.5, 2.2), 0.0) * gust
+    return loop(1.0 * air + 0.30 * high + 0.20 * grass, cross)
+
+
+def calm_breath():
+    # Петля одного дыхания: тихий вдох носом, долгий ровный выдох, пауза
+    duel.rng = np.random.default_rng(97)
+    t = time(5.6)
+    inhale = np.sin(np.pi * np.clip((t - 0.15) / 1.5, 0, 1)) ** 1.4
+    late = np.clip((t - 1.95) / 2.7, 0, 1)
+    exhale = np.clip(late / 0.10, 0, 1) * (1 - late) ** 1.3
+    return 0.42 * noise(t, 900, 2600) * inhale + 1.0 * noise(t, 380, 1250) * exhale + 0.22 * noise(t, 1500, 3400) * exhale
+
+
+def crowbar_take():
+    # Кованый лом снимают со скобы: короткий звон и тяжесть в ладони
+    duel.rng = np.random.default_rng(103)
+    t = time(0.9)
+    ring = iron(t, ((388, 0.8), (1045, 1.0), (2030, 0.6), (3310, 0.3)), 9.0)
+    grip, on = after(t, 0.13)
+    return 0.8 * ring + 0.8 * noise(t, 700, 3600) * np.exp(-t * 60) + 0.7 * on * noise(t, 180, 900) * np.exp(-grip * 26)
+
+
+def crowbar_strain():
+    # Рычаг взят: решётка скрежещет в камне всё громче, но не идёт
+    duel.rng = np.random.default_rng(109)
+    t = time(1.35)
+    rise = np.clip(t / 1.1, 0, 1) ** 1.3
+    metal = creak(t, 34 + 88 * rise, ((520, 1.0), (1340, 0.9), (2410, 0.55), (3650, 0.25)), 42.0)
+    stone = noise(t, 260, 1500) * np.maximum(noise(t, 12, 40), 0.0)
+    return (0.9 * metal + 0.5 * stone) * (0.18 + 0.82 * rise)
+
+
+def crowbar_slip():
+    # Плечо не держит: лом срывается, бьёт о решётку и камень, герой хрипит от боли
+    duel.rng = np.random.default_rng(113)
+    t = time(1.8)
+    clang = iron(t, ((334, 0.9), (912, 1.0), (1620, 0.7), (2740, 0.4)), 6.0) + 0.9 * noise(t, 900, 4800) * np.exp(-t * 55)
+    out = 0.9 * clang
+    for at, gain in ((0.34, 0.55), (0.49, 0.30), (0.58, 0.16)):
+        late, on = after(t, at)
+        out += gain * on * (iron(late, ((455, 0.8), (1210, 1.0), (2380, 0.5)), 13.0) + 0.8 * noise(t, 300, 1900) * np.exp(-late * 34))
+    ache, on = after(t, 0.10)
+    shape = on * np.clip(ache / 0.05, 0, 1) * np.exp(-np.maximum(ache - 0.24, 0) * 4.4)
+    groan = voice(t, 104 + 34 * np.exp(-((ache - 0.10) / 0.10) ** 2) - 18 * np.clip(ache - 0.3, 0, 1), ((520, 160, 1.0), (1080, 200, 0.55), (2450, 360, 0.22)), 0.15)
+    return out + (0.95 * groan + 0.30 * noise(t, 700, 2800)) * shape
+
+
+# Имя: генератор, громкость пика, гасить ли конец. У петель конец не гасят.
+SOUNDS = {
+    **{f"mud_step_{k}": (lambda k=k: mud_step(k), 0.80, True) for k in range(1, 5)},
+    "grille_rattle": (grille_rattle, 0.88, True),
+    "slab_drop": (slab_drop, 0.95, True),
+    "fence_climb_pain": (fence_climb_pain, 0.92, True),
+    "mud_fall": (mud_fall, 0.95, True),
+    "tired_gasp": (tired_gasp, 0.72, True),
+    "slab_drag": (slab_drag, 0.80, False),
+    "turret_door_open": (turret_door_open, 0.74, True),
+    "dawn_wind": (dawn_wind, 0.70, False),
+    "calm_breath": (calm_breath, 0.60, True),
+    "crowbar_take": (crowbar_take, 0.72, True),
+    "crowbar_strain": (crowbar_strain, 0.82, True),
+    "crowbar_slip": (crowbar_slip, 0.92, True),
+}
+
 if __name__ == "__main__":
-    for number in range(1, 5):
-        save(f"mud_step_{number}", mud_step(number), 0.80)
-    save("grille_rattle", grille_rattle(), 0.88)
-    save("slab_drop", slab_drop(), 0.95)
-    save("fence_climb_pain", fence_climb_pain(), 0.92)
-    save("mud_fall", mud_fall(), 0.95)
-    save("tired_gasp", tired_gasp(), 0.72)
-    save("slab_drag", slab_drag(), 0.80, fade_out=False)
+    for name in sys.argv[1:] or SOUNDS:
+        build, peak, fade_out = SOUNDS[name]
+        save(name, build(), peak, fade_out)

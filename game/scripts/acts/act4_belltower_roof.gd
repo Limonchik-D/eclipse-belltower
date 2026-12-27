@@ -36,10 +36,17 @@ extends ActLevel
 @export var roof_visible_height: float = 17.0
 ## Капля падает, когда до неё остаётся столько метров.
 @export var drop_distance: float = 0.8
+@export_group("Рана берёт своё")
+## Какой доли силы рана достигает к двери башенки. Остальное приходит на её ступенях.
+@export_range(0.0, 1.0) var wound_roof_share: float = 0.55
+## Не быстрее этого в секунду: и бегом по крыше слабость не накатывает рывком.
+@export var wound_rate: float = 0.3
 @export_group("Спуск во двор")
 ## Створка уходит в темноту двора.
 @export var yard_door_angle_deg: float = 26.0
 @export var yard_door_sec: float = 1.4
+## Узкая створка со щеколдой, а не тяжёлые врата.
+@export var yard_door_sound: StringName = &"TurretDoorOpen"
 ## Шаги во двор уже в темноте: сколько их, пауза после здоровой и после больной ноги, на сколько каждый следующий тише.
 @export var descent_steps: int = 4
 @export var descent_step_sec: Vector2 = Vector2(0.45, 0.7)
@@ -74,6 +81,7 @@ var _previous_far: float = 0.0
 @onready var _miracle: FalseMiracle = $Roof/FalseMiracle
 @onready var _roof_storm: RoofStorm = $Roof/RoofStorm
 @onready var _novice_light: NoviceLight = $Roof/Courtyard/NoviceLight
+@onready var _wounded: WoundedState = $Wounded
 @onready var _roof_launch: Marker3D = $SpawnPoints/RoofLaunch
 @onready var _navigation: NavigationRegion3D = $NavigationRegion3D
 
@@ -86,6 +94,7 @@ func _ready() -> void:
 	_clockwork.trap_released.connect(_on_trap_released)
 	_clockwork.trap_landed.connect(_on_trap_landed)
 	_descent.finished.connect(_on_descent)
+	_duel.player_wounded.connect(func() -> void: _wounded.setup(player, 0.0))
 	_duel.started.connect(func() -> void: _emerge_left = -1.0)
 	set_physics_process(false)
 
@@ -94,6 +103,7 @@ func _exit_tree() -> void:
 	if player != null:
 		player.camera.far = _previous_far
 		player.floor_block_on_wall = true
+		_wounded.release()
 	# Ушёл, не досмотрев двор: молния не должна остаться выключенной в следующем акте
 	if is_instance_valid(lightning):
 		lightning.reset()
@@ -147,6 +157,25 @@ func _physics_process(delta: float) -> void:
 		ChapterManager.save_checkpoint(_belfry_checkpoint)
 	if ChapterManager.player_wounded:
 		_drip_on_roof()
+	if ChapterManager.bellringer_defeated:
+		_deepen_wound(delta)
+
+
+## Схватка кончилась, и рана берёт своё: на крыше герой хромает всё тяжелее, в башенке уже не бежит, у двери во двор еле идёт.
+func _deepen_wound(delta: float) -> void:
+	var eyes := player.camera.global_position
+	var depth := _rain_sound.get_turret_depth(eyes)
+	var goal := lerpf(wound_roof_share, 1.0, depth)
+	if depth < 0.0:
+		var top := _rain_sound.turret_top.global_position
+		var way := _roof_launch.global_position.distance_to(top)
+		goal = wound_roof_share * clampf(1.0 - eyes.distance_to(top) / way, 0.0, 1.0)
+	else:
+		_wounded.exhaust()
+	if _is_leaving:
+		goal = 1.0
+	if goal > _wounded.severity:
+		_wounded.severity = move_toward(_wounded.severity, goal, wound_rate * delta)
 
 
 ## Раненый роняет редкие капли по дороге к коньку.
@@ -167,6 +196,7 @@ func _start_at_belfry() -> void:
 func _start_on_roof() -> void:
 	_start_at_belfry()
 	_duel.lie_finished()
+	_wounded.setup(player, 0.0)
 	_roof_door.stand_open()
 	player.place_at(_roof_launch.global_transform)
 
@@ -182,6 +212,7 @@ func reset_to_checkpoint() -> void:
 	if _is_belfry_reached:
 		_emerge_left = -1.0
 		_duel.reset()
+		_wounded.release()
 	else:
 		_emerge_left = respawn_grace_sec
 
@@ -279,7 +310,7 @@ func _on_descent() -> void:
 	_is_leaving = true
 	if not ChapterManager.act_change_failed.is_connected(_on_yard_failed):
 		ChapterManager.act_change_failed.connect(_on_yard_failed)
-	AudioManager.play(&"StairDoorOpen")
+	AudioManager.play(yard_door_sound)
 	_rain_sound.open_yard()
 	_swing_yard_leaf(deg_to_rad(yard_door_angle_deg))
 	ChapterManager.change_act(Acts.Id.COURTYARD)
@@ -290,7 +321,7 @@ func _on_yard_failed(_act: Acts.Id) -> void:
 	_descent.is_done = false
 	_is_leaving = false
 	_rain_sound.close_yard()
-	AudioManager.play(&"StairDoorOpen")
+	AudioManager.play(yard_door_sound)
 	_swing_yard_leaf(0.0)
 
 

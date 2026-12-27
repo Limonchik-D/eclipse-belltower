@@ -1325,7 +1325,7 @@ func _check_finale() -> void:
 	await _frames(3)
 	_check("Esc за порогом паузу не ставит", not paused and not _shell.get_node("MenuLayer/PauseMenu").visible)
 	await _until_loaded(func() -> bool: return is_instance_valid(_shell) and _shell.act_level != null and _shell.act_level != _act and _shell.state == 1)
-	_check("За вратами — Акт IV, экрана конца акта нет", _chapters.current_act == 4 and _shell.act_level.name == "Act4_Belltower_Roof" and not _shell.get_node("MenuLayer/ActEndScreen").visible)
+	_check("За вратами — Акт IV, экрана конца акта нет", _chapters.current_act == 4 and _shell.act_level.name == "Act4_Belltower_Roof" and not _shell.get_node("MenuLayer/CreditsScreen").visible)
 	await _wait(1.2)
 	_check("Акт III выгружен, управление у игрока", not is_instance_valid(_act) and _shell.player.controls_enabled and not _shell._fade_rect.visible)
 	var file := ConfigFile.new()

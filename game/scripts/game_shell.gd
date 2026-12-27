@@ -24,7 +24,7 @@ var _fade_tween: Tween
 @onready var _kill_sequence: KillSequence = $KillSequence
 @onready var _main_menu: InteractiveMenu = $MenuLayer/InteractiveMenu
 @onready var _pause_menu: PauseMenu = $MenuLayer/PauseMenu
-@onready var _act_end: ActEndScreen = $MenuLayer/ActEndScreen
+@onready var _credits: CreditsScreen = $MenuLayer/CreditsScreen
 @onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
 
 
@@ -35,7 +35,6 @@ func _ready() -> void:
 	_pause_menu.resume_requested.connect(_resume)
 	_pause_menu.main_menu_requested.connect(ChapterManager.return_to_title)
 	_pause_menu.quit_requested.connect(get_tree().quit)
-	_act_end.main_menu_requested.connect(ChapterManager.return_to_title)
 	hud.retry_requested.connect(_on_retry_requested)
 	_journal.closed.connect(_on_journal_closed)
 	player.lantern_toggled.connect(AudioManager.set_lantern_open)
@@ -131,11 +130,11 @@ func resume_after_cover() -> void:
 
 
 ## Затемнение. Игрок идёт дальше, пока экран не станет чёрным: переход без рывка.
-func cover() -> void:
+func cover(duration: float = fade_out_duration) -> void:
 	state = State.TRANSITION
 	_journal.close()
 	_fade_rect.visible = true
-	await _fade_to(1.0, fade_out_duration)
+	await _fade_to(1.0, duration)
 	player.set_controls_enabled(false)
 
 
@@ -144,15 +143,15 @@ func uncover() -> void:
 	_fade_rect.visible = false
 
 
-## Экран конца акта. Мир под ним больше не нужен: из него ведёт только главное меню.
-func show_act_end() -> void:
-	hud.clear()
+## Конец игры на чёрном экране: финальный текст, титры, последнее слово. Мир под ними больше не нужен. Ветер и дыхание доигрывает AudioManager.
+func show_credits() -> void:
+	await unmount_act()
 	hud.hud_root.hide()
 	player.set_lantern_viewmodel_visible(false)
 	get_viewport().disable_3d = true
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	_act_end.open()
-	await uncover()
+	_credits.play()
+	_fade_rect.visible = false
+	await _credits.finished
 
 
 func _fade_to(alpha: float, duration: float) -> void:

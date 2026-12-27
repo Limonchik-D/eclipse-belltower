@@ -1,7 +1,8 @@
 """Акт V: ограда двора, дренажная арка с решёткой, заваленные ворота, брешь, склеп, сторожка и надгробия.
 
 Офлайн-инструмент, в рантайм не входит. Запуск в фоне:
-    blender --background --factory-startup --python game/tools/build_act5_yard.py
+    blender --background --factory-startup --python game/tools/build_act5_yard.py                          всё
+    blender --background --factory-startup --python game/tools/build_act5_yard.py -- act5_lodge act5_lodge_door    только названное
 Сохраняет assets_raw/models/act5_yard.blend и game/assets/models/act5_*.glb. Места ограды, арки, склепа и сторожки — те же, что в act4_yard.glb.
 """
 import math
@@ -400,28 +401,35 @@ def gravestone_stump(stone, trim, earth):
     lump(earth, 0.62, 0.42, 0.05, 9)
 
 
-def novice_note(cloth, ink, stone):
-    """Кусок холста у фонаря Послушника: лежит на мокром камне, край прижат обломком, видны строчки углём. Лицом вверх, низ строк к -Y."""
+def novice_note(cloth, ink, iron, damp):
+    """Лоскут холста Послушника, приколотый к откосу дренажной арки двумя коваными гвоздями на уровне глаз. Начало — середина лоскута на плоскости стены, лицо во двор (-X)."""
     rng = random.Random(77)
-    lie = lambda x, y: 0.065 + 0.010 * math.sin(x * 23.0 + 1.0) * math.cos(y * 17.0) + 0.05 * max(0.0, x - 0.10) ** 1.2
-    us, vs = [-0.19 + 0.38 * k / 8 for k in range(9)], [-0.14 + 0.28 * k / 6 for k in range(7)]
-    torn = {(i, j): Vector((rng.uniform(-0.014, 0.014), rng.uniform(-0.014, 0.014), 0)) if i in (0, 8) or j in (0, 6) else Vector() for i in range(9) for j in range(7)}
-    rows = [[Vector((u, v, lie(u, v))) + torn[i, j] for i, u in enumerate(us)] for j, v in enumerate(vs)]
-    grid(cloth, rows, 0, lambda c: UP)
-    grid(cloth, [[p - UP * 0.004 for p in row] for row in rows], 0, lambda c: DOWN)
-    for v, a, b in ((0.075, -0.09, 0.14), (0.030, -0.13, 0.12), (-0.030, -0.12, 0.10), (-0.075, -0.10, 0.13)):
+    # Подтёк сырости на стене: в луче фонаря камень белый, и без него светлый лоскут не виден
+    stain = []
+    for k in range(30):
+        a = math.tau * k / 30
+        reach = 1.0 + rng.uniform(-0.07, 0.07) + 0.45 * max(0.0, -math.sin(a)) ** 6
+        stain.append(Vector((-0.004, -0.315 * math.cos(a) * (1.0 + rng.uniform(-0.05, 0.05)), 0.385 * math.sin(a) * reach - 0.01)))
+    for a, b in zip(stain, stain[1:] + stain[:1]):
+        add_face(damp, [Vector((-0.004, 0, -0.01)), a, b], Vector((-1, 0, 0)), 0)
+    # Холст отходит от стены складками, свободный нижний угол завернулся
+    lift = lambda u, v: 0.022 + 0.010 * math.sin(u * 21.0 + 1.0) * math.cos(v * 9.0) + 0.55 * max(0.0, u - v - 0.27) ** 1.5
+    sag = lambda u: 0.030 * (1.0 - (u / 0.18) ** 2)
+    at = lambda u, v, d=0.0: Vector((-lift(u, v) - d, -u, v - sag(u)))
+    us, vs = [-0.18 + 0.36 * k / 8 for k in range(9)], [-0.22 + 0.44 * k / 9 for k in range(10)]
+    torn = {(i, j): (rng.uniform(-0.013, 0.013), rng.uniform(-0.013, 0.013)) if i in (0, 8) or j == 0 else (0.0, 0.0) for i in range(9) for j in range(10)}
+    rows = [[at(u + torn[i, j][0], v + torn[i, j][1]) for i, u in enumerate(us)] for j, v in enumerate(vs)]
+    grid(cloth, rows, 0, lambda c: Vector((-1, 0, 0)))
+    grid(cloth, [[p + Vector((0.004, 0, 0)) for p in row] for row in rows], 0, lambda c: Vector((1, 0, 0)))
+    for v, a, b in ((0.130, -0.11, 0.12), (0.045, -0.14, 0.13), (-0.040, -0.12, 0.08), (-0.125, -0.13, 0.10)):
         x = a
         while x < b:
-            step = rng.uniform(0.012, 0.024)
-            lean = rng.uniform(-0.006, 0.006)
-            corners = [(x, v - 0.014), (x + 0.007, v - 0.014), (x + 0.007 + lean, v + 0.014), (x + lean, v + 0.014)]
-            add_face(ink, [Vector((q, w, lie(q, w) + 0.005)) for q, w in corners], UP, 0)
+            step, lean = rng.uniform(0.018, 0.030), rng.uniform(-0.008, 0.008)
+            add_face(ink, [at(q, w, 0.005) for q, w in ((x, v - 0.026), (x + 0.009, v - 0.026), (x + 0.009 + lean, v + 0.026), (x + lean, v + 0.026))], Vector((-1, 0, 0)), 0)
             x += step
-    # Плоский камень, на котором она лежит сухой, и обломок сверху
-    stone_block(stone, Matrix.Translation((0.0, 0.0, 0.0)) @ Matrix.Rotation(0.12, 4, "Z"), (0.56, 0.42, 0.10), rng)
-    stone_block(stone, Matrix.Translation((-0.17, 0.08, 0.10)) @ Matrix.Rotation(0.5, 4, "Z"), (0.12, 0.09, 0.075), rng)
-    # Тёсаный обломок рядом: на нём стоит фонарь
-    stone_block(stone, Matrix.Translation((-0.52, 0.02, 0.05)) @ Matrix.Rotation(-0.2, 4, "Z"), (0.38, 0.40, 0.30), rng)
+    for u in (-0.155, 0.150):
+        head = at(u, 0.195)
+        lathe(iron, Matrix.Translation((0.03, head.y, head.z)) @ Matrix.Rotation(math.radians(-90), 4, "Y"), [(0.006, 0.0), (0.006, 0.062), (0.017, 0.066), (0.012, 0.080)], 8, smooth=False)
 
 
 # ---------------------------------------------------------------- главные ворота
@@ -438,7 +446,9 @@ def broken_top(u):
 def gate(stone, trim, tracery):
     """Главные ворота в западной ограде: стрельчатая арка между двумя пилонами, верх обрушен. Начало — ось проёма на земле, запад — -Y."""
     arch = Arch(GATE_HALF, GATE_RISE, GATE_SPRING, 10, base=-0.2)
-    curve = arch.curve()
+    # Кромка стены — под валиком налечника: внутрь проёма уходит уже его скос
+    edge = 0.09
+    curve = arch.curve(edge)
     lower = lambda u: next((w0 + (w1 - w0) * (u - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(curve[1:-1], curve[2:-1]) if u0 - 1e-6 <= u <= u1 + 1e-6 and u1 > u0), -0.2)
     marks = sorted({round(u, 5) for u, _ in curve} | {-2.75, -2.2, -1.6, -1.0, -0.35, 0.25, 0.75, 1.2, 1.7, 2.25, 2.75})
     deep = 0.62
@@ -448,7 +458,7 @@ def gate(stone, trim, tracery):
         out = Vector((0, math.copysign(1, y), 0))
         for a, b in zip(marks, marks[1:]):
             top = broken_top((a + b) / 2)
-            inside = abs((a + b) / 2) < GATE_HALF
+            inside = abs((a + b) / 2) < GATE_HALF + edge
             foot = (lower(a), lower(b)) if inside else (-0.2, -0.2)
             add_face(stone, [Vector((a, y, foot[0])), Vector((b, y, foot[1])), Vector((b, y, top)), Vector((a, y, top))], out, 0)
         moulding(trim, arch, [(0.52, 0.0), (0.48, 0.10), (0.36, 0.10), (0.33, 0.02), (0.27, 0.02), (0.24, 0.12), (0.12, 0.12), (0.09, 0.0), (0.0, -0.16)], face, 0, (0, -1, 0.5))
@@ -583,34 +593,94 @@ def copy_turned(bm, source, matrix):
 
 
 # ---------------------------------------------------------------- склеп и сторожка
+# Комната сторожки внутри тех же стен: половины по X и Y, пол и потолок. Стены толстые, окно — в глубокой амбразуре
+ROOM_X, ROOM_Y, FLOOR, CEILING = 1.78, 2.10, 0.10, 2.50
+LODGE_DOOR = Arch(0.75, 0.76, 1.32, 6, base=0.0)
+LODGE_WINDOW = Arch(0.30, 0.42, 1.72, 5, base=1.18)
+
+
+def lodge_window(stone, trim, iron, place, wall, half_x, rise, depth):
+    """Щипец с живым окном к дренажной арке: амбразура во всю толщину стены и кованая решётка."""
+    edge = [u for u, _ in LODGE_WINDOW.curve()]
+    pierced_panel(stone, -half_x, half_x, 0.0, wall, [(0.0, LODGE_WINDOW, 0.0)], place)
+    top = sorted({round(u, 6) for u in edge})
+    out = place(0, 0, 1) - place(0, 0, 0)
+    add_face(stone, [place(u, wall, 0) for u in (-half_x, *top, half_x)] + [place(0, wall + rise, 0)], out, 0)
+    reveal(stone, LODGE_WINDOW, place, -depth, 0.0)
+    half = edge[-1]
+    add_face(stone, [place(-half, 1.18, 0), place(half, 1.18, 0), place(half, 1.18, -depth), place(-half, 1.18, -depth)], UP, 0)
+    bar(trim, LODGE_WINDOW.curve(0.07), 0.16, -0.01, 0.10, place, 0)
+    beam(trim, -half - 0.18, half + 0.18, [(0.0, 1.02), (0.14, 1.06), (0.14, 1.15), (0.0, 1.18)], place, 0)
+    for u, top_at in ((-0.15, 1.98), (0.0, 2.12), (0.15, 1.98)):
+        sweep(iron, [place(u, 1.17, -0.24), place(u, top_at, -0.24)], circle(0.012, 8), out, smooth=True)
+    for w in (1.42, 1.74):
+        bar(iron, [(-0.31, w), (0.31, w)], 0.034, -0.262, -0.222, place, 0, back=True)
+
+
+def lodge_room(room, boards, depth_x, depth_y, half_x, half_y):
+    """Изнанка сторожки: стены, каменный пол, дощатый потолок на балках."""
+    rng = random.Random(505)
+    for s in (-1, 1):
+        side = turned_wall(s * half_x, 0.0, 0.0 if s > 0 else 180.0)
+        gable = turned_wall(0.0, s * half_y, 90.0 * s)
+        openings = [(0.0, LODGE_DOOR, 0.0)] if s < 0 else []
+        pierced_panel(room, -ROOM_Y, ROOM_Y, FLOOR - 0.03, CEILING, openings, side, 0, -depth_x, back=True)
+        openings = [(0.0, LODGE_WINDOW, 0.0)] if s < 0 else []
+        pierced_panel(room, -ROOM_X, ROOM_X, FLOOR - 0.03, CEILING, openings, gable, 0, -depth_y, back=True)
+    # Пол: плиты разной ширины по рядам, швы тёмные
+    half = LODGE_DOOR.curve()[-1][0]
+    add_face(room, [Vector((x, y, FLOOR - 0.03)) for x, y in ((-ROOM_X, -ROOM_Y), (ROOM_X, -ROOM_Y), (ROOM_X, ROOM_Y), (-ROOM_X, ROOM_Y))], UP, 0)
+    box(room, (-half_x, -half, FLOOR - 0.03), (-ROOM_X, half, FLOOR), 0, skip=((0, 1, 0), (0, -1, 0), (0, 0, -1), (-1, 0, 0)))
+    rows = 5
+    for k in range(rows):
+        x0, x1 = -ROOM_X + 2 * ROOM_X * k / rows, -ROOM_X + 2 * ROOM_X * (k + 1) / rows
+        cuts = [-ROOM_Y] + sorted(-ROOM_Y + 2 * ROOM_Y * (j + rng.uniform(0.32, 0.68)) / 5 for j in range(5)) + [ROOM_Y]
+        for a, b in zip(cuts, cuts[1:]):
+            box(room, (x0 + 0.012, a + 0.012, FLOOR - 0.03), (x1 - 0.012, b - 0.012, FLOOR - rng.uniform(0.0, 0.008)), 0, skip=((0, 0, -1),))
+    # Потолок
+    add_face(boards, [Vector((x, y, CEILING)) for x, y in ((-ROOM_X, -ROOM_Y), (ROOM_X, -ROOM_Y), (ROOM_X, ROOM_Y), (-ROOM_X, ROOM_Y))], DOWN, 0)
+    count = 14
+    for k in range(count):
+        x0, x1 = -ROOM_X + 2 * ROOM_X * k / count, -ROOM_X + 2 * ROOM_X * (k + 1) / count
+        box(boards, (x0 + 0.006, -ROOM_Y, CEILING - 0.03 - rng.uniform(0, 0.008)), (x1 - 0.006, ROOM_Y, CEILING), 0, skip=((0, 0, 1), (0, 1, 0), (0, -1, 0)))
+    for y in (-1.35, 0.0, 1.35):
+        timber(boards, (-ROOM_X - 0.02, y, CEILING - 0.12), (ROOM_X + 0.02, y, CEILING - 0.12), 0.17, 0.19, caps=False)
+
+
 def house(half_x, half_y, wall, rise, is_crypt):
-    """Постройка под двускатной кровлей с коньком вдоль Y, размеры — из act4_yard.glb. Дверь в стене -X, к собору."""
-    def build(stone, trim, tracery, lead, dark, oak, iron):
+    """Постройка под двускатной кровлей с коньком вдоль Y, размеры — из act4_yard.glb. Дверь в стене -X, к собору.
+    Склеп глухой, в сторожку можно войти: её створка — отдельная модель act5_lodge_door."""
+    def build(stone, trim, tracery, lead, dark, oak, iron, *inside):
+        thick_x, thick_y = half_x - ROOM_X, half_y - ROOM_Y
         for s in (-1, 1):
             side = turned_wall(s * half_x, 0.0, 0.0 if s > 0 else 180.0)
             gable = turned_wall(0.0, s * half_y, 90.0 * s)
             openings = []
             if s < 0:
-                arch = Arch(0.50 if is_crypt else 0.62, 0.55, 1.35 if is_crypt else 1.5, 6, base=0.0)
-                openings = [(0.0, arch, 0.0)]
+                arch = Arch(0.50, 0.55, 1.35, 6, base=0.0) if is_crypt else LODGE_DOOR
+                jamb = 0.85 if is_crypt else 1.02
+                # Кромка стены — там, где её плоскость пересекает скос налечника: иначе изнутри видна её изнанка
+                openings = [(0.0, arch, 0.025)]
                 moulding(trim, arch, [(0.24, 0.0), (0.22, 0.09), (0.12, 0.09), (0.09, 0.0), (0.05, 0.05), (0.0, -0.05)], side, 0, (0, -1, 0.5))
-                reveal(stone, arch, side, -0.42, -0.04)
-                add_face(dark, [side(u, w, -0.41) for u, w in arch.curve(0.01)], Vector((-1, 0, 0)), 0)
                 if is_crypt:
+                    reveal(stone, arch, side, -0.42, -0.04)
+                    add_face(dark, [side(u, w, -0.41) for u, w in arch.curve(0.01)], Vector((-1, 0, 0)), 0)
                     crypt_gate(iron, side, arch)
                 else:
-                    top = arch.half_curve()
-                    height = lambda u: next((w0 + (w1 - w0) * (-abs(u) - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(top, top[1:]) if u0 <= -abs(u) <= u1), arch.spring) - 0.01
-                    planks(oak, iron, side, -0.61, 0.61, height, -0.22, 5)
-                box(trim, (-half_x - 0.55, -0.85, -0.2), (-half_x, 0.85, 0.10), 0, skip=((1, 0, 0), (0, 0, -1)))
+                    reveal(stone, arch, side, -thick_x, -0.04)
+                box(trim, (-half_x - 0.55, -jamb, -0.2), (-half_x, jamb, 0.10), 0, skip=((1, 0, 0), (0, 0, -1)))
             pierced_panel(stone, -half_y, half_y, 0.0, wall, openings, side)
             if s < 0:
-                for u0, u1 in ((-half_y, -0.85), (0.85, half_y)):
+                for u0, u1 in ((-half_y, -jamb), (jamb, half_y)):
                     plinth(trim, u0, u1, side, 0.0, 0.62)
             else:
                 plinth(trim, -half_y, half_y, side, 0.0, 0.62)
             out = gable(0, 0, 1) - gable(0, 0, 0)
-            add_face(stone, [gable(u, w, 0) for u, w in ((-half_x, 0), (half_x, 0), (half_x, wall), (0, wall + rise), (-half_x, wall))], out, 0)
+            is_window = not is_crypt and s < 0
+            if is_window:
+                lodge_window(stone, trim, iron, gable, wall, half_x, rise, thick_y)
+            else:
+                add_face(stone, [gable(u, w, 0) for u, w in ((-half_x, 0), (half_x, 0), (half_x, wall), (0, wall + rise), (-half_x, wall))], out, 0)
             plinth(trim, -half_x, half_x, gable, 0.0, 0.62)
             beam(trim, -half_y, half_y, [(0.0, wall - 0.34), (0.10, wall - 0.22), (0.14, wall - 0.08), (0.0, wall - 0.02)], side, 0)
             # Ниши на глухих стенах, розетка в щипце
@@ -619,13 +689,14 @@ def house(half_x, half_y, wall, rise, is_crypt):
                     blind_lancet(trim, u, 0.34, 0.85, 1.45, 0.42, side, 0.10, 0.08, trefoil=True)
                 for u in (-0.7, 0.7):
                     blind_lancet(trim, u, 0.36, 0.85, 1.50, 0.45, gable, 0.10, 0.08, trefoil=True)
-            else:
+            elif s > 0:
                 shuttered(trim, oak, iron, dark, gable, 0.0, 0.42, 1.05, 1.75)
-                if s > 0:
-                    shuttered(trim, oak, iron, dark, side, 0.0, 0.42, 1.05, 1.75)
+                shuttered(trim, oak, iron, dark, side, 0.0, 0.42, 1.05, 1.75)
             add_face(dark, [gable(u, w, 0.01) for u, w in circle_path((0, wall + rise * 0.28), 0.26, 14)], out, 0)
             bar(tracery, circle_path((0, wall + rise * 0.28), 0.28, 14), 0.09, -0.01, 0.10, gable, 0, closed=True)
             bar(tracery, foil_path((0, wall + rise * 0.28), 0.125, 0.105, [0, 90, 180, 270], 4), 0.045, -0.01, 0.06, gable, 0, closed=True)
+        if not is_crypt:
+            lodge_room(*inside, thick_x, thick_y, half_x, half_y)
         # Кровля: свинцовые листы сверху, плита свеса снизу
         eave = 0.28
         drop = rise * eave / half_x
@@ -652,6 +723,169 @@ def house(half_x, half_y, wall, rise, is_crypt):
                     slab(trim, [(cx - 0.19, cy - 0.19), (cx + 0.19, cy - 0.19), (cx + 0.19, cy + 0.19), (cx - 0.19, cy + 0.19)],
                          [(0.07, -0.2), (0.07, 0.62), (0.0, 0.72), (0.0, wall - 0.50), (0.06, wall - 0.42), (0.06, wall - 0.34), (-0.16, wall - 0.12)], 0, bottom=False)
     return build
+
+
+def lodge_door(oak, iron):
+    """Створка сторожки, видна с обеих сторон. Начало — петли у порога, створка вдоль +Y, лицо наружу (-X)."""
+    width, count, half = 1.46, 6, 0.75
+    top = LODGE_DOOR.half_curve()
+    def height(y):
+        u = -abs(y + 0.02 - half)
+        return next((w0 + (w1 - w0) * (u - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(top, top[1:]) if u0 <= u <= u1), LODGE_DOOR.spring) - 0.02
+    rng = random.Random(31)
+    place = lambda u, w, t: Vector((-t, -u, w))
+    foot = FLOOR + 0.02
+    for k in range(count):
+        a, b = width * k / count + (0.004 if k else 0), width * (k + 1) / count - (0.004 if k < count - 1 else 0)
+        face = 0.026 + rng.uniform(-0.004, 0.004)
+        line = [(a, foot), (b, foot), (b, height(b)), (a, height(a))]
+        middle = Vector((0, (a + b) / 2, 1.0))
+        rows = [[Vector((x, y, z)) for y, z in line] for x in (-face, 0.026)]
+        grid(oak, rows, 0, lambda c, m=middle: Vector((0, c.y - m.y, (c.z - m.z) * 0.2)), closed=True, smooth=False)
+        add_face(oak, rows[0], Vector((-1, 0, 0)), 0)
+        add_face(oak, rows[1], Vector((1, 0, 0)), 0)
+    # Изнутри две поперечины и укосина, снаружи кованые полосы, кольцо и щеколда
+    for z in (0.42, 1.22):
+        board(oak, (0.043, 0.06, z), (0.043, width - 0.06, z), 0.13, 0.034, up=(1, 0, 0))
+        bar(iron, [(-0.0, z), (-width * 0.55, z), (-width * 0.86, z)], 0.075, 0.024, 0.046, place, 0)
+        lathe(iron, Matrix.Translation((-0.036, 0.0, z - 0.06)), [(0.0, 0.0), (0.020, 0.0), (0.020, 0.12), (0.0, 0.12)], 8, smooth=False)
+    board(oak, (0.043, 0.12, 0.50), (0.043, width - 0.12, 1.14), 0.12, 0.030, up=(1, 0, 0))
+    ring = Matrix.Translation((-0.052, width - 0.17, 0.98)) @ Matrix.Rotation(math.radians(90), 4, "Y")
+    hoop(iron, ring, [(0.052, -0.006), (0.064, -0.006), (0.064, 0.006), (0.052, 0.006)], 12, smooth=False)
+    box(iron, (-0.052, width - 0.20, 1.02), (-0.026, width - 0.14, 1.09))
+    box(iron, (0.027, width - 0.34, 1.045), (0.050, width - 0.02, 1.085))
+
+
+def lodge_furniture(oak, iron, clay, sack):
+    """Скудное хозяйство сторожа: стол под окном, табурет, полка с крюками, лежак, скоба для инструмента в углу. Начало — как у сторожки, пол на высоте FLOOR."""
+    rng = random.Random(61)
+    def leg(x, y, z, thick):
+        timber(oak, (x, y, FLOOR - 0.01), (x, y, z), thick, thick, up=(1, 0, 0), caps=False)
+    # Стол: четыре доски, край обколот
+    cx, cy, high = 0.35, -1.70, FLOOR + 0.76
+    for k in range(4):
+        y = cy - 0.255 + 0.17 * k
+        board(oak, (cx - 0.66 + rng.uniform(-0.02, 0.02), y, high - 0.02), (cx + 0.66 + rng.uniform(-0.02, 0.02), y, high - 0.02), 0.166, 0.04)
+    for x in (-0.54, 0.54):
+        for y in (-0.25, 0.25):
+            leg(cx + x, cy + y, high - 0.04, 0.085)
+        timber(oak, (cx + x, cy - 0.25, high - 0.09), (cx + x, cy + 0.25, high - 0.09), 0.05, 0.09, caps=False)
+        timber(oak, (cx + x, cy - 0.25, FLOOR + 0.16), (cx + x, cy + 0.25, FLOOR + 0.16), 0.05, 0.07, caps=False)
+    timber(oak, (cx - 0.54, cy, FLOOR + 0.16), (cx + 0.54, cy, FLOOR + 0.16), 0.07, 0.05, caps=False)
+    # Табурет
+    sx, sy = 0.78, -0.94
+    lathe(oak, Matrix.Translation((sx, sy, FLOOR + 0.42)), [(0.0, 0.0), (0.16, 0.0), (0.18, 0.012), (0.18, 0.038), (0.0, 0.045)], 10, smooth=False)
+    for k in range(3):
+        a = math.tau * k / 3 + 0.5
+        sweep(oak, [Vector((sx + 0.19 * math.cos(a), sy + 0.19 * math.sin(a), FLOOR - 0.01)), Vector((sx + 0.11 * math.cos(a), sy + 0.11 * math.sin(a), FLOOR + 0.43))], circle(0.021, 8), Vector((-math.sin(a), math.cos(a), 0)))
+    # Полка на восточной стене и доска с крюками под ней
+    wall = ROOM_X
+    board(oak, (wall - 0.13, -0.55, 1.62), (wall - 0.13, 1.05, 1.62), 0.25, 0.035)
+    for y in (-0.35, 0.85):
+        timber(oak, (wall - 0.02, y, 1.36), (wall - 0.02, y, 1.60), 0.05, 0.05, up=(1, 0, 0))
+        timber(oak, (wall - 0.03, y, 1.40), (wall - 0.21, y, 1.59), 0.04, 0.045, up=(0, 0, 1))
+    board(oak, (wall - 0.015, -0.60, 1.20), (wall - 0.015, 1.10, 1.20), 0.13, 0.03, up=(1, 0, 0))
+    for y in (-0.42, -0.08, 0.26, 0.60, 0.94):
+        points = [Vector((wall - 0.02, y, 1.22)), Vector((wall - 0.075, y, 1.20)), Vector((wall - 0.095, y, 1.16)), Vector((wall - 0.115, y, 1.21))]
+        sweep(iron, points, circle(0.008, 8), Vector((0, 1, 0)), taper=0.6)
+    # Кувшин, миски, огарок. На крюке моток верёвки, остальные пусты: ключа нет
+    lathe(clay, Matrix.Translation((wall - 0.13, -0.30, 1.6375)), [(0.0, 0.0), (0.055, 0.0), (0.085, 0.07), (0.080, 0.13), (0.045, 0.18), (0.052, 0.215), (0.040, 0.21), (0.0, 0.17)], 12)
+    for k, y in enumerate((0.10, 0.12)):
+        lathe(clay, Matrix.Translation((wall - 0.13, y, 1.6375 + 0.030 * k)), [(0.0, 0.0), (0.045, 0.0), (0.095, 0.045), (0.088, 0.048), (0.0, 0.012)], 12)
+    lathe(clay, Matrix.Translation((wall - 0.12, 0.52, 1.6375)), [(0.0, 0.0), (0.055, 0.0), (0.058, 0.012), (0.022, 0.014), (0.021, 0.055), (0.0, 0.062)], 10)
+    for k in range(3):
+        coil = Matrix.Translation((wall - 0.085 - 0.016 * k, 0.26, 1.00 - 0.008 * k)) @ Matrix.Rotation(math.radians(90), 4, "Y") @ Matrix.Diagonal((1.0, 0.72, 1.0, 1.0))
+        hoop(sack, coil, [(0.17, -0.009), (0.186, -0.009), (0.186, 0.009), (0.17, 0.009)], 16)
+    # Лежак с соломенным тюфяком
+    x0, x1, y0, y1, lie = -1.68, 0.22, 1.40, 2.06, FLOOR + 0.36
+    for k in range(4):
+        y = y0 + 0.08 + 0.166 * k
+        board(oak, (x0, y, lie), (x1, y, lie), 0.155, 0.035)
+    for x in (x0 + 0.08, x1 - 0.08):
+        timber(oak, (x, y0 + 0.02, lie - 0.06), (x, y1 - 0.01, lie - 0.06), 0.07, 0.085)
+        for y in (y0 + 0.07, y1 - 0.06):
+            leg(x, y, lie - 0.02, 0.08)
+    nx, ny = 14, 5
+    puff = lambda i, j: Vector((x0 + 0.06 + (x1 - x0 - 0.14) * i / nx, y0 + 0.05 + (y1 - y0 - 0.09) * j / ny, lie + 0.02 + (0.0 if i in (0, nx) or j in (0, ny) else 0.075 + 0.035 * math.sin(i * 1.3 + j) + 0.030 * noise.noise(Vector((i * 0.7, j * 0.9, 3.0))) - 0.045 * (i in (5, 6)))))
+    grid(sack, [[puff(i, j) for i in range(nx + 1)] for j in range(ny + 1)], 0, lambda c: UP)
+    # Скоба для инструмента в дальнем углу
+    for z in (0.62, 1.12):
+        y = ROOM_Y
+        sweep(iron, [Vector((1.30, y + 0.02, z)), Vector((1.30, y - 0.085, z)), Vector((1.44, y - 0.085, z)), Vector((1.44, y + 0.02, z))], rect(0.014, 0.034), UP)
+        for x in (1.30, 1.44):
+            box(iron, (x - 0.028, y - 0.010, z - 0.028), (x + 0.028, y, z + 0.028), 0, skip=((0, 1, 0),))
+
+
+def lodge_crowbar(iron):
+    """Тяжёлый железный лом: гранёный стержень, плоское жало внизу и раздвоенная лапа наверху. Начало — жало, вдоль +Z, лапа отогнута к -X."""
+    flat = Vector((0, 1, 0))
+    sweep(iron, [Vector((0, 0, 0.09)), Vector((0, 0, 0.70)), Vector((0, 0, 1.22)), Vector((-0.022, 0, 1.29)), Vector((-0.062, 0, 1.335))], circle(0.021, 8), flat, smooth=True)
+    grid(iron, [[Vector((x, y, z)) for x, y in ((-a, -b), (a, -b), (a, b), (-a, b))] for z, a, b in ((0.0, 0.004, 0.028), (0.05, 0.012, 0.025), (0.11, 0.0215, 0.020))], 0, lambda c: Vector((c.x, c.y, 0)), closed=True, smooth=False)
+    add_face(iron, [Vector((x, y, 0.0)) for x, y in ((-0.004, -0.028), (0.004, -0.028), (0.004, 0.028), (-0.004, 0.028))], DOWN, 0)
+    for s in (-1, 1):
+        sweep(iron, [Vector((-0.050, s * 0.010, 1.322)), Vector((-0.095, s * 0.019, 1.350)), Vector((-0.140, s * 0.024, 1.352))], rect(0.016, 0.016), flat, taper=0.5)
+
+
+def lodge_blindfold(cloth, dirt):
+    """Ритуальная повязка Послушника: грязная льняная полоса, брошена на край стола, узел и два конца свисают. Начало — край столешницы, свес вдоль +Y."""
+    def path(t):
+        # Полоса лежит петлёй на досках и переваливает через край
+        if t < 0.62:
+            a = t / 0.62
+            return Vector((0.17 * math.cos(a * 4.6 + 0.6) + 0.05 * a, -0.20 + 0.13 * math.sin(a * 4.6 + 0.6), 0.006 + 0.022 * abs(math.sin(a * 7.0)) + 0.018 * a))
+        a = (t - 0.62) / 0.38
+        start = path(0.6199)
+        over = start.lerp(Vector((start.x + 0.03, 0.022, 0.012)), min(a / 0.35, 1.0))
+        return over if a <= 0.35 else Vector((over.x + 0.03 * (a - 0.35), 0.028 + 0.010 * math.sin(a * 9.0), 0.012 - 0.30 * (a - 0.35)))
+    def ribbon(bm, make, wide, steps, gap):
+        spine = [make(k / steps) for k in range(steps + 1)]
+        rows = []
+        for k, p in enumerate(spine):
+            ahead = (spine[min(k + 1, steps)] - spine[max(k - 1, 0)]).normalized()
+            across = ahead.cross(UP) if abs(ahead.z) < 0.75 else Vector((1, 0, 0))
+            across.normalize()
+            up = across.cross(ahead).normalized()
+            up = up if up.z > 0 or abs(ahead.z) >= 0.75 and up.y > 0 else -up
+            rows.append([p + across * wide * q + up * (gap + 0.007 * math.sin(q * 7 + k * 0.8)) for q in (-0.5, -0.17, 0.17, 0.5)])
+        verts = [[bm.verts.new(p) for p in row] for row in rows]
+        back = [[bm.verts.new(p - Vector((0, 0.003, 0.003))) for p in row] for row in rows]
+        for k in range(steps):
+            for q in range(3):
+                a = bm.faces.new((verts[k][q], verts[k][q + 1], verts[k + 1][q + 1], verts[k + 1][q]))
+                b = bm.faces.new((back[k][q + 1], back[k][q], back[k + 1][q], back[k + 1][q + 1]))
+                a.normal_update()
+                facing = Vector((0, 0.5, 1))
+                if a.normal.dot(facing) < 0:
+                    a.normal_flip()
+                    b.normal_flip()
+                a.smooth = b.smooth = True
+    ribbon(cloth, path, 0.075, 34, 0.004)
+    ribbon(cloth, lambda t: Vector((-0.02 + 0.10 * t, -0.12 - 0.17 * t, 0.040 - 0.030 * t)), 0.050, 7, 0.004)
+    knot = Matrix.Translation((-0.03, -0.11, 0.035)) @ Matrix.Diagonal((1.0, 0.8, 0.62, 1.0))
+    lathe(cloth, knot, [(0.0, -0.030), (0.026, -0.022), (0.036, 0.0), (0.024, 0.024), (0.0, 0.032)], 9)
+    # Следы глаз и пальцев: тёмные пятна поверх ткани
+    for t, wide in ((0.10, 0.030), (0.24, 0.036), (0.40, 0.024), (0.84, 0.028)):
+        ribbon(dirt, lambda q, t=t: path(t + (q - 0.5) * 0.07), wide, 4, 0.0075)
+
+
+def lodge_record(cloth, ink, oak):
+    """Раскрытая запись сторожа: тетрадь в доске, два листа, строки пером. Начало — середина корешка на столешнице, низ строк к +Y."""
+    rng = random.Random(19)
+    board(oak, (-0.20, 0, 0.007), (0.20, 0, 0.007), 0.27, 0.014)
+    for s in (-1, 1):
+        rise = lambda x: 0.017 + 0.020 * math.sin(math.pi * min(1.0, abs(x) / 0.185) ** 0.6)
+        at = lambda x, y, d=0.0: Vector((x, y, rise(x) + d))
+        xs = [s * 0.185 * k / 6 for k in range(7)]
+        grid(cloth, [[at(x, y) for x in xs] for y in (-0.122, 0.0, 0.122)], 0, lambda c: UP)
+        for y in (-0.122, 0.122):
+            grid(cloth, [[at(x, y) for x in xs], [Vector((x, y, 0.013)) for x in xs]], 0, lambda c, y=y: Vector((0, y, 0)), smooth=False)
+        add_face(cloth, [at(s * 0.185, -0.122), at(s * 0.185, 0.122), Vector((s * 0.185, 0.122, 0.013)), Vector((s * 0.185, -0.122, 0.013))], Vector((s, 0, 0)), 0)
+        for k in range(5 if s > 0 else 8):
+            y, x = -0.090 + 0.024 * k, 0.024
+            while x < 0.155 - (0.05 if k == 4 else 0.0):
+                w = rng.uniform(0.010, 0.026)
+                add_face(ink, [at(s * q, z, 0.0025) for q, z in ((x, y - 0.005), (x + w, y - 0.005), (x + w, y + 0.005), (x, y + 0.005))], UP, 0)
+                x += w + 0.007
 
 
 def crypt_gate(iron, place, arch):
@@ -791,12 +1025,17 @@ MODULES = {
     "act5_breach_debris": (breach_debris, {"Stone": S, "Trim": T, "Iron": I}),
     "act5_gravestone_slab": (gravestone_slab, {"Stone": [M["TRIM"]], "Trim": [M["SHADE"]]}),
     "act5_gravestone_stump": (gravestone_stump, {"Stone": [M["TRIM"]], "Trim": [M["TRIM"]], "Earth": [OAK_DARK]}),
-    "act5_novice_note": (novice_note, {"Cloth": [M["TRIM"]], "Ink": [M["GLASS"]], "Stone": S}),
+    "act5_novice_note": (novice_note, {"Cloth": [M["TRIM"]], "Ink": [M["GLASS"]], "Iron": I, "Damp": [M["GLASS"]]}),
     "act5_gate": (gate, {"Stone": S, "Trim": T, "Tracery": F}),
     "act5_gate_leaves": (gate_leaves, {"Iron": I}),
     "act5_gate_rubble": (gate_rubble, {"Stone": S, "Trim": T, "Tracery": F, "RubbleCol-colonly": S}),
     "act5_crypt": (house(1.5, 2.1, 2.3, 1.5, True), HOUSE),
-    "act5_lodge": (house(2.3, 3.0, 2.6, 2.3, False), HOUSE),
+    "act5_lodge": (house(2.3, 3.0, 2.6, 2.3, False), {**HOUSE, "Room": S, "Ceiling": [M["OAK"]]}),
+    "act5_lodge_door": (lodge_door, {"Oak": [M["OAK"]], "Iron": I}),
+    "act5_lodge_furniture": (lodge_furniture, {"Oak": [M["OAK"]], "Iron": I, "Clay": [M["TRIM"]], "Sack": [M["TRACERY"]]}),
+    "act5_lodge_crowbar": (lodge_crowbar, {"Iron": I}),
+    "act5_lodge_blindfold": (lodge_blindfold, {"Cloth": [M["TRIM"]], "Dirt": [M["SHADE"]]}),
+    "act5_lodge_record": (lodge_record, {"Cloth": [M["TRIM"]], "Ink": [M["GLASS"]], "Oak": [M["OAK"]]}),
 }
 
 
@@ -826,4 +1065,7 @@ REPEATED = {
 }
 
 if __name__ == "__main__":
-    plan.spaced({**MODULES, **REPEATED}, ROOT, "act5_yard", 40.0)
+    everything = {**MODULES, **REPEATED}
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    # Выборочная сборка не затирает общий .blend
+    plan.spaced({name: everything[name] for name in names or everything}, ROOT, "act5_yard_part" if names else "act5_yard", 40.0)

@@ -1,7 +1,7 @@
 extends Node
 ## Ход игры между актами: текущий акт, контрольная точка, переходы, фоновая загрузка и автосохранение.
 ## Сохраняется только вход в новый акт: внутри акта точек нет, и перезагрузкой удачу не поймать.
-## Единственное место, откуда меняются алый канал и оттенок рассвета.
+## Единственное место, откуда меняются алый канал и цвет рассвета.
 
 signal act_change_started(from_act: Acts.Id, to_act: Acts.Id)
 signal act_changed(act: Acts.Id)
@@ -9,18 +9,20 @@ signal act_changed(act: Acts.Id)
 signal act_change_failed(act: Acts.Id)
 signal checkpoint_saved(act: Acts.Id, marker_path: NodePath)
 signal respawned
-signal accents_changed(red_accent: float, dawn_tint: float)
+signal accents_changed(red_accent: float, dawn_tint: float, dawn_amber: float)
 
 ## Судьба Послушника из Ниши Южной эмпоры. От неё зависят Акты IV–V.
 enum NoviceFate { UNDECIDED, SAVED, ABANDONED }
-## Откуда панель отладки начинает акт: с начала, а в Акте IV ещё со звонницы или с открытой двери на крышу.
-enum DebugSpot { START, BELFRY, ROOF }
+## Откуда панель отладки начинает акт: с начала, в Акте IV ещё со звонницы или с открытой двери на крышу, в Акте V — с дороги перед рассветом.
+enum DebugSpot { START, BELFRY, ROOF, DAWN }
 
 const SHELL_SCENE: String = "res://scenes/Game.tscn"
 const SAVE_PATH: String = "user://savegame.cfg"
 const SAVE_SECTION: String = "progress"
 ## Запуск сразу с нужного акта, только в отладочной сборке: godot --path game -- --act=3
 const ACT_ARGUMENT: String = "--act="
+## Панорама рассвета гаснет не спеша.
+const FINAL_COVER_SEC: float = 2.6
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
@@ -48,14 +50,21 @@ var red_accent_intensity: float = 0.0:
 	set(value):
 		var limit := 1.0 if current_act >= Acts.Id.BELLTOWER else 0.0
 		red_accent_intensity = clampf(value, 0.0, limit)
-		accents_changed.emit(red_accent_intensity, dawn_tint_intensity)
+		accents_changed.emit(red_accent_intensity, dawn_tint_intensity, dawn_amber_intensity)
 
 ## Оттенок рассвета. До Акта V всегда 0.0.
 var dawn_tint_intensity: float = 0.0:
 	set(value):
 		var limit := 1.0 if current_act >= Acts.Id.COURTYARD else 0.0
 		dawn_tint_intensity = clampf(value, 0.0, limit)
-		accents_changed.emit(red_accent_intensity, dawn_tint_intensity)
+		accents_changed.emit(red_accent_intensity, dawn_tint_intensity, dawn_amber_intensity)
+
+## Янтарная полоса рассвета в небе. До Акта V всегда 0.0.
+var dawn_amber_intensity: float = 0.0:
+	set(value):
+		var limit := 1.0 if current_act >= Acts.Id.COURTYARD else 0.0
+		dawn_amber_intensity = clampf(value, 0.0, limit)
+		accents_changed.emit(red_accent_intensity, dawn_tint_intensity, dawn_amber_intensity)
 
 ## Акт, с которого можно продолжить. NONE — сохранения нет. Новая игра его не стирает: оно сменится при входе в Акт II.
 var saved_act: Acts.Id = Acts.Id.NONE
@@ -206,15 +215,17 @@ func change_act(act: Acts.Id) -> void:
 	act_changed.emit(act)
 
 
-## Акт пройден, а следующего ещё нет в игре: затемнение, рубеж в сохранении и экран конца акта.
+## Последний акт пройден: медленное затемнение, отметка в сохранении, финальный текст с титрами и главное меню.
+## После этого «Продолжить» ведёт в начало последнего акта, а «Начать путь», как всегда, начинает игру заново.
 func complete_act() -> void:
 	if is_changing_act or _shell == null:
 		return
 	is_changing_act = true
-	await _shell.cover()
+	await _shell.cover(FINAL_COVER_SEC)
 	await _shell.act_level.finish_in_darkness()
 	_write_save(current_act)
-	await _shell.show_act_end()
+	await _shell.show_credits()
+	return_to_title()
 
 
 ## Запомнить точку возрождения в текущем акте.
@@ -235,6 +246,7 @@ func _mount(act: Acts.Id, scene: PackedScene) -> void:
 	# Пересчитать цвет под ограничения нового акта
 	red_accent_intensity = red_accent_intensity
 	dawn_tint_intensity = dawn_tint_intensity
+	dawn_amber_intensity = dawn_amber_intensity
 	var level := scene.instantiate() as ActLevel
 	_shell.mount_act(level)
 	save_checkpoint(level.checkpoint_point)

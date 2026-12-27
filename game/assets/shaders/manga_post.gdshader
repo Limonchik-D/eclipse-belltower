@@ -33,6 +33,10 @@ uniform vec3 blood_color : source_color = vec3(0.46, 0.022, 0.022);
 uniform float dawn_tint_intensity : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 dawn_color : source_color = vec3(1.0, 0.95, 0.86);
 
+// The dawn streak of Act V. Only the sky may carry it: stone, earth and trees stay ink.
+uniform float dawn_amber_intensity : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 amber_color : source_color = vec3(0.94, 0.80, 0.56);
+
 group_uniforms runtime;
 uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
 // Act IV, the funeral bell. Above zero the dark closes in from the edges of the frame, below zero it lets go.
@@ -139,7 +143,10 @@ void fragment() {
 	// --- Blood: the only colour the scene may contain ---
 	float blood_mask = 0.0;
 	float blood_light = 0.0;
-	if (scene_linear.r > max(scene_linear.g, scene_linear.b) + 0.002) {
+	float amber = 0.0;
+	if (dawn_amber_intensity > 0.0 && d_c <= 0.0) {
+		amber = clamp((scene_linear.r - scene_linear.b) / max(scene_linear.r, 0.001) / 0.64, 0.0, 1.0) * dawn_amber_intensity;
+	} else if (scene_linear.r > max(scene_linear.g, scene_linear.b) + 0.002) {
 		vec3 scene = to_srgb(scene_linear);
 		blood_mask = smoothstep(0.15, 0.35, scene.r - max(scene.g, scene.b));
 		blood_light = scene.r;
@@ -189,6 +196,10 @@ void fragment() {
 		vec3 dawn = mix(vec3(1.0), to_srgb(dawn_color), dawn_tint_intensity * smoothstep(0.3, 1.0, ink));
 		vec3 blood = to_srgb(blood_color) * mix(0.5, 1.0, smoothstep(0.38, 0.60, blood_light)) * (1.0 + paper_tex) * vignette;
 		color = to_linear(mix(vec3(ink) * dawn, blood, blood_mask * red_accent_intensity * (1.0 - geo_edge * 0.8)));
+	}
+
+	if (amber > 0.0) {
+		color = to_linear(vec3(ink) * mix(vec3(1.0), to_srgb(amber_color), amber));
 	}
 
 	ALBEDO = color;

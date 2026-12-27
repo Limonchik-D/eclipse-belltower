@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 
 ## Громкость и срез для такого места глаз.
 func get_level(eyes: Vector3) -> Vector2:
-	var depth := _get_turret_depth(eyes)
+	var depth := get_turret_depth(eyes)
 	if depth >= 0.0:
 		return _blend(turret_levels[0], turret_levels[1], depth)
 	var level := tier_levels[0]
@@ -92,7 +92,7 @@ func _exit_tree() -> void:
 
 
 ## 0 у верхней двери башенки, 1 у нижней, меньше нуля — игрок не в башенке.
-func _get_turret_depth(eyes: Vector3) -> float:
+func get_turret_depth(eyes: Vector3) -> float:
 	var offset := eyes - turret_top.global_position
 	if Vector2(offset.x, offset.z).length() > turret_radius or offset.y > turret_radius:
 		return -1.0

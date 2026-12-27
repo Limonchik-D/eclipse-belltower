@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_entry.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="rule"]
+[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Regular.ttf" id="font"]
+
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("font")
+spacing_glyph = 3
+
+[node name="CreditsEntry" type="VBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("1")
+
+[node name="Heading" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 1)
+theme_override_fonts/font = SubResource("wide")
+theme_override_font_sizes/font_size = 19
+text = "Заголовок"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="Rule" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(300, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Body" type="Label" parent="."]
+layout_mode = 2
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 34
+text = "Строки"
+horizontal_alignment = 1
+autowrap_mode = 2

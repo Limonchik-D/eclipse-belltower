@@ -1,9 +1,9 @@
 extends SceneTree
-## Автопроверка Акта V (фазы 6А и 6Б): переход из Акта IV, сохранение и «Продолжить», панель отладки, проход двора и дороги, дренажная арка в трёх судьбах, брешь и завал ворот, соответствие двору Акта IV, рана и след крови, обе ветки до DawnPanoramaSpot, погода и молнии, лёгкость геометрии, чистота цвета.
+## Автопроверка Акта V (фазы 6А, 6Б и 6В): переход из Акта IV, сохранение и «Продолжить», панель отладки, проход двора и дороги, дренажная арка в трёх судьбах, брешь и завал ворот, соответствие двору Акта IV, рана и след крови, обе ветки до DawnPanoramaSpot, рана от звонницы до двора, подход к порталу, сторожка и лом, рассвет, титры и «Живи.», погода и молнии, лёгкость геометрии, чистота цвета.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act5.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- walk, -- limp, -- saved, -- abandoned, -- arch, -- bounds, -- same, -- weather, -- build, -- palette в конце команды.
-## Цвет кадра headless не рисует: часть palette нужна ещё раз с окном, той же командой без --headless.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- walk, -- limp, -- saved, -- abandoned, -- arch, -- bounds, -- same, -- weather, -- build, -- wound, -- portal, -- lodge, -- pry, -- finale, -- palette, -- dawn в конце команды.
+## Цвет кадра headless не рисует: части palette и dawn нужны ещё раз с окном, той же командой без --headless.
 ## Аргумент запуска проверяется отдельно: -- arg --act=5
 
 const FRAME: float = 1.0 / 60.0
@@ -15,20 +15,26 @@ const MODELS: String = "res://assets/models/"
 const TO_ARCH: Array[Vector3] = [Vector3(27.6, 0, -39.9), Vector3(28.7, 0, -35.4), Vector3(28.9, 0, -30.0), Vector3(29.8, 0, -25.0), Vector3(32.6, 0, -20.9), Vector3(37.2, 0, -18.9), Vector3(41.6, 0, -18.3), Vector3(45.4, 0, -19.7), Vector3(48.2, 0, -23.5), Vector3(50.8, 0, -29.0), Vector3(51.8, 0, -34.5), Vector3(53.4, 0, -39.0), Vector3(55.0, 0, -41.0)]
 const TO_GATE: Array[Vector3] = [Vector3(27.6, 0, -39.9), Vector3(28.7, 0, -35.4), Vector3(28.9, 0, -30.0), Vector3(29.8, 0, -25.0), Vector3(32.6, 0, -20.9), Vector3(31.8, 0, -13.5), Vector3(33.6, 0, -6.8), Vector3(35.6, 0, -4.0)]
 const TO_BREACH: Array[Vector3] = [Vector3(33.6, 0, -6.8), Vector3(40.4, 0, -5.4), Vector3(48.0, 0, -4.4), Vector3(54.9, 0, -5.6)]
-## Сквозь арку на дорогу и по ней до места последнего взгляда.
-const TO_PANORAMA: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0), Vector3(62.9, 0, -10.0), Vector3(64.1, 0, 2.0), Vector3(66.4, 0, 15.0), Vector3(68.2, 0, 27.5), Vector3(68.6, 0, 36.0), Vector3(66.2, 0, 48.6), Vector3(62.7, 0, 55.1), Vector3(60.4, 0, 58.1)]
+## Сквозь арку на дорогу и по ней к пригорку. Последние шаги — _walk_into_dawn: на пригорке управление забирает финал.
+const TO_PANORAMA: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0), Vector3(62.9, 0, -10.0), Vector3(64.1, 0, 2.0), Vector3(66.4, 0, 15.0), Vector3(68.2, 0, 27.5), Vector3(68.6, 0, 36.0), Vector3(68.1, 0, 41.0)]
 const GATE_THOUGHT: String = "Ноги не держат. Но стоять на коленях больше нельзя."
-const FAREWELL: String = "Он выбрался… Спасибо тебе. Значит, не зря."
+const FAREWELL: String = "Он всё-таки вырвал решётку… Оставил проход открытым. Спасибо тебе."
+const ROAD_THOUGHT: String = "Темнота осталась. Но огонь был во мне."
+const FINAL_TEXT: String = "Темнота никуда не ушла.\nИ никто свыше не пришёл забрать мою боль.\n\nНо я всё ещё стою на ногах.\nИ огонь, который я сжимал в руке, с самого начала горел не в фонаре.\n\nНе жди знамений. Верь себе.\nИ если увидишь во тьме другого — не проходи мимо."
+## Что обязано быть на экране титров по лицензиям.
+const ATTRIBUTIONS: Array[String] = ["Created with Hi3D", "«Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic", "https://freesound.org/s/97757/", "CC BY 4.0", "Spectral (SIL OFL 1.1) · Noto Sans (SIL OFL 1.1)", "Godot Engine 4 · Blender · Mixamo", "Давид", "D.M. · MMXXVI"]
+## Подход к южному фасаду: откуда идёт игрок и где кончается видимый камень (X). Капсула — 0.56 м.
+const FACADE: Array[Array] = [["портал", Vector3(29.0, 0, -49.0), 23.92], ["портал слева", Vector3(29.0, 0, -48.2), 23.92], ["портал справа", Vector3(29.0, 0, -49.8), 23.92], ["стена западнее портала", Vector3(29.0, 0, -45.4), 24.9], ["стена восточнее портала", Vector3(29.0, 0, -52.6), 24.9]]
 ## Куда упирается игрок: точка и направление. За край зоны он выйти не должен.
 const PUSHES: Array[Array] = [
 	["завал ворот", Vector3(37.2, 0, -4.0), Vector3(0, 0, 1)], ["завал сбоку", Vector3(33.4, 0, -1.0), Vector3(0.6, 0, 1)], ["завал с юга", Vector3(43.6, 0, 1.0), Vector3(-1, 0, 0.7)], ["брешь", Vector3(54.7, 0, -5.6), Vector3(1, 0, 0)],
-	["угол ограды", Vector3(55.3, 0, 3.2), Vector3(1, 0, 1)], ["изгородь", Vector3(46.3, 0, -40.0), Vector3(1, 0, 0)], ["за склепом", Vector3(45.3, 0, -35.6), Vector3(1, 0, 0.1)], ["за сторожкой", Vector3(55.3, 0, -44.6), Vector3(0, 0, -1)],
+	["угол ограды", Vector3(55.3, 0, 3.2), Vector3(1, 0, 1)], ["изгородь", Vector3(46.3, 0, -40.0), Vector3(1, 0, 0)], ["за склепом", Vector3(45.3, 0, -35.6), Vector3(1, 0, 0.1)], ["за сторожкой", Vector3(55.3, 0, -44.6), Vector3(0, 0, -1)], ["внутри сторожки", Vector3(51.9, 0.1, -49.7), Vector3(1, 0, -0.4)],
 	["восточная ограда", Vector3(33.0, 0, -59.0), Vector3(0.2, 0, -1)], ["между башней и оградой", Vector3(30.0, 0, 2.6), Vector3(-0.2, 0, 1)],
 	["дорога на запад", Vector3(52.5, 1.4, 64.2), Vector3(-1, 0, 0.45)], ["обочина поворота", Vector3(65.5, 0.5, 52.0), Vector3(1, 0, 0.8)], ["изгородь за углом", Vector3(49.5, 1.0, 55.0), Vector3(-1, 0, 0)], ["угол ограды снаружи", Vector3(52.0, 0.5, 52.0), Vector3(0, 0, -1)], ["дорога на восток", Vector3(65.1, 0, -50.0), Vector3(0.3, 0, -1)], ["пустошь", Vector3(67.7, 0, 6.0), Vector3(1, 0, 0)], ["пустошь на востоке", Vector3(66.7, 0, -30.0), Vector3(1, 0, -0.3)], ["обочина у фасада", Vector3(58.7, 0, 46.0), Vector3(-0.8, 0, 1)],
 ]
 const PALETTE_VIEWS: Array[Array] = [
 	["у башенки", Vector3(26.0, 0.5, -39.9), Vector3(36.0, 1.0, -32.0)], ["пролом в парапете", Vector3(32.0, 0, -24.0), Vector3(18.0, 19.0, -34.0)], ["ворота", Vector3(36.2, 0, -4.4), Vector3(37.2, 2.4, 5.0)],
-	["арка", Vector3(52.9, 0, -40.0), Vector3(56.2, 0.9, -41.1)], ["брешь", Vector3(51.2, 0, -6.5), Vector3(56.7, 1.2, -5.4)], ["панорама", Vector3(60.4, 1.3, 58.1), Vector3(15.0, 14.0, 0.0)],
+	["арка", Vector3(52.9, 0, -40.0), Vector3(56.2, 0.9, -41.1)], ["брешь", Vector3(51.2, 0, -6.5), Vector3(56.7, 1.2, -5.4)], ["панорама", Vector3(67.4, 1.4, 47.2), Vector3(16.0, 19.0, -8.0)], ["сторожка", Vector3(51.4, 0.12, -49.6), Vector3(53.0, 0.9, -48.0)], ["портал", Vector3(29.0, 0.1, -49.0), Vector3(24.0, 1.8, -49.0)],
 ]
 
 var _failed: int = 0
@@ -48,7 +54,7 @@ func _run() -> void:
 	_chapters = root.get_node("ChapterManager")
 	var parts := OS.get_cmdline_user_args()
 	var steps: Dictionary[String, Callable] = {
-		"save": _check_save, "dev": _check_dev_panel, "walk": _check_walk, "limp": _check_limp, "saved": _check_saved, "abandoned": _check_abandoned, "arch": _check_arch, "bounds": _check_bounds, "same": _check_same_yard, "weather": _check_weather, "build": _check_build, "palette": _check_palette,
+		"save": _check_save, "dev": _check_dev_panel, "walk": _check_walk, "limp": _check_limp, "saved": _check_saved, "abandoned": _check_abandoned, "arch": _check_arch, "bounds": _check_bounds, "same": _check_same_yard, "weather": _check_weather, "build": _check_build, "wound": _check_wound, "portal": _check_portal, "lodge": _check_lodge, "pry": _check_pry, "finale": _check_finale, "palette": _check_palette, "dawn": _check_dawn_palette,
 	}
 	if "arg" in parts:
 		_check("Аргумент --act=5: отладочный запуск с записями паломника", _chapters._direct_act == 5 and _chapters.is_debug_launch and _chapters.has_journal)
@@ -90,9 +96,9 @@ func _check_save() -> void:
 	_check("Дверь башенки: переход начался, второй раз не нажать", _chapters.is_changing_act and descent.is_done)
 	await _until_loaded(func() -> bool: return _chapters.current_act == 5 and not _chapters.is_changing_act)
 	_find()
-	_check("Переход: Акт V, Акт IV выгружен, экрана конца акта нет", _act.name == "Act5_Courtyard_Dawn" and _shell.find_children("Act4*", "", true, false).is_empty() and not _shell.get_node("MenuLayer/ActEndScreen").visible)
+	_check("Переход: Акт V, Акт IV выгружен, экрана конца акта нет", _act.name == "Act5_Courtyard_Dawn" and _shell.find_children("Act4*", "", true, false).is_empty() and not _shell.get_node("MenuLayer/CreditsScreen").visible)
 	_check("Переход: рана, поверженный Звонарь, алый, судьба, записи", _chapters.player_wounded and _chapters.bellringer_defeated and _chapters.red_accent_intensity == 1.0 and _chapters.novice_fate == 1 and _chapters.has_journal)
-	_check("Рассвет ещё не начался", _chapters.dawn_tint_intensity == 0.0 and _act.get_node("StormSky").cloud_clearing == 0.0)
+	_check("Рассвет ещё не начался", _chapters.dawn_tint_intensity == 0.0 and _chapters.dawn_amber_intensity == 0.0 and _act.get_node("StormSky").cloud_clearing == 0.0)
 	_check("Сохранено: акт 5, completed_act 4, судьба, записи", _saved("current_act") == 5 and _saved("completed_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
 	_check("Игрок на площадке у закрытой двери, лицом во двор", _player.global_position.distance_to(_act.entry_point.global_position) < 0.6 and -_player.global_basis.z.x > 0.95, str(_player.global_position))
 	_check("Камера видит холмы за собором", _player.camera.far == _act.camera_far)
@@ -103,6 +109,8 @@ func _check_save() -> void:
 				titles.append(label.text)
 		return not titles.is_empty(), 8.0)
 	_check("Титр акта — уже во дворе", not titles.is_empty(), "через %.1f с" % time)
+	await _wait(3.0)
+	_check("[J] на старте не горит: новых записей ещё нет", not _hud.new_clue_indicator.visible)
 	for source: String in ["действительное сохранение", "сохранение фазы 5В: Акт IV пройден, Акта V ещё не было"]:
 		if source.begins_with("сохранение"):
 			var file := ConfigFile.new()
@@ -140,6 +148,7 @@ func _check_dev_panel() -> void:
 		var panel: CanvasLayer = current_scene.get_node("DevPanel")
 		var button: Button = panel._act_buttons[4]
 		if fate == 1:
+			_check("Панель F9: кнопка «К рассвету (6В)»", panel._dawn_button.is_visible_in_tree() and panel._dawn_button.text == "К рассвету (6В)")
 			_check("Панель F9: кнопка «Акт V (Двор)»", panel.visible and button.text == "Акт V (Двор)" and button.is_visible_in_tree(), button.text)
 			_check("Панель помещается в экран", panel.get_node("Center/Panel").get_global_rect().end.y <= root.get_visible_rect().size.y, str(panel.get_node("Center/Panel").get_global_rect()))
 		else:
@@ -170,11 +179,9 @@ func _check_walk() -> void:
 	physics_frame.connect(watch)
 	time = await _walk(TO_PANORAMA, 90.0)
 	physics_frame.disconnect(watch)
-	_check("Сквозь арку на дорогу и до DawnPanoramaSpot", time >= 0.0, "%.0f с, %s" % [time, _player.global_position.snappedf(0.1)])
+	_check("Сквозь арку на дорогу и к пригорку", time >= 0.0, "%.0f с, %s" % [time, _player.global_position.snappedf(0.1)])
 	_check("Под сводом голова опущена: он на высоте 1.71 м", lowest.eyes < 1.45, "глаза на %.2f м" % lowest.eyes)
 	_check("За аркой голова снова поднята", absf(_player.head.position.y - 1.58) < 0.01, "%.2f" % _player.head.position.y)
-	var spot: Marker3D = _act.get_node("Road/DawnPanoramaSpot")
-	_check("DawnPanoramaSpot — там, куда дошёл игрок", _flat(spot.global_position, _player.global_position) < 0.5)
 	_player.place_at(_act.entry_point.global_transform)
 	time = await _walk(TO_GATE, 90.0)
 	_check("От башенки до завала главных ворот", time >= 0.0, "%.0f с" % time)
@@ -185,6 +192,7 @@ func _check_walk() -> void:
 ## Рана: бега нет, шаг неровный, на фонаре кровь, след за спиной лежит на земле и не растёт без конца.
 func _check_limp() -> void:
 	await _open_act(5, 2)
+	_act._dawn.set_physics_process(false)
 	var wounded: Node = _act.get_node("Wounded")
 	var iron: ShaderMaterial = _player.viewmodel_material
 	_check("Герой обессилен, фонарь в крови", _player.is_weak and iron.get_shader_parameter(&"blood") == _player.lantern_blood)
@@ -216,7 +224,7 @@ func _check_limp() -> void:
 	_check("Shift не ускоряет: шаг 1.75–1.9 м/с", speed > 1.72 and speed < 1.92 and seen.top < 2.0 and not seen.ran, "в среднем %.2f, не больше %.2f" % [speed, seen.top])
 	_check("Хриплый выдох не чаще раза в 2.5 с", wounded.gasp_count >= 3 and wounded.gasp_count <= 4, "%d за 8 с" % wounded.gasp_count)
 	_check("Крен хромоты: на раненую ногу заметно больше", seen.roll_max > 2.0 * absf(seen.roll_min) and rad_to_deg(seen.roll_max) > 1.5, "%.1f° и %.1f°" % [rad_to_deg(seen.roll_max), rad_to_deg(seen.roll_min)])
-	_check("Алые края пульсируют и остаются мягкими", seen.edge_max - seen.edge_min > 0.04 and seen.edge_max < 0.3, "%.2f–%.2f" % [seen.edge_min, seen.edge_max])
+	_check("Алые края пульсируют и остаются мягкими", seen.edge_max - seen.edge_min > 0.04 and seen.edge_min > 0.28 and seen.edge_max < 0.46, "%.2f–%.2f" % [seen.edge_min, seen.edge_max])
 	_check("Рамка раны под субтитрами", _act.get_node("Wounded/Vignette").layer < _hud.layer)
 	_check("Шаг по земле — грязь", _player.footstep_event == &"MudSteps", String(_player.footstep_event))
 	_check("Дыхание слышно", wounded.get_node("Breath").playing and wounded.get_node("Breath").volume_db > -20.0)
@@ -227,7 +235,7 @@ func _check_limp() -> void:
 	_player.weak_walk_speed = 9.0
 	while trail.laid_count < trail.pool_size + 12:
 		var before: int = trail.laid_count
-		await _walk([Vector3(68.6, 0, 36.0), Vector3(66.2, 0, 48.6), Vector3(60.4, 0, 58.1), Vector3(66.2, 0, 48.6), Vector3(68.6, 0, 36.0), Vector3(62.7, 0, -20.0)], 60.0)
+		await _walk([Vector3(68.6, 0, 36.0), Vector3(66.6, 0, 48.6), Vector3(60.4, 0, 58.1), Vector3(66.6, 0, 48.6), Vector3(68.6, 0, 36.0), Vector3(62.7, 0, -20.0)], 60.0)
 		if trail.laid_count == before:
 			break
 	_player.weak_walk_speed = usual
@@ -280,20 +288,26 @@ func _check_saved() -> void:
 	var slab: Node = _act.get_node("Yard/Breach/GraveSlab")
 	_check("Спасён: плита и брешь ничего не просят", slab.get_interact_prompt().is_empty() and _act.get_node("Yard/Breach/InspectHandle").get_interact_prompt().is_empty())
 	var time := await _walk(TO_ARCH.slice(0, -1), 90.0)
-	var lamp: Node3D = _act.get_node("Yard/DrainageArch/StateSaved/Farewell/Lantern")
-	var light: OmniLight3D = lamp.get_node("Light")
-	_check("Фонарь Послушника горит белым, без теней", time >= 0.0 and lamp.is_visible_in_tree() and light.light_energy > 1.5 and light.light_color == Color.WHITE and not light.shadow_enabled)
+	var arch: Node3D = _act.get_node("Yard/DrainageArch")
+	_check("Фонаря Послушника у арки нет, чужих ламп тоже", time >= 0.0 and arch.find_children("*antern*", "", true, false).is_empty() and arch.find_children("*", "Light3D", true, false).is_empty())
+	var note: Node3D = _act._farewell.note
+	var note_height: float = note.global_position.y
+	_check("Записка на стене на уровне груди и глаз", note.is_visible_in_tree() and note_height > 1.25 and note_height < 1.6, "%.2f м" % note_height)
+	await _look_from(Vector3(52.6, 0, -40.2), note.global_position)
+	var camera: Camera3D = _player.camera
+	var sight := PhysicsRayQueryParameters3D.create(camera.global_position, note.global_position + Vector3(-0.05, 0, 0), 1)
+	_check("Записку видно с тропы за 3 м, ничто её не закрывает", camera.is_position_in_frustum(note.global_position) and _player.get_world_3d().direct_space_state.intersect_ray(sight).is_empty())
 	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
-	await _press_at(Vector3(53.9, 0, -39.3), Vector3(55.5, 0.1, -39.25), "E — прочесть записку")
+	await _press_at(Vector3(54.4, 0, -39.8), note.global_position, "E — прочесть записку")
 	await _wait(0.6)
-	var card: Node = _act._farewell.note.card
+	var card: Node = note.card
 	_check("Записка открыта на карточке, шаг остановлен", card.is_open and card.caption == "Дорога свободна. Береги свой свет." and _player.is_reading, card.caption)
 	_check("Пока читает, реплики нет", said.is_empty())
 	await _tap_interact()
 	await _wait(1.6)
 	_check("После записки — реплика о Послушнике", said == [FAREWELL] and _shown().contains(FAREWELL), _shown())
 	time = await _walk(([Vector3(55.0, 0, -41.0)] as Array[Vector3]) + TO_PANORAMA, 140.0)
-	_check("SAVED: арка, дорога, DawnPanoramaSpot", time >= 0.0 and _flat(_act.get_node("Road/DawnPanoramaSpot").global_position, _player.global_position) < 0.6, "%.0f с" % time)
+	_check("SAVED: арка, дорога, DawnPanoramaSpot", time >= 0.0 and await _walk_into_dawn(), "%.0f с" % time)
 	_check("Реплика звучала один раз", said.size() == 1, str(said))
 
 	await _open_act(5, 1)
@@ -310,7 +324,7 @@ func _check_abandoned() -> void:
 	var breach: Node3D = _act.get_node("Yard/Breach")
 	var slab: Node3D = breach.slab
 	await _press_at(Vector3(54.6, 0, -41.0), Vector3(56.2, 0.9, -41.0), "E — проверить решётку")
-	_check("Арка заперта: лязг и слова", _shown() == _act.lock_line and _act._lock_rattle.playing, _shown())
+	_check("Арка заперта: лязг и слова", _shown() == _act._arch_pry.lock_line and _act._arch_pry._rattle.playing, _shown())
 	_player.global_position = Vector3(53.6, 0.1, -5.6)
 	await _press_at(Vector3(53.9, 0, -5.6), Vector3(56.5, 0.7, -5.6), "E — осмотреть брешь")
 	_check("Брешь без плиты: нужна опора", _shown() == _act.breach_line, _shown())
@@ -392,8 +406,320 @@ func _check_abandoned() -> void:
 	await _wait(0.6)
 	_check("Герой стоит на дороге", _player.controls_enabled and _player.global_position.x > 57.5 and _player.global_position.y < 0.3 and not breach._black.visible, "%.1f с, %s" % [time, _player.global_position.snappedf(0.1)])
 	_check("Голова и дождь вернулись", absf(_player.head.position.y - 1.58) < 0.02 and absf(_player.camera.rotation.z) < 0.02 and absf(_act._rain_sound.volume_db - _act.rain_volume_db) < 1.5, "%.2f, %.1f дБ" % [_player.head.position.y, _act._rain_sound.volume_db])
+	_check("Мысль №8 в грязи ещё не звучит", not _shown().contains(ROAD_THOUGHT))
+	var from := _player.global_position
+	var heard := {"at": -1.0}
+	var listen := func() -> void:
+		if heard.at < 0.0 and _shown().contains(ROAD_THOUGHT):
+			heard.at = _flat(from, _player.global_position)
+	physics_frame.connect(listen)
 	time = await _walk(([Vector3(60.4, 0, -5.0)] as Array[Vector3]) + TO_PANORAMA.slice(4), 90.0)
-	_check("ABANDONED: дорога, DawnPanoramaSpot", time >= 0.0 and _flat(_act.get_node("Road/DawnPanoramaSpot").global_position, _player.global_position) < 0.6, "%.0f с" % time)
+	physics_frame.disconnect(listen)
+	_check("ABANDONED: Мысль №8 через несколько шагов по дороге", heard.at > 3.0 and heard.at < 14.0, "через %.1f м" % heard.at)
+	_check("ABANDONED: дорога, DawnPanoramaSpot", time >= 0.0 and await _walk_into_dawn(), "%.0f с" % time)
+
+
+## Рана не переключается у двери: в схватке герой ещё бежит, на крыше и в башенке она растёт, во дворе Акта V продолжается с того же места.
+func _check_wound() -> void:
+	await _open_act(4)
+	var iron: ShaderMaterial = _player.viewmodel_material
+	var clean: Variant = iron.get_shader_parameter(&"blood")
+	_check("До удара фонарь чист", (clean == null or clean == 0.0) and not _act._wounded.get_node("Vignette").visible)
+	_chapters.player_wounded = true
+	_chapters.red_accent_intensity = 1.0
+	_act._duel.player_wounded.emit()
+	await _wait(1.5)
+	var frame: ShaderMaterial = _act._wounded.get_node("Vignette/Frame").material
+	var edge: float = frame.get_shader_parameter(&"strength")
+	_check("Удар на звоннице: кровь на фонаре сразу", iron.get_shader_parameter(&"blood") == _player.lantern_blood)
+	_check("Схватка: виньетка 25–30 %, герой ещё бежит 3.9 м/с", edge >= 0.25 and edge <= 0.30 and not _player.is_weak and is_equal_approx(_player.wounded_sprint_speed, 3.9), "%.2f" % edge)
+
+	_chapters.launch_debug(4, 1, 2)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
+	_find()
+	await _until(func() -> bool: return _player.controls_enabled, 20.0)
+	var wounded: Node = _act._wounded
+	frame = wounded.get_node("Vignette/Frame").material
+	await _wait(0.5)
+	_check("На крыше: рана ещё лёгкая, бежать можно", wounded.severity < 0.2 and not _player.is_weak, "%.2f" % wounded.severity)
+	var seen := {"last": frame.get_shader_parameter(&"strength"), "jump": 0.0, "back": 0.0, "severity": wounded.severity}
+	var watch := func() -> void:
+		if not is_instance_valid(_act) or _chapters.is_changing_act or not _act.is_inside_tree():
+			return
+		var state: Node = _act._wounded
+		var now: float = (state.get_node("Vignette/Frame").material as ShaderMaterial).get_shader_parameter(&"strength")
+		seen.jump = maxf(seen.jump, absf(now - seen.last))
+		seen.last = now
+		seen.back = maxf(seen.back, seen.severity - state.severity)
+		seen.severity = state.severity
+	physics_frame.connect(watch)
+	var steps: Array[float] = [wounded.severity]
+	var from := _player.global_position
+	var top: Vector3 = _act._rain_sound.turret_top.global_position - Vector3.UP * 1.6
+	_player.set_physics_process(false)
+	for ratio: float in [0.5, 0.92]:
+		_player.global_position = from.lerp(top, ratio)
+		await _wait(2.0)
+		steps.append(wounded.severity)
+	_check("По крыше рана тяжелеет, бег ещё есть", steps[1] > steps[0] + 0.05 and steps[2] > steps[1] + 0.05 and not _player.is_weak, str(steps))
+	for angle: int in [60, 250, 440]:
+		var turn := deg_to_rad(angle)
+		_player.global_position = Vector3(16.85 + 1.07 * sin(turn), 21.0 - 4.18 * clampf((angle - 34.0) / 429.0, 0.0, 1.0), -40.986 + 1.07 * cos(turn))
+		await _wait(2.0)
+		steps.append(wounded.severity)
+	_check("В башенке бег отключён, рана растёт до конца", _player.is_weak and steps[4] > steps[3] and steps[5] > 0.93, str(steps.map(func(v: float) -> float: return snappedf(v, 0.01))))
+	_check("Ни одного скачка: алые края и тяжесть меняются плавно", seen.jump < 0.02 and seen.back <= 0.0, "шаг за кадр до %.4f" % seen.jump)
+	_player.set_physics_process(true)
+	physics_frame.disconnect(watch)
+	_act._on_descent()
+	await _until_loaded(func() -> bool: return _chapters.current_act == 5 and not _chapters.is_changing_act)
+	_find()
+	await _wait(0.5)
+	var after: float = (_act._wounded.get_node("Vignette/Frame").material as ShaderMaterial).get_shader_parameter(&"strength")
+	_check("За дверью то же состояние", _act._wounded.severity == 1.0 and seen.severity > 0.97 and absf(after - seen.last) < 0.05 and _player.is_weak and iron.get_shader_parameter(&"blood") == _player.lantern_blood, "тяжесть %.2f → %.2f, края %.2f → %.2f" % [seen.severity, _act._wounded.severity, seen.last, after])
+
+
+## Невидимых стен перед фасадом нет: игрок подходит вплотную к камню и встаёт на ступени портала.
+func _check_portal() -> void:
+	await _open_act(5, 1)
+	for approach: Array in FACADE:
+		_player.global_position = (approach[1] as Vector3) + Vector3.UP * 0.2
+		_player.velocity = Vector3.ZERO
+		await _frames(10)
+		await _push(Vector3.LEFT, 5.0)
+		var gap: float = _player.global_position.x - 0.56 - float(approach[2])
+		_check("Подход: %s" % approach[0], gap > -0.08 and gap < 0.16, "до камня %.2f м, высота %.2f" % [gap, _player.global_position.y])
+		if String(approach[0]) == "портал":
+			_check("Герой стоит на верхней ступени портала", absf(_player.global_position.y - 0.24) < 0.06, "%.2f" % _player.global_position.y)
+
+
+## Сторожка: вход, выход и то, что внутри в каждой ветке.
+func _check_lodge() -> void:
+	for fate: int in [1, 2, 0]:
+		await _open_act(5, fate)
+		var lodge: Node3D = _act._lodge
+		await _wait(5.0)
+		var said: Array[String] = []
+		lodge.line_ready.connect(func(text: String) -> void: said.append(text))
+		_player.global_position = Vector3(47.6, 0.15, -49.6)
+		if fate == 1:
+			_check("SAVED: дверь распахнута", lodge.is_door_open and lodge._door_handle.get_interact_prompt().is_empty())
+		else:
+			await _push(Vector3.RIGHT, 2.5)
+			_check("Судьба %d: закрытая дверь не пускает" % fate, _player.global_position.x < 50.4, str(_player.global_position.snappedf(0.1)))
+			await _press_at(Vector3(49.0, 0.1, -49.6), Vector3(50.5, 1.05, -49.6), "E — открыть дверь")
+			_check("Судьба %d: дверь скрипит и открывается" % fate, lodge.is_door_open and lodge._door_sound.playing)
+			await _wait(1.6)
+		var time := await _walk([Vector3(49.4, 0, -49.6), Vector3(51.8, 0, -49.7), Vector3(52.6, 0, -50.4)], 14.0)
+		_check("Судьба %d: вошёл" % fate, time >= 0.0 and absf(_player.global_position.y - 0.1) < 0.06, "%.1f с, %s" % [time, _player.global_position.snappedf(0.01)])
+		await _wait(0.8)
+		_check("Судьба %d: под крышей дождь глуше, капель внутри нет" % fate, _act._rain_filter.cutoff_hz < _act.indoor_cutoff_hz * 1.1, "%.0f Гц" % _act._rain_filter.cutoff_hz)
+		if fate == 1:
+			var cloth: Node3D = lodge.get_node("StateSaved/Blindfold")
+			_check("SAVED: повязка на столе, ни лома, ни записи", cloth.is_visible_in_tree() and not lodge.crowbar.is_visible_in_tree() and not lodge.record.is_visible_in_tree())
+			await _press_at(Vector3(51.7, 0.1, -49.4), cloth.global_position, "E — осмотреть повязку")
+			await _wait(0.4)
+			_check("SAVED: слова о повязке", said == ["Повязка с его глаз. Больше он её не наденет."] and _shown() == said[0], str(said))
+			await _look_from(Vector3(52.4, 0.1, -50.6), Vector3(53.7, 0.9, -51.6))
+			_check("SAVED: в углу брать нечего", _player._current_prompt.is_empty(), _player._current_prompt)
+		else:
+			var card: Node = lodge.record.card
+			_check("Судьба %d: запись сторожа и лом, повязки нет" % fate, lodge.record.is_visible_in_tree() and lodge.crowbar.is_visible_in_tree() and not lodge.get_node("StateSaved/Blindfold").is_visible_in_tree())
+			await _press_at(Vector3(51.7, 0.1, -49.3), lodge.record.global_position, "E — прочесть запись")
+			await _wait(0.6)
+			_check("Судьба %d: карточка записи, до 20 слов" % fate, card.is_open and card.caption == "Арку запер намертво. Ключ сбросил в колодец. Никто не выйдет." and card.caption.split(" ").size() <= 20 and _player.is_reading, card.caption)
+			await _tap_interact()
+			await _wait(0.8)
+			await _press_at(Vector3(52.5, 0.1, -50.2), Vector3(53.77, 0.8, -51.6), "E — взять железный лом")
+			await _wait(0.4)
+			_check("Судьба %d: лом взят, плашка предмета" % fate, lodge.crowbar.is_taken and not lodge.crowbar.get_node("Model").visible and _hud.item_notice.visible and _hud.item_label.text == "Железный лом", _hud.item_label.text)
+		time = await _walk([Vector3(51.8, 0, -49.7), Vector3(49.4, 0, -49.6), Vector3(47.6, 0, -49.2)], 14.0)
+		_check("Судьба %d: вышел, дождь снова в полную силу" % fate, time >= 0.0 and _act._rain_filter.cutoff_hz > 9000.0, "%.1f с, %.0f Гц" % [time, _act._rain_filter.cutoff_hz])
+
+
+## Лом у запертой арки: плечо не держит, решётка остаётся закрытой, путь через брешь жив.
+func _check_pry() -> void:
+	await _open_act(5, 2)
+	await _wait(5.0)
+	var pry: Node3D = _act._arch_pry
+	var bar: Node3D = pry._crowbar
+	_act._lodge.crowbar.interact()
+	_check("Лома у решётки ещё не видно", not bar.visible and not pry.has_failed)
+	await _look_from(Vector3(54.6, 0, -41.0), Vector3(56.2, 0.9, -41.0))
+	_check("С ломом подсказка другая", _player._current_prompt == "E — попробовать вырвать решётку", _player._current_prompt)
+	_set_interact(true)
+	await _wait(0.6)
+	_check("Держит E: лом в решётке, металл скрежещет", bar.visible and pry._strain.playing)
+	_set_interact(false)
+	await _wait(0.5)
+	_check("Отпустил раньше: ничего не случилось", not bar.visible and not pry._strain.playing and not pry.has_failed)
+	var seen := {"pain": 0.0, "edge": 0.0, "shake": 0.0}
+	var frame: ShaderMaterial = _act.get_node("Wounded/Vignette/Frame").material
+	var rest: Vector3 = _player.camera.position
+	var watch := func() -> void:
+		seen.pain = maxf(seen.pain, _act._wounded.pain)
+		seen.edge = maxf(seen.edge, frame.get_shader_parameter(&"strength"))
+		seen.shake = maxf(seen.shake, _player.camera.position.distance_to(rest) + _player.camera.rotation.length())
+	physics_frame.connect(watch)
+	_set_interact(true)
+	var time := await _until(func() -> bool: return pry.has_failed, 3.0)
+	_set_interact(false)
+	_check("Срыв через 1.2 с удержания, хрип и удар железа", time > 1.0 and time < 1.45 and pry._pain.playing and pry._slip.playing, "%.2f с" % time)
+	await _until(func() -> bool: return _shown() == pry.fail_line, 4.0)
+	physics_frame.disconnect(watch)
+	_check("Рывок камеры и всплеск алых краёв", seen.pain > 0.9 and seen.edge > 0.8 and seen.shake > 0.03, str(seen))
+	_check("Слова: «%s»" % pry.fail_line, _shown() == "Плечо не держит… В одиночку не вырвать.", _shown())
+	var ground: float = _act._ground.get_height(bar.global_position)
+	_check("Лом остался лежать у решётки", bar.visible and bar.global_position.y - ground < 0.14 and bar.global_position.y > ground - 0.02, "над землёй %.3f м" % (bar.global_position.y - ground))
+	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
+	await _press_at(Vector3(54.6, 0, -41.0), Vector3(56.2, 0.9, -41.0), "E — проверить решётку")
+	_check("Дальше снова только замок", _shown() == pry.lock_line, _shown())
+	_player.global_position = Vector3(54.1, 0.1, -41.0)
+	await _push(Vector3.RIGHT, 3.0)
+	_check("Решётка непроходима", _player.global_position.x < 55.9, str(_player.global_position.snappedf(0.1)))
+	_check("Плита и брешь по-прежнему ждут", _act._breach.slab.get_interact_prompt() == "E — взяться за плиту" and not _act._breach.is_over)
+
+
+## Весь финал подряд, без отладки: Мысль №8, пригорок, рассвет, текст, титры, «Живи.», меню, сохранение.
+func _check_finale() -> void:
+	await _open_act(5, 1)
+	await _wait(5.0)
+	var heard := {"count": 0, "was": false}
+	var listen := func() -> void:
+		var now := is_instance_valid(_hud) and _shown().contains(ROAD_THOUGHT)
+		heard.count += int(now and not heard.was)
+		heard.was = now
+	physics_frame.connect(listen)
+	_player.global_position = Vector3(54.0, 0.1, -41.0)
+	var time := await _walk(TO_PANORAMA.slice(0, 2), 20.0)
+	# Сначала договаривает благодарность Послушнику, мысль её не перебивает
+	await _until(func() -> bool: return _shown().contains(ROAD_THOUGHT), 14.0)
+	_check("Мысль №8 за аркой", _shown().contains(ROAD_THOUGHT) and _act.road_thought == ROAD_THOUGHT, _shown())
+	_player.global_position = Vector3(68.4, 0.2, 24.0)
+	time = await _walk([Vector3(68.6, 0, 32.0)], 20.0)
+	var dawn: Node3D = _act._dawn
+	var sky: WorldEnvironment = _act.get_node("StormSky")
+	var rain: Node3D = _act._rain
+	_check("Вдали от пригорка гроза ещё идёт", time >= 0.0 and not dawn.is_hushed and rain.thinning == 0.0 and _chapters.dawn_amber_intensity == 0.0)
+	_check("Пригорок: герой оборачивается сам", await _walk_into_dawn() and dawn.is_hushed and _act.is_intro_playing)
+	var strikes := {"count": 0}
+	_shell.lightning.flashed.connect(func() -> void: strikes.count += 1)
+	await _wait(2.4)
+	var spot: Marker3D = _act.get_node("Road/DawnPanoramaSpot")
+	_check("Стоит на DawnPanoramaSpot, стрелка маркера — его взгляд", _player.camera.global_position.distance_to(spot.global_position) < 0.06 and (-_player.camera.global_basis.z).angle_to(-spot.global_basis.z) < 0.03, "%s, %.3f рад" % [_player.camera.global_position - spot.global_position, (-_player.camera.global_basis.z).angle_to(-spot.global_basis.z)])
+	await _until(func() -> bool: return _chapters.dawn_amber_intensity >= 1.0, 9.0)
+	_check("Тучи разошлись, янтарь полный", is_equal_approx(sky.cloud_clearing, 1.0) and is_equal_approx(_chapters.dawn_amber_intensity, 1.0) and is_equal_approx(sky.dawn_amber_intensity, 1.0))
+	_check("Дождя не видно и не слышно, молний больше нет", rain.thinning >= 1.0 and not rain.visible and _act._rain_sound.volume_db < -50.0 and strikes.count == 0, "%.0f дБ" % _act._rain_sound.volume_db)
+	var audio: Node = root.get_node("AudioManager")
+	_check("Ветер в траве и ровный выдох", audio._events[&"CalmBreath"].playing and audio.find_child("DawnWind", true, false).playing)
+	_check("Алые края погасли, фонарь ушёл из кадра", (_act.get_node("Wounded/Vignette/Frame").material as ShaderMaterial).get_shader_parameter(&"strength") < 0.01 and _player.burden_lantern_drop > 0.9)
+	var points: Array[Vector3] = [Vector3(16, 28, -4), Vector3(24, 22, -2), Vector3(5, 22, -2)]
+	for point: Vector3 in points:
+		if not _player.camera.is_position_in_frustum(point):
+			_check("Собор целиком в кадре", false, str(point))
+	var credits: Control = _shell.get_node("MenuLayer/CreditsScreen")
+	time = await _until(func() -> bool: return _chapters.is_changing_act, 9.0)
+	_check("Чистая панорама 5–6 с без текста", time >= 5.0 and time <= 6.1 and not _hud.is_line_shown(), "%.1f с" % time)
+	physics_frame.disconnect(listen)
+	_check("Мысль №8 прозвучала один раз", heard.count == 1, str(heard.count))
+	await _until_loaded(func() -> bool: return credits.visible)
+	_check("Финальный текст на чёрном, мир выгружен", credits.phase == 1 and root.disable_3d and _shell.act_level == null)
+	var paragraphs: Array = credits._paragraphs.map(func(label: Label) -> String: return label.text)
+	_check("Финальный текст дословно", "\n\n".join(paragraphs) == FINAL_TEXT)
+	await _wait(2.8)
+	_check("Абзацы проявляются по одному", credits._paragraphs[0].modulate.a > 0.9 and credits._paragraphs[2].modulate.a == 0.0)
+	_check("Под текстом ветер и дыхание", audio._events[&"CalmBreath"].playing and audio.find_child("DawnWind", true, false).playing)
+	_check("Сохранение: игра пройдена, completed_act 5", _saved("completed_act") == 5 and _saved("current_act") == 5)
+	_tap_key(KEY_ESCAPE)
+	await _frames(3)
+	_check("Esc на финальном тексте ничего не ломает", credits.phase == 1 and not paused)
+	await _until(func() -> bool: return credits.phase == 2, 25.0)
+	var lines := ""
+	for label: Label in credits.get_node("Roll").find_children("*", "Label", true, false):
+		lines += label.text + "\n"
+	var missing := ATTRIBUTIONS.filter(func(line: String) -> bool: return not lines.contains(line))
+	_check("Титры: имена, инструменты и все атрибуции", missing.is_empty() and lines.contains("КОЛОКОЛЬНЯ ЗАТМЕНИЯ") and lines.contains("ECLIPSE BELLTOWER"), "нет: %s" % [missing])
+	_check("Титры: заметка автора в готической рамке", lines.contains(credits.content.note) and lines.contains("Заметка автора и благодарности") and credits._note.has_node("GothicFrame"))
+	_check("Пометка про Esc сначала скрыта", credits._hint.modulate.a == 0.0)
+	var speeds: Array[float] = []
+	for is_held: bool in [false, true]:
+		_press_key(KEY_SPACE, is_held)
+		await _frames(2)
+		var at: float = credits._content.position.y
+		await _wait(1.0)
+		speeds.append(at - credits._content.position.y)
+	_check("Пробел ускоряет титры в 3 раза", absf(speeds[1] / speeds[0] - 3.0) < 0.15, str(speeds))
+	_press_key(KEY_SPACE, false)
+	await _wait(2.4)
+	_check("Через 3 с в углу пометка", credits._hint.modulate.a > 0.9 and credits._hint.text.contains("Esc"), credits._hint.text)
+	_press_key(KEY_SPACE, true)
+	await _until(func() -> bool: return credits._note_left < credits.note_hold_sec, 60.0)
+	_press_key(KEY_SPACE, false)
+	var rect: Rect2 = credits._note.get_global_rect()
+	_check("Заметка автора остановилась посреди экрана и вся видна", rect.position.y > 20.0 and rect.end.y < credits.size.y - 20.0 and absf(rect.get_center().y - credits.size.y * 0.5) < 3.0, str(rect))
+	_tap_key(KEY_ESCAPE)
+	await _frames(3)
+	_check("Esc: сразу к последнему слову", credits.phase == 3 and credits._last_word.modulate.a == 0.0)
+	await _wait(credits.silence_fade_sec + 0.3)
+	_check("Тишина: не звучит ничего", _get_sounding().is_empty(), str(_get_sounding()))
+	time = await _until(func() -> bool: return credits._last_word.modulate.a > 0.0, 5.0)
+	_check("Тишина на чёрном 1.8 с", time > 1.3 and time < 1.7 and not credits._hint.visible and credits._roll.modulate.a == 0.0, "ещё %.1f с после угасания" % time)
+	await _until(func() -> bool: return credits._last_word.modulate.a >= 1.0, 3.0)
+	_check("«Живи.»", credits._last_word.text == "Живи." and credits._last_word.is_visible_in_tree())
+	time = await _until(func() -> bool: return credits._last_word.modulate.a < 1.0, 6.0)
+	_check("«Живи.» держится 3.5 с", absf(time - 3.5) < 0.2, "%.1f с" % time)
+	var old := _shell.get_instance_id()
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 0)
+	_shell = current_scene
+	await _frames(5)
+	var menu: Node = _shell.get_node("MenuLayer/InteractiveMenu")
+	var button: Button = menu.get_node("%ContinueButton")
+	_check("Главное меню, рассвет сброшен", menu.visible and _chapters.dawn_amber_intensity == 0.0 and not _chapters.is_changing_act)
+	_check("«Продолжить» после финала ведёт в Акт V", button.visible and button.text == CONTINUE, button.text)
+	old = _shell.get_instance_id()
+	button.pressed.emit()
+	await _until_loaded(func() -> bool: return _chapters.current_act == 5 and current_scene.get("state") == 1)
+	_find()
+	await _wait(1.0)
+	_check("Акт V после титров начинается заново и чисто", _player.controls_enabled and not root.disable_3d and _player.is_weak and _act.get_node("StormSky").cloud_clearing == 0.0 and _act._rain.visible and absf(_player.camera.fov - 72.0) < 0.1 and not _shell.get_node("MenuLayer/CreditsScreen").visible)
+
+
+## Всё, что сейчас слышно, кроме фоновых проигрывателей на нулевой громкости.
+func _get_sounding() -> Array[String]:
+	var names: Array[String] = []
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for sound: Node in root.find_children("*", kind, true, false):
+			if sound.playing and sound.volume_db > -55.0:
+				names.append(String(sound.name))
+	return names
+
+
+## Последние шаги на пригорок, пока финал не заберёт управление.
+func _walk_into_dawn() -> bool:
+	var spot: Marker3D = _act.get_node("Road/DawnPanoramaSpot")
+	var time := 0.0
+	Input.action_press("move_forward")
+	while not _act._dawn.is_begun and time < 12.0:
+		var to := spot.global_position - _player.global_position
+		_player.rotation.y = atan2(-to.x, -to.z)
+		await physics_frame
+		time += FRAME
+	Input.action_release("move_forward")
+	await _frames(2)
+	return _act._dawn.is_begun and not _player.controls_enabled
+
+
+func _press_key(key: Key, is_pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = is_pressed
+	Input.parse_input_event(event)
+
+
+func _tap_key(key: Key) -> void:
+	_press_key(key, true)
+	_press_key(key, false)
 
 
 ## Насколько нижние углы плиты отстоят от видимой земли, м.
@@ -445,15 +771,18 @@ func _check_arch() -> void:
 		await _push(Vector3.RIGHT, 3.0)
 		if fate == 1:
 			_check("Спасён: проём свободен и на бегу", _player.global_position.x > 57.7, str(_player.global_position.snappedf(0.1)))
-			_check("Спасён: отжатая решётка видна, места фонарика и записки на месте", _act.get_node("Yard/DrainageArch/StateSaved/GrillePried").is_visible_in_tree() and not _act._arch_pried_shape.disabled and _act.has_node("Yard/DrainageArch/NoviceLanternSpot") and _act.has_node("Yard/DrainageArch/NoviceNoteSpot"))
+			_check("Спасён: отжатая решётка видна, записка на месте", _act.get_node("Yard/DrainageArch/StateSaved/GrillePried").is_visible_in_tree() and not _act._arch_pried_shape.disabled and _act.has_node("Yard/DrainageArch/NoviceNoteSpot"))
 		else:
 			_check("Судьба %d: решётка под замком не пускает" % fate, _player.global_position.x < 55.9, str(_player.global_position.snappedf(0.1)))
-			_check("Судьба %d: отжатой решётки, фонаря и записки нет" % fate, _act._arch_pried_shape.disabled and not _act.get_node("Yard/DrainageArch/StateSaved/GrillePried").is_visible_in_tree())
+			_check("Судьба %d: отжатой решётки и записки нет" % fate, _act._arch_pried_shape.disabled and not _act.get_node("Yard/DrainageArch/StateSaved/GrillePried").is_visible_in_tree())
 
 
 ## Игрок упирается во все края: через завал, брешь и терновник в 6А не пройти, с земли не упасть.
 func _check_bounds() -> void:
 	await _open_act(5, 2)
+	_act._dawn.set_physics_process(false)
+	_act._lodge._open_door()
+	await _wait(1.6)
 	for push: Array in PUSHES:
 		var from: Vector3 = push[1]
 		_player.global_position = from + Vector3.UP * 0.25
@@ -535,7 +864,7 @@ func _get_thunder_fault() -> String:
 func _check_build() -> void:
 	await _open_act(5, 1)
 	var decor: Array[String] = []
-	for part: String in ["Yard/Cemetery", "Yard/Plants", "Yard/IronFence", "Yard/Breach", "Yard/MainGates/RubbleHandle", "Yard/MainGates/Leaves", "Yard/DrainageArch", "Road", "Horizon", "Cathedral/Roof/SouthTower", "Cathedral/Roof/Crossing/Spire"]:
+	for part: String in ["Yard/Cemetery", "Yard/Plants", "Yard/IronFence", "Yard/Breach", "Yard/MainGates/RubbleHandle", "Yard/MainGates/Leaves", "Yard/DrainageArch", "Yard/Lodge/Furniture", "Yard/Lodge/Door", "Yard/Lodge/StateSaved", "Yard/Lodge/StateUntouched", "Road", "Horizon", "Cathedral/Roof/SouthTower", "Cathedral/Roof/Crossing/Spire"]:
 		for item: GeometryInstance3D in _act.get_node(part).find_children("*", "GeometryInstance3D", true, false):
 			var path := String(_act.get_path_to(item))
 			if item.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and not (path.contains("SouthTower") and item.name == "Stone"):
@@ -571,7 +900,7 @@ func _check_build() -> void:
 			wrong.append(String(lamp.name))
 	_check("Лампы белые и без теней", wrong.is_empty(), str(wrong))
 	var missing: Array[String] = []
-	for path: String in ["Yard/MainGates/GateThoughtSpot", "Yard/Breach/SlabPlaceSpot", "Yard/Breach/AsideSpot", "Yard/Breach/ClimbFromSpot", "Yard/Breach/ClimbOverSpot", "Yard/DrainageArch/NoviceLanternSpot", "Yard/DrainageArch/NoviceNoteSpot", "Road/DawnPanoramaSpot", "Road/RoadEndSpot"]:
+	for path: String in ["Yard/MainGates/GateThoughtSpot", "Yard/Breach/SlabPlaceSpot", "Yard/Breach/AsideSpot", "Yard/Breach/ClimbFromSpot", "Yard/Breach/ClimbOverSpot", "Yard/DrainageArch/NoviceNoteSpot", "Road/DawnPanoramaSpot", "Road/DawnDebugSpot", "Road/RoadsideSpot", "DawnFinale/CathedralSpot"]:
 		if not _act.get_node_or_null(path) is Marker3D:
 			missing.append(path)
 	_check("Маркеры для 6Б и 6В на месте", missing.is_empty(), str(missing))
@@ -588,6 +917,7 @@ func _check_palette() -> void:
 		await _wait(5.0)
 		_hud.clear()
 		_shell.lightning.set_process(false)
+		_act._dawn.set_physics_process(false)
 		if fate == 2:
 			_act._breach._plinth_blood.show()
 			_act._breach._pike_blood.show()
@@ -602,17 +932,75 @@ func _check_palette() -> void:
 				_shell.lightning.intensity_changed.emit(0.0)
 				_check("Судьба %d, %s, %s: чужого цвета нет" % [fate, view[0], "вспышка" if is_flash else "фонарь"], count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
 		_player.global_position = Vector3(28.9, 0.1, -29.0)
+		await _frames(20)
+		var fallen: int = _act.get_node("BloodTrail").laid_count
 		await _walk([Vector3(28.7, 0, -36.0)], 12.0)
 		# Камни мостовой движок хранит только с окном: headless эту пару «капля — камень» не видит
 		var trail: Node3D = _act.get_node("BloodTrail")
 		var highest := 0.0
-		for drop: Node3D in trail.get_children():
+		# Только капли этой прогулки: прежние остались на полу сторожки и ступенях портала
+		var fresh: Array = trail.get_children().slice(-(trail.laid_count - fallen))
+		for drop: Node3D in fresh:
 			highest = maxf(highest, drop.global_position.y - _act._ground.get_height(drop.global_position))
-		_check("Судьба %d: капли на мостовой лежат на камнях" % fate, trail.get_child_count() >= 3 and highest < 0.075, "%d, выше земли до %.3f м" % [trail.get_child_count(), highest])
+		_check("Судьба %d: капли на мостовой лежат на камнях" % fate, fresh.size() >= 3 and highest < 0.075, "%d, выше земли до %.3f м" % [fresh.size(), highest])
 		await _stand(Vector3(28.7, 0, -36.6), Vector3(28.9, 0, -33.4))
 		await RenderingServer.frame_post_draw
 		var blood := _count_colours(root.get_texture().get_image())
 		_check("Судьба %d: кровь на тропе алая" % fate, blood.x > 50 and blood.y == 0, "алых %d, чужих %d" % [blood.x, blood.y])
+
+
+## Кадр рассвета: серый, алый и бледный янтарь, и янтарь только в небе. Замеры с окном.
+func _check_dawn_palette() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("ПРОПУСК  Цвет рассвета: headless не рисует, нужен запуск с окном")
+		return
+	_chapters.launch_debug(5, 1, 3)
+	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
+	_find()
+	_check("До пригорка янтаря нет", (await _count_dawn()).y == 0 and (await _count_dawn()).z == 0)
+	_check("Дошёл до пригорка", await _walk_into_dawn())
+	var foreign := 0
+	for i: int in 6:
+		foreign += (await _count_dawn()).z
+		await _wait(1.2)
+	_check("Пока светает, чужого цвета нет", foreign == 0, "%d" % foreign)
+	await _until(func() -> bool: return _chapters.dawn_amber_intensity >= 1.0, 10.0)
+	await _wait(0.5)
+	var count := await _count_dawn()
+	var size := root.get_texture().get_size()
+	var share := count.y / (size.x * size.y)
+	_check("Рассвет: янтарь виден и остаётся полосой", share > 0.015 and share < 0.16, "%.1f%% кадра" % (share * 100.0))
+	_check("Рассвет: чужого цвета нет", count.z == 0, "алых %d, янтарных %d, чужих %d" % [count.x, count.y, count.z])
+	# Небо заменено чёрным, рассвет остаётся полным: любая янтарная точка теперь лежала бы на соборе, ограде или земле
+	var sky: WorldEnvironment = _act.get_node("StormSky")
+	sky.environment.background_mode = Environment.BG_COLOR
+	sky.environment.background_color = Color.BLACK
+	await _frames(4)
+	count = await _count_dawn()
+	_check("Собор, ограда и земля остаются тушью", count.y == 0 and count.x < 2000 and count.z == 0 and _chapters.dawn_amber_intensity == 1.0, "янтарных без неба %d, алых %d" % [count.y, count.x])
+
+
+## x — алых, y — янтарных, z — точек любого другого цвета.
+func _count_dawn() -> Vector3i:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.convert(Image.FORMAT_RGB8)
+	var data := image.get_data()
+	var count := Vector3i.ZERO
+	for i: int in range(0, data.size(), 3):
+		var r := data[i]
+		var g := data[i + 1]
+		var b := data[i + 2]
+		if r == g and g == b:
+			continue
+		if r > g and r > b and absi(g - b) <= 3:
+			count.x += 1
+		# Янтарь: синего меньше всего, зелёный ближе к красному, насыщенность приглушённая
+		elif r >= g and g >= b and r - g <= g - b + 2 and r - b <= 0.5 * r + 2:
+			count.y += 1
+		else:
+			count.z += 1
+	return count
 
 
 ## x — алых точек, y — точек любого другого цвета.
@@ -660,12 +1048,7 @@ func _find() -> void:
 
 
 func _press_f9() -> void:
-	for is_pressed: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = KEY_F9
-		event.keycode = KEY_F9
-		event.pressed = is_pressed
-		Input.parse_input_event(event)
+	_tap_key(KEY_F9)
 
 
 ## Игрок идёт обычным шагом через точки. Возвращает время; меньше нуля — застрял.

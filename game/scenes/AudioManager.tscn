@@ -23,6 +23,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/ChapelLeversReset.tres" id="ChapelLeversReset"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/MudSteps.tres" id="MudSteps"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/TiredGasp.tres" id="TiredGasp"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/TurretDoorOpen.tres" id="TurretDoorOpen"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/DawnWind.tres" id="DawnWind"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/CalmBreath.tres" id="CalmBreath"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -38,6 +41,12 @@ bus = &"Ambience"
 [node name="NaveWind" type="AudioStreamPlayer" parent="Ambience"]
 stream = ExtResource("NaveWind")
 volume_db = -10.0
+bus = &"Ambience"
+
+[node name="DawnWind" type="AudioStreamPlayer" parent="Ambience"]
+editor_description = "Мягкий ветер в траве: рассвет и финальный текст Акта V."
+stream = ExtResource("DawnWind")
+volume_db = -7.0
 bus = &"Ambience"
 
 [node name="Events" type="Node" parent="."]
@@ -157,4 +166,16 @@ bus = &"Footsteps"
 editor_description = "Хриплый выдох: раненый попробовал бежать и не смог. Акт V."
 stream = ExtResource("TiredGasp")
 volume_db = -5.0
+bus = &"SFX"
+
+[node name="TurretDoorOpen" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Узкая дверь лестничной башенки: щеколда и короткий скрип. Выход с крыши во двор."
+stream = ExtResource("TurretDoorOpen")
+volume_db = -3.0
+bus = &"SFX"
+
+[node name="CalmBreath" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Ровное спокойное дыхание героя: рассвет и финальный текст Акта V."
+stream = ExtResource("CalmBreath")
+volume_db = -9.0
 bus = &"SFX"

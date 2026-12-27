@@ -902,10 +902,10 @@ func _check_descent() -> void:
 		_check("Спуск: замка нет", _prompt() == DESCENT_PROMPT, _prompt())
 		var sound: Node = root.get_node("AudioManager")
 		var footsteps: AudioStreamPlayer = sound._events[&"PlayerFootsteps"]
-		var creak: AudioStreamPlayer = sound._events[&"StairDoorOpen"]
+		var creak: AudioStreamPlayer = sound._events[&"TurretDoorOpen"]
 		var seen := {"steps": 0, "last": INF, "leaf": 0.0, "rain": 0.0, "end": false}
 		var watch := func() -> void:
-			seen.end = seen.end or _shell.get_node("MenuLayer/ActEndScreen").visible
+			seen.end = seen.end or _shell.get_node("MenuLayer/CreditsScreen").visible
 			var roof: Node = _shell.act_level
 			if roof == null or roof.name != &"Act4_Belltower_Roof":
 				return
@@ -1480,7 +1480,7 @@ func _check_retry() -> void:
 		_caught = false
 		await _wait(0.5)
 		_check("Попытка %d: игрок у входа на звонницу" % (attempt + 1), _player.global_position.distance_to(_belfry_spot()) < 0.5, str(_player.global_position))
-		_check("Попытка %d: раны, крови и алого нет" % (attempt + 1), not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0 and duel._blood.get_child_count() == 0 and not duel._vignette_layer.visible and not duel._hook_blood.visible)
+		_check("Попытка %d: раны, крови и алого нет" % (attempt + 1), not _chapters.player_wounded and _chapters.red_accent_intensity == 0.0 and duel._blood.get_child_count() == 0 and not duel._vignette_layer.visible and not duel._hook_blood.visible and not _act._wounded._layer.visible and _player.viewmodel_material.get_shader_parameter(&"blood") in [null, 0.0])
 		_check("Попытка %d: топор и клин на месте, Звонаря нет" % (attempt + 1), not duel.has_axe() and duel._axe._model.visible and not bell.is_wedge_out and bell._wedge.transform.is_equal_approx(bell._wedge_rest) and duel.phase == phases["WAITING"] and not _bellringer.visible)
 		_check("Попытка %d: трап лежит, ярусы 1–2 заново не проходить" % (attempt + 1), _clockwork.is_lowered() and _act._navigation.navigation_mesh == _act.lowered_navmesh)
 		await _wait(_act.respawn_grace_sec + 2.0)
@@ -1930,6 +1930,10 @@ func _check_palette() -> void:
 			count = await _count_frame(view[0], view[1], is_flash)
 			_check("После ранения, %s, %s" % [view[2], "вспышка" if is_flash else "фонарь"], count.y == 0, "алых %d, чужих %d" % [count.x, count.y])
 	count = await _count_frame(Vector3(2.4, 21.05, -4.4), Vector3(3.6, 21.0, -3.6), false)
+	# Дальше проверяется цвет самих предметов: алые края кадра и кровь на фонаре убраны
+	_act._wounded.set_process(false)
+	_act._wounded._layer.hide()
+	_player.set_lantern_bloody(false)
 	var miracle: Node3D = _act._miracle
 	miracle._shaft.show()
 	miracle._set_amount(1.0)

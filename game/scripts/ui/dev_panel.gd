@@ -18,6 +18,7 @@ var _focus_owner: Control
 @onready var _fate_buttons: Array[Button] = [%UndecidedButton, %SavedButton, %AbandonedButton]
 @onready var _belfry_button: Button = %BelfryButton
 @onready var _roof_button: Button = %RoofButton
+@onready var _dawn_button: Button = %DawnButton
 @onready var _ghost_button: Button = %GhostButton
 
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 		_act_buttons[i].pressed.connect(_launch.bind(i + 1))
 	_belfry_button.pressed.connect(_launch.bind(Acts.Id.BELLTOWER, ChapterManager.DebugSpot.BELFRY))
 	_roof_button.pressed.connect(_launch.bind(Acts.Id.BELLTOWER, ChapterManager.DebugSpot.ROOF))
+	_dawn_button.pressed.connect(_launch.bind(Acts.Id.COURTYARD, ChapterManager.DebugSpot.DAWN))
 	_ghost_button.toggled.connect(_on_ghost_toggled)
 
 
