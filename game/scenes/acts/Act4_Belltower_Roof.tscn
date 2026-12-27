@@ -74,6 +74,7 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofBayBreach.tscn" id="RoofBayBreach"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_gargoyle_banner.glb" id="act4_gargoyle_banner"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_yard.glb" id="act4_yard"]
+[ext_resource type="PackedScene" path="res://assets/models/act5_well.glb" id="act5_well"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_yard_grille.glb" id="act4_yard_grille"]
 [ext_resource type="PackedScene" path="res://scenes/BloodSplash.tscn" id="BloodSplash"]
 [ext_resource type="Script" path="res://scripts/false_miracle.gd" id="false_miracle"]
@@ -825,6 +826,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.3, -21, -41)
 
 [node name="Yard" parent="Roof/Courtyard" instance=ExtResource("act4_yard")]
 
+[node name="Well" parent="Roof/Courtyard" instance=ExtResource("act5_well")]
+editor_description = "Тот же колодец, что в Акте V."
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -9.6, 0.006, -7.8)
+
+[node name="Dark" parent="Roof/Courtyard/Well" index="0"]
+layers = 64
+cast_shadow = 0
+
+[node name="Iron" parent="Roof/Courtyard/Well" index="1"]
+layers = 64
+cast_shadow = 0
+
+[node name="Oak" parent="Roof/Courtyard/Well" index="2"]
+layers = 64
+cast_shadow = 0
+
+[node name="Stone" parent="Roof/Courtyard/Well" index="3"]
+layers = 64
+cast_shadow = 0
+
+[node name="Trim" parent="Roof/Courtyard/Well" index="4"]
+layers = 64
+cast_shadow = 0
+
 [node name="ArchGrille" parent="Roof/Courtyard" instance=ExtResource("act4_yard_grille")]
 editor_description = "Решётка дренажной арки под навесным замком. Стоит, если Послушника не спасли; у спасённого арка открыта. В Акте V на этом месте та же."
 visible = false
@@ -1333,3 +1358,4 @@ editor_only = true
 [editable path="Roof/Courtyard/NoviceLight/Novice"]
 [editable path="Roof/Courtyard/NoviceLight/Novice/Model"]
 [editable path="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]
+[editable path="Roof/Courtyard/Well"]

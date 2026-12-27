@@ -45,10 +45,17 @@ PANORAMA = (67.4, -47.2)          # отсюда шпиль стоит отде�
 # Главная тропа: от ступеней башенки вокруг склепа к арке. С (48, 23.5) она та же, что в act4_yard.glb; раньше обходит надгробие
 PATH = smooth([(27.2, 39.9), (28.7, 35.4), (28.9, 30.0), (29.8, 25.0), (32.6, 20.9), (37.2, 18.9), (41.6, 18.3), (45.4, 19.7), (48.2, 23.5), (50.8, 29.0), (51.8, 34.5), (53.4, 39.0), (55.9, 41.0)], 5)
 TO_GATE = smooth([(32.6, 20.9), (31.8, 13.5), (33.6, 6.8), (36.4, 1.6)], 5)
-TO_BREACH = smooth([(33.6, 6.8), (40.4, 5.2), (48.0, 4.4), (55.5, 5.6)], 5)
+# Тропа вдоль внутренней стороны ограды: от завала к бреши, мимо расколотой плиты и к дренажной арке
+TO_BREACH = smooth([(34.8, 5.0), (39.4, 2.6), (44.6, 1.0), (49.2, 1.2), (52.6, 3.0), (54.4, 5.8)], 5)
+BREACH_TO_ARCH = smooth([(54.4, 5.8), (54.9, 9.4), (55.0, 13.0), (54.9, 17.0), (54.6, 20.6), (52.8, 23.4), (51.4, 26.0), (50.8, 29.0)], 5)
 FROM_ARCH = smooth([(57.0, 41.0), (59.7, 40.4), (62.3, 37.6)], 5)
 FROM_BREACH = smooth([(57.3, 5.6), (60.1, 4.8), (62.9, 1.6)], 5)
-TRAILS = [PATH, TO_GATE, TO_BREACH, FROM_ARCH, FROM_BREACH]
+TRAILS = [PATH, TO_GATE, TO_BREACH, BREACH_TO_ARCH, FROM_ARCH, FROM_BREACH]
+# Насколько гуще камни мостовой: вдоль ограды тропа должна вести
+PAVING = [0.20, 0.0, 0.34, 0.34, 0.0, 0.0]
+SLAB = (53.5, 10.4)                # расколотая плита у тропы: вокруг неё ничего похожего
+SLAB_CLEAR = 3.5
+WELL = (46.4, 48.8)
 
 
 def to_line(x, y, line):
@@ -152,7 +159,7 @@ def puddles(water):
         for side in (-0.80, 0.80):
             if rng.random() < 0.62:
                 spots.append((p + across * side + along * rng.uniform(-0.8, 0.8), along, rng.uniform(0.7, 2.1), rng.uniform(0.26, 0.42), 0.0))
-    for line in TRAILS[:3]:
+    for line in TRAILS[:4]:
         for i in range(4, len(line) - 3, 5):
             along = (line[i + 1] - line[i]).normalized()
             across = Vector((along.y, -along.x))
@@ -353,8 +360,8 @@ def placed(x, y, turn=0.0, size=1.0, sink=0.0, tilt=(0.0, 0.0), height=None):
 
 GRAVES = [(-6.9, -14.6), (-9.8, -13.4), (-11.8, -15.2), (-2.2, -13.2), (-1.9, -9.0), (-2.4, -17.0), (-6.4, -4.6), (-9.3, -3.4), (-12.4, -5.2), (-7.4, 0.6), (-10.8, 2.2), (-14.6, -9.6), (-15.2, -1.4), (-6.2, -20.4), (-12.6, -20.6), (-14.2, 5.4)]
 # Западная часть кладбища: по карте двора, вне кадра Акта IV
-MORE_GRAVES = [(33.4, 28.4), (35.8, 30.6), (34.2, 33.6), (37.0, 35.8), (33.2, 38.4), (35.6, 41.6), (33.6, 45.4), (36.6, 47.6), (27.4, 16.6), (27.8, 13.6), (28.0, 10.4), (28.9, 7.4), (36.6, 15.6), (40.4, 15.0), (44.8, 15.9), (49.2, 15.2), (52.8, 16.4), (37.7, 11.9), (41.8, 11.4), (46.1, 12.2), (50.7, 11.6), (42.4, 8.0), (47.1, 8.6), (52.5, 8.9),
-               (31.0, 3.2), (28.9, 0.8), (32.2, -0.6), (51.5, 1.2), (28.0, 50.6), (30.7, 52.4), (35.7, 51.0), (40.4, 53.2), (32.7, 57.2), (38.4, 58.4), (46.1, 57.0), (51.8, 57.6),
+MORE_GRAVES = [(33.4, 28.4), (35.8, 30.6), (34.2, 33.6), (37.0, 35.8), (33.2, 38.4), (35.6, 41.6), (33.6, 45.4), (36.6, 47.6), (27.4, 16.6), (27.8, 13.6), (28.0, 10.4), (28.9, 7.4), (36.6, 15.6), (40.4, 15.0), (44.8, 15.9), (49.2, 15.2), (52.8, 16.4), (37.7, 11.9), (41.8, 11.4), (46.1, 12.2), (44.4, 5.4), (42.4, 8.0), (47.1, 8.6), (40.2, 5.6),
+               (31.0, 3.2), (28.9, 0.8), (32.2, -0.6), (48.6, 5.2), (28.0, 50.6), (30.7, 52.4), (35.7, 51.0), (40.4, 53.2), (32.7, 57.2), (38.4, 58.4), (46.1, 57.0), (51.8, 57.6),
                # За кованой оградой, у западного фасада
                (52.2, -11.0), (47.8, -13.4), (42.8, -10.6), (50.2, -18.0), (44.1, -19.6), (37.1, -16.4), (51.5, -25.2), (45.8, -28.4), (39.4, -25.0), (32.7, -21.4), (49.5, -33.6), (43.1, -36.0), (51.8, -40.4)]
 
@@ -385,7 +392,7 @@ def graves():
     return out, boxes
 
 
-HOUSES = [(47.6, 31.6, 2.9), (52.4, 49.6, 4.3)]
+HOUSES = [(47.6, 31.6, 2.9), (52.4, 49.6, 4.3), (*WELL, 1.35), (*SLAB, SLAB_CLEAR)]   # здесь ни травы, ни камней
 TREES = [("tree_a", 43.0, 28.6, 0.6, 1.0), ("tree_b", 51.4, 44.6, 2.0, 0.9), ("tree_c", 39.0, 42.0, 4.0, 0.72),   # три дерева Акта IV
          ("tree_a", 29.6, 5.2, 2.6, 0.95), ("tree_c", 53.3, 19.6, 1.2, 0.9), ("tree_b", 34.6, 56.0, 5.0, 1.0),
          ("tree_a", 45.4, -56.6, 1.1, 1.12), ("tree_b", 72.3, -25.0, 3.6, 1.22), ("tree_c", 74.4, -44.4, 0.4, 1.1), ("tree_a", 70.3, -8.0, 5.1, 1.0), ("tree_c", 69.3, 8.6, 2.2, 1.05),
@@ -454,7 +461,7 @@ def places():
             along = (line[i + 1] - line[i]).normalized()
             across = Vector((along.y, -along.x))
             for k in range(-2, 3):
-                if rng.random() < 0.40 + 0.42 * wave(p.x, p.y, 3.4, 3.0 + n) + (0.20 if n == 0 else 0.0):
+                if rng.random() < 0.40 + 0.42 * wave(p.x, p.y, 3.4, 3.0 + n) + PAVING[n]:
                     q = p + across * (0.44 * k + rng.uniform(-0.05, 0.05)) + along * (0.18 if k % 2 else 0.0)
                     out["cobble"].append(placed(q.x, q.y, math.atan2(across.y, across.x) + rng.uniform(-0.25, 0.25), rng.uniform(0.86, 1.10), -0.012, (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06))) @ Matrix.Diagonal((rng.uniform(0.75, 1.1), 1.0, 1.0, 1.0)))
             at += 0.37
@@ -497,11 +504,14 @@ def places():
     data["grave_boxes"] = [[kind, godot(m)] for kind, m in boxes]
     data["path"] = [[round(p.x, 3), round(base_height(p.x, p.y), 3), round(-p.y, 3)] for p in PATH]
     data["to_gate"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in TO_GATE]
+    data["breach_to_arch"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in BREACH_TO_ARCH]
+    data["well"] = [WELL[0], round(base_height(*WELL), 3), -WELL[1]]
+    data["slab"] = [SLAB[0], round(base_height(*SLAB), 3), -SLAB[1]]
     data["to_breach"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in TO_BREACH]
     data["from_arch"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in FROM_ARCH]
     data["road"] = [[round(p.x, 3), round(walk_height(p.x, p.y), 3), round(-p.y, 3)] for p in ROAD]
     (ROOT / "assets_raw/models/act5_places.json").write_text(json.dumps(data), encoding="utf8")
-    print("PLACES", {name: len(spots) for name, spots in data.items()})
+    print("PLACES", {name: len(spots) for name, spots in data.items()}, data["well"], data["slab"])
 
 
 EARTH, MUD, WATER = forge.material("OakDark", 0.3), forge.material("Mud", 0.25), forge.material("Puddle", 0.9)

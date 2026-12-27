@@ -47,11 +47,6 @@ _subresources={
 "use_external/fallback_path": "res://assets/shaders/mat_void.tres",
 "use_external/path": "res://assets/shaders/mat_void.tres"
 },
-"Iron": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_iron.tres",
-"use_external/path": "uid://dgcyrpwd1gipm"
-},
 "Moulding": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
@@ -62,13 +57,7 @@ _subresources={
 "PATH:Cloth": {
 "mesh_instance/cast_shadow": 0
 },
-"PATH:Damp": {
-"mesh_instance/cast_shadow": 0
-},
 "PATH:Ink": {
-"mesh_instance/cast_shadow": 0
-},
-"PATH:Iron": {
 "mesh_instance/cast_shadow": 0
 }
 }

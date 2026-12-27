@@ -1,4 +1,4 @@
-"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого, лёгкая дверь башенки, лом у решётки, рассветный ветер и ровное дыхание. Чистый синтез, своя работа.
+"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого, лёгкая дверь башенки, лом у решётки, хрип боли, рассветный ветер и ровное дыхание. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
     python game/tools/gen_act5_sfx.py                      все звуки
@@ -138,18 +138,21 @@ def creak(t, rate, tones, decay):
 
 
 def turret_door_open():
-    # Узкая створка: щёлкает щеколда, доска отходит от камня, петли коротко скрипят. Без гула больших врат
+    # Узкая створка поверх шума дождя: звонкий щелчок щеколды, плотный толчок доски, короткий низкий скрип дерева и петель. Без гула больших врат
     duel.rng = np.random.default_rng(83)
     t = time(1.5)
-    latch = iron(t, ((1480, 1.0), (2630, 0.7), (4150, 0.4)), 34.0) + 0.7 * noise(t, 1800, 6000) * np.exp(-t * 90)
+    latch = iron(t, ((1480, 1.0), (2630, 0.9), (4150, 0.6)), 26.0) + 1.0 * noise(t, 1800, 7000) * np.exp(-t * 80)
     second, on = after(t, 0.11)
-    drop = on * (iron(second, ((1190, 1.0), (2240, 0.6), (3720, 0.35)), 30.0) + 0.5 * noise(t, 1500, 5200) * np.exp(-second * 80))
+    drop = on * (iron(second, ((1190, 1.0), (2240, 0.8), (3720, 0.5)), 22.0) + 0.8 * noise(t, 1500, 6000) * np.exp(-second * 70))
     push, on = after(t, 0.24)
-    wood = on * (0.9 * np.sin(2 * np.pi * 172 * push) * np.exp(-push * 34) + 0.7 * noise(t, 320, 1500) * np.exp(-push * 42))
-    at, on = after(t, 0.34)
-    swell = on * np.clip(at / 0.12, 0, 1) * np.exp(-((at - 0.30) / 0.30) ** 2)
-    hinge = creak(t, 58 + 74 * np.clip(at / 0.5, 0, 1) - 40 * np.clip((at - 0.5) / 0.4, 0, 1), ((640, 1.0), (1130, 0.8), (1870, 0.45)), 75.0)
-    return 0.75 * latch + 0.6 * drop + 1.0 * wood + 0.85 * hinge * swell + 0.10 * noise(t, 500, 2200) * swell
+    wood = on * (1.0 * np.sin(2 * np.pi * 148 * push) * np.exp(-push * 24) + 0.6 * np.sin(2 * np.pi * 296 * push) * np.exp(-push * 32) + 0.9 * noise(t, 320, 1700) * np.exp(-push * 34))
+    at, on = after(t, 0.32)
+    swell = on * np.clip(at / 0.08, 0, 1) * np.exp(-((at - 0.30) / 0.34) ** 2)
+    rate = 52 + 70 * np.clip(at / 0.5, 0, 1) - 40 * np.clip((at - 0.5) / 0.4, 0, 1)
+    hinge = creak(t, rate, ((640, 1.0), (1130, 1.0), (1870, 0.8), (2900, 0.45)), 60.0)
+    plank = creak(t, rate * 0.5, ((235, 1.0), (410, 0.8)), 38.0)
+    # Лёгкое насыщение: скрип и удары одинаково плотные
+    return np.tanh(0.42 * (1.25 * latch + 1.0 * drop + 1.4 * wood + (0.72 * hinge + 0.5 * plank) * swell + 0.10 * noise(t, 500, 2600) * swell))
 
 
 def loop(signal, cross):
@@ -192,28 +195,43 @@ def crowbar_take():
 
 
 def crowbar_strain():
-    # Рычаг взят: решётка скрежещет в камне всё громче, но не идёт
+    # Рычаг взят: решётка скрежещет в камне всё громче и выше, но не идёт
     duel.rng = np.random.default_rng(109)
     t = time(1.35)
-    rise = np.clip(t / 1.1, 0, 1) ** 1.3
-    metal = creak(t, 34 + 88 * rise, ((520, 1.0), (1340, 0.9), (2410, 0.55), (3650, 0.25)), 42.0)
+    rise = np.clip(t / 1.15, 0, 1) ** 1.3
+    metal = creak(t, 30 + 120 * rise, ((520, 1.0), (1340, 0.9), (2410, 0.65), (3650, 0.35)), 40.0)
+    groan = np.sin(2 * np.pi * np.cumsum(148 + 74 * rise) / SR) * (0.5 + 0.5 * np.maximum(noise(t, 8, 26), 0.0))
     stone = noise(t, 260, 1500) * np.maximum(noise(t, 12, 40), 0.0)
-    return (0.9 * metal + 0.5 * stone) * (0.18 + 0.82 * rise)
+    return (0.9 * metal + 0.5 * stone + 0.30 * groan) * (0.14 + 0.86 * rise)
 
 
 def crowbar_slip():
-    # Плечо не держит: лом срывается, бьёт о решётку и камень, герой хрипит от боли
+    # Лом соскакивает с прута и через 0,42 с звонко бьёт о камни, подпрыгивает и ложится
     duel.rng = np.random.default_rng(113)
-    t = time(1.8)
-    clang = iron(t, ((334, 0.9), (912, 1.0), (1620, 0.7), (2740, 0.4)), 6.0) + 0.9 * noise(t, 900, 4800) * np.exp(-t * 55)
-    out = 0.9 * clang
-    for at, gain in ((0.34, 0.55), (0.49, 0.30), (0.58, 0.16)):
+    t = time(1.9)
+    snap = iron(t, ((912, 1.0), (1620, 0.8), (2740, 0.6), (4300, 0.3)), 11.0) + 1.0 * noise(t, 900, 5200) * np.exp(-t * 60)
+    out = 0.75 * snap
+    for at, gain in ((0.42, 1.0), (0.58, 0.55), (0.69, 0.30), (0.76, 0.16)):
         late, on = after(t, at)
-        out += gain * on * (iron(late, ((455, 0.8), (1210, 1.0), (2380, 0.5)), 13.0) + 0.8 * noise(t, 300, 1900) * np.exp(-late * 34))
-    ache, on = after(t, 0.10)
-    shape = on * np.clip(ache / 0.05, 0, 1) * np.exp(-np.maximum(ache - 0.24, 0) * 4.4)
-    groan = voice(t, 104 + 34 * np.exp(-((ache - 0.10) / 0.10) ** 2) - 18 * np.clip(ache - 0.3, 0, 1), ((520, 160, 1.0), (1080, 200, 0.55), (2450, 360, 0.22)), 0.15)
-    return out + (0.95 * groan + 0.30 * noise(t, 700, 2800)) * shape
+        ring = iron(late, ((612, 0.7), (1705, 1.0), (3130, 0.8), (4870, 0.45)), 7.5 if at < 0.5 else 14.0)
+        out += gain * on * (0.95 * ring + 0.9 * noise(t, 300, 2600) * np.exp(-late * 40))
+    return out
+
+
+def shoulder_pain():
+    # Рана в плече открылась: резкий хрип сквозь зубы, срыв вдоха и тяжёлый долгий выдох
+    duel.rng = np.random.default_rng(127)
+    t = time(1.9)
+    cry_at, on = after(t, 0.02)
+    shape = on * np.clip(cry_at / 0.025, 0, 1) * np.exp(-np.maximum(cry_at - 0.26, 0) * 6.5)
+    pitch = 112 + 58 * np.exp(-((cry_at - 0.08) / 0.09) ** 2) - 30 * np.clip(cry_at - 0.22, 0, 1)
+    cry = voice(t, pitch, ((540, 170, 1.0), (1120, 210, 0.6), (2500, 380, 0.28)), 0.19)
+    rasp = 0.5 + 0.5 * np.maximum(np.sin(2 * np.pi * 41 * t), 0.0)
+    gasp = noise(t, 900, 3000) * np.exp(-((t - 0.70) / 0.09) ** 2)
+    late, on = after(t, 0.90)
+    out = on * np.clip(late / 0.09, 0, 1) * np.exp(-np.maximum(late - 0.15, 0) * 3.6)
+    sigh = 0.9 * noise(t, 420, 1500) + 0.4 * noise(t, 1700, 3900) + 0.22 * voice(t, np.full(len(t), 88.0), ((460, 150, 1.0), (980, 190, 0.5)), 0.2)
+    return (1.0 * cry * rasp + 0.40 * noise(t, 700, 3200) * rasp) * shape + 0.38 * gasp + 0.55 * sigh * out
 
 
 # Имя: генератор, громкость пика, гасить ли конец. У петель конец не гасят.
@@ -231,6 +249,7 @@ SOUNDS = {
     "crowbar_take": (crowbar_take, 0.72, True),
     "crowbar_strain": (crowbar_strain, 0.82, True),
     "crowbar_slip": (crowbar_slip, 0.92, True),
+    "shoulder_pain": (shoulder_pain, 0.92, True),
 }
 
 if __name__ == "__main__":

@@ -171,7 +171,7 @@ bus = &"SFX"
 [node name="TurretDoorOpen" type="AudioStreamPlayer" parent="Events"]
 editor_description = "Узкая дверь лестничной башенки: щеколда и короткий скрип. Выход с крыши во двор."
 stream = ExtResource("TurretDoorOpen")
-volume_db = -3.0
+volume_db = 2.0
 bus = &"SFX"
 
 [node name="CalmBreath" type="AudioStreamPlayer" parent="Events"]

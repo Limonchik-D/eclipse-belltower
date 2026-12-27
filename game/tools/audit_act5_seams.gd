@@ -23,16 +23,19 @@ const SKIN: float = 0.05
 const SKYLINE_DEG: float = 1.0
 ## Соседние лучи должны видеть ту же щель: иначе это погрешность счёта на общем ребре, м.
 const CRACK: float = 0.002
+## Издалека — шире: щель тоньше половины пикселя кадра 1600×900 глазу не видна. Доля расстояния.
+const CRACK_FAR: float = 0.0004
 ## Стыки: название, середина, половина размера.
 const JOINTS: Array[Array] = [
 	["порог башенки", Vector3(25.4, 0.6, -39.9), Vector3(1.8, 1.4, 1.8)], ["дренажная арка", Vector3(56.5, 0.9, -41.0), Vector3(0.9, 1.1, 1.3)], ["глухая ограда и кованая", Vector3(56.5, 1.6, -23.6), Vector3(0.8, 1.8, 0.9)],
 	["юго-западный угол ограды", Vector3(56.5, 1.6, 4.4), Vector3(0.9, 1.8, 0.9)], ["юго-восточный угол ограды", Vector3(56.2, 1.8, -62.2), Vector3(1.2, 2.0, 1.2)], ["угол ограды у западной дороги", Vector3(56.5, 1.6, 48.4), Vector3(0.9, 1.8, 0.9)], ["брешь", Vector3(56.5, 0.8, -5.6), Vector3(0.7, 0.9, 2.2)],
 	["главные ворота", Vector3(37.2, 2.6, 3.6), Vector3(4.8, 2.8, 1.6)], ["ограда у башни собора", Vector3(28.6, 1.6, 4.4), Vector3(0.8, 1.8, 0.8)], ["ограда у нефа", Vector3(23.6, 1.8, -62.2), Vector3(0.8, 2.0, 0.8)], ["склеп", Vector3(47.6, 1.4, -31.6), Vector3(2.4, 1.6, 2.8)], ["неф и трансепт", Vector3(23.6, 4.0, -42.9), Vector3(0.6, 3.8, 0.5)], ["неф и башня", Vector3(23.6, 4.0, -7.0), Vector3(0.6, 3.8, 0.5)], ["сторожка", Vector3(52.4, 1.6, -49.6), Vector3(2.9, 1.9, 3.5)], ["комната сторожки", Vector3(52.4, 1.4, -49.6), Vector3(1.9, 1.4, 2.4)], ["портал трансепта", Vector3(24.2, 2.2, -49.0), Vector3(0.8, 2.3, 2.6)],
+	["порог и ступени портала", Vector3(24.3, 0.12, -49.0), Vector3(0.8, 0.22, 2.2)], ["колодец", Vector3(46.4, 0.7, -48.8), Vector3(1.4, 0.8, 1.4)],
 ]
 const JOINT_RAYS: int = 1500
 const JOINT_REACH: float = 9.0
-## Дождь и след крови прозрачны. Травинки и шипы — сдвоенные листы с зазором 1 мм, между ними луч и проходит. Кромка леса — плоские силуэты за пределами двора.
-const SKIPPED: Array[String] = ["Atmosphere", "BloodTrail", "Blood", "ForestA", "ForestB", "Grass", "Brambles"]
+## Дождь и след крови прозрачны. Травинки и шипы — сдвоенные листы с зазором 1 мм, между ними луч и проходит. Кромка леса — плоские силуэты за пределами двора. Ткань знамени рисуется с двух сторон.
+const SKIPPED: Array[String] = ["Atmosphere", "BloodTrail", "Blood", "ForestA", "ForestB", "Grass", "Brambles", "GargoyleBanner/Cloth"]
 
 var _space: PhysicsDirectSpaceState3D
 var _shells: Dictionary[RID, Dictionary] = {}
@@ -203,9 +206,10 @@ func _cast(from: Vector3, way: Vector3, joint: String) -> void:
 		return
 	var side := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.RIGHT).normalized()
 	var up := side.cross(way)
+	var reach := maxf(CRACK, from.distance_to(leak.point) * CRACK_FAR)
 	var seen := 0
 	for shift: Vector3 in [side, -side, up, -up]:
-		seen += int(not _trace(from + shift * CRACK, way).is_empty())
+		seen += int(not _trace(from + shift * reach, way).is_empty())
 	if seen < 3:
 		return
 	if leak.kind == "изнанка":

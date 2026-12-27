@@ -1,4 +1,4 @@
-"""Акт V: ограда двора, дренажная арка с решёткой, заваленные ворота, брешь, склеп, сторожка и надгробия.
+"""Акт V: ограда двора, дренажная арка с решёткой, заваленные ворота, брешь, склеп, сторожка, колодец и надгробия.
 
 Офлайн-инструмент, в рантайм не входит. Запуск в фоне:
     blender --background --factory-startup --python game/tools/build_act5_yard.py                          всё
@@ -359,7 +359,7 @@ def breach_blood(plinth, pikes_part):
 def breach_debris(stone, trim, iron):
     """Камни и пики, выбитые из ограды. Место под плиту перед брешью и место, куда герой падает за ней, чистые."""
     rng = random.Random(8)
-    for x, y, size in ((0.9, -0.7, 0.40), (2.55, -0.35, 0.30), (0.75, 0.75, 0.34), (1.7, -0.3, 0.22), (-0.85, 0.95, 0.30), (-0.75, -1.1, 0.26), (1.5, 1.1, 0.20), (2.1, 0.6, 0.18)):
+    for x, y, size in ((0.9, -0.7, 0.40), (2.55, -0.35, 0.30), (0.75, 0.75, 0.34), (1.7, -0.3, 0.22), (-0.62, 1.50, 0.30), (-0.75, -1.1, 0.26), (1.5, 1.1, 0.20), (2.1, 0.6, 0.18)):
         turn = Matrix.Translation((x, y, size * 0.22)) @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.4, 0.4), 4, "X")
         stone_block(stone, turn, (size * 1.3, size, size * 0.7), rng)
     for a, b in (((1.0, -1.3, 0.05), (2.5, -0.9, 0.04)), ((0.6, 1.5, 0.04), (2.0, 1.9, 0.06)), ((2.6, -0.70, 0.30), (3.7, -0.05, 0.04))):
@@ -390,7 +390,7 @@ def gravestone_slab(stone, trim):
 
 def gravestone_stump(stone, trim, earth):
     """Пень того же надгробия: на него опирается расколотый край плиты. Лицом вдоль X, скол рваный."""
-    line = [(-0.36, 0.17), (-0.24, 0.24), (-0.13, 0.20), (0.02, 0.30), (0.15, 0.25), (0.26, 0.31), (0.36, 0.22)]
+    line = [(-0.36, 0.42), (-0.24, 0.52), (-0.13, 0.48), (0.02, 0.57), (0.15, 0.53), (0.26, 0.58), (0.36, 0.47)]
     outline = [(-0.36, -0.15)] + line + [(0.36, -0.15)]
     rows = [[Vector((x, y, z)) for y, z in outline] for x in (-0.07, 0.07)]
     middle = Vector((0, 0, 0.1))
@@ -401,18 +401,10 @@ def gravestone_stump(stone, trim, earth):
     lump(earth, 0.62, 0.42, 0.05, 9)
 
 
-def novice_note(cloth, ink, iron, damp):
-    """Лоскут холста Послушника, приколотый к откосу дренажной арки двумя коваными гвоздями на уровне глаз. Начало — середина лоскута на плоскости стены, лицо во двор (-X)."""
+def novice_note(cloth, ink):
+    """Лоскут холста Послушника, привязанный двумя обрывками верёвки к верхней перекладине выдернутой решётки. Начало — середина лоскута, лицо по -X, перекладина за ним."""
     rng = random.Random(77)
-    # Подтёк сырости на стене: в луче фонаря камень белый, и без него светлый лоскут не виден
-    stain = []
-    for k in range(30):
-        a = math.tau * k / 30
-        reach = 1.0 + rng.uniform(-0.07, 0.07) + 0.45 * max(0.0, -math.sin(a)) ** 6
-        stain.append(Vector((-0.004, -0.315 * math.cos(a) * (1.0 + rng.uniform(-0.05, 0.05)), 0.385 * math.sin(a) * reach - 0.01)))
-    for a, b in zip(stain, stain[1:] + stain[:1]):
-        add_face(damp, [Vector((-0.004, 0, -0.01)), a, b], Vector((-1, 0, 0)), 0)
-    # Холст отходит от стены складками, свободный нижний угол завернулся
+    # Холст висит на верёвках складками, свободный нижний угол завернулся
     lift = lambda u, v: 0.022 + 0.010 * math.sin(u * 21.0 + 1.0) * math.cos(v * 9.0) + 0.55 * max(0.0, u - v - 0.27) ** 1.5
     sag = lambda u: 0.030 * (1.0 - (u / 0.18) ** 2)
     at = lambda u, v, d=0.0: Vector((-lift(u, v) - d, -u, v - sag(u)))
@@ -421,15 +413,65 @@ def novice_note(cloth, ink, iron, damp):
     rows = [[at(u + torn[i, j][0], v + torn[i, j][1]) for i, u in enumerate(us)] for j, v in enumerate(vs)]
     grid(cloth, rows, 0, lambda c: Vector((-1, 0, 0)))
     grid(cloth, [[p + Vector((0.004, 0, 0)) for p in row] for row in rows], 0, lambda c: Vector((1, 0, 0)))
-    for v, a, b in ((0.130, -0.11, 0.12), (0.045, -0.14, 0.13), (-0.040, -0.12, 0.08), (-0.125, -0.13, 0.10)):
+    for v, a, b in ((0.085, -0.11, 0.12), (0.005, -0.14, 0.13), (-0.075, -0.12, 0.08), (-0.150, -0.13, 0.10)):
         x = a
         while x < b:
             step, lean = rng.uniform(0.018, 0.030), rng.uniform(-0.008, 0.008)
             add_face(ink, [at(q, w, 0.005) for q, w in ((x, v - 0.026), (x + 0.009, v - 0.026), (x + 0.009 + lean, v + 0.026), (x + lean, v + 0.026))], Vector((-1, 0, 0)), 0)
             x += step
-    for u in (-0.155, 0.150):
-        head = at(u, 0.195)
-        lathe(iron, Matrix.Translation((0.03, head.y, head.z)) @ Matrix.Rotation(math.radians(-90), 4, "Y"), [(0.006, 0.0), (0.006, 0.062), (0.017, 0.066), (0.012, 0.080)], 8, smooth=False)
+    for u in (-0.145, 0.140):
+        # Верёвка обходит перекладину, узел спереди, два хвоста вниз
+        front = at(u, 0.120)
+        loop = [(front.x - 0.008, 0.045), (front.x - 0.008, -0.045), (0.010, -0.058), (0.048, -0.040), (0.048, 0.040), (0.010, 0.058)]
+        sweep(cloth, [Vector((x, -u, 0.105 + z)) for x, z in loop], circle(0.008, 5), Vector((0, 1, 0)), closed=True)
+        forge.block(cloth, (front.x - 0.014, -u, 0.105), (0.026, 0.034, 0.030), 0.008)
+        for s in (-1, 1):
+            sweep(cloth, [Vector((front.x - 0.016, -u, 0.100)), Vector((front.x - 0.026, -u + s * 0.022, 0.055)), Vector((front.x - 0.024, -u + s * 0.030, 0.010))], circle(0.006, 4), Vector((1, 0, 0)), taper=0.6)
+
+
+WELL_SIDES = 8
+
+
+def well(stone, trim, oak, iron, dark):
+    """Старый колодец двора: восьмигранный сруб под сбитыми плитами, просевший деревянный ворот с обрывком цепи. Шахта глухая: ниже верхнего ряда камня — чернота. Начало — середина на земле."""
+    rng = random.Random(53)
+    ring = lambda r, z: [Vector((r * math.cos(a), r * math.sin(a), z)) for a in (math.tau * (k + 0.5) / WELL_SIDES for k in range(WELL_SIDES))]
+    outward = lambda c: Vector((c.x, c.y, 0.1))
+    inward = lambda c: Vector((-c.x, -c.y, 0))
+    grid(trim, [ring(r, z) for r, z in ((1.02, -0.30), (1.02, 0.12), (0.88, 0.22))], 0, outward, closed=True, smooth=False)
+    grid(stone, [ring(0.88, 0.20), ring(0.86, 0.72)], 0, outward, closed=True, smooth=False)
+    grid(stone, [ring(0.86, 0.72), ring(0.55, 0.72)], 0, lambda c: UP, closed=True, smooth=False)
+    grid(stone, [ring(0.55, 0.72), ring(0.55, 0.50)], 0, inward, closed=True, smooth=False)
+    grid(dark, [ring(0.55, 0.50), ring(0.55, 0.14)], 0, inward, closed=True, smooth=False)
+    add_face(dark, ring(0.55, 0.14), UP, 0)
+    # Верхний ряд: плиты разошлись, одна упала рядом
+    for k in range(WELL_SIDES):
+        turn = Matrix.Rotation(math.tau * k / WELL_SIDES + rng.uniform(-0.04, 0.04), 4, "Z")
+        spot = Matrix.Translation((0.70 + rng.uniform(-0.02, 0.03), 0, 0.785)) @ Matrix.Rotation(rng.uniform(-0.03, 0.03), 4, "Y")
+        if k == 3:
+            turn, spot = Matrix.Rotation(math.tau * 3.3 / WELL_SIDES, 4, "Z"), Matrix.Translation((1.30, 0, 0.05)) @ Matrix.Rotation(0.30, 4, "Y") @ Matrix.Rotation(0.5, 4, "Z")
+        stone_block(trim, turn @ spot, (0.42, 0.56, 0.16), rng)
+    # Два столба в земле, ворот просел одним концом, рукоять погнута
+    for s, lean, top in ((-1, 0.05, 1.86), (1, -0.02, 1.70)):
+        timber(oak, (0, s * 1.00, -0.3), (lean, s * 0.98, top), 0.15, 0.13, up=(1, 0, 0))
+        timber(oak, (0.42 * s, s * 1.02, -0.1), (0.05 * s, s * 1.00, 0.95), 0.09, 0.09, up=(0, 1, 0))
+    a, b = Vector((0.045, -1.16, 1.52)), Vector((-0.015, 1.12, 1.40))
+    axle = Matrix.Translation(a) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    long = (b - a).length
+    lathe(oak, axle, [(0.055, 0.0), (0.055, 0.26), (0.095, 0.28), (0.090, long - 0.28), (0.055, long - 0.26), (0.055, long)], 10)
+    crank = [Vector((0, 0, long - 0.02)), Vector((0, 0, long + 0.10)), Vector((0.27, 0.05, long + 0.13)), Vector((0.30, 0.05, long + 0.36))]
+    sweep(iron, [axle @ p for p in crank], circle(0.020, 6), axle.to_3x3() @ Vector((0, 1, 0)))
+    # Цепь: три витка на вороте и обрывок, последнее звено разогнуто
+    for z in (0.98, 1.03, 1.08):
+        hoop(iron, axle @ Matrix.Translation((0, 0, z)), [(0.090, -0.020), (0.124, 0.0), (0.090, 0.020)], 10)
+    hang = axle @ Vector((0, 0, 1.03)) + Vector((0.112, 0, 0))
+    for k in range(5):
+        center = hang - UP * (0.05 + 0.092 * k)
+        wide = Vector((0, 1, 0)) if k % 2 else Vector((1, 0, 0))
+        points = [center + wide * (0.032 * math.cos(t)) + UP * (0.062 * math.sin(t)) for t in (math.tau * i / 6 + math.pi / 2 for i in range(6))]
+        if k == 4:
+            points = points[:5]
+        sweep(iron, points, rect(0.015, 0.015), wide.cross(UP), closed=k < 4)
 
 
 # ---------------------------------------------------------------- главные ворота
@@ -663,11 +705,12 @@ def house(half_x, half_y, wall, rise, is_crypt):
                 openings = [(0.0, arch, 0.025)]
                 moulding(trim, arch, [(0.24, 0.0), (0.22, 0.09), (0.12, 0.09), (0.09, 0.0), (0.05, 0.05), (0.0, -0.05)], side, 0, (0, -1, 0.5))
                 if is_crypt:
-                    reveal(stone, arch, side, -0.42, -0.04)
+                    reveal(stone, arch, side, -0.42, -0.05)
                     add_face(dark, [side(u, w, -0.41) for u, w in arch.curve(0.01)], Vector((-1, 0, 0)), 0)
                     crypt_gate(iron, side, arch)
                 else:
-                    reveal(stone, arch, side, -thick_x, -0.04)
+                    # Откос начинается ровно там, где кончается наличник: заходя вперёд, он показывает изнанку
+                    reveal(stone, arch, side, -thick_x, -0.05)
                 box(trim, (-half_x - 0.55, -jamb, -0.2), (-half_x, jamb, 0.10), 0, skip=((1, 0, 0), (0, 0, -1)))
             pierced_panel(stone, -half_y, half_y, 0.0, wall, openings, side)
             if s < 0:
@@ -1025,7 +1068,8 @@ MODULES = {
     "act5_breach_debris": (breach_debris, {"Stone": S, "Trim": T, "Iron": I}),
     "act5_gravestone_slab": (gravestone_slab, {"Stone": [M["TRIM"]], "Trim": [M["SHADE"]]}),
     "act5_gravestone_stump": (gravestone_stump, {"Stone": [M["TRIM"]], "Trim": [M["TRIM"]], "Earth": [OAK_DARK]}),
-    "act5_novice_note": (novice_note, {"Cloth": [M["TRIM"]], "Ink": [M["GLASS"]], "Iron": I, "Damp": [M["GLASS"]]}),
+    "act5_novice_note": (novice_note, {"Cloth": [M["TRIM"]], "Ink": [M["GLASS"]]}),
+    "act5_well": (well, {"Stone": S, "Trim": [M["TRIM"]], "Oak": [M["OAK"]], "Iron": I, "Dark": [M["GLASS"]]}),
     "act5_gate": (gate, {"Stone": S, "Trim": T, "Tracery": F}),
     "act5_gate_leaves": (gate_leaves, {"Iron": I}),
     "act5_gate_rubble": (gate_rubble, {"Stone": S, "Trim": T, "Tracery": F, "RubbleCol-colonly": S}),

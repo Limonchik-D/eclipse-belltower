@@ -53,6 +53,11 @@ func restart() -> void:
 	_next_step = _rng.randf_range(spacing.x, spacing.y)
 
 
+## Капля в указанном месте, на ближайшем камне или на земле рядом.
+func spill_at(spot: Vector3) -> void:
+	_spill(spot, drop_size.y)
+
+
 func _physics_process(_delta: float) -> void:
 	if not _player.is_on_floor():
 		return

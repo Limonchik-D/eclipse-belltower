@@ -4,14 +4,15 @@ extends Node
 ## В схватке герой ещё подвижен (severity 0), на крыше и в башенке рана берёт своё, во двор Акта V он выходит обессиленным (severity 1).
 
 @export_group("Алые края кадра")
-## Сила штриховки в схватке, в покое у обессиленного, прибавка на шаг раненой ногой и на полную боль.
-@export_range(0.0, 1.0) var fight_strength: float = 0.27
-@export_range(0.0, 1.0) var rest_strength: float = 0.32
-@export_range(0.0, 1.0) var limp_strength: float = 0.13
-@export_range(0.0, 1.0) var pain_strength: float = 0.70
+## Сила штриховки в схватке, в покое у обессиленного и прибавка на шаг раненой ногой.
+@export_range(0.0, 1.0) var fight_strength: float = 0.18
+@export_range(0.0, 1.0) var rest_strength: float = 0.20
+@export_range(0.0, 1.0) var limp_strength: float = 0.10
+## Сила на полной боли: ранение, срыв лома, пики ограды. Выше неё края не поднимаются.
+@export_range(0.0, 1.0) var pain_peak: float = 0.74
 @export var pulse_response: float = 5.0
 ## За сколько секунд отпускает приступ боли.
-@export var pain_fade_sec: float = 3.0
+@export var pain_fade_sec: float = 2.0
 @export_group("Дыхание")
 ## Насколько тише дыхание, пока герой ещё держится.
 @export var breath_fight_db: float = -9.0
@@ -98,7 +99,8 @@ func _process(delta: float) -> void:
 	_gasp_left = maxf(0.0, _gasp_left - delta)
 	pain = maxf(0.0, pain - delta / pain_fade_sec)
 	_pulse = lerpf(_pulse, _player.limp, 1.0 - exp(-pulse_response * delta))
-	var ache := lerpf(fight_strength, rest_strength, severity) + limp_strength * severity * _pulse + pain_strength * pain
+	var ache := lerpf(fight_strength, rest_strength, severity) + limp_strength * severity * _pulse
+	ache = lerpf(ache, pain_peak, pain)
 	_vignette.set_shader_parameter(&"strength", clampf(ache * (1.0 - _calm), 0.0, 1.0))
 
 	var is_walking := Vector2(_player.velocity.x, _player.velocity.z).length() > 0.3

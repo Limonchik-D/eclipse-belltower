@@ -180,9 +180,9 @@ layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Roll/Content/Note"]
 layout_mode = 2
-theme_override_constants/margin_left = 92
+theme_override_constants/margin_left = 66
 theme_override_constants/margin_top = 44
-theme_override_constants/margin_right = 92
+theme_override_constants/margin_right = 66
 theme_override_constants/margin_bottom = 38
 
 [node name="VBox" type="VBoxContainer" parent="Roll/Content/Note/Margin"]

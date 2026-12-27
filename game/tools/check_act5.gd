@@ -14,7 +14,9 @@ const MODELS: String = "res://assets/models/"
 ## От башенки вокруг склепа к арке: середина тропы.
 const TO_ARCH: Array[Vector3] = [Vector3(27.6, 0, -39.9), Vector3(28.7, 0, -35.4), Vector3(28.9, 0, -30.0), Vector3(29.8, 0, -25.0), Vector3(32.6, 0, -20.9), Vector3(37.2, 0, -18.9), Vector3(41.6, 0, -18.3), Vector3(45.4, 0, -19.7), Vector3(48.2, 0, -23.5), Vector3(50.8, 0, -29.0), Vector3(51.8, 0, -34.5), Vector3(53.4, 0, -39.0), Vector3(55.0, 0, -41.0)]
 const TO_GATE: Array[Vector3] = [Vector3(27.6, 0, -39.9), Vector3(28.7, 0, -35.4), Vector3(28.9, 0, -30.0), Vector3(29.8, 0, -25.0), Vector3(32.6, 0, -20.9), Vector3(31.8, 0, -13.5), Vector3(33.6, 0, -6.8), Vector3(35.6, 0, -4.0)]
-const TO_BREACH: Array[Vector3] = [Vector3(33.6, 0, -6.8), Vector3(40.4, 0, -5.4), Vector3(48.0, 0, -4.4), Vector3(54.9, 0, -5.6)]
+const TO_BREACH: Array[Vector3] = [Vector3(33.6, 0, -6.8), Vector3(39.4, 0, -2.6), Vector3(44.6, 0, -1.0), Vector3(49.2, 0, -1.2), Vector3(52.6, 0, -3.0), Vector3(54.4, 0, -5.6)]
+## Та же тропа дальше вдоль ограды: от бреши мимо плиты к арке.
+const BREACH_TO_ARCH: Array[Vector3] = [Vector3(54.9, 0, -9.4), Vector3(55.0, 0, -13.0), Vector3(54.9, 0, -17.0), Vector3(54.6, 0, -20.6), Vector3(52.8, 0, -23.4), Vector3(51.4, 0, -26.0), Vector3(50.8, 0, -29.0), Vector3(51.8, 0, -34.5), Vector3(53.4, 0, -39.0), Vector3(55.0, 0, -41.0)]
 ## Сквозь арку на дорогу и по ней к пригорку. Последние шаги — _walk_into_dawn: на пригорке управление забирает финал.
 const TO_PANORAMA: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0), Vector3(62.9, 0, -10.0), Vector3(64.1, 0, 2.0), Vector3(66.4, 0, 15.0), Vector3(68.2, 0, 27.5), Vector3(68.6, 0, 36.0), Vector3(68.1, 0, 41.0)]
 const GATE_THOUGHT: String = "Ноги не держат. Но стоять на коленях больше нельзя."
@@ -22,7 +24,7 @@ const FAREWELL: String = "Он всё-таки вырвал решётку… О
 const ROAD_THOUGHT: String = "Темнота осталась. Но огонь был во мне."
 const FINAL_TEXT: String = "Темнота никуда не ушла.\nИ никто свыше не пришёл забрать мою боль.\n\nНо я всё ещё стою на ногах.\nИ огонь, который я сжимал в руке, с самого начала горел не в фонаре.\n\nНе жди знамений. Верь себе.\nИ если увидишь во тьме другого — не проходи мимо."
 ## Что обязано быть на экране титров по лицензиям.
-const ATTRIBUTIONS: Array[String] = ["Created with Hi3D", "«Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic", "https://freesound.org/s/97757/", "CC BY 4.0", "Spectral (SIL OFL 1.1) · Noto Sans (SIL OFL 1.1)", "Godot Engine 4 · Blender · Mixamo", "Давид", "D.M. · MMXXVI"]
+const ATTRIBUTIONS: Array[String] = ["Created with Hi3D", "«Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic", "https://freesound.org/s/97757/", "CC BY 4.0", "Spectral (SIL OFL 1.1) · Noto Sans (SIL OFL 1.1)", "Godot Engine 4 · Blender · Mixamo", "Limonchik", "D.M. · MMXXVI", "Эта история собиралась шаг за шагом, без спешки и компромиссов — ради одной этой тишины в конце."]
 ## Подход к южному фасаду: откуда идёт игрок и где кончается видимый камень (X). Капсула — 0.56 м.
 const FACADE: Array[Array] = [["портал", Vector3(29.0, 0, -49.0), 23.92], ["портал слева", Vector3(29.0, 0, -48.2), 23.92], ["портал справа", Vector3(29.0, 0, -49.8), 23.92], ["стена западнее портала", Vector3(29.0, 0, -45.4), 24.9], ["стена восточнее портала", Vector3(29.0, 0, -52.6), 24.9]]
 ## Куда упирается игрок: точка и направление. За край зоны он выйти не должен.
@@ -35,6 +37,7 @@ const PUSHES: Array[Array] = [
 const PALETTE_VIEWS: Array[Array] = [
 	["у башенки", Vector3(26.0, 0.5, -39.9), Vector3(36.0, 1.0, -32.0)], ["пролом в парапете", Vector3(32.0, 0, -24.0), Vector3(18.0, 19.0, -34.0)], ["ворота", Vector3(36.2, 0, -4.4), Vector3(37.2, 2.4, 5.0)],
 	["арка", Vector3(52.9, 0, -40.0), Vector3(56.2, 0.9, -41.1)], ["брешь", Vector3(51.2, 0, -6.5), Vector3(56.7, 1.2, -5.4)], ["панорама", Vector3(67.4, 1.4, 47.2), Vector3(16.0, 19.0, -8.0)], ["сторожка", Vector3(51.4, 0.12, -49.6), Vector3(53.0, 0.9, -48.0)], ["портал", Vector3(29.0, 0.1, -49.0), Vector3(24.0, 1.8, -49.0)],
+	["плита от бреши", Vector3(54.4, 0.1, -5.6), Vector3(53.5, 0.4, -10.4)], ["колодец", Vector3(50.0, 0.1, -49.6), Vector3(46.4, 0.9, -48.8)], ["решётка у арки", Vector3(53.6, 0.1, -41.2), Vector3(55.2, 1.35, -41.9)],
 ]
 
 var _failed: int = 0
@@ -187,6 +190,14 @@ func _check_walk() -> void:
 	_check("От башенки до завала главных ворот", time >= 0.0, "%.0f с" % time)
 	time = await _walk(TO_BREACH, 40.0)
 	_check("От ворот до бреши", time >= 0.0, "%.0f с" % time)
+	time = await _walk(BREACH_TO_ARCH, 60.0)
+	_check("Тропа вдоль ограды: брешь → плита → арка", time >= 0.0, "%.0f с" % time)
+	var well: Node3D = _act.get_node("Yard/Well")
+	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
+	await _press_at(well.global_position + Vector3(2.0, 0, 1.2), well.global_position + Vector3.UP * 0.8, "E — заглянуть в колодец")
+	_check("Колодец: слова о дне", _shown() == "Глубоко и черно. До дна не дотянуться.", _shown())
+	await _push(Vector3(-2.0, 0, -1.2).normalized(), 2.0)
+	_check("Колодец не проходим насквозь", _flat(_player.global_position, well.global_position) > 1.2 and _player.global_position.y < 0.3, str(_player.global_position.snappedf(0.1)))
 
 
 ## Рана: бега нет, шаг неровный, на фонаре кровь, след за спиной лежит на земле и не растёт без конца.
@@ -224,7 +235,7 @@ func _check_limp() -> void:
 	_check("Shift не ускоряет: шаг 1.75–1.9 м/с", speed > 1.72 and speed < 1.92 and seen.top < 2.0 and not seen.ran, "в среднем %.2f, не больше %.2f" % [speed, seen.top])
 	_check("Хриплый выдох не чаще раза в 2.5 с", wounded.gasp_count >= 3 and wounded.gasp_count <= 4, "%d за 8 с" % wounded.gasp_count)
 	_check("Крен хромоты: на раненую ногу заметно больше", seen.roll_max > 2.0 * absf(seen.roll_min) and rad_to_deg(seen.roll_max) > 1.5, "%.1f° и %.1f°" % [rad_to_deg(seen.roll_max), rad_to_deg(seen.roll_min)])
-	_check("Алые края пульсируют и остаются мягкими", seen.edge_max - seen.edge_min > 0.04 and seen.edge_min > 0.28 and seen.edge_max < 0.46, "%.2f–%.2f" % [seen.edge_min, seen.edge_max])
+	_check("Алые края пульсируют и остаются мягкими", seen.edge_max - seen.edge_min > 0.04 and seen.edge_min > 0.18 and seen.edge_max < 0.34, "%.2f–%.2f" % [seen.edge_min, seen.edge_max])
 	_check("Рамка раны под субтитрами", _act.get_node("Wounded/Vignette").layer < _hud.layer)
 	_check("Шаг по земле — грязь", _player.footstep_event == &"MudSteps", String(_player.footstep_event))
 	_check("Дыхание слышно", wounded.get_node("Breath").playing and wounded.get_node("Breath").volume_db > -20.0)
@@ -292,10 +303,10 @@ func _check_saved() -> void:
 	_check("Фонаря Послушника у арки нет, чужих ламп тоже", time >= 0.0 and arch.find_children("*antern*", "", true, false).is_empty() and arch.find_children("*", "Light3D", true, false).is_empty())
 	var note: Node3D = _act._farewell.note
 	var note_height: float = note.global_position.y
-	_check("Записка на стене на уровне груди и глаз", note.is_visible_in_tree() and note_height > 1.25 and note_height < 1.6, "%.2f м" % note_height)
+	_check("Записка на прутьях выдернутой решётки, 1.35–1.45 м", note.is_visible_in_tree() and note_height > 1.345 and note_height < 1.455 and note.find_children("Damp", "", true, false).is_empty(), "%.2f м" % note_height)
 	await _look_from(Vector3(52.6, 0, -40.2), note.global_position)
 	var camera: Camera3D = _player.camera
-	var sight := PhysicsRayQueryParameters3D.create(camera.global_position, note.global_position + Vector3(-0.05, 0, 0), 1)
+	var sight := PhysicsRayQueryParameters3D.create(camera.global_position, note.global_position + (camera.global_position - note.global_position).normalized() * 0.08, 1)
 	_check("Записку видно с тропы за 3 м, ничто её не закрывает", camera.is_position_in_frustum(note.global_position) and _player.get_world_3d().direct_space_state.intersect_ray(sight).is_empty())
 	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
 	await _press_at(Vector3(54.4, 0, -39.8), note.global_position, "E — прочесть записку")
@@ -328,15 +339,37 @@ func _check_abandoned() -> void:
 	_player.global_position = Vector3(53.6, 0.1, -5.6)
 	await _press_at(Vector3(53.9, 0, -5.6), Vector3(56.5, 0.7, -5.6), "E — осмотреть брешь")
 	_check("Брешь без плиты: нужна опора", _shown() == _act.breach_line, _shown())
-	_check("Плита в 10–14 м от бреши", _flat(slab.global_position, breach._place_spot.global_position) > 10.0 and _flat(slab.global_position, breach._place_spot.global_position) < 14.0, "%.1f м" % _flat(slab.global_position, breach._place_spot.global_position))
-	await _press_at(Vector3(46.6, 0, -6.0), Vector3(44.6, 0.2, -6.2), "E — взяться за плиту")
+	var way_to_slab := _flat(slab.global_position, breach._place_spot.global_position)
+	_check("Плита в 5–6.5 м от бреши", way_to_slab > 5.0 and way_to_slab <= 6.5, "%.1f м" % way_to_slab)
+	var flash := {"beam": 0.0, "angle": INF}
+	var watch_flash := func() -> void:
+		var beam: SpotLight3D = breach.get_node("SlabFlash/Beam")
+		if beam.visible and beam.light_energy >= flash.beam:
+			flash.beam = beam.light_energy
+			flash.angle = rad_to_deg((-_player.camera.global_basis.z).angle_to(slab.global_position - _player.camera.global_position))
+	process_frame.connect(watch_flash)
+	await _wait(2.4)
+	process_frame.disconnect(watch_flash)
+	_check("После осмотра бреши взгляд на плите, молния светит на неё", flash.beam > 1.0 and flash.angle < 8.0, str(flash))
+	var twins: Array[String] = []
+	for grave: CollisionShape3D in _act.get_node("Yard/Cemetery/Body").get_children():
+		if _flat(grave.global_position, slab.global_position) < 3.5:
+			twins.append(String(grave.name))
+	for bush: Node3D in _act.get_node("Yard/Plants/Body").get_children():
+		if _flat(bush.global_position, slab.global_position) < 3.5:
+			twins.append(String(bush.name))
+	_check("Вокруг плиты 3.5 м ни надгробий, ни кустов", twins.is_empty(), str(twins))
+	var near := slab.global_position + Vector3(0.6, 0, 2.735)
+	await _look_from(Vector3(near.x, 0, near.z), slab.global_position)
+	_check("Подсказка плиты уже с 2.8 м", _player._current_prompt == "E — взяться за плиту", "%.2f м, «%s»" % [_flat(_player.global_position, slab.global_position), _player._current_prompt])
+	await _press_at(Vector3(54.0, 0, -8.5), slab.global_position, "E — взяться за плиту")
 	_check("Взялся за плиту", slab.is_held)
 	await _wait(0.6)
 	await _tap_interact()
 	_check("Отпустил на месте", not slab.is_held and _player.burden == null and _player.speed_limit == INF)
-	await _walk([Vector3(47.2, 0, -5.6)], 5.0)
-	_check("Отпустив, свободно отошёл", _flat(_player.global_position, Vector3(47.2, 0, -5.6)) < 0.4)
-	await _press_at(Vector3(46.5, 0, -6.1), Vector3(44.6, 0.2, -6.2), "E — взяться за плиту")
+	await _walk([Vector3(54.2, 0, -7.4)], 5.0)
+	_check("Отпустив, свободно отошёл", _flat(_player.global_position, Vector3(54.2, 0, -7.4)) < 0.4)
+	await _press_at(Vector3(54.0, 0, -8.5), slab.global_position, "E — взяться за плиту")
 	await _wait(0.6)
 	# Пятясь, лицом к плите, как задумано
 	var seen := {"stuck": 0.0, "gap": 0.0, "scrape": -80.0}
@@ -351,7 +384,7 @@ func _check_abandoned() -> void:
 		time += FRAME
 		seen.gap = maxf(seen.gap, _slab_gap(slab))
 		seen.scrape = maxf(seen.scrape, slab.get_node("Scrape").volume_db)
-		if not is_let_go_midway and _flat(start, slab.global_position) > 4.0:
+		if not is_let_go_midway and _flat(start, slab.global_position) > 1.4:
 			is_let_go_midway = true
 			Input.action_release("move_back")
 			await _tap_interact()
@@ -432,7 +465,7 @@ func _check_wound() -> void:
 	var frame: ShaderMaterial = _act._wounded.get_node("Vignette/Frame").material
 	var edge: float = frame.get_shader_parameter(&"strength")
 	_check("Удар на звоннице: кровь на фонаре сразу", iron.get_shader_parameter(&"blood") == _player.lantern_blood)
-	_check("Схватка: виньетка 25–30 %, герой ещё бежит 3.9 м/с", edge >= 0.25 and edge <= 0.30 and not _player.is_weak and is_equal_approx(_player.wounded_sprint_speed, 3.9), "%.2f" % edge)
+	_check("Схватка: виньетка около 18 %, герой ещё бежит 3.9 м/с", edge >= 0.16 and edge <= 0.22 and not _player.is_weak and is_equal_approx(_player.wounded_sprint_speed, 3.9), "%.2f" % edge)
 
 	_chapters.launch_debug(4, 1, 2)
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
@@ -501,7 +534,7 @@ func _check_lodge() -> void:
 		await _wait(5.0)
 		var said: Array[String] = []
 		lodge.line_ready.connect(func(text: String) -> void: said.append(text))
-		_player.global_position = Vector3(47.6, 0.15, -49.6)
+		_player.global_position = Vector3(48.4, 0.15, -49.6)
 		if fate == 1:
 			_check("SAVED: дверь распахнута", lodge.is_door_open and lodge._door_handle.get_interact_prompt().is_empty())
 		else:
@@ -533,7 +566,7 @@ func _check_lodge() -> void:
 			await _press_at(Vector3(52.5, 0.1, -50.2), Vector3(53.77, 0.8, -51.6), "E — взять железный лом")
 			await _wait(0.4)
 			_check("Судьба %d: лом взят, плашка предмета" % fate, lodge.crowbar.is_taken and not lodge.crowbar.get_node("Model").visible and _hud.item_notice.visible and _hud.item_label.text == "Железный лом", _hud.item_label.text)
-		time = await _walk([Vector3(51.8, 0, -49.7), Vector3(49.4, 0, -49.6), Vector3(47.6, 0, -49.2)], 14.0)
+		time = await _walk([Vector3(51.8, 0, -49.7), Vector3(49.4, 0, -49.6), Vector3(48.4, 0, -50.2)], 14.0)
 		_check("Судьба %d: вышел, дождь снова в полную силу" % fate, time >= 0.0 and _act._rain_filter.cutoff_hz > 9000.0, "%.1f с, %.0f Гц" % [time, _act._rain_filter.cutoff_hz])
 
 
@@ -553,21 +586,33 @@ func _check_pry() -> void:
 	_set_interact(false)
 	await _wait(0.5)
 	_check("Отпустил раньше: ничего не случилось", not bar.visible and not pry._strain.playing and not pry.has_failed)
-	var seen := {"pain": 0.0, "edge": 0.0, "shake": 0.0}
+	var seen := {"pain": 0.0, "edge": 0.0, "shake": 0.0, "lean": 0.0, "back": 0.0, "roll": 0.0}
 	var frame: ShaderMaterial = _act.get_node("Wounded/Vignette/Frame").material
 	var rest: Vector3 = _player.camera.position
 	var watch := func() -> void:
 		seen.pain = maxf(seen.pain, _act._wounded.pain)
 		seen.edge = maxf(seen.edge, frame.get_shader_parameter(&"strength"))
+		seen.lean = maxf(seen.lean, -_player.head.position.z)
+		seen.back = maxf(seen.back, _player.head.position.z)
+		seen.roll = maxf(seen.roll, absf(_player.head.rotation.z))
 		seen.shake = maxf(seen.shake, _player.camera.position.distance_to(rest) + _player.camera.rotation.length())
 	physics_frame.connect(watch)
+	_hud.show_item("Железный лом", null)
+	var trail: Node3D = _act.get_node("BloodTrail")
+	var drops: int = trail.laid_count
 	_set_interact(true)
 	var time := await _until(func() -> bool: return pry.has_failed, 3.0)
 	_set_interact(false)
 	_check("Срыв через 1.2 с удержания, хрип и удар железа", time > 1.0 and time < 1.45 and pry._pain.playing and pry._slip.playing, "%.2f с" % time)
-	await _until(func() -> bool: return _shown() == pry.fail_line, 4.0)
+	_check("Плашка «Железный лом» исчезла в миг срыва", not _hud.item_notice.is_visible_in_tree())
+	_check("На камнях у ног свежая кровь", trail.laid_count - drops >= 1 and trail.laid_count - drops <= 2, "%d" % (trail.laid_count - drops))
+	_check("Миг боли: управление у сцены", not _player.controls_enabled)
+	time = await _until(func() -> bool: return _shown() == pry.fail_line, 4.0)
+	_check("Слова на выдохе, вся сцена около 2.5 с", time > 0.7 and time < 1.5, "%.2f с после срыва" % time)
 	physics_frame.disconnect(watch)
-	_check("Рывок камеры и всплеск алых краёв", seen.pain > 0.9 and seen.edge > 0.8 and seen.shake > 0.03, str(seen))
+	await _wait(0.6)
+	_check("Управление и голова вернулись", _player.controls_enabled and _player.head.position.is_equal_approx(Vector3(0, _player.head.position.y, 0)) and absf(_player.head.rotation.z) < 0.001 and not _act.is_intro_playing, str(_player.head.position))
+	_check("Навалился, рывок назад с креном, алые края 0.70–0.75", seen.pain > 0.9 and seen.edge > 0.70 and seen.edge <= 0.76 and seen.shake > 0.03 and seen.lean > 0.12 and seen.back > 0.3 and seen.roll > 0.2, str(seen))
 	_check("Слова: «%s»" % pry.fail_line, _shown() == "Плечо не держит… В одиночку не вырвать.", _shown())
 	var ground: float = _act._ground.get_height(bar.global_position)
 	_check("Лом остался лежать у решётки", bar.visible and bar.global_position.y - ground < 0.14 and bar.global_position.y > ground - 0.02, "над землёй %.3f м" % (bar.global_position.y - ground))
@@ -639,6 +684,7 @@ func _check_finale() -> void:
 		lines += label.text + "\n"
 	var missing := ATTRIBUTIONS.filter(func(line: String) -> bool: return not lines.contains(line))
 	_check("Титры: имена, инструменты и все атрибуции", missing.is_empty() and lines.contains("КОЛОКОЛЬНЯ ЗАТМЕНИЯ") and lines.contains("ECLIPSE BELLTOWER"), "нет: %s" % [missing])
+	_check("Титры: ни прежнего имени, ни сырых версий", not lines.contains("Давид") and not lines.contains("сырые версии") and not lines.contains("демо"))
 	_check("Титры: заметка автора в готической рамке", lines.contains(credits.content.note) and lines.contains("Заметка автора и благодарности") and credits._note.has_node("GothicFrame"))
 	_check("Пометка про Esc сначала скрыта", credits._hint.modulate.a == 0.0)
 	var speeds: Array[float] = []
@@ -816,6 +862,7 @@ func _check_same_yard() -> void:
 	var arch := _place(after.get_node("Yard/DrainageArch"), after).origin
 	_check("Порог арки там же", arch.is_equal_approx(_place(before.get_node("Roof/Courtyard"), before).origin), str(arch))
 	var turret := _place(before.get_node("Roof/StairTurret"), before).origin
+	_check("Колодец там же, где его видно из пролома", _place(after.get_node("Yard/Well"), after).is_equal_approx(_place(before.get_node("Roof/Courtyard/Well"), before)))
 	_check("Дверь — у подножия той же башенки", _flat(after.get_node("SpawnPoints/EntryPoint").position, turret) < 10.0 and absf(after.get_node("SpawnPoints/EntryPoint").position.z - turret.z) < 1.0)
 	_check("Пролом парапета — над двором", _place(after.get_node("Cathedral/Roof/Nave/Bay5"), after).origin.is_equal_approx(_place(before.get_node("Roof/Nave/Bay5"), before).origin))
 	before.free()
@@ -864,10 +911,10 @@ func _get_thunder_fault() -> String:
 func _check_build() -> void:
 	await _open_act(5, 1)
 	var decor: Array[String] = []
-	for part: String in ["Yard/Cemetery", "Yard/Plants", "Yard/IronFence", "Yard/Breach", "Yard/MainGates/RubbleHandle", "Yard/MainGates/Leaves", "Yard/DrainageArch", "Yard/Lodge/Furniture", "Yard/Lodge/Door", "Yard/Lodge/StateSaved", "Yard/Lodge/StateUntouched", "Road", "Horizon", "Cathedral/Roof/SouthTower", "Cathedral/Roof/Crossing/Spire"]:
+	for part: String in ["Yard/Cemetery", "Yard/Plants", "Yard/IronFence", "Yard/Breach", "Yard/MainGates/RubbleHandle", "Yard/MainGates/Leaves", "Yard/DrainageArch", "Yard/Lodge/Furniture", "Yard/Lodge/Door", "Yard/Lodge/StateSaved", "Yard/Lodge/StateUntouched", "Yard/Well", "Road", "Horizon", "Cathedral/Roof/SouthTower", "Cathedral/Roof/Crossing/Spire"]:
 		for item: GeometryInstance3D in _act.get_node(part).find_children("*", "GeometryInstance3D", true, false):
 			var path := String(_act.get_path_to(item))
-			if item.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and not (path.contains("SouthTower") and item.name == "Stone"):
+			if item.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and not (path.contains("SouthTower") and item.name == "Stone") and path != "Yard/Well/Model/Stone":
 				decor.append(path)
 	_check("Мелкий декор и дальний силуэт теней не отбрасывают", decor.is_empty(), str(decor))
 	var counts: Dictionary[String, int] = {}

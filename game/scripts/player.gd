@@ -283,7 +283,7 @@ func place_at(point: Transform3D) -> void:
 	global_position = point.origin
 	rotation = Vector3(0.0, point.basis.get_euler().y, 0.0)
 	_pitch = 0.0
-	head.position.y = _head_base_y
+	head.position = Vector3(0.0, _head_base_y, 0.0)
 	head.rotation = Vector3.ZERO
 	camera.position = Vector3.ZERO
 	camera.rotation = Vector3.ZERO

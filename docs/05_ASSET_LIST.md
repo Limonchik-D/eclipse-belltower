@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 27.12.2026, фаза 6В. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 27.12.2026, фаза 6В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -242,7 +242,7 @@
 | `assets/models/act5_aisle_bay.glb` | Акт V. Травея южного бокового нефа до земли | 1 193 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_aisle_bay_turret.glb` | Акт V. Та же травея под лестничной башенкой, с проёмом двери во двор | 1 312 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_pier_foot.glb` | Акт V. Низ устоя аркбутана | 836 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
-| `assets/models/act5_transept_foot.glb` | Акт V. Южный рукав Трансепта ниже кровли: портал, аркатура, стекло розы | 6 075 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_transept_foot.glb` | Акт V. Южный рукав Трансепта ниже кровли: портал на сплошном каменном пороге, аркатура, стекло розы | 6 085 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_west_front.glb` | Акт V. Западный фасад между башнями: главный портал и роза | 9 080 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_tower_west.glb` | Акт V. Западная сторона башни с порталом | 6 910 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_tower_south.glb` | Акт V. Южная сторона юго-западной башни, верх контрфорса обрушен | 6 832 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
@@ -254,7 +254,7 @@
 | `assets/models/act5_breach_debris.glb` | Акт V. Камни и прутья у бреши. Без тени | 712 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_gravestone_slab.glb` | Акт V. Расколотая надгробная плита с крестом: её тащат к бреши. Без тени | 188 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_gravestone_stump.glb` | Акт V. Пень того же надгробия под сколотым краем плиты. Без тени | 93 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_novice_note.glb` | Акт V. Холст с углём, приколотый к стене у арки, и подтёк сырости под ним. Без тени | 518 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_novice_note.glb` | Акт V. Холст с углём, привязанный к верхней перекладине выдернутой решётки. Без тени | 656 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_breach_blood.glb` | Акт V. Кровь на цоколе и пиках после перелаза, снята с формы бреши. Без тени | 2 885 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_arch_grille.glb` | Акт V. Решётка дренажной арки под навесным замком. Без тени | 2 112 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_arch_grille_pried.glb` | Акт V. Та же решётка, выдернутая во двор, перекошенная и подпёртая ломом. Без тени | 2 132 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
@@ -263,6 +263,7 @@
 | `assets/models/act5_gate_rubble.glb` | Акт V. Завал в воротах, с коллизией. Без тени | 11 254 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_crypt.glb` | Акт V. Склеп с решёткой | 3 768 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_lodge.glb` | Акт V. Сторожка у ограды: снаружи и комната 3,6 × 4,2 м с каменным полом, балками и окном. Тень даёт только коробка | 2 337 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_well.glb` | Акты IV–V. Старый колодец: восьмигранный сруб, просевший ворот с обрывком цепи, глухая шахта. Тень даёт только каменный сруб | 1 134 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_lodge_door.glb` | Акт V. Дощатая дверь сторожки. Без тени | 324 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_lodge_furniture.glb` | Акт V. Обстановка сторожки: стол, табурет, топчан, полка, крюки, скоба для лома. Без тени | 1 928 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_lodge_crowbar.glb` | Акт V. Тяжёлый железный лом. Без тени | 134 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
@@ -273,7 +274,7 @@
 | `assets/models/act5_grave_lancet.glb` | Акт V. Стрельчатое надгробие, для `MultiMesh`. Без тени | 269 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_grave_round.glb` | Акт V. Скруглённое надгробие, для `MultiMesh`. Без тени | 297 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_grave_tomb.glb` | Акт V. Плита-саркофаг, для `MultiMesh`. Без тени | 115 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_ground.glb` | Акт V. Земля двора, дорога с колеями и поворотом за угол ограды, лужи, коллизия | 36 730 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_ground.glb` | Акт V. Земля двора, дорога с колеями и поворотом за угол ограды, лужи, тропа вдоль ограды, коллизия | 37 366 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_a.glb` | Акт V. Корявое сухое дерево, для `MultiMesh`. Без тени | 4 720 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_b.glb` | Акт V. Корявое сухое дерево, второй вид. Без тени | 4 488 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_c.glb` | Акт V. Корявое сухое дерево, третий вид. Без тени | 3 966 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
@@ -392,10 +393,11 @@
 | `ogg/slab_drop.ogg` | Акт V. Плита ложится на цоколь | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/fence_climb_pain.ogg` | Акт V. Срыв с пик и сдавленный крик | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/mud_fall.ogg` | Акт V. Падение в грязь | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
-| `ogg/turret_door_open.ogg` | Акты IV–V. Узкая дверь башенки во двор: щеколда, короткий скрип. Ею же открывается сторожка | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/turret_door_open.ogg` | Акты IV–V. Узкая дверь башенки во двор: громкая щеколда, плотный короткий скрип дерева и петель. Ею же открывается сторожка | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/crowbar_take.ogg` | Акт V. Лом снят со скобы | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
-| `ogg/crowbar_strain.ogg` | Акт V. Лом скрежещет в решётке | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/crowbar_strain.ogg` | Акт V. Лом скрежещет в решётке, всё громче и выше | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/crowbar_slip.ogg` | Акт V. Лом срывается и падает на камни | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/shoulder_pain.ogg` | Акт V. Рана в плече при срыве лома: резкий хрип, вдох и тяжёлый выдох | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/dawn_wind.ogg` | Акт V. Мягкий рассветный ветер в траве, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/calm_breath.ogg` | Акт V. Ровный спокойный выдох на рассвете, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |

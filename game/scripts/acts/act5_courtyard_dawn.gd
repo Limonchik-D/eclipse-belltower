@@ -27,11 +27,15 @@ extends ActLevel
 ## Мысль приходит, когда до GateThoughtSpot остаётся столько метров.
 @export var gate_thought_distance: float = 3.0
 @export var prompt_rubble: String = "E — осмотреть завал"
-@export var rubble_line: String = "Камни до верха. Руками не разобрать."
+@export var rubble_line: String = "Камни до верха. Придётся искать выход вдоль ограды."
 @export_group("Брешь")
 @export var breach_line: String = "Высоко. Нужна опора под ноги."
-## Вспышка показывает мокрую плиту через столько секунд после этих слов.
-@export var breach_flash_delay: float = 0.8
+## После этих слов взгляд сам ведёт к плите у ограды: пауза и время поворота, с. Игрок может перебить его мышью.
+@export var breach_look_delay: float = 0.6
+@export var breach_look_sec: float = 0.9
+@export_group("Колодец")
+@export var prompt_well: String = "E — заглянуть в колодец"
+@export var well_line: String = "Глубоко и черно. До дна не дотянуться."
 @export_group("За оградой")
 @export_multiline var road_thought: String = "Темнота осталась. Но огонь был во мне."
 ## Столько метров герой проходит по дороге, прежде чем это понять.
@@ -56,6 +60,8 @@ var _ground: VisibleGround
 @onready var _rubble_handle: TapHandle = $Yard/MainGates/RubbleHandle
 @onready var _gate_spot: Marker3D = $Yard/MainGates/GateThoughtSpot
 @onready var _breach: FenceBreach = $Yard/Breach
+@onready var _slab_flash: LightningRig = $Yard/Breach/SlabFlash
+@onready var _well_handle: TapHandle = $Yard/Well/WellHandle
 @onready var _ground_model: Node3D = $Yard/Ground
 @onready var _blood_trail: BloodTrail = $BloodTrail
 @onready var _wounded: WoundedState = $Wounded
@@ -93,6 +99,12 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 	_rubble_handle.struck.connect(_on_rubble_inspected)
 	_arch_pry.setup(player, _wounded, not is_saved)
 	_arch_pry.line_ready.connect(hud.show_speech)
+	_arch_pry.scene_started.connect(_set_scene_playing.bind(true))
+	_arch_pry.scene_ended.connect(_set_scene_playing.bind(false))
+	_arch_pry.crowbar_lost.connect(hud.hide_item)
+	_arch_pry.bled.connect(_blood_trail.spill_at)
+	_well_handle.prompt = prompt_well
+	_well_handle.struck.connect(hud.show_speech.bind(well_line))
 	_lodge.setup(is_saved)
 	_lodge.line_ready.connect(hud.show_speech)
 	_lodge.crowbar_taken.connect(_on_crowbar_taken)
@@ -198,11 +210,23 @@ func _on_crowbar_taken(crowbar: PickupItem) -> void:
 	_arch_pry.arm()
 
 
-## Герой ищет глазами опору, и далёкая вспышка освещает мокрое надгробие у тропы.
+## Герой ищет глазами опору и находит: молния освещает расколотую плиту у той же ограды.
 func _on_breach_inspected() -> void:
 	hud.show_speech(breach_line)
-	if _breach.slab.dragged <= 0.0:
-		create_tween().tween_callback(lightning.strike).set_delay(breach_flash_delay)
+	if _breach.slab.dragged > 0.0:
+		return
+	if not lightning.intensity_changed.is_connected(_light_slab):
+		lightning.intensity_changed.connect(_light_slab)
+	var tween := create_tween()
+	tween.tween_interval(breach_look_delay)
+	tween.tween_callback(func() -> void: player.steer_look(_breach.slab.global_position, breach_look_sec))
+	tween.tween_interval(breach_look_sec)
+	tween.tween_callback(lightning.strike)
+
+
+## Пока плиту не сдвинули, каждая молния показывает её снова.
+func _light_slab(intensity: float) -> void:
+	_slab_flash.set_lightning_intensity(intensity if _breach.slab.dragged <= 0.0 else 0.0)
 
 
 func _on_reading_changed(is_reading: bool, engraving: Engraving) -> void:

@@ -120,7 +120,10 @@ def transept_foot(stone, trim, tracery, glass, oak, iron):
     end = turned_wall(TRANSEPT_REACH, 0.0, 0.0)
     ground = lambda u, w, t: end(u, w + GROUND, t)
     height = 21.0 - DROP
-    door = portal(stone, trim, tracery, oak, iron, ground, 0.0, 1.25, 2.9, 2.0, 0.9, 2)
+    # Порог вровень с верхней ступенью: двери стоят на камне, а не над землёй
+    sill = 0.24
+    door = portal(stone, trim, tracery, oak, iron, ground, 0.0, 1.25, 2.9, 2.0, 0.9, 2, base=sill)
+    box(trim, (TRANSEPT_REACH - 0.95, -1.88, GROUND - 0.35), (TRANSEPT_REACH, 1.88, GROUND + sill), 0, skip=((1, 0, 0), (0, 0, -1)))
     pierced_panel(stone, -HALF_TRANSEPT, HALF_TRANSEPT, 0.0, height, [door], ground)
     gablet(trim, tracery, ground, 0.0, 2.5, 4.1, 3.6)
     for u0, u1 in ((-HALF_TRANSEPT, -2.0), (2.0, HALF_TRANSEPT)):
@@ -156,7 +159,7 @@ def transept_foot(stone, trim, tracery, glass, oak, iron):
             blind_lancet(trim, 0.0, 0.32, z0 + 1.6, z1 - 1.7, 0.6, turned_wall(TRANSEPT_REACH + deep, (y0 + y1) / 2, 0.0), 0.12, 0.10, trefoil=True)
         slab(trim, [(TRANSEPT_REACH, y0), (TRANSEPT_REACH + 1.45, y0), (TRANSEPT_REACH + 1.45, y1), (TRANSEPT_REACH, y1)], [(0.18, GROUND - 0.2), (0.18, GROUND + 0.62), (0.0, GROUND + 0.9)], 0, top=False, bottom=False)
     for k in range(2):
-        box(trim, (TRANSEPT_REACH, -2.1 + 0.3 * k, GROUND - 0.2), (TRANSEPT_REACH + 0.75 - 0.34 * k, 2.1 - 0.3 * k, GROUND + 0.12 * (k + 1)), 0, skip=((-1, 0, 0), (0, 0, -1)))
+        box(trim, (TRANSEPT_REACH, -2.1 + 0.3 * k, GROUND - 0.35), (TRANSEPT_REACH + 0.75 - 0.34 * k, 2.1 - 0.3 * k, GROUND + 0.12 * (k + 1)), 0, skip=((-1, 0, 0), (0, 0, -1)))
 
 
 def west_front(stone, trim, tracery, glass, oak, iron):

@@ -175,6 +175,13 @@ func show_item(text: String, icon: Texture2D) -> void:
 	_item_tween = _show_for(item_notice, _item_tween, seal_counter_fade, item_notice_duration)
 
 
+## Предмета в руках больше нет: плашка не висит до конца своего срока.
+func hide_item() -> void:
+	if _item_tween != null:
+		_item_tween.kill()
+	item_notice.hide()
+
+
 ## Индикатор непрочитанной улики. Пока он виден, непрозрачность плавно ходит по синусоиде.
 func set_new_clue_shown(is_shown: bool) -> void:
 	if is_shown == new_clue_indicator.visible:
