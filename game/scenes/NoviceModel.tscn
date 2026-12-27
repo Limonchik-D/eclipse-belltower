@@ -56,12 +56,14 @@ states/stoop_walk/position = Vector2(1000, 100)
 states/End/position = Vector2(1200, 100)
 transitions = ["Start", "kneeling_idle", SubResource("start"), "kneeling_idle", "praying", SubResource("idle_praying"), "praying", "kneeling_idle", SubResource("praying_idle"), "kneeling_idle", "rise", SubResource("idle_rise"), "praying", "rise", SubResource("praying_rise"), "rise", "limp_walk", SubResource("rise_limp"), "limp_walk", "stoop_walk", SubResource("limp_stoop")]
 
-[node name="NoviceModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "blindfold", "bare_face")]
+[node name="NoviceModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "blindfold", "bare_face", "skeleton", "lantern_hand")]
 editor_description = "Искалеченный Послушник, рост 1.83 м. Лицо в +Z, начало координат — на полу между коленями. Слой рендера 5, как у ниши: молния его не освещает."
 script = ExtResource("1")
 animation_tree = NodePath("AnimationTree")
 blindfold = NodePath("Model/Armature/Skeleton3D/BlindfoldMesh")
 bare_face = [NodePath("Model/Armature/Skeleton3D/FaceMesh"), NodePath("Model/Armature/Skeleton3D/EyesMesh")]
+skeleton = NodePath("Model/Armature/Skeleton3D")
+lantern_hand = NodePath("Model/Armature/Skeleton3D/HandAttachment/LanternHand")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 
@@ -87,6 +89,14 @@ transform = Transform3D(0, -1.064, 0, 1.064, 0, 0, 0, 0, 1.064, 0, 0.298, 0)
 
 [node name="Shackle" parent="Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]
 layers = 16
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "mixamorig_LeftHand"
+
+[node name="LanternHand" type="Marker3D" parent="Model/Armature/Skeleton3D/HandAttachment"]
+editor_description = "Сюда вешается фонарь, если он есть."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+gizmo_extents = 0.1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 root_node = NodePath("../Model")

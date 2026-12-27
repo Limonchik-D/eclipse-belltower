@@ -1,17 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/pickup_item.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/stuck_axe.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/wedge_axe.glb" id="model"]
 [ext_resource type="Texture2D" path="res://assets/ui/items/wedge_axe.svg" id="icon"]
-[ext_resource type="AudioStream" path="res://assets/audio/events/PrybarTake.tres" id="PrybarTake"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/AxeWrench.tres" id="AxeWrench"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/OakStrain.tres" id="OakStrain"]
 
 [sub_resource type="BoxShape3D" id="zone"]
 size = Vector3(0.6, 0.95, 0.55)
 
 [node name="WedgeAxe" type="Node3D"]
-editor_description = "Клиновой топор плотника: E берёт его. Рукоять вдоль Y, лезвие на +Z."
+editor_description = "Клиновой топор плотника, вбитый в столб: удержание E выдирает его с треском и звоном на всю башню. Рукоять вдоль Y, лезвие на +Z."
 script = ExtResource("1")
-prompt = "E — взять клиновой топор"
+prompt = "E — вырвать топор"
 item_name = "Клиновой топор"
 icon = ExtResource("icon")
 
@@ -27,7 +28,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.1)
 shape = SubResource("zone")
 
 [node name="TakeSfx" type="AudioStreamPlayer3D" parent="."]
-stream = ExtResource("PrybarTake")
-unit_size = 6.0
-max_distance = 20.0
+stream = ExtResource("AxeWrench")
+volume_db = 3.0
+unit_size = 10.0
+max_distance = 60.0
 bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
+
+[node name="StrainSfx" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("OakStrain")
+unit_size = 5.0
+max_distance = 24.0
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0

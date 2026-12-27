@@ -1,36 +1,43 @@
 class_name NoviceLight
 extends Node3D
-## Такт 2 на крыше, живой огонёк. Спасённый Послушник с фонарём выходит из-за склепа, хромая, идёт вдоль ограды к дренажной арке, медлит и уходит.
-## Кого не спасли, того во дворе нет: темнота та же, только никто не идёт. Герой молчит в обоих случаях.
+## Такт 2 на крыше, живой Послушник. Спасённый выходит с фонарём из-за склепа, хромая, идёт вдоль ограды к дренажной арке, оглядывается на башню,
+## сгибается под сводом и уходит. Кого не спасли, того во дворе нет: темнота та же, только никто не идёт. Герой молчит в обоих случаях.
 
 enum Phase { WAITING, WALKING, PAUSED, LEAVING, EMPTY, OVER }
 
-## Место у пролома в парапете: отсюда виден двор.
-@export var lookout: Marker3D
-## Маршрут по порядку: начало за склепом, повороты, предпоследняя точка — порог арки, последняя — за оградой.
+## Место у пролома в парапете: отсюда виден двор, здесь же взгляд наезжает.
+@export var lookout: LookoutZoom
+## Маршрут по земле, по порядку: начало за склепом, повороты, предпоследняя точка — перед аркой, последняя — за оградой.
 @export var route: Array[Marker3D]
 @export_group("Взгляд вниз")
+## Ближе этого к пролому молния молчит.
 @export var zone_radius: float = 2.8
-@export var look_angle_deg: float = 38.0
-@export var look_sec: float = 0.5
+## Он выходит, когда наезд пройден на столько.
+@export_range(0.0, 1.0) var start_zoom: float = 0.8
 ## Мысль о горгулье должна уйти с экрана раньше, чем появится огонёк.
 @export var silence_sec: float = 1.0
 ## Столько во дворе темно, если идти некому. Молния ждёт.
-@export var empty_sec: float = 14.0
-@export_group("Хромота")
-## Здоровый шаг короткий по времени и широкий, больной — долгий и мелкий.
-@export var good_step_sec: float = 0.5
-@export var good_step_length: float = 0.75
-@export var good_step_dip: float = 0.08
-@export var lame_step_sec: float = 0.85
-@export var lame_step_length: float = 0.45
-@export var lame_step_dip: float = 0.3
+@export var empty_sec: float = 18.0
+@export_group("Походка")
+@export var walk_speed: float = 0.8
+## Под сводом он идёт согнувшись и медленнее.
+@export var stoop_speed: float = 0.62
+## Скорость, при которой стопы клипов limp_walk и stoop_walk не скользят.
+@export var clip_speed: float = 0.48
+@export var turn_speed: float = 2.4
+## Через столько метров после порога арки его фонарь начинает уходить за ограду.
+@export var lamp_fade_after: float = 0.7
+@export_group("У арки")
+@export var pause_sec: float = 1.9
+## Начало подъёма фонаря, конец подъёма и начало опускания, с.
+@export var raise_times: Vector3 = Vector3(0.3, 0.7, 1.4)
+## На сколько он разворачивается к башне, оглядываясь.
+@export var look_back_deg: float = 80.0
+@export var breath_delay_sec: float = 0.5
+@export var breath_boost_db: float = -10.0
 @export_group("Огонёк")
 @export var fade_in_sec: float = 0.4
 @export var flicker: float = 0.1
-@export var pause_sec: float = 1.9
-@export var breath_delay_sec: float = 0.5
-@export var breath_boost_db: float = -10.0
 
 var phase: Phase = Phase.WAITING
 
@@ -39,15 +46,17 @@ var _hud: GameHud
 var _lightning: LightningController
 var _path := Curve3D.new()
 var _arch_way: float = 0.0
+var _way: float = 0.0
+var _yaw: float = 0.0
 var _phase_time: float = 0.0
-var _walk_time: float = 0.0
-var _look_time: float = 0.0
 var _silence: float = 0.0
 var _has_breathed: bool = false
 var _is_here: bool = false
 
-@onready var _flame: MeshInstance3D = $Flame
-@onready var _lamp: OmniLight3D = $Lamp
+@onready var _novice: NoviceVisual = $Novice
+@onready var _lantern: Node3D = $Lantern
+@onready var _flame: MeshInstance3D = $Lantern/Flame
+@onready var _lamp: OmniLight3D = $Lantern/Lamp
 @onready var _lamp_energy: float = _lamp.light_energy
 
 
@@ -60,15 +69,14 @@ func setup(player: PlayerController, hud: GameHud, lightning: LightningControlle
 	_player = player
 	_hud = hud
 	_lightning = lightning
+	lookout.setup(player)
 	for i: int in route.size():
 		if i == route.size() - 1:
 			_arch_way = _path.get_baked_length()
 		_path.add_point(route[i].global_position)
+	_novice.set_blindfolded(false)
+	_novice.walk_by_hand()
 	set_physics_process(true)
-
-
-func is_shining() -> bool:
-	return phase in [Phase.WALKING, Phase.PAUSED, Phase.LEAVING]
 
 
 func _physics_process(delta: float) -> void:
@@ -77,11 +85,11 @@ func _physics_process(delta: float) -> void:
 		Phase.WAITING:
 			_wait_for_look(delta)
 		Phase.WALKING:
-			_walk(delta)
-			if _get_way() >= _arch_way:
+			_walk(walk_speed, delta)
+			if _way >= _arch_way:
 				_set_phase(Phase.PAUSED)
 		Phase.PAUSED:
-			_shine(1.0)
+			_look_back(delta)
 			if not _has_breathed and _phase_time >= breath_delay_sec:
 				_has_breathed = true
 				if _is_at_lookout():
@@ -89,8 +97,8 @@ func _physics_process(delta: float) -> void:
 			if _phase_time >= pause_sec:
 				_set_phase(Phase.LEAVING)
 		Phase.LEAVING:
-			_walk(delta)
-			if _get_way() >= _path.get_baked_length():
+			_walk(stoop_speed, delta)
+			if _way >= _path.get_baked_length():
 				hide()
 				_finish()
 		Phase.EMPTY:
@@ -110,16 +118,13 @@ func _wait_for_look(delta: float) -> void:
 		_is_here = is_here
 		_lightning.is_held = is_here
 	_silence = 0.0 if _hud.is_line_shown() else _silence + delta
-	var camera := _player.camera
-	var to_start := route[0].global_position - camera.global_position
-	var is_looking := is_here and not _player.is_reading and rad_to_deg((-camera.global_basis.z).angle_to(to_start)) <= look_angle_deg
-	_look_time = _look_time + delta if is_looking else 0.0
-	if _look_time < look_sec or _silence < silence_sec:
+	if not is_here or lookout.amount < start_zoom or _silence < silence_sec:
 		return
 	if ChapterManager.novice_fate == ChapterManager.NoviceFate.SAVED:
-		# Сначала фаза: по ней огонёк разгорается с нуля
 		_set_phase(Phase.WALKING)
-		_walk(0.0)
+		_yaw = _get_heading()
+		_novice.pose(&"limp_walk")
+		_walk(walk_speed, 0.0)
 		show()
 	else:
 		_set_phase(Phase.EMPTY)
@@ -136,27 +141,37 @@ func _finish() -> void:
 	set_physics_process(false)
 
 
-## Пройдено по маршруту, м. Больная нога тянет: рывок, задержка, рывок.
-func _get_way() -> float:
-	var cycle := good_step_sec + lame_step_sec
-	var time := fmod(_walk_time, cycle)
-	var way := floorf(_walk_time / cycle) * (good_step_length + lame_step_length)
-	way += good_step_length * smoothstep(0.0, good_step_sec, time)
-	return way + lame_step_length * smoothstep(good_step_sec, cycle, time)
-
-
-func _walk(delta: float) -> void:
-	_walk_time += delta
-	var time := fmod(_walk_time, good_step_sec + lame_step_sec)
-	var is_lame := time >= good_step_sec
-	var ratio := (time - good_step_sec) / lame_step_sec if is_lame else time / good_step_sec
-	# Проседает сразу, выпрямляется медленно
-	var dip := (lame_step_dip if is_lame else good_step_dip) * sin(PI * sqrt(ratio))
-	var way := _get_way()
-	global_position = _path.sample_baked(way) + Vector3.DOWN * dip
+## Клип идёт ровно настолько, насколько он прошёл: стопы не скользят.
+func _walk(speed: float, delta: float) -> void:
+	_way += speed * delta
+	_yaw = rotate_toward(_yaw, _get_heading(), turn_speed * delta)
+	if phase == Phase.LEAVING:
+		_novice.pose(&"stoop_walk")
+	_novice.advance(delta * speed / clip_speed)
+	_place(0.0)
 	# За аркой фонарь двор уже не освещает: ограда закрыла его
-	var gone := smoothstep(_arch_way, _path.get_baked_length(), way)
-	_shine(1.0 - gone)
+	_shine(1.0 - smoothstep(_arch_way + lamp_fade_after, _path.get_baked_length(), _way))
+
+
+## У порога он оборачивается к башне и приподнимает фонарь.
+func _look_back(delta: float) -> void:
+	var raised := smoothstep(raise_times.x, raise_times.y, _phase_time) * (1.0 - smoothstep(raise_times.z, pause_sec, _phase_time))
+	_novice.advance(0.0)
+	_place(raised)
+	_shine(1.0)
+
+
+func _get_heading() -> float:
+	var ahead := _path.sample_baked(_way + 0.3) - _path.sample_baked(_way - 0.3)
+	return atan2(ahead.x, ahead.z)
+
+
+func _place(raised: float) -> void:
+	global_position = _path.sample_baked(_way)
+	rotation.y = _yaw + deg_to_rad(look_back_deg) * raised
+	_novice.raise_lantern(raised)
+	# Фонарь висит на руке отвесно
+	_lantern.global_transform = Transform3D(Basis(Vector3.UP, rotation.y), _novice.lantern_hand.global_position)
 
 
 func _shine(lamp_ratio: float) -> void:

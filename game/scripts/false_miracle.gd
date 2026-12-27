@@ -9,7 +9,7 @@ enum Phase { WAITING, SHINING, FADING, DARK, OVER }
 @export var sky: StormSky
 ## Ветер в проёмах звонницы: он глохнет вместе с эмбиентом.
 @export var wind: AudioStreamPlayer3D
-## Изваяние с белым контуром: на время чуда контур снят, иначе в свете фонаря видны когти и крылья.
+## Изваяние с белым контуром: на время чуда контур снят. До распада камень остаётся чёрным силуэтом, морду фонарь показывает только после.
 @export var sculpt: MeshInstance3D
 ## Полотнище стяга: в затишье повисает, с ветром хлещет.
 @export var cloth: MeshInstance3D
@@ -58,6 +58,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	_shaft.hide()
+	sculpt.set_instance_shader_parameter(&"silhouette", 1.0)
 	set_physics_process(false)
 
 
@@ -139,6 +140,8 @@ func _set_amount(value: float) -> void:
 	amount = value
 	_shaft.set_instance_shader_parameter(&"strength", value)
 	sculpt.set_instance_shader_parameter(&"shown", 1.0 - value)
+	if phase == Phase.FADING:
+		sculpt.set_instance_shader_parameter(&"silhouette", value)
 
 
 func _set_hush(value: float) -> void:

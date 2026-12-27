@@ -3,17 +3,21 @@ extends StaticBody3D
 ## Дверь со звонницы на свинцовую крышу. Держит её брус в кованых скобах: его срывает обломок рамы, когда рушится колокол.
 
 signal touched(line: String)
+## Створка пошла на игрока: где её петля и докуда она достаёт. Кто стоит ближе, отступает.
+signal opening(hinge: Vector3, reach: float)
 
 @export var prompt_locked: String = "E — толкнуть дверь"
 @export var line_locked: String = "Брус закован в скобы. За дверью воет крыша."
 ## То же, когда у героя уже есть топор.
 @export var line_locked_axe: String = "Топор отскакивает от скоб. Не взять."
 @export var prompt_open: String = "E — выйти на крышу"
-## Полотно уходит наружу и ложится вдоль парапета.
-@export var open_angle_deg: float = 95.0
+## Полотно уходит внутрь звонницы и ложится вдоль глухой стены.
+@export var open_angle_deg: float = 90.0
 @export var open_duration: float = 1.4
+## Ширина створки и место для игрока перед ней, м.
+@export var sweep_reach: float = 2.0
 ## Засов сорван: створка сама отходит на щель.
-@export var ajar_angle_deg: float = 20.0
+@export var ajar_angle_deg: float = 16.0
 @export var ajar_duration: float = 1.6
 @export var bar_drop_duration: float = 0.5
 
@@ -55,9 +59,10 @@ func interact() -> void:
 	if _ajar_tween != null:
 		_ajar_tween.kill()
 	_open_sfx.play()
+	opening.emit(_leaf.global_position, sweep_reach)
 	var tween := create_tween()
 	tween.tween_property(_leaf, "rotation:y", _closed_yaw + deg_to_rad(open_angle_deg), open_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_callback(_shape.set_disabled.bind(true)).set_delay(open_duration * 0.5)
+	tween.parallel().tween_callback(_shape.set_disabled.bind(true)).set_delay(open_duration * 0.8)
 
 
 ## Панель отладки: засов уже лежит на полу, дверь распахнута.

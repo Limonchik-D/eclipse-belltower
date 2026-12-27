@@ -238,16 +238,19 @@ def wall_rib(bm, vault, steps, place):
 
 
 def balustrade(bm, u0, u1, place, mat=0, step=0.54):
-    """Ажурный каменный парапет высотой 1.05 м, видимый с двух сторон: цоколь, колонки, стрельчатые арочки, поручень."""
+    """Ажурный каменный парапет высотой 1.05 м, видимый с двух сторон: цоколь, колонки, стрельчатые арочки, поручень. Тело замкнуто: торцы и низ закрыты."""
     count = max(1, round((u1 - u0) / step))
     step = (u1 - u0) / count
     side = place(0, 0, 1) - place(0, 0, 0)
+    along = place(1, 0, 0) - place(0, 0, 0)
     up = Vector((0, 0, 1))
     for profile in ([(0.17, 0.0), (0.17, 0.11), (0.12, 0.17), (-0.12, 0.17), (-0.17, 0.11), (-0.17, 0.0)],
                     [(-0.10, 0.86), (-0.17, 0.92), (-0.17, 1.01), (-0.11, 1.05), (0.11, 1.05), (0.17, 1.01), (0.17, 0.92), (0.10, 0.86)]):
         rows = [[place(u, w, t) for t, w in profile] for u in (u0, u1)]
         middle = sum((w for _, w in profile), 0.0) / len(profile)
-        grid(bm, rows, mat, lambda c, m=middle: side * (c - place(0, 0, 0)).dot(side) + up * (c.z - place(0, m, 0).z), smooth=False)
+        grid(bm, rows, mat, lambda c, m=middle: side * (c - place(0, 0, 0)).dot(side) + up * (c.z - place(0, m, 0).z), closed=True, smooth=False)
+        add_face(bm, rows[0], -along, mat)
+        add_face(bm, rows[1], along, mat)
     arch = Arch(step / 2 - 0.055, step * 0.52, 0.56, 4)
     for i in range(count):
         center = u0 + step * (i + 0.5)
@@ -257,7 +260,9 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
             for a, b in zip(edge, edge[1:]):
                 if b[0] - a[0] > 1e-6:
                     add_face(bm, [place(*a, t), place(*b, t), place(b[0], 0.88, t), place(a[0], 0.88, t)], side * t, mat)
-        grid(bm, [[place(u, w, t) for u, w in curve] for t in (-0.07, 0.07)], mat, lambda c: -up, smooth=False)
+        grid(bm, [[place(u, w, t) for u, w in edge] for t in (-0.07, 0.07)], mat, lambda c: -up, smooth=False)
+    for u, out in ((u0, -along), (u1, along)):
+        add_face(bm, [place(u, w, t) for w, t in ((0.56, -0.07), (0.56, 0.07), (0.88, 0.07), (0.88, -0.07))], out, mat)
     for i in range(count + 1):
         spot = place(u0 + step * i, 0, 0)
         base = spot.z
@@ -422,6 +427,12 @@ def finish(collection, name, bm, materials, sharp_angle=38.0):
         mesh.materials.append(mat)
     mesh.set_sharp_from_angle(angle=math.radians(sharp_angle))
     obj = bpy.data.objects.new(name, mesh)
+    if name.endswith("-rigid"):
+        # Импорт Godot сделает из такого меша RigidBody3D: крутиться он должен вокруг своей середины
+        corners = [Vector(c) for c in obj.bound_box]
+        middle = (corners[0] + corners[6]) / 2
+        mesh.transform(Matrix.Translation(-middle))
+        obj.location = middle
     collection.objects.link(obj)
 
 

@@ -7,12 +7,18 @@ uniform float dark_ink : hint_range(0.0, 1.0) = 0.10;
 // Scene brightness (linear, before the ink pass) above which the background turns to paper.
 uniform float paper_level : hint_range(0.0, 1.0) = 0.30;
 
-// Dry box under the belfry roof, world space. Set by rain_volume.gd from the RainShelter node.
-instance uniform vec3 shelter_min;
-instance uniform vec3 shelter_max;
+// Two dry boxes, world space: the bell tower and the stair turret. Set by rain_volume.gd from the shelter nodes.
+instance uniform vec3 tower_min;
+instance uniform vec3 tower_max;
+instance uniform vec3 turret_min;
+instance uniform vec3 turret_max;
+
+bool is_inside(vec3 world, vec3 low, vec3 high) {
+	return all(greaterThan(world, low)) && all(lessThan(world, high));
+}
 
 bool is_sheltered(vec3 world) {
-	return all(greaterThan(world, shelter_min)) && all(lessThan(world, shelter_max));
+	return is_inside(world, tower_min, tower_max) || is_inside(world, turret_min, turret_max);
 }
 
 vec3 rain_ink(vec2 screen_uv) {

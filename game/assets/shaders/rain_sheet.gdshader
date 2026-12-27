@@ -14,12 +14,13 @@ uniform vec2 streak_length = vec2(0.10, 0.45);
 // Half of the thread width, in columns.
 uniform float thread : hint_range(0.0, 0.5) = 0.07;
 uniform float density : hint_range(0.0, 1.0) = 0.5;
-// Metres sideways per metre of fall. Set by rain_volume.gd together with the gust.
-instance uniform float slant = 0.25;
+// The wind of the whole storm: metres sideways (world x, z) per metre of fall. Same vector for the sheets and the drops, set by rain_volume.gd.
+instance uniform vec2 wind = vec2(0.22, 0.10);
 instance uniform float gust : hint_range(0.0, 1.0) = 0.5;
 uniform float opacity : hint_range(0.0, 1.0) = 0.8;
 
 varying vec3 v_world;
+varying vec3 v_local;
 varying vec2 v_ring;
 
 float hash21(vec2 p) {
@@ -29,8 +30,9 @@ float hash21(vec2 p) {
 }
 
 void vertex() {
+	v_local = VERTEX;
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	// Metres of slant turned into columns: the circle is 2 pi r long
+	// Metres sideways turned into columns: the circle is 2 pi r long
 	v_ring = vec2(UV.x * columns, columns / (TAU * length(VERTEX.xz)));
 }
 
@@ -38,7 +40,10 @@ void fragment() {
 	if (is_sheltered(v_world)) {
 		discard;
 	}
-	float x = v_ring.x + v_world.y * slant * v_ring.y;
+	// Only the part of the wind along the curtain is seen, so all round the camera the streaks run along one direction in the world.
+	// Counted from the eyes: a gust turns the streaks in place instead of dragging the curtain sideways.
+	float slant = dot(wind, normalize(vec2(v_local.z, -v_local.x)));
+	float x = v_ring.x + v_local.y * slant * v_ring.y;
 	float column = mod(floor(x), columns);
 	float r = hash21(vec2(column, 7.0));
 	float y = (v_world.y + TIME * fall_speed * (0.8 + 0.4 * r)) / spacing + r * 31.0;

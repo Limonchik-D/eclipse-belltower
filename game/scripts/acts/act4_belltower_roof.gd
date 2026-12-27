@@ -37,8 +37,11 @@ extends ActLevel
 ## Капля падает, когда до неё остаётся столько метров.
 @export var drop_distance: float = 0.8
 @export_group("Спуск во двор")
-## Шаги вниз уже в темноте: сколько их, пауза после здоровой и после больной ноги, на сколько каждый следующий тише.
-@export var descent_steps: int = 6
+## Створка уходит в темноту двора.
+@export var yard_door_angle_deg: float = 26.0
+@export var yard_door_sec: float = 1.4
+## Шаги во двор уже в темноте: сколько их, пауза после здоровой и после больной ноги, на сколько каждый следующий тише.
+@export var descent_steps: int = 4
 @export var descent_step_sec: Vector2 = Vector2(0.45, 0.7)
 @export var descent_step_fade_db: float = -3.0
 
@@ -63,6 +66,8 @@ var _previous_far: float = 0.0
 @onready var _note: Engraving = $Interactables/PredecessorNote
 @onready var _roof_door: RoofDoor = $Interactables/RoofDoor
 @onready var _descent: HoldHandle = $Interactables/Descent
+@onready var _yard_leaf: Node3D = $Roof/StairTurret/YardLeaf
+@onready var _rain_sound: RainSound = $Atmosphere/StormRain
 @onready var _roof: Node3D = $Roof
 @onready var _blood_trail: Node3D = $Roof/BloodTrail
 @onready var _miracle: FalseMiracle = $Roof/FalseMiracle
@@ -86,6 +91,9 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if player != null:
 		player.camera.far = _previous_far
+	# Ушёл, не досмотрев двор: молния не должна остаться выключенной в следующем акте
+	if is_instance_valid(lightning):
+		lightning.is_held = false
 
 
 func start() -> void:
@@ -100,7 +108,9 @@ func start() -> void:
 	_clockwork.noise_made.connect(_bellringer.perception.hear_noise)
 	_clockwork.jammed.connect(hud.show_thought)
 	_roof_door.touched.connect(hud.show_thought)
+	_roof_door.opening.connect(_on_roof_door_opening)
 	_duel.setup(player, hud, lightning)
+	_duel.noise_made.connect(_bellringer.perception.hear_noise)
 	_miracle.setup(player, hud, lightning)
 	_novice_light.setup(player, hud, lightning)
 	match ChapterManager.debug_spot:
@@ -176,14 +186,16 @@ func finish_in_darkness() -> void:
 	# Под экраном конца акта крыша молчит
 	_miracle.set_physics_process(false)
 	_novice_light.set_physics_process(false)
+	_novice_light.lookout.stop()
 	if _open_card != null:
 		_open_card.close()
 	if _is_leaving:
-		await _walk_down()
+		_rain_sound.fade_out()
+		await _walk_out()
 
 
-## Экран уже чёрный: слышны только неровные шаги вниз по мокрому камню и ветер над крышей.
-func _walk_down() -> void:
+## Экран уже чёрный: слышны только неровные шаги по мокрому двору, ливень уходит вместе с ними.
+func _walk_out() -> void:
 	for i: int in descent_steps:
 		AudioManager.play(&"PlayerFootsteps", descent_step_fade_db * i)
 		await get_tree().create_timer(descent_step_sec.x if i % 2 == 0 else descent_step_sec.y, false).timeout
@@ -236,6 +248,14 @@ func _on_reading_changed(is_reading: bool, engraving: Engraving) -> void:
 	player.set_reading(is_reading)
 
 
+## Дверь открывается внутрь: герой тянет её на себя и отступает из-под створки.
+func _on_roof_door_opening(hinge: Vector3, reach: float) -> void:
+	var offset := player.global_position - hinge
+	offset.y = 0.0
+	if offset.length() < reach:
+		player.shove(offset.normalized() * (reach - offset.length()) * player.shove_damping)
+
+
 func _on_trap_released() -> void:
 	hud.show_thought(trap_fallen_thought)
 
@@ -245,11 +265,13 @@ func _on_trap_landed() -> void:
 	ChapterManager.save_checkpoint(_trap_checkpoint)
 
 
-## Спуск ведёт в Акт V, а его ещё нет: за ступенями ждёт экран конца акта.
+## Дверь ведёт в Акт V, а его ещё нет: за ней ждёт экран конца акта.
 func _on_descent() -> void:
 	_descent.is_done = true
 	_is_leaving = true
 	AudioManager.play(&"StairDoorOpen")
+	_rain_sound.open_yard()
+	create_tween().tween_property(_yard_leaf, "rotation:y", _yard_leaf.rotation.y + deg_to_rad(yard_door_angle_deg), yard_door_sec).set_trans(Tween.TRANS_SINE)
 	ChapterManager.complete_act()
 
 

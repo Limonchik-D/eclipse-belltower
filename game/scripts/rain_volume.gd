@@ -1,35 +1,38 @@
 class_name RainVolume
 extends Node3D
-## Косой ливень: ближние капли частицами и две завесы за ними. Идёт вокруг камеры, под кровлю звонницы не попадает (узел RainShelter).
-## Ниже min_height башня закрыта камнем: дождя там нет.
+## Косой ливень: ближние капли частицами и две завесы за ними. Идёт вокруг камеры. Под кровлей звонницы и в лестничной башенке сухо: эти места задают узлы tower и turret.
+## Ниже min_height башня закрыта камнем: дождя там нет. Все слои падают по одному вектору ветра.
 
-@export var min_height: float = 19.0
+@export var min_height: float = 21.0
 ## На сколько выше глаз рождаются ближние капли.
 @export var height_above: float = 7.0
 @export_group("Порывы ветра")
-## Наклон завес в затишье и на пике порыва: метров вбок на метр падения.
-@export var slant_range: Vector2 = Vector2(0.16, 0.34)
+## Общий ветер: метров вбок (по X и Z мира) на метр падения.
+@export var wind: Vector2 = Vector2(0.23, 0.11)
+## Во сколько раз ветер слабее в затишье и сильнее на пике порыва.
+@export var gust_range: Vector2 = Vector2(0.8, 1.2)
 ## Средний период порывов, с.
 @export var gust_period: float = 6.5
 ## Доля ближних капель в затишье.
 @export_range(0.0, 1.0) var calm_ratio: float = 0.55
 
-## Сухо от кровли звонницы на столько метров вниз.
-@export var dry_depth: float = 12.0
+@export_group("Сухие места")
+@export var tower: GPUParticlesCollisionBox3D
+@export var turret: GPUParticlesCollisionBox3D
 
 var _time: float = 0.0
 
 @onready var _drops: GPUParticles3D = $Drops
+@onready var _fall: ParticleProcessMaterial = _drops.process_material
 @onready var _sheets: Array[MeshInstance3D] = [$SheetNear, $SheetFar]
-@onready var _shelter: GPUParticlesCollisionBox3D = $"../RainShelter"
 
 
 func _ready() -> void:
-	var half := _shelter.size * 0.5
 	for layer: GeometryInstance3D in [_drops, _sheets[0], _sheets[1]]:
-		# Сухо от пола звонницы до кровли, а не только в самой кровле
-		layer.set_instance_shader_parameter(&"shelter_min", _shelter.global_position - Vector3(half.x, dry_depth, half.z))
-		layer.set_instance_shader_parameter(&"shelter_max", _shelter.global_position + half)
+		layer.set_instance_shader_parameter(&"tower_min", tower.global_position - tower.size * 0.5)
+		layer.set_instance_shader_parameter(&"tower_max", tower.global_position + tower.size * 0.5)
+		layer.set_instance_shader_parameter(&"turret_min", turret.global_position - turret.size * 0.5)
+		layer.set_instance_shader_parameter(&"turret_max", turret.global_position + turret.size * 0.5)
 
 
 func _process(delta: float) -> void:
@@ -46,6 +49,8 @@ func _process(delta: float) -> void:
 	var turn := TAU * _time / gust_period
 	var gust := 0.5 + 0.3 * sin(turn) + 0.2 * sin(turn * 2.63 + 1.1)
 	_drops.amount_ratio = lerpf(calm_ratio, 1.0, gust)
+	var blow := wind * lerpf(gust_range.x, gust_range.y, gust)
+	_fall.direction = Vector3(blow.x, -1.0, blow.y)
 	for sheet: MeshInstance3D in _sheets:
 		sheet.set_instance_shader_parameter(&"gust", gust)
-		sheet.set_instance_shader_parameter(&"slant", lerpf(slant_range.x, slant_range.y, gust))
+		sheet.set_instance_shader_parameter(&"wind", blow)

@@ -54,8 +54,8 @@ _subresources={
 },
 "OakDark": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_dark_basalt.tres",
-"use_external/path": "uid://b5lqthj22k543"
+"use_external/fallback_path": "res://assets/shaders/mat_yard_earth.tres",
+"use_external/path": "res://assets/shaders/mat_yard_earth.tres"
 },
 "RoofLead": {
 "use_external/enabled": true,

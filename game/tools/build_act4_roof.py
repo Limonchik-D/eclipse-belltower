@@ -77,25 +77,34 @@ def cresting(iron, y0, y1, step=0.5):
         lathe(iron, Matrix.Translation((0, y, RISE + 0.42)), [(0.012, 0.0), (0.036, 0.03), (0.012, 0.06), (0.028, 0.085), (0.004, 0.14)], 5)
 
 
-def roof_bay(lead, stone, trim, tracery, glass, leading, breach=None):
+def roof_bay(lead, stone, trim, tracery, glass, leading, breach=None, stair=None):
     """Травея крыши нефа: два ската, два желоба с парапетами и верх стены с окнами. Y от 0 до BAY.
-    breach — от и до какого Y южный парапет выломан."""
+    breach — от и до какого Y южный парапет выломан. stair — с какого Y вместо южного желоба стоит лестничная башенка: внутри неё крыши нет."""
     place = along_wall()
     for s in (-1, 1):
-        slope_sheet(lead, s * EAVES, 0.10, 0.0, RISE, 0.0, BAY, 8)
+        end = stair if stair and s > 0 else BAY
+        if end < BAY:
+            slope_sheet(lead, EAVES, 0.10, 0.0, RISE, 0.0, end, 3)
+            cut = lambda x, y: Vector((x, y, 0.10 + (RISE - 0.10) * (1.0 - x / EAVES)))
+            slope_sheet(lead, 4.16, cut(4.16, 0).z, 0.0, RISE, end, BAY, 5)
+            add_face(lead, [cut(EAVES, end), cut(4.16, end), cut(4.16, end + 1.05)], UP, 0)
+        else:
+            slope_sheet(lead, s * EAVES, 0.10, 0.0, RISE, 0.0, BAY, 8)
         # Карниз ската, желоб и его свинцовое дно
-        grid(lead, [[Vector((s * x, y, z)) for x, z in ((EAVES + 0.02, 0.12), (EAVES + 0.10, 0.06), (EAVES + 0.06, 0.0), (WALK, 0.0))] for y in (0.0, BAY)], 0, lambda c: UP + Vector((s * 0.2, 0, 0)), smooth=False)
-        for y in (1.0, 3.0, 5.0):
+        grid(lead, [[Vector((s * x, y, z)) for x, z in ((EAVES + 0.02, 0.12), (EAVES + 0.10, 0.06), (EAVES + 0.06, 0.0), (WALK, 0.0))] for y in (0.0, end)], 0, lambda c: UP + Vector((s * 0.2, 0, 0)), smooth=False)
+        for y in (y for y in (1.0, 3.0, 5.0) if y < end):
             box(lead, (min(s * (EAVES + 0.08), s * WALK), y - 0.045, 0.0), (max(s * (EAVES + 0.08), s * WALK), y + 0.045, 0.035), 0, skip=((0, 0, -1),))
         side = lambda u, w, t, k=s: Vector((k * (WALK + 0.15 + t), u if k > 0 else BAY - u, w))
-        for u0, u1 in ((0.42, breach[0]), (breach[1], BAY - 0.42)) if breach and s > 0 else ((0.42, BAY - 0.42),):
+        for u0, u1 in ((0.42, breach[0]), (breach[1], BAY - 0.42)) if breach and s > 0 else ((0.42, BAY - 0.42 if end == BAY else end + 0.13),):
             balustrade(tracery, u0, u1, side, 0, step=0.74)
         pinnacle(trim, tracery, s * (WALK + 0.15), 0.0, -0.05, 0.74, 3.9)
         # Наружная стена под парапетом
         wall = turned_wall(s * FACE, BAY / 2, 0.0 if s > 0 else 180.0)
-        window = lancet_window(trim, tracery, glass, leading, wall, 0.0, 1.35, -8.6, -4.2, 2.4, 6)
-        pierced_panel(stone, -BAY / 2, BAY / 2, -DROP, -0.02, [window], wall)
-        beam(trim, -BAY / 2, BAY / 2, [(0.0, -1.10), (0.10, -0.95), (0.10, -0.80), (0.30, -0.42), (0.34, -0.26), (0.34, -0.10), (0.05, 0.02), (0.0, 0.02)], wall, 0)
+        # Башенка закрывает окно: до неё стена глухая
+        edge = BAY / 2 if end == BAY else end + 0.28 - BAY / 2
+        openings = [lancet_window(trim, tracery, glass, leading, wall, 0.0, 1.35, -8.6, -4.2, 2.4, 6)] if end == BAY else []
+        pierced_panel(stone, -BAY / 2, edge, -DROP, -0.02, openings, wall)
+        beam(trim, -BAY / 2, edge, [(0.0, -1.10), (0.10, -0.95), (0.10, -0.80), (0.30, -0.42), (0.34, -0.26), (0.34, -0.10), (0.05, 0.02), (0.0, 0.02)], wall, 0)
     ridge(lead, 0.0, BAY)
 
 
@@ -257,42 +266,6 @@ def west_gable(stone, trim, tracery, lead):
     pinnacle(trim, tracery, 0.0, 0.4, RISE + 2.3, 0.7, 3.2)
 
 
-def stair_turret(stone, trim, tracery, iron, dark):
-    """Лестничная башенка у контрфорса: спуск с крыши к Акту V. Начало — порог на уровне желоба, дверь смотрит в -Y."""
-    r, cy, top = 1.42, 1.42, 3.6
-    ring = lambda k, rr: Vector((rr * math.cos(math.tau * (k + 0.5) / 8), cy + rr * math.sin(math.tau * (k + 0.5) / 8), 0))
-    apothem = r * math.cos(math.pi / 8)
-    for k in range(8):
-        angle = 45.0 * k
-        a = math.radians(angle)
-        face = turned_wall(apothem * math.cos(a), cy + apothem * math.sin(a), angle)
-        half = r * math.sin(math.pi / 8)
-        if angle == 270.0:
-            arch = Arch(half - 0.10, 0.72, 1.62, 6, base=0.0)
-            pierced_panel(stone, -half, half, 0.0, top, [(0.0, arch, 0.0)], face)
-            bar(trim, [(u, w) for u, w in arch.curve(0.04)], 0.11, -0.02, 0.10, face, 0)
-            panel(stone, -half, half, -9.0, 0.0, face)
-        else:
-            panel(stone, -half, half, -9.0, top, face)
-            blind_lancet(trim, 0.0, half * 0.55, 1.1, 2.3, 0.45, face, 0.09, 0.08, trefoil=True)
-        beam(trim, -half - 0.03, half + 0.03, [(0.0, top - 0.35), (0.09, top - 0.22), (0.16, top - 0.05), (0.16, top + 0.06), (0.0, top + 0.12)], face, 0)
-        gable = [(-half, top + 0.1), (0.0, top + 0.95), (half, top + 0.1)]
-        add_face(trim, [face(u, w, 0.04) for u, w in gable], face(0, 0, 1) - face(0, 0, 0), 0)
-        bar(tracery, gable, 0.09, 0.02, 0.13, face, 0)
-        tip = Vector((0, cy, top + 5.2))
-        p, q = ring(k, r * 0.98) + UP * top, ring(k + 1, r * 0.98) + UP * top
-        add_face(trim, [p, q, tip], (p + q) / 2 - Vector((0, cy, top)), 0)
-    lathe(tracery, Matrix.Translation((0, cy, top + 5.0)), [(0.05, 0.0), (0.20, 0.18), (0.07, 0.34), (0.16, 0.52), (0.02, 0.9)], 6, smooth=False)
-    # Тёмное нутро и перекладины лестницы вниз
-    grid(dark, [[ring(k, r * 0.86) + UP * z for k in range(8)] for z in (-3.0, top - 0.3)], 0, lambda c: Vector((-c.x, cy - c.y, 0)), closed=True, smooth=False)
-    add_face(dark, [ring(k, r * 0.86) - UP * 3.0 for k in range(8)], UP, 0)
-    add_face(dark, [ring(k, r * 0.86) + UP * (top - 0.3) for k in range(8)], DOWN, 0)
-    for s in (-1, 1):
-        lathe(iron, Matrix.Translation((s * 0.26, cy + 0.78, -2.8)), [(0.026, 0.0), (0.026, 4.0)], 8)
-    for k in range(12):
-        timber(iron, (-0.26, cy + 0.78, -2.6 + 0.32 * k), (0.26, cy + 0.78, -2.6 + 0.32 * k), 0.032, 0.032)
-
-
 def roof_grille(half):
     """Кованая решётка с пиками поперёк ската нефа: здесь крыша для игрока кончается. half — полуширина. Начало — ось конька на уровне желоба."""
     def build(iron):
@@ -405,7 +378,6 @@ MODULES = {
     "act4_transept_roof": (transept_roof, {"Lead": [ROOF_LEAD], **SHELL}),
     "act4_spire": (spire, SHELL),
     "act4_west_gable": (west_gable, {**SHELL, "Lead": [ROOF_LEAD]}),
-    "act4_stair_turret": (stair_turret, {**SHELL, "Iron": [M["IRON"]], "Dark": [M["GLASS"]]}),
     "act4_courtyard": (courtyard, {"Stone": [M["STONE"]], "Trim": [M["TRIM"]], "Lead": [ROOF_LEAD], "Dark": [M["GLASS"]]}),
     "act4_tower_flank": (tower_flank, {"Stone": [M["STONE"]], "Trim": [M["TRIM"], M["SHADE"]]}),
 }

@@ -62,26 +62,6 @@ _subresources={
 "PATH:Iron": {
 "mesh_instance/cast_shadow": 0,
 "mesh_instance/layers": 2
-},
-"PATH:Joists": {
-"mesh_instance/cast_shadow": 0,
-"mesh_instance/layers": 2
-},
-"PATH:Plank1": {
-"mesh_instance/cast_shadow": 0,
-"mesh_instance/layers": 2
-},
-"PATH:Plank2": {
-"mesh_instance/cast_shadow": 0,
-"mesh_instance/layers": 2
-},
-"PATH:Plank3": {
-"mesh_instance/cast_shadow": 0,
-"mesh_instance/layers": 2
-},
-"PATH:Plank4": {
-"mesh_instance/cast_shadow": 0,
-"mesh_instance/layers": 2
 }
 }
 }

@@ -35,7 +35,7 @@ mesh = ExtResource("chain_link")
 [sub_resource type="Curve3D" id="Curve_WeightChain"]
 resource_local_to_scene = true
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 3.98, 0, 0, 0, 0, 0, 0, 0, -0.03, 4.1, 0, 0, 0, 0, 0, 0, 0, -0.15, 4.15, 0, 0, 0, 0, 0, 0, 0, -3.68, 4.15, -0.22, 0, 0, 0, 0, 0, 0, -3.8, 4.1, -0.22, 0, 0, 0, 0, 0, 0, -3.85, 3.98, -0.22, 0, 0, 0, 0, 0, 0, -3.85, -0.05, -0.22),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 3.98, 0, 0, 0, 0, 0, 0, 0, -0.03, 4.1, 0, 0, 0, 0, 0, 0, 0, -0.15, 4.15, 0, 0, 0, 0, 0, 0, 0, -3.84, 4.15, -0.38, 0, 0, 0, 0, 0, 0, -3.96, 4.1, -0.38, 0, 0, 0, 0, 0, 0, -4.01, 3.98, -0.38, 0, 0, 0, 0, 0, 0, -4.01, -0.05, -0.38),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
@@ -121,7 +121,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 6.08, 3.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 6.08, 1.62)
 
 [node name="WeightSheaveB" parent="." instance=ExtResource("act4_sheave")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.57, 6.08, 1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.41, 6.08, 1.24)
 
 [node name="TrapChain" type="Path3D" parent="."]
 editor_description = "От барабана через блок к проушине трапа. Последнюю точку ведёт трап."
@@ -144,7 +144,7 @@ cast_shadow = 0
 multimesh = SubResource("MM_WeightChain")
 
 [node name="Counterweight" parent="." instance=ExtResource("act4_counterweight")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.05, 1.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.24, 2.05, 1.24)
 
 [node name="Frame" type="StaticBody3D" parent="."]
 editor_description = "Клеть колёс и козлы вала. Слой 5 «мебель»."

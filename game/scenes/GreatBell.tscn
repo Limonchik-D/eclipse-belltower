@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_counterweight.glb" id="act4_counterweight"]
 
+[ext_resource type="Material" path="res://assets/shaders/mat_pin_glint.tres" id="mat_pin_glint"]
 [ext_resource type="Script" path="res://scripts/great_bell.gd" id="great_bell"]
 [ext_resource type="Script" path="res://scripts/hold_handle.gd" id="hold_handle"]
 [ext_resource type="Script" path="res://scripts/tap_handle.gd" id="tap_handle"]
@@ -22,7 +23,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/SealChainStrain.tres" id="SealChainStrain"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/SealChainSnap.tres" id="SealChainSnap"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceGrilleBreak.tres" id="NoviceGrilleBreak"]
-[ext_resource type="AudioStream" path="res://assets/audio/events/NoviceBeamFall.tres" id="NoviceBeamFall"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/DeckBreak.tres" id="DeckBreak"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainBreak.tres" id="NoviceChainBreak"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="FuneralBell"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellFall.tres" id="BellFall"]
@@ -31,7 +32,7 @@
 
 [sub_resource type="Curve3D" id="Curve_WeightEast_Chain"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, -8.3, 0),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.001, -10.2, 0),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
@@ -82,27 +83,39 @@ billboard_mode = 1
 material = SubResource("StdMat_spark")
 size = Vector2(0.028, 0.028)
 
+[sub_resource type="Gradient" id="Gradient_dust"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35, 0.7)
+colors = PackedColorArray(1, 1, 1, 1, 0.55, 0.55, 0.55, 1, 0.04, 0.04, 0.04, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_dust"]
+gradient = SubResource("Gradient_dust")
+
 [sub_resource type="ParticleProcessMaterial" id="PPM_dust"]
+color_initial_ramp = SubResource("GradientTexture_dust")
+angle_min = -180.0
+angle_max = 180.0
 emission_shape = 3
-emission_box_extents = Vector3(0.9, 0.05, 0.4)
+emission_box_extents = Vector3(1.7, 0.05, 1.7)
 direction = Vector3(0, 1, 0)
-spread = 70.0
-initial_velocity_min = 0.6
-initial_velocity_max = 2.8
-gravity = Vector3(0, -3, 0)
+spread = 50.0
+initial_velocity_min = 1.5
+initial_velocity_max = 5.5
+gravity = Vector3(0, -6, 0)
 damping_min = 0.6
 damping_max = 1.2
-scale_min = 0.5
-scale_max = 2.2
+scale_min = 0.6
+scale_max = 2.4
 
 [sub_resource type="StandardMaterial3D" id="StdMat_dust"]
 shading_mode = 0
-albedo_color = Color(0.72, 0.72, 0.72, 1)
-billboard_mode = 1
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
 
 [sub_resource type="QuadMesh" id="QuadMesh_dust"]
 material = SubResource("StdMat_dust")
-size = Vector2(0.03, 0.03)
+size = Vector2(0.03, 0.09)
 
 [node name="GreatBell" type="Node3D"]
 editor_description = "Погребальный колокол на раме над колодцем. Начало координат — ось башни на полу звонницы. Клин держит тягу на северо-западном столбе, штифт — серьгу под маховиком. Обрушением управляет BelfryDuel."
@@ -130,22 +143,30 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 2.3, 2.63, 0)
 editor_description = "Главный штифт: проходит сквозь прорезь серьги под ободом маховика."
 transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.63, 0)
 
+[node name="Iron" parent="Pin" index="0"]
+material_overlay = ExtResource("mat_pin_glint")
+instance_shader_parameters/shown = 0.0
+
+[node name="Steel" parent="Pin" index="1"]
+material_overlay = ExtResource("mat_pin_glint")
+instance_shader_parameters/shown = 0.0
+
 [node name="PinSpot" type="Marker3D" parent="."]
 editor_description = "Место у штифта: отсюда по нему бьют топором."
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.1, 0, 0)
 gizmo_extents = 0.4
 
 [node name="Rope" parent="." instance=ExtResource("act4_bell_rope")]
-editor_description = "Обрезок верёвки с обода маховика."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.62, 4.15, -1.38)
+editor_description = "Верёвка звонаря: привязана к языку колокола, конец — у поднятых рук того, кто стоит на настиле."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.2)
 script = ExtResource("wind_sway")
 period = 6.1
 
 [node name="WeightEast" type="Node3D" parent="."]
 editor_description = "Противовес качается на ветру вместе с цепью."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 7.45, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.24, 7.45, -1.24)
 script = ExtResource("wind_sway")
-sway_deg = Vector2(0.9, 0.7)
+sway_deg = Vector2(0.2, 0.2)
 period = 5.6
 phase = 0
 
@@ -160,13 +181,13 @@ multimesh = SubResource("MM_WeightEast_Chain")
 layers = 3
 
 [node name="Model" parent="WeightEast" instance=ExtResource("act4_counterweight")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.2, 0)
 
 [node name="WeightWest" type="Node3D" parent="."]
 editor_description = "Противовес качается на ветру вместе с цепью."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 7.45, 1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.24, 7.45, 1.24)
 script = ExtResource("wind_sway")
-sway_deg = Vector2(0.9, 0.7)
+sway_deg = Vector2(0.2, 0.2)
 period = 6.8
 phase = 0.4
 
@@ -262,14 +283,135 @@ process_material = SubResource("PPM_sparks")
 draw_pass_1 = SubResource("QuadMesh_spark")
 
 [node name="Deck" parent="." instance=ExtResource("act4_ringer_deck")]
-editor_description = "Настил звонаря у восточного края колодца, под губой колокола. Навигации здесь нет."
+editor_description = "Подвесной настил звонаря под колоколом, заранее расколотый на 12 кусков. Пока колокол висит, куски заморожены и держат звонаря; губа колокола размораживает их, и они летят в колодец. Навигации здесь нет."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.15, 0)
+
+[node name="Seg01" parent="Deck" index="1"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg01" parent="Deck/Seg01" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg02" parent="Deck" index="2"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg02" parent="Deck/Seg02" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg03" parent="Deck" index="3"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg03" parent="Deck/Seg03" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg04" parent="Deck" index="4"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg04" parent="Deck/Seg04" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg05" parent="Deck" index="5"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg05" parent="Deck/Seg05" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg06" parent="Deck" index="6"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg06" parent="Deck/Seg06" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg07" parent="Deck" index="7"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg07" parent="Deck/Seg07" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg08" parent="Deck" index="8"]
+collision_mask = 0
+mass = 26.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg08" parent="Deck/Seg08" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg09" parent="Deck" index="9"]
+collision_mask = 0
+mass = 34.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg09" parent="Deck/Seg09" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg10" parent="Deck" index="10"]
+collision_mask = 0
+mass = 34.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg10" parent="Deck/Seg10" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg11" parent="Deck" index="11"]
+collision_mask = 0
+mass = 34.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg11" parent="Deck/Seg11" index="0"]
+layers = 3
+cast_shadow = 0
+
+[node name="Seg12" parent="Deck" index="12"]
+collision_mask = 0
+mass = 34.0
+continuous_cd = true
+freeze = true
+
+[node name="Seg12" parent="Deck/Seg12" index="0"]
+layers = 3
+cast_shadow = 0
 
 [node name="Dust" type="GPUParticles3D" parent="Deck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.1, -1.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 layers = 7
 emitting = false
-amount = 110
+amount = 80
 lifetime = 1.2
 one_shot = true
 explosiveness = 0.95
@@ -277,9 +419,9 @@ process_material = SubResource("PPM_dust")
 draw_pass_1 = SubResource("QuadMesh_dust")
 
 [node name="BreakSfx" type="AudioStreamPlayer3D" parent="Deck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -1.6)
-stream = ExtResource("NoviceBeamFall")
-volume_db = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+stream = ExtResource("DeckBreak")
+volume_db = 4
 unit_size = 10
 max_distance = 60
 bus = &"SFX"
@@ -297,12 +439,12 @@ gizmo_extents = 0.4
 
 [node name="ChunkHit" type="Marker3D" parent="."]
 editor_description = "Здесь обломок бьёт в засов."
-transform = Transform3D(0.28017, 0.19617, 0.93969, -0.57358, 0.81915, 0, -0.76975, -0.53899, 0.34202, 4.25, 1.35, -5.75)
+transform = Transform3D(0.28017, 0.19617, 0.93969, -0.57358, 0.81915, 0, -0.76975, -0.53899, 0.34202, 4.25, 1.35, -5.05)
 gizmo_extents = 0.4
 
 [node name="ChunkFloor" type="Marker3D" parent="."]
 editor_description = "Здесь он остаётся лежать."
-transform = Transform3D(0.81915, 0.07983, 0.56799, 0, 0.99027, -0.13917, -0.57358, 0.114, 0.81118, 3.35, 0.14, -5)
+transform = Transform3D(0.81915, 0.07983, 0.56799, 0, 0.99027, -0.13917, -0.57358, 0.114, 0.81118, 2.95, 0.14, -4.9)
 gizmo_extents = 0.4
 
 [node name="PinFloor" type="Marker3D" parent="."]
@@ -314,6 +456,45 @@ gizmo_extents = 0.4
 editor_description = "Сюда вылетает клин."
 transform = Transform3D(0.81915, -0.57358, -0, 0, 0, -1, 0.57358, 0.81915, 0, -1.15, 0.07, 2.85)
 gizmo_extents = 0.4
+
+[node name="DebrisRest" type="Node3D" parent="."]
+editor_description = "Где куски настила лежат на ярусе 1 вокруг колокола. Нужны отладочному запуску с крыши: в игре они падают сами. Порядок — как у Seg01–Seg12."
+
+[node name="Rest01" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.85686, 0.03773, 0.51417, 0.18579, 0.90771, -0.37622, -0.48091, 0.4179, 0.77077, -0.37084, -20.6748, 2.05131)
+
+[node name="Rest02" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.9515, 0.0041, -0.30761, 0.00298, -0.99999, -0.00413, -0.30762, 0.00302, -0.9515, 0.55307, -18.1601, 0.70037)
+
+[node name="Rest03" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(-0.9952, -0.02578, 0.09436, -0.0259, 0.99966, 0, -0.09433, -0.00244, -0.99554, -3.95874, -20.9626, 1.28041)
+
+[node name="Rest04" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(-0.06755, -0.00182, -0.99771, -0, -1, 0.00182, -0.99772, 0.00012, 0.06755, 3.66991, -20.9566, 0.81446)
+
+[node name="Rest05" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(-0.04216, -0.08265, -0.99569, 0.01187, -0.99654, 0.08222, -0.99904, -0.00835, 0.043, -2.95013, -21.0008, -0.92701)
+
+[node name="Rest06" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(-0.9631, 0.16113, -0.21558, 0.15935, 0.98689, 0.02573, 0.2169, -0.00957, -0.97615, 2.91229, -20.8284, -1.31477)
+
+[node name="Rest07" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.99955, 0.02821, -0.01036, -0.01528, 0.77391, 0.63311, 0.02588, -0.63267, 0.77399, -0.84105, -20.7067, -2.05171)
+
+[node name="Rest08" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.64949, 0.00401, -0.76036, -0.00174, 0.99999, 0.00379, 0.76037, -0.00114, 0.64949, 2.55821, -20.9546, -1.9202)
+
+[node name="Rest09" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.99497, -0.01701, 0.0987, -0.01708, -0.99985, -0.00014, 0.09868, -0.00154, -0.99512, -1.91909, -20.6087, 1.01428)
+
+[node name="Rest10" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(1e-05, -0.66476, 0.74706, -1, -1e-05, 0, 0, -0.74706, -0.66476, -2.85534, -20.94, -1.65291)
+
+[node name="Rest11" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.99991, -0.01237, 0.00545, 0.01238, 0.99992, -0.00127, -0.00544, 0.00134, 0.99998, 1.79929, -20.6052, 1.03763)
+
+[node name="Rest12" type="Marker3D" parent="DebrisRest"]
+transform = Transform3D(0.9424, 0.00886, 0.33438, -0.00965, 0.99995, 0.0007, -0.33436, -0.00389, 0.94244, 2.39961, -20.9286, 0.43201)
 
 [node name="Wreck" type="Marker3D" parent="."]
 editor_description = "Где останавливается ось качания: колокол лежит на дне колодца."
@@ -385,3 +566,6 @@ unit_size = 18
 max_distance = 90
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
+
+[editable path="Pin"]
+[editable path="Deck"]

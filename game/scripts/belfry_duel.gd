@@ -1,6 +1,6 @@
 class_name BelfryDuel
 extends Node3D
-## Схватка на звоннице. Взят топор — Звонарь приходит и ранит. Ранив, он идёт к верёвке звонить: пока он на настиле,
+## Схватка на звоннице. Топор вырван из столба — Звонарь прибегает на грохот и ранит. Ранив, он спускается на настил под колокол звонить: пока он там,
 ## можно выбить главный штифт, если клин уже вышел. Не успел — он спускается и гонится насмерть, потом звонит снова.
 ## Круг не кончается, поэтому упустить победу нельзя. Уронить колокол мимо Звонаря тоже: вне окна штифт не поддаётся.
 
@@ -9,6 +9,8 @@ signal started
 ## Ранение: сигнал для акта, Акт V увидит флаг в ChapterManager.
 signal player_wounded
 signal bellringer_fallen
+## Грохот на всю башню: акт передаёт его слуху Звонаря.
+signal noise_made(place: Vector3, radius: float)
 
 enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING, DISMOUNTING, CHASE, COLLAPSE, OVER }
 
@@ -17,8 +19,8 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 @export var roof_door: RoofDoor
 @export_group("Приход Звонаря")
 ## Сколько секунд от взятия топора до выхода Звонаря на последний марш и когда звучат два его колокольчика.
-@export var summon_sec: float = 6.0
-@export var summon_chimes_sec: Vector2 = Vector2(1.2, 3.8)
+@export var summon_sec: float = 4.5
+@export var summon_chimes_sec: Vector2 = Vector2(0.8, 2.6)
 ## Если он уже на звоннице или гонится сюда, ждать его не надо.
 @export var near_height: float = 3.0
 @export_group("Ранение")
@@ -48,17 +50,16 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 @export var blood_side: float = 0.22
 @export_group("Верёвка")
 @export var rope_speed: float = 3.6
-## Шаг через цепь на настил и обратно.
-@export var mount_sec: float = 0.8
-@export var mount_hop: float = 0.55
-## Доски скрипнули, верёвка натянулась, и только потом открывается окно.
-@export var telegraph_sec: float = 1.0
+## Шаг через цепь и спуск по скобам на край настила, затем проход к его центру.
+@export var mount_sec: float = 0.9
+@export var mount_hop: float = 0.5
+@export var deck_walk_sec: float = 0.9
+## Доски скрипнули, верёвка натянулась, и только потом открывается окно. Равно RING_TOLL_AT в build_bellringer_library.gd.
+@export var telegraph_sec: float = 1.2
 @export var window_sec: float = 8.0
 @export var toll_interval: float = 2.7
-## Замах Звонаря перед ударом колокола.
-@export var toll_windup_sec: float = 1.0
-## Через сколько после удара он выпрямляется.
-@export var rope_release_sec: float = 0.6
+## За сколько до удара колокола он тянет верёвку.
+@export var toll_windup_sec: float = 0.65
 @export var chase_sec: float = 8.0
 @export_group("Топор")
 @export var axe_swing_sec: float = 0.34
@@ -69,8 +70,10 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 @export_group("Обрушение")
 @export var collapse_shake: float = 0.7
 @export var impact_shake: float = 1.0
-## Звонаря сдёрнуло с настила: за сколько секунд он уходит во тьму колодца.
-@export var drag_sec: float = 1.3
+## Замедление начинается за столько игровых секунд до того, как губа колокола коснётся настила.
+@export var slow_lead_sec: float = 0.09
+## Взгляд сам доворачивается к колоколу, пока игрок не двинул мышью.
+@export var look_steer_sec: float = 0.6
 @export_group("Подсказки")
 @export var prompt_wedge: String = "E — выбить клин"
 @export var prompt_wedge_no_axe: String = "Забит намертво. Нужен топор."
@@ -90,6 +93,7 @@ var _chimes: int = 0
 var _tolls: int = 0
 var _pulls: int = 0
 var _hits: int = 0
+var _is_dragged: bool = false
 var _blood_left: int = 0
 var _blood_from: Vector3
 var _wound_tween: Tween
@@ -97,14 +101,16 @@ var _mount_tween: Tween
 var _swing_tween: Tween
 var _rng := RandomNumberGenerator.new()
 
-@onready var _axe: PickupItem = $WedgeAxe
+@onready var _axe: StuckAxe = $WedgeAxe
 @onready var _axe_swing: Node3D = $AxeSwing
 @onready var _axe_raised: Marker3D = $AxeRaised
 @onready var _axe_struck: Marker3D = $AxeStruck
-@onready var _shaft_dark: Marker3D = $ShaftDark
+@onready var _collapse_look: Marker3D = $CollapseLook
 @onready var _flight_foot: Marker3D = $FlightFoot
 @onready var _deck_entry: Marker3D = $DeckEntry
+@onready var _deck_edge: Marker3D = $DeckEdge
 @onready var _deck_stand: Marker3D = $DeckStand
+@onready var _slow_motion: SlowMotion = $SlowMotion
 @onready var _blood: Node3D = $Blood
 @onready var _hook_blood: Node3D = $HookBlood
 @onready var _flash: PanicFlashOverlay = $WoundFlash
@@ -115,12 +121,13 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	_axe.wrenched.connect(noise_made.emit)
 	_axe.taken.connect(_on_axe_taken)
 	bell.wedge_handle.strained.connect(_on_wedge_strained)
 	bell.wedge_handle.released.connect(_on_wedge_released)
 	bell.wedge_handle.finished.connect(_on_wedge_finished)
 	bell.pin_handle.struck.connect(_on_pin_struck)
-	bell.deck_broken.connect(_drag_bellringer_down)
+	bell.deck_broken.connect(func() -> void: _is_dragged = true)
 	bell.door_hit.connect(_on_door_hit)
 	bell.landed.connect(_on_bell_landed)
 	bellringer.player_caught.connect(_on_player_caught)
@@ -144,6 +151,7 @@ func reset() -> void:
 	for tween: Tween in [_wound_tween, _mount_tween, _swing_tween]:
 		if tween != null:
 			tween.kill()
+	_slow_motion.cancel()
 	_flash.cancel()
 	_vignette_layer.hide()
 	_axe_swing.hide()
@@ -192,10 +200,14 @@ func _physics_process(delta: float) -> void:
 			if bellringer.is_errand_done():
 				_mount_deck()
 		Phase.RINGING:
-			_ring()
+			_ring(delta)
 		Phase.CHASE:
 			if _phase_time >= chase_sec:
 				_go_to_rope()
+		Phase.COLLAPSE:
+			# Колокол накрыл его и несёт с собой вниз
+			if _is_dragged:
+				bellringer.global_position.y = minf(bellringer.global_position.y, bell.get_lip_height())
 
 
 func _set_phase(new_phase: Phase) -> void:
@@ -320,41 +332,44 @@ func _go_to_rope() -> void:
 func _mount_deck() -> void:
 	_set_phase(Phase.MOUNTING)
 	bell.strain_rope()
-	_step_over(_deck_stand, _start_ringing)
-
-
-## Навигации на настиле нет: через цепь и обратно Звонаря ведёт сама схватка.
-func _step_over(target: Marker3D, on_arrival: Callable) -> void:
 	bellringer.set_physics_process(false)
-	var from := bellringer.global_position
-	var from_yaw := bellringer.rotation.y
-	_mount_tween = create_tween()
+	_mount_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_step(bellringer.global_transform, _deck_edge.global_transform, mount_sec, mount_hop)
+	_step(_deck_edge.global_transform, _deck_stand.global_transform, deck_walk_sec, 0.0)
+	_mount_tween.tween_callback(_start_ringing)
+
+
+## Один переход в _mount_tween. Навигации на настиле нет: через цепь, вниз по скобам и обратно Звонаря ведёт сама схватка.
+func _step(from: Transform3D, to: Transform3D, seconds: float, hop: float) -> void:
+	var speed := from.origin.distance_to(to.origin) / seconds
 	_mount_tween.tween_method(func(ratio: float) -> void:
-		var spot := from.lerp(target.global_position, ratio)
-		spot.y += mount_hop * 4.0 * ratio * (1.0 - ratio)
+		var spot := from.origin.lerp(to.origin, ratio)
+		spot.y += hop * 4.0 * ratio * (1.0 - ratio)
 		bellringer.global_position = spot
-		bellringer.rotation.y = lerp_angle(from_yaw, target.global_rotation.y, ratio)
-	, 0.0, 1.0, mount_sec)
-	_mount_tween.tween_callback(on_arrival)
+		bellringer.rotation.y = lerp_angle(from.basis.get_euler().y, to.basis.get_euler().y, ratio)
+		bellringer.visual.animate(get_physics_process_delta_time(), speed, 0.0)
+	, 0.0, 1.0, seconds)
 
 
+## Он в центре настила, ровно под колоколом: руки уходят вверх, к верёвке.
 func _start_ringing() -> void:
 	bellringer.visual.animate(0.0, 0.0, 0.0)
+	bellringer.visual.set_state(BellringerVisual.State.RING)
 	_tolls = 0
 	_pulls = 0
 	bell.is_ringing = true
 	_set_phase(Phase.RINGING)
 
 
-## Рывки верёвки через равные промежутки: первый — вместе с окном.
-func _ring() -> void:
+## Рывки верёвки через равные промежутки: первый удар — вместе с окном. Клип ring_bell идёт в том же ритме сам.
+func _ring(delta: float) -> void:
 	var time := _phase_time - telegraph_sec
 	if time >= window_sec:
 		_leave_deck()
 		return
 	if time >= _pulls * toll_interval - toll_windup_sec and _pulls * toll_interval < window_sec:
 		_pulls += 1
-		bellringer.visual.pull_rope()
+		bell.pull_rope()
 	if time >= _tolls * toll_interval and _tolls < _pulls:
 		_tolls += 1
 		bell.toll()
@@ -362,15 +377,19 @@ func _ring() -> void:
 		if _tolls == 1:
 			_lightning.strike()
 			_refresh_prompts()
-	if _tolls == _pulls and bellringer.visual.state != BellringerVisual.State.IDLE and time >= (_tolls - 1) * toll_interval + rope_release_sec:
-		bellringer.visual.set_state(BellringerVisual.State.IDLE)
+	if bell.is_wedge_out and time >= 0.0:
+		bell.show_pin_ready(delta, window_sec - time)
 
 
 func _leave_deck() -> void:
 	bell.is_ringing = false
-	bellringer.visual.set_state(BellringerVisual.State.IDLE)
+	bell.hide_pin_ready()
+	bellringer.visual.set_state(BellringerVisual.State.CHASE)
 	_set_phase(Phase.DISMOUNTING)
-	_step_over(_deck_entry, _start_chase)
+	_mount_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_step(_deck_stand.global_transform, _deck_edge.global_transform, deck_walk_sec, 0.0)
+	_step(_deck_edge.global_transform, _deck_entry.global_transform, mount_sec, mount_hop)
+	_mount_tween.tween_callback(_start_chase)
 
 
 ## Теперь он гонится насмерть.
@@ -415,9 +434,15 @@ func _on_pin_struck() -> void:
 		return
 	# С этого мига Звонарь обречён: ни окно, ни погоня уже не идут
 	_set_phase(Phase.COLLAPSE)
-	bellringer.visual.set_state(BellringerVisual.State.IDLE)
-	_strike(bell.collapse)
+	_strike(_collapse)
+
+
+## Штифт вылетел, цепи лопаются: взгляд идёт к колоколу, и на самом изломе настила время замедляется.
+func _collapse() -> void:
+	bell.collapse()
 	_player.add_camera_shake(collapse_shake)
+	_player.steer_look(_collapse_look.global_position, look_steer_sec)
+	create_tween().tween_callback(_slow_motion.play).set_delay(bell.get_break_delay() - slow_lead_sec)
 
 
 ## Топор взлетает перед глазами и бьёт.
@@ -442,15 +467,8 @@ func _pose_axe(ratio: float) -> void:
 
 # --- Обрушение ---
 
-## Доски ушли из-под ног, верёвка тянет его вслед за колоколом.
-func _drag_bellringer_down() -> void:
-	var fall := create_tween().set_parallel()
-	fall.tween_property(bellringer, "global_position", _shaft_dark.global_position, drag_sec).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(bellringer, "rotation:x", _shaft_dark.rotation.x, drag_sec)
-	fall.chain().tween_callback(_finish_bellringer)
-
-
 func _finish_bellringer() -> void:
+	_is_dragged = false
 	bellringer.chime_3d.stop()
 	bellringer.set_active(false)
 	ChapterManager.bellringer_defeated = true
@@ -463,7 +481,9 @@ func _on_door_hit() -> void:
 	_player.add_camera_shake(collapse_shake)
 
 
+## Колокол на дне, Звонарь под ним.
 func _on_bell_landed() -> void:
+	_finish_bellringer()
 	_player.add_camera_shake(impact_shake)
 
 

@@ -5,7 +5,7 @@ extends Node3D
 ## Ступня коснулась пола: ИИ играет звук шага. Сигнал посылает метка в клипе ходьбы.
 signal footstep
 
-enum State { IDLE, PATROL, CHASE, SEARCH, KILL_STRIKE }
+enum State { IDLE, PATROL, CHASE, SEARCH, KILL_STRIKE, RING }
 
 ## Имена узлов в машине состояний AnimationTree. Стойка, патруль и погоня — одно состояние: их смешивает настоящая скорость.
 const STATE_NAMES: Dictionary[State, StringName] = {
@@ -14,6 +14,7 @@ const STATE_NAMES: Dictionary[State, StringName] = {
 	State.CHASE: &"move",
 	State.SEARCH: &"search",
 	State.KILL_STRIKE: &"kill_strike",
+	State.RING: &"ring_bell",
 }
 
 ## Корень дерева — AnimationNodeStateMachine с состояниями из STATE_NAMES.
@@ -92,12 +93,6 @@ func shake_bell() -> void:
 ## Захват за горло, замах колоколом и удар. Удар приходится на 1.02 с: под это время смонтирована KillSequence.
 func play_kill_strike() -> void:
 	set_state(State.KILL_STRIKE)
-
-
-## Рывок верёвки: тот же клип с самого начала, даже если он только что отыграл.
-func pull_rope() -> void:
-	state = State.KILL_STRIKE
-	(animation_tree["parameters/playback"] as AnimationNodeStateMachinePlayback).start(STATE_NAMES[state])
 
 
 ## Вернуть модель в исходную позу после сцены смерти.

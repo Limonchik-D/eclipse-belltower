@@ -11,20 +11,24 @@
 size = Vector3(1.4, 3, 0.2)
 
 [node name="RoofDoor" type="StaticBody3D"]
-editor_description = "Дверь со звонницы на свинцовую крышу. +Z — в звонницу. Держит её брус в скобах: его срывает обломок рамы."
+editor_description = "Дверь со звонницы на свинцовую крышу. +Z — в звонницу, туда она и открывается: петли справа, полотно ложится вдоль глухой стены и камня не задевает. Держит её брус в скобах: его срывает обломок рамы."
 collision_layer = 5
 collision_mask = 0
 script = ExtResource("roof_door")
 
-[node name="Leaf" parent="." instance=ExtResource("act4_roof_door")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.69, 0, 0)
+[node name="Leaf" type="Node3D" parent="."]
+editor_description = "Петля."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, 0.74)
+
+[node name="Model" parent="Leaf" instance=ExtResource("act4_roof_door")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -0.18)
 
 [node name="Col" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.56)
 shape = SubResource("Box_1p4_3_0p2")
 
 [node name="OpenSfx" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.56)
 stream = ExtResource("StairDoorOpen")
 volume_db = 0
 unit_size = 7
@@ -33,7 +37,7 @@ bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="JamSfx" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.2, 0.56)
 stream = ExtResource("GateLockJam")
 volume_db = 0
 unit_size = 6
@@ -42,26 +46,26 @@ bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
 [node name="Bar" parent="." instance=ExtResource("act4_door_bar")]
-editor_description = "Засов: дубовый брус в кованых скобах, уже треснувший посередине."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.3)
+editor_description = "Засов: дубовый брус в кованых скобах на косяках, уже треснувший посередине."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.87)
 
 [node name="BarLeftFloor" type="Marker3D" parent="."]
 editor_description = "Сюда падает левая половина засова."
-transform = Transform3D(0.46947, 0.15332, 0.86953, 0, 0.98481, -0.17365, -0.88295, 0.08152, 0.46234, -0.25, 0.06, 0.75)
+transform = Transform3D(0.46947, 0.15332, 0.86953, 0, 0.98481, -0.17365, -0.88295, 0.08152, 0.46234, -1.2, 0.06, 2.1)
 gizmo_extents = 0.4
 
 [node name="BarRightFloor" type="Marker3D" parent="."]
 editor_description = "Сюда падает правая."
-transform = Transform3D(0.66913, 0.10343, -0.73591, 0, 0.99027, 0.13917, 0.74314, -0.09312, 0.66262, 0.35, 0.06, 0.6)
+transform = Transform3D(0.66913, 0.10343, -0.73591, 0, 0.99027, 0.13917, 0.74314, -0.09312, 0.66262, 0.55, 0.06, 2.45)
 gizmo_extents = 0.4
 
 [node name="BarIronFloor" type="Marker3D" parent="."]
 editor_description = "Сюда падают сорванные скобы."
-transform = Transform3D(0.91355, 0.40278, 0.05661, 0, 0.13917, -0.99027, -0.40674, 0.90465, 0.12714, 0.15, 0.09, 1.35)
+transform = Transform3D(0.91355, 0.40278, 0.05661, 0, 0.13917, -0.99027, -0.40674, 0.90465, 0.12714, -0.95, 0.09, 2.75)
 gizmo_extents = 0.4
 
 [node name="BreakSfx" type="AudioStreamPlayer3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.87)
 stream = ExtResource("NoviceBeamFall")
 volume_db = 3
 unit_size = 9

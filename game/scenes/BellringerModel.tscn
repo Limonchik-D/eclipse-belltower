@@ -24,6 +24,9 @@ animation = &"search"
 [sub_resource type="AnimationNodeAnimation" id="clip_kill_strike"]
 animation = &"kill_strike"
 
+[sub_resource type="AnimationNodeAnimation" id="clip_ring_bell"]
+animation = &"ring_bell"
+
 [sub_resource type="AnimationNodeBlendSpace1D" id="speed"]
 blend_point_0/node = SubResource("clip_idle")
 blend_point_0/pos = 0.0
@@ -71,6 +74,12 @@ xfade_time = 0.1
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="kill_move"]
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="move_ring"]
+xfade_time = 0.5
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="ring_move"]
+xfade_time = 0.4
+
 [sub_resource type="AnimationNodeStateMachine" id="states"]
 states/Start/position = Vector2(0, 100)
 states/move/node = SubResource("move")
@@ -79,8 +88,10 @@ states/search/node = SubResource("clip_search")
 states/search/position = Vector2(420, 0)
 states/kill_strike/node = SubResource("clip_kill_strike")
 states/kill_strike/position = Vector2(420, 200)
+states/ring_bell/node = SubResource("clip_ring_bell")
+states/ring_bell/position = Vector2(200, 300)
 states/End/position = Vector2(640, 100)
-transitions = ["Start", "move", SubResource("start_move"), "move", "search", SubResource("move_search"), "search", "move", SubResource("search_move"), "move", "kill_strike", SubResource("move_kill"), "search", "kill_strike", SubResource("search_kill"), "kill_strike", "move", SubResource("kill_move")]
+transitions = ["Start", "move", SubResource("start_move"), "move", "search", SubResource("move_search"), "search", "move", SubResource("search_move"), "move", "kill_strike", SubResource("move_kill"), "search", "kill_strike", SubResource("search_kill"), "kill_strike", "move", SubResource("kill_move"), "move", "ring_bell", SubResource("move_ring"), "ring_bell", "move", SubResource("ring_move")]
 
 [node name="BellringerModel" type="Node3D" node_paths=PackedStringArray("animation_tree", "bell_socket", "bell")]
 script = ExtResource("1")

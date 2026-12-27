@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_stair_turret.glb" id="shell"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_turret_stair.glb" id="stair"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_yard_door.glb" id="yard_door"]
+
+[node name="StairTurret" type="Node3D"]
+editor_description = "Лестничная башенка на южном желобе: 22 ступени вниз за виток с четвертью и кованая дверь во двор. Начало координат — порог верхнего входа, вход смотрит в +Z. Коллайдер TurretCol — в .glb: гладкий пандус и ровный цилиндр, слой 1. Лестница на слое рендера 5: молния внутрь не светит."
+
+[node name="Shell" parent="." instance=ExtResource("shell")]
+
+[node name="Stair" parent="." instance=ExtResource("stair")]
+
+[node name="Bars" parent="Stair"]
+layers = 16
+cast_shadow = 0
+
+[node name="Core" parent="Stair"]
+layers = 16
+
+[node name="Glass" parent="Stair"]
+layers = 16
+cast_shadow = 0
+
+[node name="ShaftWall" parent="Stair"]
+layers = 16
+
+[node name="StairTrim" parent="Stair"]
+layers = 16
+cast_shadow = 0
+
+[node name="Steps" parent="Stair"]
+layers = 16
+
+[node name="Tracery" parent="Stair"]
+layers = 16
+cast_shadow = 0
+
+[node name="YardLeaf" type="Node3D" parent="."]
+editor_description = "Петля двери во двор. Створка уходит от игрока, в темноту."
+transform = Transform3D(0.9954, 0, -0.0958, 0, 1, 0, 0.0958, 0, 0.9954, -0.0984, -4.18, -2.468)
+
+[node name="Model" parent="YardLeaf" instance=ExtResource("yard_door")]
+
+[node name="Oak" parent="YardLeaf/Model"]
+layers = 16
+
+[node name="Iron" parent="YardLeaf/Model"]
+layers = 16
+cast_shadow = 0
+
+[node name="Top" type="Marker3D" parent="."]
+editor_description = "Ось лестницы на высоте глаз верхней площадки: отсюда RainSound считает глубину."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, -1.9863)
+
+[node name="Bottom" type="Marker3D" parent="."]
+editor_description = "То же у нижней двери."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.6, -1.9863)
+
+[editable path="Shell"]
+[editable path="Stair"]
+[editable path="YardLeaf/Model"]

@@ -1,4 +1,4 @@
-"""Звуки схватки на звоннице: скрежет крюка, рассекающий удар, падение колокола и удар о дно башни. Чистый синтез, своя работа.
+"""Звуки схватки на звоннице: скрежет крюка, рассекающий удар, падение колокола и удар о дно башни, скрип и треск дуба, из которого выдирают топор, излом настила. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
     python game/tools/gen_duel_sfx.py
@@ -99,8 +99,46 @@ def bell_impact():
     return tail(1.0 * bell(t, 92.0, 0.52) + 1.6 * boom + 1.2 * crash, (0.11, 0.23, 0.41, 0.66), (0.38, 0.28, 0.20, 0.12))
 
 
+def cracks(t, moments, low, high, decay):
+    """Треск волокон: короткие щелчки шума в заданные мгновения, каждый со своей силой."""
+    out = np.zeros(len(t))
+    for at, gain in moments:
+        after = np.maximum(t - at, 0.0)
+        out += gain * noise(t, low, high) * np.exp(-after * decay) * (t >= at)
+    return out
+
+
+def oak_strain():
+    # Топор раскачивают: дуб скрипит всё чаще, дважды лопается волокно
+    t = time(0.95)
+    stick = np.maximum(np.sin(2 * np.pi * (26 + 44 * t) * t), 0.0) ** 6
+    creak = noise(t, 260, 1500) * stick * np.clip(t / 0.25, 0, 1)
+    return creak + cracks(t, ((0.30, 0.8), (0.60, 1.1)), 700, 4200, 42)
+
+
+def axe_wrench():
+    # Лезвие вырвано из столба: треск дуба и долгий звон стали по всей башне
+    t = time(2.6)
+    crack = cracks(t, ((0.0, 1.0), (0.05, 0.8), (0.12, 0.5), (0.21, 0.3)), 300, 5200, 24)
+    knock = np.sin(2 * np.pi * (118 - 40 * np.minimum(t, 0.5)) * t) * np.exp(-t * 13)
+    on = t >= 0.06
+    ring = sum(g * np.sin(2 * np.pi * f * t + f) * np.exp(-t * d) for f, g, d in ((1246, 1.0, 1.7), (1262, 0.7, 1.9), (2790, 0.6, 2.6), (4415, 0.35, 4.2), (6120, 0.18, 6.5))) * on
+    return tail(1.1 * crack + 1.2 * knock + 0.42 * ring, (0.17, 0.34), (0.22, 0.12))
+
+
+def deck_break():
+    # Двенадцать кусков настила лопаются разом и осыпаются в колодец
+    t = time(1.9)
+    moments = [(0.0, 1.0), (0.02, 0.9)] + [(float(a), float(g)) for a, g in zip(np.sort(rng.uniform(0.04, 0.95, 16)), np.linspace(0.75, 0.15, 16))]
+    boom = np.sin(2 * np.pi * (74 - 22 * np.minimum(t, 1.0)) * t) * np.exp(-t * 6.0)
+    return tail(cracks(t, moments, 260, 4600, 30) + 1.5 * boom + 0.4 * noise(t, 120, 700) * np.exp(-t * 3.5), (0.13, 0.29), (0.3, 0.16))
+
+
 if __name__ == "__main__":
     save("hook_scrape", hook_scrape(), 0.80)
     save("wound_slash", wound_slash(), 0.95)
     save("bell_fall", bell_fall(), 0.90)
     save("bell_impact", bell_impact(), 0.98)
+    save("oak_strain", oak_strain(), 0.70)
+    save("axe_wrench", axe_wrench(), 0.95)
+    save("deck_break", deck_break(), 0.96)

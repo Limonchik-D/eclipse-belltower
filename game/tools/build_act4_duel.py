@@ -85,29 +85,69 @@ def bell_tie(rod, iron):
         box(iron, (x - 0.09, y - 0.035, top - 0.22), (x + 0.09, y + 0.035, top + 0.035))
 
 
-def ringer_deck(plank1, plank2, plank3, plank4, joists, iron):
-    """Настил звонаря у восточного края колодца, под самой губой колокола: четыре старые доски на двух консолях. Начало — ось башни на полу."""
+DECK_DROP = 2.15        # настил висит в колодце на столько ниже пола звонницы: Звонарь стоит под губой колокола в полный рост
+DECK_HALF = 1.87
+# Щиты настила вдоль X: (доски (середина по Y, ширина), место излома). В крайних щитах щель: сквозь неё идут цепи противовесов
+DECK_STRIPS = [([(-1.75, 0.20), (-1.48, 0.26), (-1.045, 0.17)], -0.35), ([(-0.79, 0.30), (-0.475, 0.30), (-0.16, 0.30)], 0.30),
+               ([(0.16, 0.30), (0.475, 0.30), (0.79, 0.30)], -0.12), ([(1.045, 0.17), (1.48, 0.26), (1.75, 0.20)], 0.42)]
+DECK_SEGMENTS = 12
+
+
+def ringer_deck(*parts):
+    """Подвесной настил звонаря во весь колодец, заранее расколотый на 12 кусков: четыре щита по три доски и две поперечины, каждый переломлен надвое.
+    Пока колокол висит, куски лежат сплошным полом. Верх досок — z = 0, начало — ось башни. Iron — подвесы и скобы-лестница: они остаются на балках."""
+    *segments, iron = parts
     rng = random.Random(12)
-    for i, (bm, y, x0, x1) in enumerate(((plank1, 1.92, 0.10, 1.90), (plank2, 1.71, 0.16, 1.94), (plank3, 1.50, 0.08, 1.52), (plank4, 1.30, 0.20, 1.48))):
-        lift = 0.035 + rng.uniform(-0.004, 0.006)
-        board(bm, (x0, y + rng.uniform(-0.012, 0.012), lift), (x1, y + rng.uniform(-0.012, 0.012), lift + rng.uniform(-0.008, 0.008)), 0.195, 0.055)
-    for x in (0.36, 1.32):
-        timber(joists, (x, 2.32, -0.075), (x, 1.20, -0.075), 0.13, 0.15)
-        timber(joists, (x, 2.0, -0.95), (x, 1.36, -0.13), 0.10, 0.11, up=(1, 0, 0))
-        box(iron, (x - 0.09, 1.86, -0.17), (x + 0.09, 1.96, 0.002))
+    halves = iter(segments)
+    for boards, middle in DECK_STRIPS:
+        left, right = next(halves), next(halves)
+        for y, width in boards:
+            jag = [(y + width * (k / 4 - 0.5), middle + rng.uniform(-0.05, 0.05) + (0.12 if k % 2 else -0.10) * rng.uniform(0.5, 1.3)) for k in range(5)]
+            top = rng.uniform(-0.006, 0.0)
+            for bm, s in ((left, -1), (right, 1)):
+                end = s * (DECK_HALF - rng.uniform(0.0, 0.05))
+                outline = [(end, y - width / 2), (end, y + width / 2)] + [(x + s * 0.003, v) for v, x in reversed(jag)]
+                prism(bm, outline, top - 0.06, top)
+        low, high = min(y - w / 2 for y, w in boards), max(y + w / 2 for y, w in boards)
+        for bm, s in ((left, -1), (right, 1)):
+            board(bm, (s * 0.98, low + 0.03, -0.085), (s * 0.98, high - 0.03, -0.085), 0.12, 0.045)
+    for x in (-1.55, 1.55):
+        jag = [(0.08, -0.07), (-0.10, -0.02), (0.06, 0.03), (-0.05, 0.07)]
+        for s in (-1, 1):
+            bm = next(halves)
+            outline = [(s * 1.86, -0.07), (s * 1.86, 0.07)] + [(v + s * 0.003, w) for v, w in reversed(jag)]
+            prism(bm, outline, -0.23, -0.07, lambda a, b, z, x0=x: Vector((x0 + b, a, z)))
+    for x in (-1.55, 1.55):
+        for s in (-1, 1):
+            hook = [Vector((x, s * 1.62, -0.245)), Vector((x, s * 1.90, -0.245)), Vector((x, s * 1.93, 0.05)), Vector((x, s * 2.0, DECK_DROP - 0.80)), Vector((x, s * 2.0, DECK_DROP - 0.36))]
+            sweep(iron, hook, rect(0.018, 0.06), Vector((1, 0, 0)))
+    # Скобы, по которым он спускается
+    for x in (0.84, 1.26):
+        box(iron, (x - 0.018, 1.885, 0.0), (x + 0.018, 1.915, DECK_DROP + 0.13))
+    for k in range(7):
+        z = 0.24 + 0.30 * k
+        box(iron, (0.84, 1.865, z), (1.26, 1.895, z + 0.03))
+
+
+def prism(bm, outline, low, high, at=lambda a, b, z: Vector((a, b, z))):
+    """Доска с рваным торцом: контур в плане, верх и низ плоские."""
+    ends = [[at(a, b, z) for a, b in outline] for z in (low, high)]
+    grid(bm, ends, 0, lambda c, m=sum(ends[0] + ends[1], Vector()) / (2 * len(outline)): Vector((c.x - m.x, c.y - m.y, 0)), closed=True, smooth=False)
+    add_face(bm, ends[0], -UP, 0)
+    add_face(bm, ends[1], UP, 0)
 
 
 def door_bar(left, right, iron):
-    """Засов двери на крышу: дубовый брус поперёк полотна в кованых крюках, концы заведены в косяки. Он уже треснул посередине: две половины. Начало — середина бруса, брус вдоль X."""
+    """Засов двери на крышу: дубовый брус поперёк створки в кованых крюках на косяках: дверь открывается внутрь, и брус её не пускает. Он уже треснул посередине: две половины. Начало — середина бруса, брус вдоль X."""
     jag = [(-0.07, 0.035), (-0.03, -0.045), (0.02, 0.05), (0.07, -0.02)]
     for bm, s in ((left, -1), (right, 1)):
         rows = []
         for y in (-0.05, 0.05):
-            rows.append([Vector((s * 0.86, y, -0.075)), Vector((s * 0.86, y, 0.075))] + [Vector((x, y, z)) for z, x in reversed(jag)])
-        grid(bm, rows, 0, lambda c, k=s: Vector((0.0 if abs(c.x) < 0.8 and abs(c.z) > 0.06 else (k if abs(c.x) > 0.8 else -k), 0, c.z if abs(c.z) > 0.06 else 0)), closed=True, smooth=False)
+            rows.append([Vector((s * 0.80, y, -0.075)), Vector((s * 0.80, y, 0.075))] + [Vector((x, y, z)) for z, x in reversed(jag)])
+        grid(bm, rows, 0, lambda c, k=s: Vector((0.0 if abs(c.x) < 0.75 and abs(c.z) > 0.06 else (k if abs(c.x) > 0.75 else -k), 0, c.z if abs(c.z) > 0.06 else 0)), closed=True, smooth=False)
         add_face(bm, rows[0], Vector((0, -1, 0)), 0)
         add_face(bm, rows[1], Vector((0, 1, 0)), 0)
-    for x in (-0.44, 0.44):
+    for x in (-0.73, 0.73):
         path = [Vector((x, 0.10, 0.02)), Vector((x, 0.09, -0.095)), Vector((x, -0.072, -0.095)), Vector((x, -0.080, 0.10))]
         sweep(iron, path, rect(0.018, 0.075), Vector((1, 0, 0)))
         box(iron, (x - 0.05, 0.085, -0.17), (x + 0.05, 0.10, 0.10))
@@ -134,7 +174,7 @@ def main():
         "wedge_axe": (wedge_axe, {"Haft": oak, "Head": iron, "Edge": steel}),
         "act4_bell_wedge": (bell_wedge, {"Oak": oak, "Iron": iron}),
         "act4_bell_tie": (bell_tie, {"Rod": iron, "Iron": iron}),
-        "act4_ringer_deck": (ringer_deck, {"Plank1": oak, "Plank2": [dark], "Plank3": oak, "Plank4": oak, "Joists": [dark], "Iron": iron}),
+        "act4_ringer_deck": (ringer_deck, {**{f"Seg{i + 1:02d}-rigid": [dark] if i in (2, 3, 8, 9, 10, 11) else oak for i in range(DECK_SEGMENTS)}, "Iron": iron}),
         "act4_door_bar": (door_bar, {"BarLeft": oak, "BarRight": oak, "Iron": iron}),
         "act4_frame_chunk": (frame_chunk, {"Oak": oak, "Iron": iron}),
     }

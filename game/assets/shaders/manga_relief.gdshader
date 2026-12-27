@@ -7,6 +7,9 @@ uniform float hatch_density : hint_range(0.4, 3.0) = 1.35;
 uniform float rim_strength : hint_range(0.0, 2.0) = 1.2;
 // Close to the lantern any slope would burn out to blank paper. Light above this limit adds nothing, so the angle draws the folds.
 uniform float light_limit : hint_range(0.5, 10.0) = 1.3;
+// 1 leaves only the outline of the figure: against a light it must not show its face.
+instance uniform float silhouette : hint_range(0.0, 1.0) = 0.0;
+uniform float silhouette_tone : hint_range(0.0, 1.0) = 0.12;
 // Baked from the high-poly sculpt. Feeds both the hatching and the normal contours in manga_post.
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap;
 uniform float normal_depth : hint_range(0.0, 2.0) = 1.0;
@@ -14,10 +17,11 @@ uniform float normal_depth : hint_range(0.0, 2.0) = 1.0;
 #include "manga_ink.gdshaderinc"
 
 void fragment() {
-	ALBEDO = vec3(base_tone);
+	float tone = mix(base_tone, min(base_tone, silhouette_tone), silhouette);
+	ALBEDO = vec3(tone);
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
-	v_paper = paper_response(base_tone, rim_strength, hatch_density, FRAGCOORD.xy, NORMAL, VIEW);
+	v_paper = paper_response(tone, rim_strength, hatch_density, FRAGCOORD.xy, NORMAL, VIEW);
 	NORMAL_MAP = texture(normal_map, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_depth;
 }

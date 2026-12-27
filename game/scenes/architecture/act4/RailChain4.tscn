@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+
+[sub_resource type="Curve3D" id="sag"]
+_data = {
+"points": PackedVector3Array(0, 0, -0.6, 0, 0, 0.6, 0, 0.98, -1.98, 0, 0, -1.0, 0, 0, 1.0, 0, 0.46, 0, 0, 0, -0.6, 0, 0, 0.6, 0, 0.98, 1.98),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="MultiMesh" id="links"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="BoxShape3D" id="Box_0p24_1p08_4"]
+size = Vector3(0.24, 1.08, 4)
+
+[node name="RailChain4" type="Node3D"]
+editor_description = "Цепь вместо перил, 4 м вдоль Z, между столбами рамы: отсюда видно настил и звонаря под колоколом. Слой 5 «мебель»: взгляду не мешает."
+
+[node name="Chain" type="Path3D" parent="."]
+curve = SubResource("sag")
+script = ExtResource("chain_run")
+
+[node name="Links" type="MultiMeshInstance3D" parent="Chain"]
+cast_shadow = 0
+multimesh = SubResource("links")
+layers = 2
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+shape = SubResource("Box_0p24_1p08_4")

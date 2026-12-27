@@ -10,6 +10,9 @@ uniform float max_width = 0.09;
 // 0 hides the rim: the figure must stay a plain black silhouette (the false miracle on the roof).
 instance uniform float shown : hint_range(0.0, 1.0) = 1.0;
 uniform float light_needed : hint_range(0.0, 2.0) = 0.25;
+// The bell pin: its glint needs no lamp and fades instead of snapping.
+uniform float self_lit : hint_range(0.0, 1.0) = 0.0;
+uniform float softness : hint_range(0.0, 1.0) = 0.0;
 
 void vertex() {
 	float away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
@@ -19,7 +22,8 @@ void vertex() {
 void fragment() {
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = 1.0;
-	ALPHA = step(0.5, shown);
+	EMISSION = vec3(self_lit);
+	ALPHA = mix(step(0.5, shown), shown, softness);
 }
 
 void light() {

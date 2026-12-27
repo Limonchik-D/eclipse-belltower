@@ -31,6 +31,10 @@ GATE_MOULD = [(0.50, 0.0), (0.46, 0.06), (0.37, 0.06), (0.33, 0.0), (0.33, -0.14
 
 
 # ---------------------------------------------------------------- стены ярусов 1–3
+# Глухие простенки под главными балками (u = ±2.18): ни окон, ни аркатуры, в них упираются раскосы
+PIER_IN, PIER_OUT = 1.85, 2.55
+
+
 def upper_arcade(trim, place, spans):
     """Глухая аркатура верхней половины стены и две тяги-карниза."""
     string_course(trim, -INNER, INNER, 3.42, place)
@@ -67,9 +71,9 @@ def niche_opening(deep, trim, place, u, left=NICHE_POCKET, right=NICHE_POCKET):
 def wall_plain(stone, trim, tracery, glass, lead):
     """Стена с узким окном: маршевые стороны A и B."""
     place = along_wall()
-    window = lancet_window(trim, tracery, glass, lead, place, -2.2, 0.34, 4.55, 5.45, 0.62, 6)
+    window = lancet_window(trim, tracery, glass, lead, place, -3.4, 0.34, 4.55, 5.45, 0.62, 6)
     pierced_panel(stone, -INNER, INNER, 0, CLEAR, [window], place)
-    upper_arcade(trim, place, [(-0.9, 5.0), (-5.2, -3.1)])
+    upper_arcade(trim, place, [(-PIER_IN, PIER_IN), (PIER_OUT, 5.0)])
 
 
 def wall_niche(stone, trim, tracery, glass, lead, deep):
@@ -78,7 +82,7 @@ def wall_niche(stone, trim, tracery, glass, lead, deep):
     openings = [lancet_window(trim, tracery, glass, lead, place, -3.4, 0.34, 4.35, 5.45, 0.62, 6), niche_opening(deep, trim, place, 0.0),
                 lancet_window(trim, tracery, glass, lead, place, 3.4, 0.34, 4.35, 5.45, 0.62, 6)]
     pierced_panel(stone, -INNER, INNER, 0, CLEAR, openings, place)
-    upper_arcade(trim, place, [(-2.5, 2.5)])
+    upper_arcade(trim, place, [(-PIER_IN, PIER_IN)])
     for u0, u1 in ((-5.2, -1.4), (1.4, 5.2)):
         dado(trim, u0, u1, place)
 
@@ -86,9 +90,9 @@ def wall_niche(stone, trim, tracery, glass, lead, deep):
 def wall_niche_side(stone, trim, tracery, glass, lead, deep):
     """Сторона C ярусов 2 и 3: ниша ближе к выходу с лестницы."""
     place = along_wall()
-    openings = [niche_opening(deep, trim, place, -2.1), lancet_window(trim, tracery, glass, lead, place, 1.6, 0.34, 4.35, 5.45, 0.62, 6)]
+    openings = [niche_opening(deep, trim, place, -2.1), lancet_window(trim, tracery, glass, lead, place, 3.4, 0.34, 4.35, 5.45, 0.62, 6)]
     pierced_panel(stone, -INNER, INNER, 0, CLEAR, openings, place)
-    upper_arcade(trim, place, [(-4.9, 0.6), (2.6, 5.0)])
+    upper_arcade(trim, place, [(-4.9, -PIER_OUT), (-PIER_IN, PIER_IN)])
     dado(trim, -0.7, 5.2, place)
 
 
@@ -122,25 +126,32 @@ RING = [(-SHAFT, -INNER, INNER, -SHAFT), (-SHAFT, SHAFT, INNER, INNER), (SHAFT, 
 
 
 def under_beams(oak, iron, low):
-    """Главные балки вокруг колодца, лаги между ними и раскосы к стенам."""
+    """Главные балки вокруг колодца, лаги между ними и раскосы к глухим простенкам стен. Над открытой полосой у стены B балок нет: под ней поднимается марш."""
     z = -SLAB - 0.17
+    main, strip = SHAFT + 0.18, -STAIR + 0.11
     for s in (-1, 1):
-        timber(oak, (s * (SHAFT + 0.18), -INNER, z), (s * (SHAFT + 0.18), INNER, z), 0.34, 0.36, mat=0)
-        timber(oak, (-INNER, s * (SHAFT + 0.18), z), (INNER, s * (SHAFT + 0.18), z), 0.30, 0.30, mat=0)
+        timber(oak, (s * main, -INNER, z), (s * main, INNER, z), 0.34, 0.36, mat=0)
+        timber(oak, (strip, s * main, z), (INNER, s * main, z), 0.30, 0.30, mat=0)
     for x in (2.95, 3.85, 4.75):
         for y0, y1 in ((-SHAFT, SHAFT), (-INNER, -SHAFT - 0.3), (SHAFT + 0.3, INNER)):
             timber(oak, (x, y0, z + 0.06), (x, y1, z + 0.06), 0.14, 0.18, caps=False)
     for y in (2.95, 3.85, 4.75):
         for s in (-1, 1):
             timber(oak, (-SHAFT, s * y, z + 0.06), (SHAFT, s * y, z + 0.06), 0.14, 0.18, caps=False)
-    timber(oak, (-STAIR + 0.07, -INNER, z + 0.04), (-STAIR + 0.07, INNER, z + 0.04), 0.20, 0.24, caps=False)
+    timber(oak, (strip, -INNER, z + 0.04), (strip, INNER, z + 0.04), 0.20, 0.24, caps=False)
     for s in (-1, 1):
         for k in (-1, 1):
-            timber(oak, (s * (SHAFT + 0.18), k * (INNER - 0.05), z - 1.25), (s * (SHAFT + 0.18), k * (INNER - 1.55), z - 0.12), 0.18, 0.20, mat=0)
-        timber(oak, (INNER - 0.05, s * (SHAFT + 0.18), z - 1.25), (INNER - 1.55, s * (SHAFT + 0.18), z - 0.12), 0.18, 0.20, mat=0)
+            timber(oak, (s * main, k * (INNER + 0.06), z - 1.33), (s * main, k * (INNER - 1.55), z - 0.12), 0.18, 0.20, mat=0)
+        timber(oak, (INNER + 0.06, s * main, z - 1.33), (INNER - 1.55, s * main, z - 0.12), 0.18, 0.20, mat=0)
+    # Кованые башмаки на глухой кладке: в них сидят концы балок и раскосов
+    for s in (-1, 1):
+        for low, high in ((z - 0.24, z - 0.17), (z - 1.52, z - 1.17)):
+            for k in (-1, 1):
+                box(iron, (s * main - 0.17, min(k * INNER, k * (INNER - 0.09)), low), (s * main + 0.17, max(k * INNER, k * (INNER - 0.09)), high), 0)
+            box(iron, (INNER - 0.09, s * main - 0.17, low), (INNER, s * main + 0.17, high), 0)
     for x in (-1, 1):
         for y in (-1, 1):
-            hub = Vector((x * (SHAFT + 0.18), y * (SHAFT + 0.18), z))
+            hub = Vector((x * main, y * main, z))
             for axis in ((1, 0, 0), (0, 1, 0)):
                 step = Vector(axis) * 0.30
                 timber(iron, hub - step - UP * 0.19, hub + step - UP * 0.19, 0.12, 0.025, caps=True)
@@ -642,21 +653,27 @@ def lock_bracket(iron):
 
 
 def counterweight(stone, iron):
-    """Каменный противовес в кованой клети. Начало — в проушине наверху."""
-    slab(stone, [(-0.36, -0.36), (0.36, -0.36), (0.36, 0.36), (-0.36, 0.36)], [(-0.08, -2.05), (0.0, -1.95), (0.0, -0.62), (-0.10, -0.48)], 0)
-    for z in (-1.86, -1.28, -0.74):
-        slab(iron, [(-0.375, -0.375), (0.375, -0.375), (0.375, 0.375), (-0.375, 0.375)], [(0.0, z), (0.02, z + 0.02), (0.02, z + 0.10), (0.0, z + 0.12)], 0)
+    """Каменный противовес в кованой клети: узкий и высокий, чтобы на ветру не доставал до перил колодца. Начало — в проушине наверху."""
+    h, cage = 0.27, 0.30
+    slab(stone, [(-h, -h), (h, -h), (h, h), (-h, h)], [(-0.07, -2.45), (0.0, -2.36), (0.0, -0.58), (-0.08, -0.46)], 0)
+    for z in (-2.24, -1.46, -0.72):
+        r = h + 0.012
+        slab(iron, [(-r, -r), (r, -r), (r, r), (-r, r)], [(0.0, z), (0.015, z + 0.02), (0.015, z + 0.10), (0.0, z + 0.12)], 0)
     for x, y in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         out = Vector((x, y, 0))
-        path = [out * 0.02 + UP * -0.14, out * 0.22 + UP * -0.36, out * 0.395 + UP * -0.56, out * 0.395 + UP * -1.98, out * 0.24 + UP * -2.12]
-        sweep(iron, path, rect(0.09, 0.028), Vector((-y, x, 0)))
+        path = [out * 0.02 + UP * -0.14, out * 0.17 + UP * -0.34, out * cage + UP * -0.54, out * cage + UP * -2.38, out * 0.18 + UP * -2.50]
+        sweep(iron, path, rect(0.028, 0.09), Vector((-y, x, 0)))
     hoop(iron, Matrix.Translation((0, 0, -0.06)) @ Matrix.Rotation(math.radians(90), 4, "X"), [(0.085 + 0.024 * math.cos(b), 0.024 * math.sin(b)) for b in (math.tau * k / 6 for k in range(6))], 12)
     lathe(iron, Matrix.Translation((0, 0, -0.30)), [(0.05, 0.0), (0.09, 0.04), (0.09, 0.10), (0.04, 0.15)], 8)
 
 
 def roof_door(oak, iron):
-    """Дверь со звонницы на свинцовую крышу: одна створка. Петля — в начале координат, полотно вдоль +Y, лицо в +X."""
-    _, half, spring, rise = ROOF_DOOR
+    """Дверь со звонницы на свинцовую крышу: одна створка."""
+    door_leaf(oak, iron, *ROOF_DOOR[1:])
+
+
+def door_leaf(oak, iron, half, spring, rise, low=0.45, high=1.75):
+    """Дощатая створка в кованых полосах. Петля — в начале координат, полотно вдоль +Y, лицо в +X. low и high — высоты поперечин."""
     curve = Arch(half - 0.02, rise, spring, 24, base=0.0).curve()
     width = 2 * half - 0.04
     top_at = lambda a: next((w0 + (w1 - w0) * (a - half - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(curve[1:], curve[2:]) if u0 <= a - half <= u1 and u1 > u0), spring)
@@ -668,22 +685,23 @@ def roof_door(oak, iron):
         for t, out in ((0.04, 1), (-0.04, -1)):
             add_face(oak, [place(a0, 0.02, t), place(a1, 0.02, t)] + [place(a, w, t) for a, w in zip(edge[::-1], tops[::-1])], Vector((out, 0, 0)), 0)
     for t in (0.075, -0.075):
-        for w in (0.45, 1.75):
+        for w in (low, high):
             timber(oak, place(0.06, w, t), place(width - 0.02, w, t), 0.07, 0.17)
-        timber(oak, place(0.12, 0.55, t), place(width - 0.08, 1.66, t), 0.06, 0.14)
-        for w in (0.45, 1.75):
+        timber(oak, place(0.12, low + 0.10, t), place(width - 0.08, high - 0.09, t), 0.06, 0.14)
+        for w in (low, high):
             sweep(iron, [place(-0.01, w, t * 1.65), place(width * 0.45, w, t * 1.65), place(width * 0.86, w, t * 1.65)], rect(0.07, 0.018), Vector((1, 0, 0)), taper=0.5)
         hoop(iron, Matrix.Translation(place(width - 0.16, 1.12, t * 1.25)) @ Matrix.Rotation(math.radians(90), 4, "Y"), [(0.07 + 0.011 * math.cos(b), 0.011 * math.sin(b)) for b in (math.tau * k / 6 for k in range(6))], 12)
 
 
 def bell_rope(rope):
-    """Обрезанная верёвка колокола: свисает с маховика в колодец, конец растрёпан. Начало — у обода маховика."""
+    """Верёвка звонаря: привязана к языку колокола и кончается под губой, у рук звонаря: узел и растрёпанный конец. Начало — у языка."""
     rng = random.Random(3)
-    points = [Vector((0.05 * math.sin(k * 0.9), 0.04 * math.sin(k * 0.7 + 1), -0.62 * k)) for k in range(13)]
+    points = [Vector((0.012 * math.sin(k * 0.9), 0.010 * math.sin(k * 0.7 + 1), -0.31 * k)) for k in range(3)]
     sweep(rope, points, circle(0.026, 6), Vector((0.3, 1, 0)).normalized(), smooth=True)
+    end = points[-1]
+    lathe(rope, Matrix.Translation(end), [(0.024, 0.09), (0.052, 0.05), (0.052, -0.01), (0.024, -0.05)], 6)
     for k in range(6):
         a = math.tau * k / 6
-        end = points[-1]
         sweep(rope, [end + UP * 0.03, end + Vector((0.03 * math.cos(a), 0.03 * math.sin(a), -0.10)), end + Vector((0.07 * math.cos(a), 0.07 * math.sin(a), -0.17 - rng.uniform(0, 0.12)))], circle(0.010, 3), Vector((0, 1, 0)), taper=0.4)
 
 

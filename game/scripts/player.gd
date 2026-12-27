@@ -38,6 +38,11 @@ signal hold_progress_changed(ratio: float)
 @export_range(0.0, 1.0) var limp_step_threshold: float = 0.3
 ## Как быстро гаснет толчок от удара.
 @export var shove_damping: float = 6.0
+@export_group("Взгляд ведёт сцена")
+## На сколько градусов надо двинуть взгляд самому, чтобы доводка тут же отпустила камеру.
+@export var steer_release_deg: float = 3.0
+## Пока герой вглядывается вдаль, фонарь опущен из кадра на столько метров.
+@export var zoom_lantern_drop: float = 0.5
 @export_group("Фонарь")
 ## Как далеко слышен щелчок шторки фонаря.
 @export var lantern_toggle_noise_radius: float = 5.5
@@ -68,6 +73,7 @@ signal hold_progress_changed(ratio: float)
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var _base_fov: float = camera.fov
 @onready var audio_listener: AudioListener3D = $Head/Camera3D/AudioListener3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 @onready var lantern_rig: Node3D = $Head/Camera3D/LanternRig
@@ -101,6 +107,11 @@ var _kill_tremble: float = 0.0
 var _kill_light_dimmed: bool = false
 var _shake_trauma: float = 0.0
 var _shove: Vector3
+var _steer_tween: Tween
+var _steer_fought: float = 0.0
+## Узкий угол обзора делает взгляд медленнее во столько же раз.
+var _look_scale: float = 1.0
+var _zoom_drop: float = 0.0
 # Яркость открытого фонаря задаётся на узлах LanternSpot и LanternOmni в Player.tscn
 var _lantern_spot_energy: float = 0.0
 var _lantern_omni_energy: float = 0.0
@@ -235,6 +246,7 @@ func place_at(point: Transform3D) -> void:
 	_shake_trauma = 0.0
 	_kill_tremble = 0.0
 	_shove = Vector3.ZERO
+	stop_steering()
 	_kill_light_dimmed = false
 	lantern_rig.visible = has_lantern
 	lantern_rig.position = _rig_base_pos
@@ -259,6 +271,42 @@ func add_camera_shake(amount: float) -> void:
 ## Удар отбрасывает, но управление остаётся: игрок может тут же бежать.
 func shove(push: Vector3) -> void:
 	_shove = push
+
+
+## Мягко довернуть взгляд к точке. Управление остаётся: стоит игроку самому повести взгляд, и доводка отпускает.
+func steer_look(point: Vector3, seconds: float) -> void:
+	stop_steering()
+	_steer_fought = 0.0
+	var way := point - camera.global_position
+	var yaw := atan2(-way.x, -way.z)
+	var pitch := atan2(way.y, Vector2(way.x, way.z).length())
+	var from := Vector2(rotation.y, _pitch)
+	_steer_tween = create_tween().set_ignore_time_scale()
+	_steer_tween.tween_method(func(ratio: float) -> void:
+		rotation.y = lerp_angle(from.x, yaw, ratio)
+		_pitch = lerpf(from.y, pitch, ratio)
+		head.rotation.x = _pitch
+	, 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func stop_steering() -> void:
+	if _steer_tween != null:
+		_steer_tween.kill()
+		_steer_tween = null
+
+
+## Вглядеться вдаль: 0 — обычный угол обзора, 1 — fov. Взглядом по-прежнему управляет игрок.
+func set_zoom(amount: float, fov: float) -> void:
+	camera.fov = lerpf(_base_fov, fov, amount)
+	_look_scale = tan(deg_to_rad(camera.fov) * 0.5) / tan(deg_to_rad(_base_fov) * 0.5)
+	_zoom_drop = zoom_lantern_drop * amount
+
+
+## Игрок повёл взгляд сам, рад.
+func _fight_steering(turn: float) -> void:
+	_steer_fought += rad_to_deg(turn)
+	if _steer_fought > steer_release_deg:
+		stop_steering()
 
 
 func toggle_lantern() -> void:
@@ -295,8 +343,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
-		var yaw_delta := -mm.relative.x * mouse_sensitivity * GameSettings.mouse_look
-		var pitch_delta := -mm.relative.y * mouse_sensitivity * GameSettings.mouse_look
+		var yaw_delta := -mm.relative.x * mouse_sensitivity * GameSettings.mouse_look * _look_scale
+		var pitch_delta := -mm.relative.y * mouse_sensitivity * GameSettings.mouse_look * _look_scale
+		_fight_steering(absf(yaw_delta) + absf(pitch_delta))
 		rotate_y(yaw_delta)
 		var prev_pitch := _pitch
 		_pitch = clampf(_pitch + pitch_delta, deg_to_rad(-78.0), deg_to_rad(78.0))
@@ -331,17 +380,19 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Optional gamepad right-stick look
-	var stick_speed := gamepad_look_speed * GameSettings.stick_look
+	var stick_speed := gamepad_look_speed * GameSettings.stick_look * _look_scale
 	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
 	var max_tilt_x := deg_to_rad(lantern_max_tilt_deg)
 	if absf(look_x) > 0.18 and not is_reading:
 		var joy_yaw := -look_x * stick_speed * delta
+		_fight_steering(absf(joy_yaw))
 		rotate_y(joy_yaw)
 		_turn_lag_target.x = clampf(_turn_lag_target.x - joy_yaw * 0.42, -max_sway_z, max_sway_z)
 	if absf(look_y) > 0.18 and not is_reading:
 		var prev_pitch := _pitch
+		_fight_steering(absf(look_y * stick_speed * delta))
 		_pitch = clampf(_pitch - look_y * stick_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
 		head.rotation.x = _pitch
 		_turn_lag_target.y = clampf(_turn_lag_target.y + (_pitch - prev_pitch) * 0.30, -max_tilt_x, max_tilt_x)
@@ -469,7 +520,7 @@ func _process(delta: float) -> void:
 	_wall_shift = lerpf(_wall_shift, blocked, 1.0 - exp(-lantern_wall_damping * delta))
 	var wall_offset := (Vector3.DOWN * lantern_wall_drop - reach.normalized()) * _wall_shift
 
-	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * _rig_drop + wall_offset
+	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * (_rig_drop + _zoom_drop) + wall_offset
 	lantern_rig.rotation = Vector3(
 		_rig_base_rot.x + _current_sway.y,
 		_rig_base_rot.y,

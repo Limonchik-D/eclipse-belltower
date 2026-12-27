@@ -116,7 +116,8 @@ def roof_bay_breach(lead, stone, trim, tracery, glass, leading, iron):
 
 
 WALL, THICK, FENCE = 3.6, 1.1, 46.0
-ARCH_HALF, ARCH_SPRING = 0.95, 1.15
+# Арка низкая: человек проходит в неё согнувшись
+ARCH_HALF, ARCH_SPRING = 0.85, 0.85
 
 
 def yard(earth, stone, trim, lead, dark):
@@ -133,7 +134,7 @@ def yard(earth, stone, trim, lead, dark):
         rows.append([Vector((x, y, 0.03)) - side, Vector((x, y, 0.03)) + side])
     grid(stone, rows, 0, lambda c: UP, smooth=False)
     # Ограда: арка с тёмным ходом насквозь, по сторонам глухая стена с контрфорсами и скатным верхом
-    arch = Arch(ARCH_HALF, 0.75, ARCH_SPRING, 5, base=0.0)
+    arch = Arch(ARCH_HALF, 0.86, ARCH_SPRING, 5, base=0.0)
     for x, angle in ((0.0, 180.0), (THICK, 0.0)):
         face = turned_wall(x, 0.0, angle)
         pierced_panel(stone, -3.0, 3.0, 0.0, WALL, [(0.0, arch, 0.0)], face)

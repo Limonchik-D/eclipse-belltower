@@ -29,7 +29,7 @@ uniform float ink_fleck_strength : hint_range(0.0, 0.2) = 0.014;
 
 group_uniforms accents;
 uniform float red_accent_intensity : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 blood_color : source_color = vec3(0.55, 0.035, 0.035);
+uniform vec3 blood_color : source_color = vec3(0.46, 0.022, 0.022);
 uniform float dawn_tint_intensity : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 dawn_color : source_color = vec3(1.0, 0.95, 0.86);
 
@@ -181,7 +181,7 @@ void fragment() {
 	vec3 color = vec3(grey_to_linear(ink));
 	if (dawn_tint_intensity > 0.0 || blood_mask * red_accent_intensity > 0.0) {
 		vec3 dawn = mix(vec3(1.0), to_srgb(dawn_color), dawn_tint_intensity * smoothstep(0.3, 1.0, ink));
-		vec3 blood = to_srgb(blood_color) * (0.65 + 0.35 * blood_light) * (1.0 + paper_tex) * vignette;
+		vec3 blood = to_srgb(blood_color) * mix(0.5, 1.0, smoothstep(0.38, 0.60, blood_light)) * (1.0 + paper_tex) * vignette;
 		color = to_linear(mix(vec3(ink) * dawn, blood, blood_mask * red_accent_intensity * (1.0 - geo_edge * 0.8)));
 	}
 

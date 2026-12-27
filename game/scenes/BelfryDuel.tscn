@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/belfry_duel.gd" id="belfry_duel"]
 [ext_resource type="PackedScene" path="res://scenes/WedgeAxe.tscn" id="WedgeAxe"]
+[ext_resource type="Script" path="res://scripts/slow_motion.gd" id="slow_motion"]
 [ext_resource type="PackedScene" path="res://assets/models/wedge_axe.glb" id="wedge_axe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="PanicFlashOverlay"]
 [ext_resource type="PackedScene" path="res://scenes/BloodSplash.tscn" id="BloodSplash"]
@@ -48,18 +49,23 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.5, -7, 4.2)
 gizmo_extents = 0.4
 
 [node name="DeckEntry" type="Marker3D" parent="."]
-editor_description = "Отсюда он шагает через цепь на настил."
+editor_description = "Отсюда он шагает через цепь и спускается по скобам на настил."
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1.05, 0, -3)
 gizmo_extents = 0.4
 
-[node name="DeckStand" type="Marker3D" parent="."]
-editor_description = "Здесь он звонит: рука у верёвки."
-transform = Transform3D(-0.61566, 0, -0.78801, 0, 1, 0, 0.78801, 0, -0.61566, 1.12, 0.065, -1.74)
+[node name="DeckEdge" type="Marker3D" parent="."]
+editor_description = "Край настила под скобами: сюда он спускается."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, -2.14, -1.55)
 gizmo_extents = 0.4
 
-[node name="ShaftDark" type="Marker3D" parent="."]
-editor_description = "Сюда, во тьму колодца, колокол утягивает Звонаря. Наклон маркера — наклон тела."
-transform = Transform3D(1, 0, 0, 0, 0.62161, 0.78333, 0, -0.78333, 0.62161, 1.12, -19, -1.04)
+[node name="DeckStand" type="Marker3D" parent="."]
+editor_description = "Центр настила, ровно под осью колокола: здесь он звонит, подняв руки к верёвке."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -2.14, 0)
+gizmo_extents = 0.4
+
+[node name="CollapseLook" type="Marker3D" parent="."]
+editor_description = "Сюда мягко доворачивается взгляд героя, когда штифт выбит: настил под колоколом."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -1.7, 0)
 gizmo_extents = 0.4
 
 [node name="AxeRaised" type="Marker3D" parent="."]
@@ -95,6 +101,10 @@ attenuation_filter_cutoff_hz = 20500.0
 [node name="WoundFlash" parent="." instance=ExtResource("PanicFlashOverlay")]
 duration = 0.4
 accent = &"WoundSlash"
+
+[node name="SlowMotion" type="Node" parent="."]
+editor_description = "Замедление, когда колокол проламывает настил."
+script = ExtResource("slow_motion")
 
 [node name="WoundVignette" type="CanvasLayer" parent="."]
 layer = 5

@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/Cresting.tscn" id="Cresting"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofGrille.tscn" id="RoofGrille"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailChain.tscn" id="RailChain"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailChain4.tscn" id="RailChain4"]
 [ext_resource type="PackedScene" path="res://scenes/BelfryDuel.tscn" id="BelfryDuel"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofGrilleGable.tscn" id="RoofGrilleGable"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_aisle_roof.glb" id="act4_aisle_roof"]
@@ -46,7 +47,14 @@
 [ext_resource type="PackedScene" path="res://assets/models/act4_tower_crown.glb" id="act4_tower_crown"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_tower_flank.glb" id="act4_tower_flank"]
 [ext_resource type="PackedScene" path="res://scenes/RidgeGargoyle.tscn" id="RidgeGargoyle"]
-[ext_resource type="PackedScene" path="res://assets/models/act4_stair_turret.glb" id="act4_stair_turret"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/StairTurret.tscn" id="StairTurret"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofBayTurret.tscn" id="RoofBayTurret"]
+[ext_resource type="Script" path="res://scripts/rain_sound.gd" id="rain_sound"]
+[ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="mat_iron"]
+[ext_resource type="Script" path="res://scripts/lookout_zoom.gd" id="lookout_zoom"]
+[ext_resource type="PackedScene" path="res://scenes/NoviceModel.tscn" id="NoviceModel"]
+[ext_resource type="Material" path="res://assets/shaders/mat_mason_mark_scratches.tres" id="mat_mason_mark"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/StormRain.tres" id="StormRain"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_courtyard.glb" id="act4_courtyard"]
 [ext_resource type="PackedScene" path="res://scenes/TowerGate.tscn" id="TowerGate"]
 [ext_resource type="PackedScene" path="res://scenes/RoofDoor.tscn" id="RoofDoor"]
@@ -97,18 +105,18 @@ size = Vector3(3.8, 8, 0.85)
 [sub_resource type="BoxShape3D" id="Box_1_3p6_0p95"]
 size = Vector3(1, 3.6, 0.95)
 
-[sub_resource type="CylinderShape3D" id="Cyl_turret"]
-height = 3.6
-radius = 1.34
-
 [sub_resource type="BoxShape3D" id="Box_1p3_2_0p4"]
-size = Vector3(1.3, 2, 0.4)
+size = Vector3(0.4, 2, 1.2)
+
+[sub_resource type="QuadMesh" id="Quad_mason_mark"]
+material = ExtResource("mat_mason_mark")
+size = Vector2(0.8, 0.8)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_rain"]
 emission_shape = 3
 emission_box_extents = Vector3(8, 1.5, 8)
-direction = Vector3(0.25, -1, 0.12)
-spread = 1.5
+direction = Vector3(0.23, -1, 0.11)
+spread = 1.0
 initial_velocity_min = 20.0
 initial_velocity_max = 27.0
 gravity = Vector3(0, 0, 0)
@@ -119,10 +127,11 @@ collision_mode = 2
 [sub_resource type="ShaderMaterial" id="Mat_drop"]
 render_priority = 2
 shader = ExtResource("rain_drop")
+shader_parameter/opacity = 0.6
 
 [sub_resource type="QuadMesh" id="QuadMesh_rain"]
 material = SubResource("Mat_drop")
-size = Vector2(0.011, 1.1)
+size = Vector2(0.008, 0.95)
 
 [sub_resource type="ShaderMaterial" id="Mat_sheet_near"]
 render_priority = 1
@@ -131,9 +140,9 @@ shader_parameter/columns = 420.0
 shader_parameter/spacing = 3.4
 shader_parameter/fall_speed = 25.0
 shader_parameter/streak_length = Vector2(0.12, 0.5)
-shader_parameter/thread = 0.075
+shader_parameter/thread = 0.05
 shader_parameter/density = 0.42
-shader_parameter/opacity = 0.8
+shader_parameter/opacity = 0.6
 
 [sub_resource type="CylinderMesh" id="Mesh_sheet_near"]
 material = SubResource("Mat_sheet_near")
@@ -152,9 +161,9 @@ shader_parameter/columns = 760.0
 shader_parameter/spacing = 4.6
 shader_parameter/fall_speed = 27.0
 shader_parameter/streak_length = Vector2(0.1, 0.38)
-shader_parameter/thread = 0.085
+shader_parameter/thread = 0.075
 shader_parameter/density = 0.5
-shader_parameter/opacity = 0.55
+shader_parameter/opacity = 0.5
 
 [sub_resource type="CylinderMesh" id="Mesh_sheet_far"]
 material = SubResource("Mat_sheet_far")
@@ -169,6 +178,18 @@ cap_bottom = false
 [sub_resource type="ParticleProcessMaterial" id="PPM_splash_gutter"]
 emission_shape = 3
 emission_box_extents = Vector3(0.85, 0.0, 17.5)
+direction = Vector3(0, 1, 0)
+spread = 52.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.3
+gravity = Vector3(0, -9.0, 0)
+scale_min = 0.6
+scale_max = 1.4
+collision_mode = 0
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_splash_gutter_south"]
+emission_shape = 3
+emission_box_extents = Vector3(0.85, 0.0, 15.6)
 direction = Vector3(0, 1, 0)
 spread = 52.0
 initial_velocity_min = 0.5
@@ -204,7 +225,7 @@ collision_mode = 0
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_splash_parapet_east"]
 emission_shape = 3
-emission_box_extents = Vector3(0.12, 0.0, 4.2)
+emission_box_extents = Vector3(0.12, 0.0, 2.35)
 direction = Vector3(0, 1, 0)
 spread = 58.0
 initial_velocity_min = 0.6
@@ -251,6 +272,13 @@ radial_segments = 32
 rings = 1
 cap_top = false
 cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="Mesh_novice_lantern"]
+top_radius = 0.02
+bottom_radius = 0.09
+height = 0.1
+radial_segments = 6
+rings = 1
 
 [sub_resource type="QuadMesh" id="Quad_novice_light"]
 material = ExtResource("mat_novice_light")
@@ -471,7 +499,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.5, 0, -5.5)
 [node name="RailNorth" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, 0)
 
-[node name="RailSouth" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
+[node name="RailSouth" parent="Tower/Belfry" instance=ExtResource("RailChain4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 0, 0)
 
 [node name="RailWest" parent="Tower/Belfry" instance=ExtResource("RailOak4")]
@@ -587,7 +615,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30.9)
 [node name="FlyerN4" parent="Roof/Nave" instance=ExtResource("act4_flyer")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -30.9)
 
-[node name="Bay6" parent="Roof/Nave" instance=ExtResource("RoofBay")]
+[node name="Bay6" parent="Roof/Nave" instance=ExtResource("RoofBayTurret")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36.9)
 
 [node name="Cresting6" parent="Roof/Nave" instance=ExtResource("Cresting")]
@@ -683,8 +711,15 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.9, -21, 0)
 [node name="Gargoyle" parent="Roof" instance=ExtResource("RidgeGargoyle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93, -27.9)
 
-[node name="StairTurret" parent="Roof" instance=ExtResource("act4_stair_turret")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -40.2)
+[node name="StairTurret" parent="Roof" instance=ExtResource("StairTurret")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0, -39)
+
+[node name="MasonMark" type="MeshInstance3D" parent="Roof"]
+editor_description = "Клеймо каменщика в глухом конце южного желоба, за южной башней: щит, молот и «D.M. · MMXXVI». Подсказки нет: его находят сами."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.25, 2.12, -6.93)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("Quad_mason_mark")
 
 [node name="GargoyleBanner" parent="Roof" instance=ExtResource("act4_gargoyle_banner")]
 editor_description = "Обрывок стяга на древке за спиной горгульи. Издали он кажется второй раскинутой рукой. Ткань качает шейдер."
@@ -757,41 +792,83 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.3, -21, -41)
 [node name="Yard" parent="Roof/Courtyard" instance=ExtResource("act4_yard")]
 
 [node name="NoviceRoute" type="Node3D" parent="Roof/Courtyard"]
-editor_description = "Путь Послушника на высоте фонаря: из-за склепа вдоль ограды, порог арки, за ограду."
+editor_description = "Путь Послушника по земле: из-за склепа вдоль ограды, к порогу арки, за ограду."
 
 [node name="BehindCrypt" type="Marker3D" parent="Roof/Courtyard/NoviceRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.95, 9.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 9.2)
 
 [node name="PastCrypt" type="Marker3D" parent="Roof/Courtyard/NoviceRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.95, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 6.5)
 
 [node name="Turn" type="Marker3D" parent="Roof/Courtyard/NoviceRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.95, 2.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 2.0)
 
 [node name="ArchSill" type="Marker3D" parent="Roof/Courtyard/NoviceRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.95, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.1)
 
 [node name="BeyondFence" type="Marker3D" parent="Roof/Courtyard/NoviceRoute"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.95, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -0.5)
+
+[node name="LookoutTarget" type="Marker3D" parent="Roof/Courtyard"]
+editor_description = "Середина тропы вдоль ограды: сюда вглядываются из пролома."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.9, 4.2)
+gizmo_extents = 0.8
 
 [node name="NoviceLight" type="Node3D" parent="Roof/Courtyard" node_paths=PackedStringArray("lookout", "route")]
-editor_description = "Фонарь Послушника: только если он спасён. Идёт по NoviceRoute один раз, когда игрок впервые смотрит вниз из пролома."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.95, 9.2)
+editor_description = "Спасённый Послушник с фонарём. Идёт по NoviceRoute один раз, когда игрок впервые вглядывается во двор из пролома."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 9.2)
 script = ExtResource("novice_light")
 lookout = NodePath("../../../SpawnPoints/CourtyardLookoutSpot")
 route = [NodePath("../NoviceRoute/BehindCrypt"), NodePath("../NoviceRoute/PastCrypt"), NodePath("../NoviceRoute/Turn"), NodePath("../NoviceRoute/ArchSill"), NodePath("../NoviceRoute/BeyondFence")]
 
-[node name="Flame" type="MeshInstance3D" parent="Roof/Courtyard/NoviceLight"]
+[node name="Novice" parent="Roof/Courtyard/NoviceLight" instance=ExtResource("NoviceModel")]
+editor_description = "Тот же Послушник, что в нише Акта II, без повязки. Слой 7: его освещает только собственный фонарь."
+
+[node name="BlindfoldMesh" parent="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D" index="0"]
+layers = 64
+cast_shadow = 0
+
+[node name="EyesMesh" parent="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D" index="1"]
+layers = 64
+cast_shadow = 0
+
+[node name="FaceMesh" parent="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D" index="2"]
+layers = 64
+cast_shadow = 0
+
+[node name="Novice" parent="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D" index="3"]
+layers = 64
+cast_shadow = 0
+instance_shader_parameters/silhouette = 0.8
+
+[node name="Shackle" parent="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D/AnkleAttachment/Shackle" index="0"]
+layers = 64
+cast_shadow = 0
+
+[node name="Lantern" type="Node3D" parent="Roof/Courtyard/NoviceLight"]
+editor_description = "Висит на кисти Послушника."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.95, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Roof/Courtyard/NoviceLight/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+layers = 64
+cast_shadow = 0
+mesh = SubResource("Mesh_novice_lantern")
+surface_material_override/0 = ExtResource("mat_iron")
+
+[node name="Flame" type="MeshInstance3D" parent="Roof/Courtyard/NoviceLight/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
 layers = 64
 cast_shadow = 0
 extra_cull_margin = 3.0
 instance_shader_parameters/strength = 1.0
 mesh = SubResource("Quad_novice_light")
 
-[node name="Lamp" type="OmniLight3D" parent="Roof/Courtyard/NoviceLight"]
-light_energy = 0.8
+[node name="Lamp" type="OmniLight3D" parent="Roof/Courtyard/NoviceLight/Lantern"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
+light_energy = 3.2
 light_cull_mask = 64
-omni_range = 4.5
+omni_range = 5
 omni_attenuation = 1.2
 
 [node name="Splashes" type="Node3D" parent="Roof"]
@@ -822,15 +899,15 @@ process_material = SubResource("PPM_splash_parapet")
 draw_pass_1 = SubResource("QuadMesh_splash")
 
 [node name="GutterS" type="GPUParticles3D" parent="Roof/Splashes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0.03, -25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 0.03, -23.1)
 cast_shadow = 0
-amount = 420
+amount = 375
 lifetime = 0.2
 randomness = 1.0
 fixed_fps = 0
 visibility_aabb = AABB(-1.5, -0.5, -18, 3, 1.5, 36)
 transform_align = 3
-process_material = SubResource("PPM_splash_gutter")
+process_material = SubResource("PPM_splash_gutter_south")
 draw_pass_1 = SubResource("QuadMesh_splash")
 
 [node name="ParapetSWest" type="GPUParticles3D" parent="Roof/Splashes"]
@@ -846,9 +923,9 @@ process_material = SubResource("PPM_splash_parapet_west")
 draw_pass_1 = SubResource("QuadMesh_splash")
 
 [node name="ParapetSEast" type="GPUParticles3D" parent="Roof/Splashes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.12, -38.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.12, -36.45)
 cast_shadow = 0
-amount = 62
+amount = 35
 lifetime = 0.2
 randomness = 1.0
 fixed_fps = 0
@@ -858,7 +935,7 @@ process_material = SubResource("PPM_splash_parapet_east")
 draw_pass_1 = SubResource("QuadMesh_splash")
 
 [node name="Bounds" type="StaticBody3D" parent="Roof"]
-editor_description = "Торцы крыши: трансепт, щипец между башнями, южная башня, лестничная башенка."
+editor_description = "Торцы крыши: трансепт, щипец между башнями, южная башня."
 collision_layer = 1
 collision_mask = 0
 
@@ -882,12 +959,8 @@ shape = SubResource("Box_1_3p6_0p95")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 4, -6.475)
 shape = SubResource("Box_3p8_8_0p85")
 
-[node name="Turret" type="CollisionShape3D" parent="Roof/Bounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.8, -41.62)
-shape = SubResource("Cyl_turret")
-
 [node name="GrilleEast" parent="Roof" instance=ExtResource("RoofGrille")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -42.7)
 
 [node name="GrilleWest" parent="Roof" instance=ExtResource("RoofGrilleGable")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.05)
@@ -904,13 +977,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 21, -6.2)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.88, 14, -3)
 
 [node name="Descent" type="Area3D" parent="Interactables"]
-editor_description = "Спуск во двор. Пока вместо Акта V — экран конца акта. Замка нет: уйти можно в любой миг."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 22.1, -40.3)
+editor_description = "Кованая дверь во двор у подножия лестничной башенки. Пока вместо Акта V — экран конца акта. Замка нет: уйти можно в любой миг."
+transform = Transform3D(0.9954, 0, -0.0958, 0, 1, 0, 0.0958, 0, 0.9954, 17.043, 17.87, -42.043)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle")
-prompt = "E — спуститься во двор собора"
+prompt = "E — выйти во двор собора"
 hold_duration = 0.6
 
 [node name="Col" type="CollisionShape3D" parent="Interactables/Descent"]
@@ -1002,10 +1075,12 @@ spot_angle = 45
 
 [node name="Atmosphere" type="Node3D" parent="."]
 
-[node name="Rain" type="Node3D" parent="Atmosphere"]
-editor_description = "Косой ливень вокруг камеры: ближние капли и две завесы, порывы ветра. Под кровлю звонницы не попадает: сухую зону задаёт RainShelter."
+[node name="Rain" type="Node3D" parent="Atmosphere" node_paths=PackedStringArray("tower", "turret")]
+editor_description = "Косой ливень вокруг камеры: ближние капли и две завесы, порывы ветра. Под кровлю звонницы и в лестничную башенку не попадает: сухие места задают RainShelter и TurretShelter."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26, 0)
 script = ExtResource("rain_volume")
+tower = NodePath("../RainShelter")
+turret = NodePath("../TurretShelter")
 
 [node name="Drops" type="GPUParticles3D" parent="Atmosphere/Rain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
@@ -1028,9 +1103,27 @@ cast_shadow = 0
 mesh = SubResource("Mesh_sheet_far")
 
 [node name="RainShelter" type="GPUParticlesCollisionBox3D" parent="Atmosphere"]
-editor_description = "Кровля звонницы: капли на ней гаснут."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 31.1, 0)
-size = Vector3(13.9, 1.6, 13.9)
+editor_description = "Сухо во всей башне, от кровли звонницы до пола: капли здесь гаснут, завесы не рисуются. По ней же RainSound узнаёт, что игрок вышел из-под кровли."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.45, 0)
+size = Vector3(13.9, 32.9, 13.9)
+
+[node name="TurretShelter" type="GPUParticlesCollisionBox3D" parent="Atmosphere"]
+editor_description = "Сухо внутри лестничной башенки."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 20.6, -40.986)
+size = Vector3(3.95, 8.2, 3.95)
+
+[node name="StormRain" type="AudioStreamPlayer" parent="Atmosphere" node_paths=PackedStringArray("shelter", "miracle", "turret_top", "turret_bottom")]
+editor_description = "Шум ливня: петля на шине Rain, громкость и фильтр — по месту игрока."
+process_mode = 3
+stream = ExtResource("StormRain")
+volume_db = -60
+autoplay = true
+bus = &"Rain"
+script = ExtResource("rain_sound")
+shelter = NodePath("../RainShelter")
+miracle = NodePath("../../Roof/FalseMiracle")
+turret_top = NodePath("../../Roof/StairTurret/Top")
+turret_bottom = NodePath("../../Roof/StairTurret/Bottom")
 
 [node name="AshParticles" type="GPUParticles3D" parent="Atmosphere"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
@@ -1090,10 +1183,12 @@ editor_description = "Панель отладки, «На крышу (5В)»: у
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 21.05, -4.9)
 gizmo_extents = 0.4
 
-[node name="CourtyardLookoutSpot" type="Marker3D" parent="SpawnPoints"]
-editor_description = "5В, Такт 2: у пролома в южном парапете, вид в тёмный двор."
+[node name="CourtyardLookoutSpot" type="Marker3D" parent="SpawnPoints" node_paths=PackedStringArray("target")]
+editor_description = "5В, Такт 2: у пролома в южном парапете. Кто стоит здесь и смотрит на LookoutTarget, вглядывается: угол обзора сужается."
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.95, 21.05, -32.9)
 gizmo_extents = 0.6
+script = ExtResource("lookout_zoom")
+target = NodePath("../../Roof/Courtyard/LookoutTarget")
 
 [node name="GargoyleSpot" type="Marker3D" parent="SpawnPoints"]
 editor_description = "5В, Такт 1: отсюда горгулья видна на фоне шпиля."
@@ -1101,8 +1196,8 @@ transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 4.55
 gizmo_extents = 0.6
 
 [node name="Act5DescentSpot" type="Marker3D" parent="SpawnPoints"]
-editor_description = "Аварийный спуск у контрфорса: отсюда начнётся Акт V."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 21.05, -39.3)
+editor_description = "Перед входом в лестничную башенку: внизу за дверью начнётся Акт V."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.85, 21.05, -38.1)
 gizmo_extents = 0.6
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
@@ -1192,3 +1287,7 @@ transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.5
 visible = false
 light_energy = 0.9
 editor_only = true
+
+[editable path="Roof/Courtyard/NoviceLight/Novice"]
+[editable path="Roof/Courtyard/NoviceLight/Novice/Model"]
+[editable path="Roof/Courtyard/NoviceLight/Novice/Model/Armature/Skeleton3D/AnkleAttachment/Shackle"]

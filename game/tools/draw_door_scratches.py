@@ -1,4 +1,4 @@
-"""Выцарапанные надписи: дверь лестницы, улика «Стража» на Северной эмпоре, плита у фонаря, эпитафии колумбария и статуи, табличка у портала Башни. Белые царапины на чёрном, маска для manga_scratches.gdshader.
+"""Выцарапанные надписи: дверь лестницы, улика «Стража» на Северной эмпоре, плита у фонаря, эпитафии колумбария и статуи, табличка у портала Башни, клеймо каменщика на крыше. Белые царапины на чёрном, маска для manga_scratches.gdshader.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и Pillow. Запуск: python game/tools/draw_door_scratches.py
 У двери левая половина картинки ложится на левую створку, правая — на правую.
@@ -45,7 +45,25 @@ GLYPHS = {
     "Ь": [[(0, 0), (0, 1), (0.85, 0.9), (0.88, 0.6), (0, 0.5)]],
     "Ч": [[(0, 0), (0.06, 0.48), (0.9, 0.44)], [(0.92, 0), (0.92, 1)]],
     ".": [[(0.05, 0.95), (0.13, 1.02)]],
+    # Латиница клейма каменщика: резец по камню, поэтому с засечками
+    "D": [[(0, 0), (0, 1)], [(-0.1, 0), (0.55, 0.02), (0.95, 0.3), (0.95, 0.7), (0.55, 0.98), (-0.1, 1)]],
+    "M": [[(-0.02, 1), (0.08, 0), (0.5, 0.7), (0.92, 0), (1.02, 1)], [(-0.12, 1), (0.1, 1)], [(0.9, 1), (1.14, 1)]],
+    "X": [[(0, 0), (1, 1)], [(0.96, 0), (0.02, 1)]],
+    "V": [[(0, 0), (0.5, 1), (1, 0)]],
+    "I": [[(0.5, 0), (0.5, 1)], [(0.3, 0), (0.7, 0)], [(0.3, 1), (0.7, 1)]],
+    "·": [[(0.0, 0.5), (0.2, 0.44)], [(0.02, 0.56), (0.2, 0.5)]],
 }
+
+# Клеймо: гербовый щит, в нём молот каменщика и зубило крест-накрест. Точки — в пикселях картинки
+MASON_MARK = [
+    [(194, 60), (574, 60), (574, 300), (520, 420), (384, 540), (248, 420), (194, 300), (194, 60)],
+    [(222, 88), (546, 88), (546, 296), (498, 402), (384, 502), (270, 402), (222, 296), (222, 88)],
+    # Рукоять и боёк молота
+    [(292, 424), (450, 196)], [(306, 434), (464, 206)],
+    [(394, 134), (520, 222), (490, 266), (364, 178), (394, 134)],
+    # Зубило
+    [(476, 424), (330, 214)], [(462, 434), (316, 224)], [(302, 200), (344, 188), (322, 232), (302, 200)], [(484, 412), (456, 440)],
+]
 
 
 def scratch(draw, points, width):
@@ -66,8 +84,8 @@ def scratch(draw, points, width):
             previous = (x, y)
 
 
-def engrave(name, seed, panel, panels, tops, letter, step, narrow, nail, light):
-    """panels — столбцы строк, каждый на своей части картинки размером panel. letter — ширина и высота буквы, nail и light — толщина борозд."""
+def engrave(name, seed, panel, panels, tops, letter, step, narrow, nail, light, picture=()):
+    """panels — столбцы строк, каждый на своей части картинки размером panel. letter — ширина и высота буквы, nail и light — толщина борозд, picture — рисунок под буквами."""
     random.seed(seed)
     width, height = letter
     image = Image.new("L", (panel[0] * len(panels) * SUPERSAMPLE, panel[1] * SUPERSAMPLE), 0)
@@ -76,7 +94,7 @@ def engrave(name, seed, panel, panels, tops, letter, step, narrow, nail, light):
     for number, lines in enumerate(panels):
         for text, top in zip(lines, tops):
             # Пробел и знаки препинания уже букв
-            steps = [narrow if char in " .," else step for char in text]
+            steps = [narrow if char in " .,·" else step for char in text]
             cursor = number * panel[0] + (panel[0] - sum(steps) + step - width) / 2
             for char, char_step in zip(text, steps):
                 left, cursor = cursor, cursor + char_step
@@ -91,6 +109,8 @@ def engrave(name, seed, panel, panels, tops, letter, step, narrow, nail, light):
                     for _ in range(2):
                         ox, oy = random.uniform(-9, 9) * wobble * SUPERSAMPLE, random.uniform(-7, 7) * wobble * SUPERSAMPLE
                         scratch(draw, [(x + ox, y + oy) for x, y in points], light * SUPERSAMPLE)
+    for stroke in picture:
+        scratch(draw, [(x * SUPERSAMPLE, y * SUPERSAMPLE) for x, y in stroke], nail * SUPERSAMPLE)
     image = image.filter(ImageFilter.GaussianBlur(1.0)).resize((panel[0] * len(panels), panel[1]), Image.LANCZOS)
     image.save(TEXTURES / f"{name}.png", optimize=True)
     print(name, image.size)
@@ -103,3 +123,4 @@ engrave("crypt_plinth_scratches", 21, (1024, 704), [["НЕ ЖдИ,", "ПОКА �
 engrave("crypt_epitaph_scratches", 33, (768, 1152), [["СВЕРХУ СНОВА", "ХОдИТ. РЕШЁТКА", "ЗАдРОЖАЛА -", "МЫ ЗАдУЛИ", "ОГОНЬ. БРАТ", "МАТИС", "НЕ УСПЕЛ."]], (40, 200, 360, 520, 680, 840, 1000), (33, 108), 56, 30, 10, 3)
 engrave("statue_epitaph_scratches", 48, (1024, 640), [["ОНА ЗАКРЫЛА", "ГЛАЗА", "ПОСЛЕдНЕЙ"]], (44, 244, 444), (52, 142), 82, 44, 13, 4)
 engrave("tower_plaque_scratches", 57, (1024, 736), [["ТРИ РЫЧАГА", "ОТ РАННЕГО", "К ПОЗдНЕМУ"]], (56, 288, 520), (62, 152), 92, 46, 14, 4)
+engrave("mason_mark_scratches", 26, (768, 768), [["D.M. · MMXXVI"]], (610,), (46, 104), 66, 32, 11, 3, MASON_MARK)
