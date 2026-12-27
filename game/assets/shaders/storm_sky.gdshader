@@ -7,6 +7,12 @@ uniform float cloud_scale = 2.6;
 uniform float cloud_speed = 0.012;
 uniform float cloud_tone : hint_range(0.0, 1.0) = 0.10;
 
+// The dawn hook: at 1 the clouds have parted and only torn shreds are left. 0 keeps the storm of Act IV.
+uniform float clearing : hint_range(0.0, 1.0) = 0.0;
+// Pale rain haze along the horizon: hills and trees stand on it as black silhouettes.
+uniform float horizon_haze : hint_range(0.0, 1.0) = 0.0;
+uniform float haze_falloff = 7.0;
+
 // Everything about the bolt is driven by storm_sky.gd from the flash of LightningController.
 group_uniforms lightning;
 uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
@@ -143,9 +149,13 @@ void sky() {
 		ALPHA = 1.0;
 	} else {
 		float torn = HALF_RES_COLOR.r;
+		// The thin places give way first, so the breaks follow the clouds themselves
+		torn = max(torn - clearing, 0.0) / max(1.0 - clearing, 0.001);
 		float edge = 4.0 * torn * (1.0 - torn);
 		float loose = max(-dread, 0.0);
 		float tone = torn * mix(cloud_tone, pale_tone, loose) * (1.0 - max(dread, 0.0));
+
+		tone += horizon_haze * exp(-abs(EYEDIR.y) * haze_falloff) * (0.7 + 0.3 * torn);
 
 		vec3 to_sun = normalize(eclipse_direction);
 		float away = acos(clamp(dot(EYEDIR, to_sun), -1.0, 1.0));

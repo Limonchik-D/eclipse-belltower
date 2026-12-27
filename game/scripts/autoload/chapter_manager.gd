@@ -193,8 +193,9 @@ func change_act(act: Acts.Id) -> void:
 	await _shell.act_level.finish_in_darkness()
 	var lantern_open := _shell.player.lantern_open
 	await _shell.unmount_act()
+	var completed := current_act
 	_mount(act, scene)
-	_write_save()
+	_write_save(completed)
 	_shell.player.set_lantern_open(lantern_open)
 	# Новый акт рисует первые кадры, пока экран ещё чёрный
 	await get_tree().process_frame
@@ -249,8 +250,8 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 	return ResourceLoader.load_threaded_get(path) as PackedScene
 
 
-## completed_act — рубеж пройденного акта. «Продолжить» пока ведёт в начало того же акта, с рубежа начнётся следующий, когда он появится.
-func _write_save(completed_act: Acts.Id = Acts.Id.NONE) -> void:
+## completed_act — последний пройденный акт. Если он совпал с текущим, следующего акта ещё нет в игре: «Продолжить» перейдёт в него, когда он появится.
+func _write_save(completed_act: Acts.Id) -> void:
 	if is_debug_launch:
 		return
 	saved_act = current_act
@@ -260,8 +261,7 @@ func _write_save(completed_act: Acts.Id = Acts.Id.NONE) -> void:
 	file.set_value(SAVE_SECTION, "current_act", saved_act)
 	file.set_value(SAVE_SECTION, "novice_fate", _saved_fate)
 	file.set_value(SAVE_SECTION, "has_journal", _saved_has_journal)
-	if completed_act != Acts.Id.NONE:
-		file.set_value(SAVE_SECTION, "completed_act", completed_act)
+	file.set_value(SAVE_SECTION, "completed_act", completed_act)
 	var error := file.save(_save_path)
 	if error != OK:
 		push_error("ChapterManager: не удалось сохранить %s: %s" % [_save_path, error_string(error)])

@@ -476,4 +476,5 @@ def build_module(root, name, build, parts):
     # Имена освобождаются для следующего модуля, иначе Blender допишет к ним «.001»
     for obj in collection.objects:
         obj.name = f"{name}.{obj.name}"
+        obj.data.name = obj.name
     return triangles

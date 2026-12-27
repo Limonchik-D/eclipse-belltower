@@ -13,7 +13,7 @@ var _focus_owner: Control
 
 @onready var _shell: GameShell = owner
 ## Кнопки актов по порядку, начиная с Акта I.
-@onready var _act_buttons: Array[Button] = [%ActIButton, %ActIIButton, %ActIIIButton, %ActIVButton]
+@onready var _act_buttons: Array[Button] = [%ActIButton, %ActIIButton, %ActIIIButton, %ActIVButton, %ActVButton]
 ## По порядку NoviceFate.
 @onready var _fate_buttons: Array[Button] = [%UndecidedButton, %SavedButton, %AbandonedButton]
 @onready var _belfry_button: Button = %BelfryButton

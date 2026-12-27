@@ -221,7 +221,7 @@
 | `assets/models/act4_trap.glb` | Акт IV. Откидной дубовый трап к ярусу 3 | 1 608 | Blender, `tools/build_act4_mechanism.py` | ✅ Своя работа |
 | `assets/models/act4_roof_bay.glb` | Акт IV. Травея свинцовой крыши: скаты, желоба, парапет, контрфорсы | 5 942 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_cresting.glb` | Акт IV. Кованый гребень конька | 1 252 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_flyer.glb` | Акт IV. Аркбутан с пинаклем | 1 810 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_flyer.glb` | Акты IV и V. Аркбутан с пинаклем | 1 818 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_aisle_roof.glb` | Акт IV. Крыша бокового нефа | 536 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_transept_roof.glb` | Акт IV. Крыша Трансепта | 7 920 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_spire.glb` | Акт IV. Ажурный шпиль над Средокрестием | 23 768 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
@@ -231,14 +231,52 @@
 | `assets/models/act4_yard_door.glb` | Акт IV. Кованая дверь во двор внизу башенки | 716 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
 | `assets/models/act4_roof_bay_turret.glb` | Акт IV. Травея крыши с проёмом под лестничную башенку | 4 446 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
 | `assets/models/act4_courtyard.glb` | Акт IV. Силуэт клуатра с северной стороны: ограда, часовня, деревья | 4 394 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_tower_flank.glb` | Акт IV. Стены башни ниже крыши снаружи | 1 298 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_tower_flank.glb` | Акты IV и V. Стены башни ниже крыши снаружи | 1 346 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille.glb` | Акт IV. Кованая решётка через желоб и скат, вместо невидимой стены | 4 936 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille_gable.glb` | Акт IV. Та же решётка у щипца между башнями | 3 584 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_frame_hook.glb` | Акт IV. Ржавый такелажный крюк на раме колокола и щепа вокруг него. Без тени | 209 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/act4_gargoyle_banner.glb` | Акт IV. Обрывок тёмного стяга на древке у горгульи, качает шейдер. Без тени | 186 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/act4_roof_bay_breach.glb` | Акт IV. Травея крыши с проломом в южном парапете: виден двор | 5 960 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/act4_yard.glb` | Акт IV. Южный двор под проломом: ограда с дренажной аркой, склеп, дорожка. Земля светлая, `mat_yard_earth.tres`: на ней виден круг фонаря. Без тени | 3 276 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
-| `assets/models/act4_yard_grille.glb` | Акт IV. Решётка дренажной арки под навесным замком, если Послушника не спасли. Пригодится в Акте V | 624 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_yard_grille.glb` | Акт IV. Решётка дренажной арки под навесным замком, если Послушника не спасли. | 624 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act5_aisle_bay.glb` | Акт V. Травея южного бокового нефа до земли | 1 193 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_aisle_bay_turret.glb` | Акт V. Та же травея под лестничной башенкой, с проёмом двери во двор | 1 312 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_pier_foot.glb` | Акт V. Низ устоя аркбутана | 836 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_transept_foot.glb` | Акт V. Южный рукав Трансепта ниже кровли: портал, аркатура, стекло розы | 6 011 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_west_front.glb` | Акт V. Западный фасад между башнями: главный портал и роза | 9 080 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_tower_west.glb` | Акт V. Западная сторона башни с порталом | 6 910 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_tower_south.glb` | Акт V. Южная сторона юго-западной башни, верх контрфорса обрушен | 6 832 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_apse.glb` | Акт V. Хор и апсида, дальний силуэт. Без тени | 17 077 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_fence_wall.glb` | Акт V. Глухая каменная ограда с дренажной аркой | 1 518 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_fence_pillar.glb` | Акт V. Каменный столб кованой ограды, для `MultiMesh`. Без тени | 212 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_fence_span.glb` | Акт V. Пролёт кованой ограды на цоколе, для `MultiMesh`. Без тени | 2 438 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_fence_breach.glb` | Акт V. Пролёт с брешью: выбитые и согнутые пики. Без тени | 1 890 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_breach_debris.glb` | Акт V. Камни и прутья у бреши. Без тени | 756 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_slab.glb` | Акт V. Надгробие у бреши, его двигают в Фазе 6Б. Без тени | 148 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_arch_grille.glb` | Акт V. Решётка дренажной арки под навесным замком. Без тени | 2 112 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_arch_grille_pried.glb` | Акт V. Та же решётка, отжатая и брошенная снаружи. Без тени | 1 928 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_gate.glb` | Акт V. Главные ворота в западной ограде, верх обрушен | 5 160 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_gate_leaves.glb` | Акт V. Смятые кованые створки ворот. Без тени | 6 264 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_gate_rubble.glb` | Акт V. Завал в воротах, с коллизией. Без тени | 11 254 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_crypt.glb` | Акт V. Склеп с решёткой | 3 768 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_lodge.glb` | Акт V. Сторожка у ограды | 1 920 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_iron.glb` | Акт V. Могила с кованым крестом, для `MultiMesh`. Без тени | 881 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_cross.glb` | Акт V. Могила с каменным крестом, для `MultiMesh`. Без тени | 217 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_lancet.glb` | Акт V. Стрельчатое надгробие, для `MultiMesh`. Без тени | 269 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_round.glb` | Акт V. Скруглённое надгробие, для `MultiMesh`. Без тени | 297 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_grave_tomb.glb` | Акт V. Плита-саркофаг, для `MultiMesh`. Без тени | 115 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_ground.glb` | Акт V. Земля двора, дорога с колеями, лужи, коллизия | 32 206 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_tree_a.glb` | Акт V. Корявое сухое дерево, для `MultiMesh`. Без тени | 4 720 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_tree_b.glb` | Акт V. Корявое сухое дерево, второй вид. Без тени | 4 488 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_tree_c.glb` | Акт V. Корявое сухое дерево, третий вид. Без тени | 3 966 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_fallen_tree.glb` | Акт V. Поваленное дерево, закрывает конец дороги. Без тени | 1 276 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_bramble.glb` | Акт V. Терновник, для `MultiMesh`. Без тени | 780 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_grass_tuft.glb` | Акт V. Пучок жухлой травы, для `MultiMesh`. Без тени | 66 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_cobble.glb` | Акт V. Камень мостовой, для `MultiMesh`. Без тени | 38 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_loose_stone.glb` | Акт V. Камень россыпью, для `MultiMesh`. Без тени | 44 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_far_tree_a.glb` | Акт V. Дальний лес, силуэт, для `MultiMesh`. Без тени | 484 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_far_tree_b.glb` | Акт V. Дальний лес, второй силуэт. Без тени | 484 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_horizon.glb` | Акт V. Холмы, закрывают горизонт. Без тени | 600 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/tower_great_bell.glb` | Акт IV. Большой Погребальный колокол. Материал `mat_tower_great_bell.tres` | 4 800 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/broken_gargoyle.glb` | Акт IV. Расколотая горгулья на коньке: фигура 4 800 и готический пьедестал отдельным мешем. Родной постамент срезан. Материал `mat_broken_gargoyle.tres` | 8 151 | Фигура — Hi3D Pro, пьедестал свой: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/tower_predecessor.glb` | Акт IV. Мёртвый Предшественник на подмостях, тень выключена. Материал `mat_tower_predecessor.tres` | 3 888 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
@@ -318,7 +356,7 @@
 | `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Пригодится во дворе Акта V | `storm_rain.mp3` | Pixabay | 🟡 Подтвердить/сохранить ссылку на страницу Pixabay |
+| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Во дворе Акта V тише, −5 дБ | `storm_rain.mp3` | Pixabay | 🟡 Подтвердить/сохранить ссылку на страницу Pixabay |
 
 ## Звуки прототипа
 
@@ -380,7 +418,7 @@
 | `ui_panic_flash.gdshader` | Кадр-вспышка: негатив, серая печать и алый без искажений | Claude Code | ✅ Своя работа |
 | `rose_beam.gdshader` | Лучи Окна-Розы | Claude Code | ✅ Своя работа |
 | `sigil_glow.gdshader` | Вспышка плиты: белый камень, чёрный знак, гаснет штрихами | Claude Code | ✅ Своя работа |
-| `storm_sky.gdshader` | Небо Акта IV: рваные тучи, Чёрное Затмение, ветвистая молния, светлый разрыв над горгульей | Claude Code | ✅ Своя работа |
+| `storm_sky.gdshader` | Небо Актов IV и V: рваные тучи, Чёрное Затмение, ветвистая молния, светлый разрыв над горгульей | Claude Code | ✅ Своя работа |
 | `rain_ink.gdshaderinc`, `rain_sheet.gdshader`, `rain_drop.gdshader` | Ливень: косые слои с порывами и ближние капли, под кровлей пусто | Claude Code | ✅ Своя работа |
 | `manga_halo.gdshader` | Светлый контур вокруг горгульи: силуэт не тонет в резьбе шпиля, на время ложного чуда и вблизи гаснет. Он же — белый отблеск на штифте, `mat_pin_glint.tres` | Claude Code | ✅ Своя работа |
 | `storm_shaft.gdshader` | Столб света за горгульей: семь ч/б лучей со штриховкой, без источника света | Claude Code | ✅ Своя работа |
@@ -388,6 +426,8 @@
 | `novice_light.gdshader` | Огонёк Послушника во дворе: белая точка с ореолом, всегда лицом к камере | Claude Code | ✅ Своя работа |
 | `blood_decal.gdshader` | Кровь на полу: рваный контур, зерно, перекрёстная штриховка. Без алого канала она чёрная | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
+
+Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
 
 ## Интерфейс и текстуры
 

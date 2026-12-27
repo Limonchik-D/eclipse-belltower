@@ -1,7 +1,7 @@
 @tool
 class_name StormSky
 extends WorldEnvironment
-## Грозовое небо Акта IV: Чёрное Затмение над крышей, рваные тучи и ветвистая молния. Во вспышку светлеют только кромки туч вокруг разряда,
+## Грозовое небо Актов IV и V: Чёрное Затмение над крышей, рваные тучи и ветвистая молния. Во вспышку светлеют только кромки туч вокруг разряда,
 ## а шпиль и аркбутаны остаются на них чёрным силуэтом. Света в сцену небо не даёт.
 
 @export_group("Затмение")
@@ -14,6 +14,17 @@ extends WorldEnvironment
 	set(value):
 		eclipse_azimuth_deg = value
 		_place_eclipse()
+@export_group("Тучи")
+## Рассвет Акта V: 0 — сплошная гроза, 1 — тучи разошлись. Меняется плавно, твином.
+@export_range(0.0, 1.0) var cloud_clearing: float = 0.0:
+	set(value):
+		cloud_clearing = value
+		_paint_clouds()
+## Бледная дождевая дымка над горизонтом: на ней стоят чёрные силуэты холмов и деревьев.
+@export_range(0.0, 1.0) var horizon_haze: float = 0.0:
+	set(value):
+		horizon_haze = value
+		_paint_clouds()
 @export_group("Молния")
 ## Разряд бьёт в случайную сторону, но не дальше этого угла от взгляда: иначе половину молний никто бы не увидел.
 @export var bolt_spread_deg: float = 45.0
@@ -36,6 +47,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.randomize()
 	_place_eclipse()
+	_paint_clouds()
 
 
 func get_eclipse_direction() -> Vector3:
@@ -88,3 +100,10 @@ func _aim_bolt() -> void:
 func _place_eclipse() -> void:
 	if environment != null:
 		(environment.sky.sky_material as ShaderMaterial).set_shader_parameter(&"eclipse_direction", get_eclipse_direction())
+
+
+func _paint_clouds() -> void:
+	if environment != null:
+		var sky_material := environment.sky.sky_material as ShaderMaterial
+		sky_material.set_shader_parameter(&"clearing", cloud_clearing)
+		sky_material.set_shader_parameter(&"horizon_haze", horizon_haze)

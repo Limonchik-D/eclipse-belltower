@@ -1,0 +1,682 @@
+"""Акт V: ограда двора, дренажная арка с решёткой, заваленные ворота, брешь, склеп, сторожка и надгробия.
+
+Офлайн-инструмент, в рантайм не входит. Запуск в фоне:
+    blender --background --factory-startup --python game/tools/build_act5_yard.py
+Сохраняет assets_raw/models/act5_yard.blend и game/assets/models/act5_*.glb. Места ограды, арки, склепа и сторожки — те же, что в act4_yard.glb.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import bmesh
+from mathutils import Matrix, Vector
+
+TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import act3_plan as plan
+import forge
+from act3_plan import engaged_shaft
+from act4_plan import board, box, box_at, timber
+from act5_plan import (ARCH_SILL, DOWN, GATE_HALF, GATE_PIER, GATE_RISE, GATE_SPRING, IRON_START, IRON_TOP, PITCH, PLINTH_TOP, THICK, UP, WALL, YARD_EAST, AISLE_X, planks, plinth)
+from build_act4_beats import ARCH_HALF, ARCH_SPRING
+from build_act4_roof import M, ROOF_LEAD, slope_sheet
+from build_act4_tower import pinnacle
+from forge import bezier, circle, hoop, lathe, rect, sweep
+from gothic import (Arch, add_face, bar, beam, blind_lancet, circle_path, foil_path, grid, moulding, panel, pierced_panel, reveal, slab, stone_block, string_course, turned_wall)
+
+ROOT = TOOLS.parents[1]
+DRAIN = Arch(ARCH_HALF, 0.86, ARCH_SPRING, 7, base=0.0)
+WEST, EAST = IRON_START - ARCH_SILL[1], YARD_EAST - ARCH_SILL[1]   # глухая южная ограда от порога арки
+NORTH = AISLE_X - ARCH_SILL[0]
+COPING = [(-0.14, WALL - 0.10), (-0.14, WALL + 0.04), (THICK / 2, WALL + 0.55), (THICK + 0.14, WALL + 0.04), (THICK + 0.14, WALL - 0.10)]
+
+
+def voussoirs(bm, arch, place, center=0.0, depth=0.30, out=0.09, t=-0.02):
+    """Клинчатые камни арки: каждый отдельный, чередуются по длине."""
+    inner, outer = arch.curve(0.0)[1:-1], arch.curve(depth)[1:-1]
+    for k in range(len(inner) - 1):
+        a, b, c, d = Vector(inner[k]), Vector(inner[k + 1]), Vector(outer[k + 1]), Vector(outer[k])
+        long = 0.08 if k % 2 else 0.0
+        c, d = c + (c - b).normalized() * long, d + (d - a).normalized() * long
+        middle = (a + b + c + d) / 4
+        quad = [middle + (p - middle) * 0.96 for p in (a, b, c, d)]
+        rows = [[place(center + p.x, p.y, h) for p in quad] for h in (t, out + long * 0.3)]
+        core = place(center + middle.x, middle.y, out / 2)
+        axis = place(0, 0, 1) - place(0, 0, 0)
+        grid(bm, rows, 0, lambda q: (q - core) - axis * (q - core).dot(axis), closed=True, smooth=False)
+        add_face(bm, rows[1], axis, 0)
+    for s in (-1, 1):
+        # Косяк из трёх камней вперевязку
+        foot = arch.base or 0.0
+        step = (arch.spring - foot) / 3
+        for k in range(3):
+            wide = depth + (0.12 if k % 2 else 0.0)
+            box_at(bm, place, center + s * (inner[0][0] * -1 + wide / 2), foot + step * (k + 0.5), (t + out) / 2, (wide - 0.02, step - 0.03, out - t))
+
+
+def fence_wall(stone, trim, dark):
+    """Глухая ограда: южная стена с дренажной аркой и восточная до бокового нефа. Начало — порог арки, +X — наружу, на юг."""
+    inner, outer = turned_wall(0.0, 0.0, 180.0), turned_wall(THICK, 0.0, 0.0)
+    for face, sign in ((inner, -1), (outer, 1)):
+        pierced_panel(stone, -3.0, 3.0, -0.2, WALL, [(0.0, DRAIN, 0.0)], face)
+        voussoirs(trim, DRAIN, face)
+        for y0, y1 in ((WEST, -3.0), (3.0, EAST + (THICK if sign > 0 else 0.0))):
+            u0, u1 = sorted((sign * y0, sign * y1))
+            panel(stone, u0, u1, -0.2, WALL, face)
+        for y0, y1 in ((WEST, -ARCH_HALF - 0.45), (ARCH_HALF + 0.45, EAST + (THICK if sign > 0 else 0.0))):
+            u0, u1 = sorted((sign * y0, sign * y1))
+            beam(trim, u0, u1, [(0.14, -0.2), (0.14, 0.42), (0.0, 0.56)], face, 0)
+    reveal(stone, DRAIN, inner, -THICK, 0.0)
+    # Каменный лоток в ходе: вода со двора уходит наружу
+    grid(trim, [[Vector((x, y, z)) for y, z in ((-ARCH_HALF, 0.05), (-0.28, 0.04), (-0.18, 0.01), (0.18, 0.01), (0.28, 0.04), (ARCH_HALF, 0.05))] for x in (-0.35, THICK + 0.35)], 0, lambda c: UP, smooth=False)
+    # Восточная стена и общий скатный верх
+    back_in, back_out = turned_wall(0.0, EAST, -90.0), turned_wall(0.0, EAST + THICK, 90.0)
+    panel(stone, NORTH, 0.0, -0.2, WALL, back_in)
+    panel(stone, -THICK, -NORTH, -0.2, WALL, back_out)
+    beam(trim, NORTH, 0.0, [(0.14, -0.2), (0.14, 0.42), (0.0, 0.56)], back_in, 0)
+    grid(trim, [[Vector((x, y, z)) for x, z in COPING] for y in (WEST, EAST + THICK)], 0, lambda c: Vector((c.x - THICK / 2, 0, 0.6)), smooth=False)
+    add_face(trim, [Vector((x, EAST + THICK, z)) for x, z in COPING], Vector((0, 1, 0)), 0)
+    # Западный торец: здесь к глухой стене примыкает первый столб кованой ограды
+    add_face(trim, [Vector((x, WEST, z)) for x, z in COPING], Vector((0, -1, 0)), 0)
+    add_face(stone, [Vector((x, WEST, z)) for x, z in ((0.0, -0.2), (THICK, -0.2), (THICK, WALL), (0.0, WALL))], Vector((0, -1, 0)), 0)
+    for x0, x1 in ((-0.14, 0.0), (THICK, THICK + 0.14)):
+        add_face(trim, [Vector((x, y, WALL - 0.10)) for x, y in ((x0, WEST), (x1, WEST), (x1, EAST + THICK), (x0, EAST + THICK))], DOWN, 0)
+        add_face(trim, [Vector((x, WEST, z)) for x, z in ((x0, -0.2), (x1, -0.2), (x1, 0.42), (x0, 0.42))], Vector((0, -1, 0)), 0)
+    grid(trim, [[Vector((x, EAST + t, z)) for t, z in COPING] for x in (NORTH, THICK / 2)], 0, lambda c: Vector((0, c.y - EAST - THICK / 2, 0.6)), smooth=False)
+    # Стыки камней покрытия
+    joints = [WEST + 1.45 * k for k in range(1, int((EAST - WEST) / 1.45) + 1)]
+    for y in joints:
+        rows = [[Vector((x + (x - THICK / 2) * 0.03, y + d, z + lift)) for x, z in COPING] for d, lift in ((-0.045, -0.02), (-0.035, 0.015), (0.035, 0.015), (0.045, -0.02))]
+        grid(trim, rows, 0, lambda c: Vector((c.x - THICK / 2, 0, 0.6)), smooth=False)
+    # Контрфорсы с теми же осями, что в Акте IV
+    for k in range(-7, 6):
+        y = 6.0 * k + (2.6 if k >= 0 else 2.2)
+        if abs(y) > 2.0 and WEST + 0.6 < y < EAST - 0.6:
+            counterfort(stone, trim, lambda u, w, t, c=y: Vector((-t, c + u, w)))
+    for k in range(5):
+        counterfort(stone, trim, lambda u, w, t, c=NORTH + 5.6 + 6.0 * k: Vector((c + u, EAST - t, w)))
+
+
+def counterfort(stone, trim, place):
+    """Контрфорс ограды: призма с цоколем и крутым скатом. place: t — внутрь двора."""
+    half, deep, top = 0.42, 0.55, WALL - 0.75
+    corners = [(-half, 0.0), (-half, deep), (half, deep), (half, 0.0)]
+    middle = place(0, 0, 0)
+    side = lambda c: Vector((c.x - middle.x, c.y - middle.y, 0))
+    grid(stone, [[place(u, w, t) for u, t in corners] for w in (-0.2, top)], 0, side, smooth=False)
+    wide = [(-half - 0.09, 0.0), (-half - 0.09, deep + 0.09), (half + 0.09, deep + 0.09), (half + 0.09, 0.0)]
+    grid(trim, [[place(u, w, t) for u, t in wide] for w in (-0.2, 0.46)], 0, side, smooth=False)
+    add_face(trim, [place(u, 0.46, t) for u, t in wide], UP, 0)
+    add_face(trim, [place(u, top - 0.06, t) for u, t in wide], DOWN, 0)
+    grid(trim, [[place(u, w, t) for u, t in wide] for w in (top - 0.06, top + 0.08)], 0, side, smooth=False)
+    a, b = [place(-half - 0.09, top + 0.08, deep + 0.09), place(half + 0.09, top + 0.08, deep + 0.09)], [place(half + 0.09, top + 0.62, 0.0), place(-half - 0.09, top + 0.62, 0.0)]
+    add_face(trim, a + b, UP, 0)
+    for k, s in ((0, -1), (1, 1)):
+        add_face(trim, [a[k], b[1 - k], place(s * (half + 0.09), top + 0.08, 0.0)], place(s, 0, 0) - place(0, 0, 0), 0)
+
+
+# ---------------------------------------------------------------- решётка дренажной арки
+def arch_top(u):
+    curve = DRAIN.curve()
+    for (u0, w0), (u1, w1) in zip(curve, curve[1:]):
+        if u0 != u1 and min(u0, u1) <= u <= max(u0, u1):
+            return w0 + (w1 - w0) * (u - u0) / (u1 - u0)
+    return ARCH_SPRING
+
+
+def grille_bars(iron, bend=lambda p: p, foot=0.02):
+    """Прутья и перекладины решётки в плоскости x = 0, ход — поперёк. bend гнёт готовые точки."""
+    line = lambda a, b, n: [bend(a.lerp(b, k / n)) for k in range(n + 1)]
+    for k in range(-3, 4):
+        u = 0.24 * k
+        points = line(Vector((0, u, foot)), Vector((0, u, arch_top(u) - 0.03)), 5)
+        sweep(iron, points, circle(0.021, 8), Vector((1, 0, 0)), smooth=True)
+    for w in (0.30, 0.86, 1.30):
+        half = max(i * 0.01 for i in range(86) if arch_top(i * 0.01) >= w) - 0.01
+        sweep(iron, line(Vector((-0.035, -half, w)), Vector((-0.035, half, w)), 6), rect(0.016, 0.065), Vector((1, 0, 0)))
+        for k in range(-3, 4):
+            if abs(0.24 * k) < half - 0.02:
+                p = bend(Vector((-0.045, 0.24 * k, w)))
+                lathe(iron, Matrix.Translation(p) @ Matrix.Rotation(math.radians(-90), 4, "Y"), [(0.020, 0.0), (0.015, 0.012), (0.004, 0.018)], 8)
+
+
+def padlock(iron, steel, at):
+    """Навесной замок с дужкой и скважиной."""
+    forge.block(iron, tuple(at), (0.075, 0.17, 0.19), 0.018)
+    sweep(iron, [at + Vector((0, 0.055 * math.cos(a), 0.09 + 0.10 * math.sin(a))) for a in (math.pi * i / 10 for i in range(11))], circle(0.014, 8), Vector((1, 0, 0)), smooth=True)
+    lathe(steel, Matrix.Translation(at + Vector((-0.037, 0, 0.0))) @ Matrix.Rotation(math.radians(-90), 4, "Y"), [(0.034, 0.0), (0.034, 0.008), (0.012, 0.010), (0.010, 0.002)], 10)
+
+
+def arch_grille(iron, steel):
+    """Решётка на месте: ход закрыт, замок на средней перекладине. Начало — порог арки, лицо к двору (-X)."""
+    grille_bars(iron)
+    for s in (-1, 1):
+        # Рама заходит в камень косяка
+        sweep(iron, [Vector((0.0, s * (ARCH_HALF - 0.02), 0.0)), Vector((0.0, s * (ARCH_HALF - 0.02), ARCH_SPRING))], rect(0.05, 0.05), Vector((1, 0, 0)))
+    links = [Vector((-0.055, 0.12 + 0.05 * math.cos(a), 0.86 + 0.09 * math.sin(a))) for a in (math.tau * i / 10 for i in range(10))]
+    sweep(iron, links, circle(0.011, 8), Vector((1, 0, 0)), closed=True, smooth=True)
+    padlock(iron, steel, Vector((-0.085, 0.12, 0.66)))
+
+
+def arch_grille_pried(iron, steel):
+    """Та же решётка, отжатая из камня: прутья погнуты у ломаного угла, замок висит на одной дужке. Лежит низом на земле, прислонённая к ограде."""
+    def bend(p):
+        k = max(0.0, (p.y + 0.2) / 1.05) ** 2 * max(0.0, 1.1 - p.z) * 0.36
+        return p + Vector((-k, -k * 0.35, k * 0.25))
+    grille_bars(iron, bend)
+    padlock(iron, steel, bend(Vector((-0.085, 0.12, 0.62))) + Vector((0, 0.03, -0.02)))
+
+
+# ---------------------------------------------------------------- кованая ограда на цоколе
+SPAN = PITCH - 0.80
+
+
+def fence_pillar(stone, trim):
+    """Каменный столб ограды под гранёной шапкой."""
+    square = [(-0.40, -0.40), (0.40, -0.40), (0.40, 0.40), (-0.40, 0.40)]
+    slab(trim, square, [(0.10, -0.2), (0.10, 0.52), (0.0, 0.64)], 0, top=False, bottom=False)
+    slab(stone, square, [(0.0, 0.6), (0.0, 2.95)], 0, top=False, bottom=False)
+    slab(trim, square, [(0.0, 2.72), (0.07, 2.80), (0.07, 2.90), (0.15, 3.02), (0.15, 3.16), (-0.39, 3.62)], 0, bottom=False)
+    for angle in (0, 180):
+        blind_lancet(trim, 0.0, 0.17, 1.10, 2.05, 0.34, turned_wall(0.40 if angle == 0 else -0.40, 0.0, angle), 0.07, 0.05, steps=4)
+
+
+def fence_plinth(stone, trim, line=None):
+    """Цоколь пролёта вдоль Y. line — ломаный верх [(y, высота)] у бреши."""
+    half = SPAN / 2 + 0.02
+    line = line or [(-half, PLINTH_TOP - 0.16), (half, PLINTH_TOP - 0.16)]
+    for x, out in ((-0.27, -1), (0.27, 1)):
+        for (y0, h0), (y1, h1) in zip(line, line[1:]):
+            if y1 - y0 > 1e-4:
+                add_face(stone, [Vector((x, y0, -0.2)), Vector((x, y1, -0.2)), Vector((x, y1, h1)), Vector((x, y0, h0))], Vector((out, 0, 0)), 0)
+    return half
+
+
+def fence_span(stone, trim, iron):
+    """Пролёт между столбами: каменный цоколь и кованые пики на двух тягах с кольцами. Начало — середина пролёта, вдоль Y."""
+    half = fence_plinth(stone, trim)
+    profile = [(-0.27, PLINTH_TOP - 0.20), (-0.35, PLINTH_TOP - 0.14), (-0.35, PLINTH_TOP - 0.05), (-0.10, PLINTH_TOP + 0.04), (0.10, PLINTH_TOP + 0.04), (0.35, PLINTH_TOP - 0.05), (0.35, PLINTH_TOP - 0.14), (0.27, PLINTH_TOP - 0.20)]
+    grid(trim, [[Vector((x, y, z)) for x, z in profile] for y in (-half, half)], 0, lambda c: Vector((c.x, 0, c.z - PLINTH_TOP + 0.1)), smooth=False)
+    pikes(iron, [(-SPAN / 2 + 0.1 + 0.2 * k, None) for k in range(16)])
+    for z in (PLINTH_TOP + 0.22, IRON_TOP - 0.62, IRON_TOP - 0.40):
+        timber(iron, (0, -half, z), (0, half, z), 0.022, 0.045, caps=False)
+    for k in range(15):
+        y = -SPAN / 2 + 0.2 + 0.2 * k
+        ring = [(0.066 + 0.009 * math.cos(a), 0.009 * math.sin(a)) for a in (math.tau * i / 3 for i in range(3))]
+        hoop(iron, Matrix.Translation((0, y, IRON_TOP - 0.51)) @ Matrix.Rotation(math.radians(90), 4, "Y"), ring, 10)
+
+
+def pikes(iron, spots):
+    """Пики: круглый прут и кованое острие. spots — (y, изгиб): изгиб — ломаная точек вместо прямого прута."""
+    for y, path in spots:
+        points = path or [Vector((0, y, PLINTH_TOP - 0.02)), Vector((0, y, IRON_TOP - 0.24))]
+        rows = []
+        for i, p in enumerate(points):
+            along = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+            side = along.cross(Vector((0.02, 1, 0))).normalized()
+            other = along.cross(side)
+            rows.append([p + (side * math.cos(a) + other * math.sin(a)) * 0.015 for a in (math.tau * k / 8 for k in range(8))])
+        middle = sum(points, Vector()) / len(points)
+        axis = (points[-1] - points[0]).normalized()
+        grid(iron, rows, 0, lambda c: (c - middle) - axis * (c - middle).dot(axis), closed=True)
+        end = (points[-1] - points[-2]).normalized()
+        turn = Matrix.Translation(points[-1]) @ end.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        lathe(iron, turn, [(0.015, -0.01), (0.034, 0.03), (0.020, 0.06), (0.038, 0.11), (0.003, 0.26)], 8)
+
+
+def fence_breach(stone, trim, iron):
+    """Брешь: верх цоколя обвалился, пики выбиты и погнуты наружу. Середина ниже краёв, но с земли её не взять: 1.05 м. Начало — середина пролёта."""
+    rng = random.Random(31)
+    half = SPAN / 2 + 0.02
+    line = [(-half, 0.93), (-1.22, 0.93), (-1.20, 0.80), (-0.86, 0.78), (-0.84, 0.66), (-0.30, 0.68), (-0.28, 0.58), (0.36, 0.60), (0.38, 0.70), (0.80, 0.68), (0.82, 0.84), (1.18, 0.86), (1.20, 0.93), (half, 0.93)]
+    fence_plinth(stone, trim, line)
+    rows = [[Vector((x, y, h)) for y, h in line] for x in (-0.27, 0.27)]
+    grid(stone, rows, 0, lambda c: UP, smooth=False)
+    # Уцелевшие камни покрытия по краям
+    for y0, y1 in ((-half, -1.24), (1.22, half)):
+        box(trim, (-0.35, y0, 0.90), (0.35, y1, 1.02), 0)
+    for y, x, size, tilt in ((-0.62, 0.02, (0.44, 0.40, 0.22), 0.2), (0.60, -0.05, (0.40, 0.36, 0.20), -0.25), (0.05, 0.08, (0.36, 0.30, 0.16), 0.1)):
+        stone_block(stone, Matrix.Translation((x, y, 0.72 + size[2] * 0.3)) @ Matrix.Rotation(tilt, 4, "X") @ Matrix.Rotation(rng.uniform(-0.4, 0.4), 4, "Z"), size, rng)
+    straight = [(-SPAN / 2 + 0.1 + 0.2 * k, None) for k in (0, 1, 14, 15)]
+    bent = []
+    for k, out, slip in ((2, 0.55, 0.10), (3, 0.95, 0.30), (12, 1.05, -0.32), (13, 0.42, -0.08)):
+        y = -SPAN / 2 + 0.1 + 0.2 * k
+        bent.append((y, bezier((0, y, 0.70), (0, y, 1.5), (out * 0.4, y + slip * 0.5, 2.2), (out, y + slip, 2.35), 7)))
+    pikes(iron, straight + bent)
+    # Обломанные пеньки и порванные тяги
+    for k in (4, 6, 9, 11):
+        y = -SPAN / 2 + 0.1 + 0.2 * k
+        sweep(iron, [Vector((0, y, 0.55)), Vector((0.02, y, 0.86)), Vector((0.10, y + 0.03, 1.02 + rng.uniform(-0.06, 0.10)))], circle(0.015, 8), Vector((0, 1, 0)), taper=0.8, smooth=True)
+    for z, curl in ((PLINTH_TOP + 0.22, 0.10), (IRON_TOP - 0.62, 0.55), (IRON_TOP - 0.40, 0.42)):
+        for s in (-1, 1):
+            start = Vector((0, s * half, z))
+            tip = Vector((curl, s * (0.72 if s < 0 else 0.86), z - curl * 0.65))
+            sweep(iron, bezier(start, start + Vector((0, -s * 0.35, 0)), tip + Vector((-curl * 0.6, s * 0.2, curl * 0.3)), tip, 7), rect(0.045, 0.022), Vector((1, 0, 0)))
+
+
+def breach_debris(stone, trim, iron):
+    """Камни и пики, выбитые из ограды, и расколотая надгробная плита рядом. Плита — отдельный меш: в Фазе 6Б её двигают."""
+    rng = random.Random(8)
+    for x, y, size in ((0.9, -0.7, 0.40), (1.25, 0.25, 0.30), (0.75, 0.75, 0.34), (1.7, -0.3, 0.22), (-0.85, 0.95, 0.30), (-0.75, -1.1, 0.26), (1.5, 1.1, 0.20), (-1.2, 0.3, 0.16), (2.1, 0.6, 0.18)):
+        turn = Matrix.Translation((x, y, size * 0.22)) @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.4, 0.4), 4, "X")
+        stone_block(stone, turn, (size * 1.3, size, size * 0.7), rng)
+    for a, b in (((1.0, -1.3, 0.05), (2.5, -0.9, 0.04)), ((0.6, 1.5, 0.04), (2.0, 1.9, 0.06)), ((1.3, -0.1, 0.30), (2.6, 0.5, 0.04))):
+        a, b = Vector(a), Vector(b)
+        sweep(iron, [a, a.lerp(b, 0.6) + UP * 0.03, b], circle(0.015, 8), UP, smooth=True)
+        turn = Matrix.Translation(b) @ (b - a).to_track_quat("Z", "Y").to_matrix().to_4x4()
+        lathe(iron, turn, [(0.015, -0.01), (0.034, 0.03), (0.020, 0.06), (0.038, 0.11), (0.003, 0.26)], 8)
+
+
+def grave_slab(stone, trim):
+    """Расколотая надгробная плита с крестом: в Фазе 6Б раненый игрок подтащит её к бреши. Начало — середина низа, длина вдоль Y."""
+    outline = [(-0.48, -0.86), (0.48, -0.86), (0.48, 0.62), (0.30, 0.70), (0.22, 0.84), (-0.02, 0.74), (-0.20, 0.90), (-0.48, 0.80)]
+    rows = [[Vector((x * k, y * k, z)) for x, y in outline] for k, z in ((1.0, 0.0), (1.0, 0.15), (0.93, 0.20))]
+    grid(stone, rows, 0, lambda c: Vector((c.x, c.y, 0)), closed=True, smooth=False)
+    add_face(stone, rows[0], DOWN, 0)
+    add_face(stone, rows[-1], UP, 0)
+    flat = lambda u, w, t: Vector((u, w, 0.20 + t))
+    bar(trim, [(0, -0.62), (0, 0.55)], 0.11, -0.01, 0.025, flat, 0)
+    bar(trim, [(-0.26, 0.22), (0.26, 0.22)], 0.11, -0.01, 0.026, flat, 0)
+    bar(trim, circle_path((0, 0.22), 0.17, 14), 0.05, -0.01, 0.022, flat, 0, closed=True)
+
+
+# ---------------------------------------------------------------- главные ворота
+def broken_top(u):
+    """Рваный верх стены над воротами: уступы по рядам кладки."""
+    steps = [(-2.75, 5.2), (-2.2, 6.0), (-1.6, 6.7), (-1.0, 7.2), (-0.35, 7.45), (0.25, 7.1), (0.75, 6.45), (1.2, 6.2), (1.7, 5.6), (2.25, 5.0)]
+    height = steps[0][1]
+    for start, level in steps:
+        if u >= start:
+            height = level
+    return height
+
+
+def gate(stone, trim, tracery):
+    """Главные ворота в западной ограде: стрельчатая арка между двумя пилонами, верх обрушен. Начало — ось проёма на земле, запад — -Y."""
+    arch = Arch(GATE_HALF, GATE_RISE, GATE_SPRING, 10, base=-0.2)
+    curve = arch.curve()
+    lower = lambda u: next((w0 + (w1 - w0) * (u - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(curve[1:-1], curve[2:-1]) if u0 - 1e-6 <= u <= u1 + 1e-6 and u1 > u0), -0.2)
+    marks = sorted({round(u, 5) for u, _ in curve} | {-2.75, -2.2, -1.6, -1.0, -0.35, 0.25, 0.75, 1.2, 1.7, 2.25, 2.75})
+    deep = 0.62
+    for angle, y in ((-90.0, -deep), (90.0, deep)):
+        face = turned_wall(0.0, y, angle)
+        s = 1 if angle < 0 else -1
+        out = Vector((0, math.copysign(1, y), 0))
+        for a, b in zip(marks, marks[1:]):
+            top = broken_top((a + b) / 2)
+            inside = abs((a + b) / 2) < GATE_HALF
+            foot = (lower(a), lower(b)) if inside else (-0.2, -0.2)
+            add_face(stone, [Vector((a, y, foot[0])), Vector((b, y, foot[1])), Vector((b, y, top)), Vector((a, y, top))], out, 0)
+        moulding(trim, arch, [(0.52, 0.0), (0.48, 0.10), (0.36, 0.10), (0.33, 0.02), (0.27, 0.02), (0.24, 0.12), (0.12, 0.12), (0.09, 0.0), (0.0, -0.16)], face, 0, (0, -1, 0.5))
+        for side in (-1, 1):
+            engaged_shaft(trim, face(side * (GATE_HALF + 0.30), 0.0, 0.10), angle, 0.12, GATE_SPRING, 0.0, 0.42, 0.10, 8)
+    reveal(stone, arch, turned_wall(0.0, 0.0, -90.0), -deep + 0.02, deep - 0.02)
+    for a, b in zip(marks, marks[1:]):
+        top = broken_top((a + b) / 2)
+        add_face(stone, [Vector((x, y, top)) for x, y in ((a, -deep), (b, -deep), (b, deep), (a, deep))], UP, 0)
+    for u in marks[1:-1]:
+        h0, h1 = broken_top(u - 1e-3), broken_top(u + 1e-3)
+        if abs(h0 - h1) > 1e-4:
+            low, high = sorted((h0, h1))
+            add_face(stone, [Vector((u, y, z)) for y, z in ((-deep, low), (deep, low), (deep, high), (-deep, high))], Vector((math.copysign(1, h0 - h1), 0, 0)), 0)
+    # Расшатанные камни на рваном верхе
+    rng = random.Random(6)
+    for u in (-2.4, -1.85, -1.3, -0.7, -0.1, 0.5, 0.95, 1.45, 2.0, 2.5):
+        size = (rng.uniform(0.38, 0.55), rng.uniform(0.7, 1.05), rng.uniform(0.24, 0.36))
+        stone_block(stone, Matrix.Translation((u, rng.uniform(-0.08, 0.08), broken_top(u) + size[2] * 0.42)) @ Matrix.Rotation(rng.uniform(-0.12, 0.12), 4, "Z"), size, rng)
+    # Пилоны: уступы, ниши и шатровые шапки. Южный пилон обломан
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 2.75, side * GATE_PIER))
+        square = [(x0, -0.85), (x1, -0.85), (x1, 0.85), (x0, 0.85)]
+        slab(trim, square, [(0.18, -0.2), (0.18, 0.66), (0.08, 0.80), (0.08, 0.94), (0.0, 1.05)], 0, top=False, bottom=False)
+        top = 5.5 if side < 0 else 4.7
+        slab(stone, square, [(0.0, 0.9), (0.0, top)], 0, top=False, bottom=False)
+        slab(trim, square, [(0.0, 3.1), (0.10, 3.2), (0.10, 3.34), (0.0, 3.46)], 0, top=False, bottom=False)
+        for angle, y in ((-90.0, -0.85), (90.0, 0.85)):
+            face = turned_wall((x0 + x1) / 2, y, angle)
+            blind_lancet(trim, 0.0, 0.40, 1.45, 2.35, 0.55, face, 0.13, 0.10, trefoil=True)
+            blind_lancet(trim, 0.0, 0.34, 3.75, 4.10 if side > 0 else 4.5, 0.42, face, 0.11, 0.09, trefoil=True)
+        if side < 0:
+            slab(trim, square, [(0.0, top - 0.10), (0.16, top + 0.04), (0.16, top + 0.20), (-0.30, top + 0.62)], 0, bottom=False)
+            pinnacle(trim, tracery, (x0 + x1) / 2, 0.0, top + 0.5, 0.62, 2.7)
+        else:
+            add_face(stone, [Vector((x, y, top)) for x, y in square], UP, 0)
+            for i in range(4):
+                for j in range(4):
+                    size = (0.44, 0.48, rng.uniform(0.2, 0.62) * (1.5 - 0.3 * i))
+                    stone_block(stone, Matrix.Translation((x0 + 0.2 + 0.39 * i, -0.63 + 0.42 * j, top + size[2] * 0.40)), size, rng)
+
+
+def gate_leaves(iron):
+    """Кованые створки, выгнутые завалом во двор (+Y): прутья с пиками, две тяги, верх обломан."""
+    arch = Arch(GATE_HALF - 0.05, GATE_RISE, GATE_SPRING, 24, base=0.0)
+    curve = arch.half_curve()
+    top_at = lambda a: next((w0 + (w1 - w0) * (a - GATE_HALF - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(curve, curve[1:]) if u0 <= a - GATE_HALF <= u1), GATE_SPRING)
+    rng = random.Random(14)
+    for side, swing, crush in ((-1, 0.62, 0.55), (1, 0.95, 0.85)):
+        def place(a, w, side=side, swing=swing, crush=crush):
+            # a — от петли к середине. Створка распахнута на swing и смята: низ ушёл дальше верха
+            low = max(0.0, 1.0 - w / 4.2)
+            angle = swing + crush * low * (a / 1.8)
+            x = side * (GATE_HALF - 0.08 - a * math.cos(angle))
+            return Vector((x, 0.10 + a * math.sin(angle) + 0.10 * math.sin(w * 1.7 + a) * (a / 1.8), w - 0.16 * a * low))
+        for k in range(9):
+            a = 0.05 + 0.215 * k
+            tall = min(top_at(a) - 0.25, 4.7) - (rng.uniform(0.6, 1.8) if k in (5, 7) else 0.0)
+            points = [place(a, 0.05 + (tall - 0.05) * i / 7) for i in range(8)]
+            sweep(iron, points, circle(0.021 if k else 0.035, 8), Vector((0.3, 1, 0)).normalized(), smooth=True)
+            if k not in (5, 7):
+                end = (points[-1] - points[-2]).normalized()
+                lathe(iron, Matrix.Translation(points[-1]) @ end.to_track_quat("Z", "Y").to_matrix().to_4x4(), [(0.021, -0.01), (0.046, 0.04), (0.026, 0.08), (0.050, 0.15), (0.003, 0.34)], 8)
+        for w in (0.42, 1.65, 2.95):
+            points = [place(0.03 + 1.78 * i / 8, w) for i in range(9)]
+            sweep(iron, points, rect(0.028, 0.07), Vector((0, 0, 1)))
+        for w in (2.1, 2.55):
+            for k in range(8):
+                p, q = place(0.05 + 0.215 * k, w), place(0.05 + 0.215 * (k + 1), w)
+                middle, along = (p + q) / 2, (q - p).normalized()
+                ring = [middle + along * (0.085 * math.cos(b)) + UP * (0.085 * math.sin(b)) for b in (math.tau * i / 10 for i in range(10))]
+                sweep(iron, ring, rect(0.014, 0.014), along.cross(UP), closed=True)
+
+
+def rubble_height(x, y):
+    """Гора завала: вершина в проёме, пологий язык во двор (+Y)."""
+    along = 1.0 - (abs(x) / (3.7 if x < 0 else 4.4)) ** 1.7
+    reach = 4.6 if y > 0 else 4.0
+    across = 1.0 - (abs(y + 0.1) / reach) ** 1.25
+    return 3.7 * max(0.0, min(along, 1.0)) ** 0.85 * max(0.0, across)
+
+
+def gate_rubble(stone, trim, tracery, col):
+    """Завал в воротах: кладка и обломки обвалившегося контрфорса юго-западной башни. Начало — как у ворот."""
+    rng = random.Random(77)
+    # Под камнями — сплошное тело осыпи: насквозь ничего не видно
+    xs, ys = [-4.0 + 0.5 * i for i in range(18)], [-4.2 + 0.5 * j for j in range(19)]
+    core = [[Vector((x, y, max(rubble_height(x, y) - 0.42, -0.25) + rng.uniform(-0.12, 0.12))) for x in xs] for y in ys]
+    grid(stone, core, 0, lambda c: UP, smooth=False)
+    placed = 0
+    while placed < 170:
+        x, y = rng.uniform(-3.9, 4.4), rng.uniform(-4.0, 4.6)
+        height = rubble_height(x, y)
+        # Камни не заходят в пилоны
+        if height < 0.12 or (abs(x) > 1.75 and abs(y) < 1.3 and height > 0):
+            continue
+        size = rng.uniform(0.30, 0.62) if placed > 26 else rng.uniform(0.75, 1.15)
+        turn = Matrix.Rotation(rng.uniform(0, math.tau), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.6, 0.6), 4, "X") @ Matrix.Rotation(rng.uniform(-0.6, 0.6), 4, "Y")
+        dims = (size * rng.uniform(1.1, 1.7), size * rng.uniform(0.7, 1.0), size * rng.uniform(0.55, 0.8))
+        stone_block(stone if placed % 4 else trim, Matrix.Translation((x, y, height - 0.10)) @ turn, dims, rng)
+        placed += 1
+    # Россыпь у подножия
+    for _ in range(46):
+        a = rng.uniform(-0.2, math.pi + 0.2)
+        r = rng.uniform(4.2, 6.4)
+        size = rng.uniform(0.10, 0.34)
+        stone_block(stone, Matrix.Translation((r * math.cos(a) * 0.95, r * math.sin(a), size * 0.2)) @ Matrix.Rotation(rng.uniform(0, 6), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.4, 0.4), 4, "X"), (size * 1.4, size, size * 0.8), rng)
+    # Коллизия — отвесная стенка по подошве осыпи: на камни не забраться ни с одной стороны
+    edge = []
+    for k in range(28):
+        a = math.tau * k / 28
+        r = next(r * 0.1 for r in range(60, 0, -1) if rubble_height(r * 0.1 * math.cos(a), r * 0.1 * math.sin(a)) > 0.45)
+        edge.append((r * math.cos(a), r * math.sin(a)))
+    grid(col, [[Vector((x, y, z)) for x, y in edge] for z in (-0.3, 3.2)], 0, lambda c: Vector((c.x, c.y, 0)), closed=True, smooth=False)
+    add_face(col, [Vector((x, y, 3.2)) for x, y in edge], UP, 0)
+    # Узнаваемые части башни: пинакль, барабаны колонок и кусок тяги
+    scrap = bmesh.new()
+    pinnacle(scrap, scrap, 0.0, 0.0, 0.0, 0.85, 4.0)
+    copy_turned(trim, scrap, Matrix.Translation((0.9, 3.2, 1.15)) @ Matrix.Rotation(math.radians(62), 4, "Z") @ Matrix.Rotation(math.radians(107), 4, "Y"))
+    for x, y, z, yaw, pitch in ((-1.7, 2.9, 0.95, 20, 78), (2.7, 2.6, 0.62, -50, 95), (-0.5, 4.3, 0.34, 100, 88)):
+        turn = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "Y")
+        lathe(trim, turn, [(0.27, -0.62), (0.30, -0.56), (0.24, -0.50), (0.24, 0.48), (0.31, 0.56), (0.28, 0.62)], 10, smooth=True)
+
+
+def copy_turned(bm, source, matrix):
+    """Переносит готовую деталь в другое место и освобождает её."""
+    verts = {v: bm.verts.new(matrix @ v.co) for v in source.verts}
+    for face in source.faces:
+        copy = bm.faces.new([verts[v] for v in face.verts])
+        copy.smooth, copy.material_index = face.smooth, 0
+    source.free()
+
+
+# ---------------------------------------------------------------- склеп и сторожка
+def house(half_x, half_y, wall, rise, is_crypt):
+    """Постройка под двускатной кровлей с коньком вдоль Y, размеры — из act4_yard.glb. Дверь в стене -X, к собору."""
+    def build(stone, trim, tracery, lead, dark, oak, iron):
+        for s in (-1, 1):
+            side = turned_wall(s * half_x, 0.0, 0.0 if s > 0 else 180.0)
+            gable = turned_wall(0.0, s * half_y, 90.0 * s)
+            openings = []
+            if s < 0:
+                arch = Arch(0.50 if is_crypt else 0.62, 0.55, 1.35 if is_crypt else 1.5, 6, base=0.0)
+                openings = [(0.0, arch, 0.0)]
+                moulding(trim, arch, [(0.24, 0.0), (0.22, 0.09), (0.12, 0.09), (0.09, 0.0), (0.05, 0.05), (0.0, -0.05)], side, 0, (0, -1, 0.5))
+                reveal(stone, arch, side, -0.42, -0.04)
+                add_face(dark, [side(u, w, -0.41) for u, w in arch.curve(0.01)], Vector((-1, 0, 0)), 0)
+                if is_crypt:
+                    crypt_gate(iron, side, arch)
+                else:
+                    top = arch.half_curve()
+                    height = lambda u: next((w0 + (w1 - w0) * (-abs(u) - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(top, top[1:]) if u0 <= -abs(u) <= u1), arch.spring) - 0.01
+                    planks(oak, iron, side, -0.61, 0.61, height, -0.22, 5)
+                box(trim, (-half_x - 0.55, -0.85, -0.2), (-half_x, 0.85, 0.10), 0, skip=((1, 0, 0), (0, 0, -1)))
+            pierced_panel(stone, -half_y, half_y, 0.0, wall, openings, side)
+            if s < 0:
+                for u0, u1 in ((-half_y, -0.85), (0.85, half_y)):
+                    plinth(trim, u0, u1, side, 0.0, 0.62)
+            else:
+                plinth(trim, -half_y, half_y, side, 0.0, 0.62)
+            out = gable(0, 0, 1) - gable(0, 0, 0)
+            add_face(stone, [gable(u, w, 0) for u, w in ((-half_x, 0), (half_x, 0), (half_x, wall), (0, wall + rise), (-half_x, wall))], out, 0)
+            plinth(trim, -half_x, half_x, gable, 0.0, 0.62)
+            beam(trim, -half_y, half_y, [(0.0, wall - 0.34), (0.10, wall - 0.22), (0.14, wall - 0.08), (0.0, wall - 0.02)], side, 0)
+            # Ниши на глухих стенах, розетка в щипце
+            if is_crypt:
+                for u in ((-1.35, 1.35) if s < 0 else (-1.2, 0.0, 1.2)):
+                    blind_lancet(trim, u, 0.34, 0.85, 1.45, 0.42, side, 0.10, 0.08, trefoil=True)
+                for u in (-0.7, 0.7):
+                    blind_lancet(trim, u, 0.36, 0.85, 1.50, 0.45, gable, 0.10, 0.08, trefoil=True)
+            else:
+                shuttered(trim, oak, iron, dark, gable, 0.0, 0.42, 1.05, 1.75)
+                if s > 0:
+                    shuttered(trim, oak, iron, dark, side, 0.0, 0.42, 1.05, 1.75)
+            add_face(dark, [gable(u, w, 0.01) for u, w in circle_path((0, wall + rise * 0.28), 0.26, 14)], out, 0)
+            bar(tracery, circle_path((0, wall + rise * 0.28), 0.28, 14), 0.09, -0.01, 0.10, gable, 0, closed=True)
+            bar(tracery, foil_path((0, wall + rise * 0.28), 0.125, 0.105, [0, 90, 180, 270], 4), 0.045, -0.01, 0.06, gable, 0, closed=True)
+        # Кровля: свинцовые листы сверху, плита свеса снизу
+        eave = 0.28
+        drop = rise * eave / half_x
+        for s in (-1, 1):
+            low, high = (s * (half_x + eave), wall - drop + 0.05), (0.0, wall + rise + 0.06)
+            slope_sheet(lead, low[0], low[1], high[0], high[1], -half_y - 0.2, half_y + 0.2, 7 if is_crypt else 9, is_last=True)
+            under = [(low[0], low[1] - 0.09), (0.0, high[1] - 0.09)]
+            add_face(lead, [Vector((x, y, z)) for (x, z), y in ((under[0], -half_y - 0.2), (under[1], -half_y - 0.2), (under[1], half_y + 0.2), (under[0], half_y + 0.2))], DOWN, 0)
+            add_face(lead, [Vector((low[0], y, z)) for y, z in ((-half_y - 0.2, low[1] - 0.09), (half_y + 0.2, low[1] - 0.09), (half_y + 0.2, low[1]), (-half_y - 0.2, low[1]))], Vector((s, 0, 0)), 0)
+            for end in (-1, 1):
+                y = end * (half_y + 0.2)
+                add_face(lead, [Vector((low[0], y, low[1] - 0.09)), Vector((low[0], y, low[1])), Vector((0, y, high[1])), Vector((0, y, high[1] - 0.09))], Vector((0, end, 0)), 0)
+                # Каменный гребень щипца
+                timber(trim, (low[0] * 0.99, end * (half_y + 0.04), low[1] + 0.08), (0.0, end * (half_y + 0.04), high[1] + 0.10), 0.34, 0.16, up=(0, 0, 1))
+        timber(trim, (0, -half_y - 0.25, wall + rise + 0.09), (0, half_y + 0.25, wall + rise + 0.09), 0.18, 0.16)
+        if is_crypt:
+            for s in (-1, 1):
+                foot = Vector((0, s * (half_y + 0.02), wall + rise + 0.12))
+                lathe(trim, Matrix.Translation(foot), [(0.13, 0.0), (0.15, 0.08), (0.07, 0.16), (0.09, 0.22)], 8, smooth=False)
+                stone_cross(trim, Matrix.Translation(foot + UP * 0.18), 0.78, 0.095)
+            for x in (-1, 1):
+                for y in (-1, 1):
+                    cx, cy = x * (half_x + 0.05), y * (half_y + 0.05)
+                    slab(trim, [(cx - 0.19, cy - 0.19), (cx + 0.19, cy - 0.19), (cx + 0.19, cy + 0.19), (cx - 0.19, cy + 0.19)],
+                         [(0.07, -0.2), (0.07, 0.62), (0.0, 0.72), (0.0, wall - 0.50), (0.06, wall - 0.42), (0.06, wall - 0.34), (-0.16, wall - 0.12)], 0, bottom=False)
+    return build
+
+
+def crypt_gate(iron, place, arch):
+    """Кованая калитка склепа: закрыта, за ней темно."""
+    top = arch.half_curve()
+    for k in range(-3, 4):
+        u = 0.14 * k
+        height = next((w0 + (w1 - w0) * (-abs(u) - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(top, top[1:]) if u0 <= -abs(u) <= u1), arch.spring)
+        a, b = place(u, 0.04, -0.18), place(u, height - 0.02, -0.18)
+        sweep(iron, [a, b], circle(0.014, 8), Vector((0, 1, 0)), smooth=True)
+    for w in (0.30, 1.05, 1.36):
+        bar(iron, [(-0.48, w), (0.48, w)], 0.05, -0.17, -0.145, place, 0)
+    bar(iron, circle_path((0.0, 1.21), 0.11, 12), 0.025, -0.17, -0.150, place, 0, closed=True)
+
+
+def shuttered(trim, oak, iron, dark, place, center, half, sill, spring):
+    """Стрельчатое окошко, заколоченное досками."""
+    arch = Arch(half, half * 1.2, spring, 5, base=sill)
+    add_face(dark, [place(center + u, w, 0.012) for u, w in arch.curve()], place(0, 0, 1) - place(0, 0, 0), 0)
+    bar(trim, [(center + u, w) for u, w in arch.curve(0.07)], 0.16, -0.01, 0.10, place, 0)
+    beam(trim, center - half - 0.18, center + half + 0.18, [(0.0, sill - 0.16), (0.14, sill - 0.12), (0.14, sill - 0.03), (0.0, sill + 0.03)], place, 0)
+    for k, (w, tilt) in enumerate(((sill + 0.18, 0.05), (sill + 0.46, -0.07), (sill + 0.78, 0.04))):
+        a, b = place(center - half - 0.10, w - tilt, 0.13), place(center + half + 0.10, w + tilt, 0.13)
+        board(oak, a, b, 0.17, 0.035, up=place(0, 0, 1) - place(0, 0, 0))
+        for p in (a.lerp(b, 0.07), a.lerp(b, 0.93)):
+            box_at(iron, lambda u, w0, t, q=p: q + (place(u, w0, t) - place(0, 0, 0)), 0, 0, 0.022, (0.03, 0.03, 0.02))
+
+
+# ---------------------------------------------------------------- надгробия: для MultiMesh, начало на земле, лицо в -X
+def stone_cross(bm, matrix, height, half=0.075):
+    """Латинский крест с расширенными концами: замкнутое тело."""
+    arm, mid = height * 0.33, height * 0.66
+    w, flare = half, half * 1.55
+    outline = [(w * 1.15, 0.0), (w, mid - w), (arm - 0.07, mid - w), (arm, mid - flare), (arm, mid + flare), (arm - 0.07, mid + w), (w, mid + w), (w, height - 0.07), (flare, height)]
+    outline = outline + [(-y, z) for y, z in outline[::-1]]
+    rows = [[matrix @ Vector((x, y * k, mid + (z - mid) * k)) for y, z in outline] for x, k in ((-half * 0.85, 0.96), (-half * 0.55, 1.0), (half * 0.55, 1.0), (half * 0.85, 0.96))]
+    # Контур невыпуклый: бока строятся по обходу, лица закрывает triangle_fill
+    verts = [[bm.verts.new(p) for p in row] for row in rows]
+    faces = []
+    n = len(outline)
+    for a, b in zip(verts, verts[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            faces.append(bm.faces.new((a[k], b[k], b[j], a[j])))
+    faces += [bm.faces.new(verts[0]), bm.faces.new(verts[-1][::-1])]
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+
+
+def lump(bm, width, depth, height, seed):
+    """Холмик земли у надгробия."""
+    rng = random.Random(seed)
+    rings = [[Vector((r * depth * math.cos(a) * rng.uniform(0.9, 1.1), r * width * math.sin(a) * rng.uniform(0.9, 1.1), z)) for a in (math.tau * k / 9 for k in range(9))] for r, z in ((1.0, -0.06), (0.72, height * 0.7), (0.3, height))]
+    grid(bm, rings, 0, lambda c: Vector((c.x, c.y, 0.8)), closed=True)
+    add_face(bm, rings[-1], UP, 0, smooth=True)
+
+
+def grave_iron(stone, iron, earth):
+    """Кованый крест с трилистниками на концах и кольцом, в каменном башмаке. Высота 1.6 м."""
+    slab(stone, [(-0.17, -0.24), (0.17, -0.24), (0.17, 0.24), (-0.17, 0.24)], [(0.05, -0.15), (0.05, 0.14), (0.0, 0.20), (0.0, 0.36), (-0.07, 0.44)], 0, bottom=False)
+    mid = 1.14
+    flat = rect(0.045, 0.026)
+    side = Vector((1, 0, 0))
+    sweep(iron, [Vector((0, 0, 0.40)), Vector((0, 0, 1.50))], flat, side)
+    sweep(iron, [Vector((0, -0.38, mid)), Vector((0, 0.38, mid))], flat, side)
+    sweep(iron, [Vector((0, 0.20 * math.cos(a), mid + 0.20 * math.sin(a))) for a in (math.tau * k / 16 for k in range(16))], rect(0.026, 0.020), side, closed=True)
+    for y, z, turn in ((0, 1.50, 90), (0.38, mid, 0), (-0.38, mid, 180)):
+        a = math.radians(turn)
+        for lobe in (-80, 0, 80):
+            b = a + math.radians(lobe)
+            c = Vector((0, y + 0.062 * math.cos(b), z + 0.062 * math.sin(b)))
+            lathe(iron, Matrix.Translation(c) @ Matrix.Rotation(math.radians(90), 4, "Y"), [(0.020, -0.020), (0.044, -0.010), (0.044, 0.010), (0.020, 0.020)], 8)
+    for s in (-1, 1):
+        for t in (-1, 1):
+            curl = [Vector((0, s * (0.03 + 0.10 * f), mid + t * (0.03 + 0.10 * f + 0.05 * math.sin(f * 3.1)))) for f in (0.0, 0.35, 0.7, 1.0)]
+            sweep(iron, curl, rect(0.020, 0.016), side, taper=0.6)
+    lump(earth, 0.55, 0.42, 0.10, 3)
+
+
+def grave_cross(stone, trim, earth):
+    """Каменный крест на двух ступенях, высота 1.6 м."""
+    slab(stone, [(-0.26, -0.34), (0.26, -0.34), (0.26, 0.34), (-0.26, 0.34)], [(0.0, -0.15), (0.0, 0.14), (-0.10, 0.17), (-0.10, 0.32), (-0.15, 0.36)], 0, bottom=False)
+    stone_cross(trim, Matrix.Translation((0, 0, 0.30)), 1.30, 0.085)
+    lump(earth, 0.62, 0.5, 0.09, 4)
+
+
+def headstone_body(stone, trim, outline, thick):
+    """Плита по контуру (y, z) с выбранным полем, рамкой и строчками стёртой надписи."""
+    rows = [[Vector((x, y * k, z * (0.985 + 0.015 * k))) for y, z in outline] for x, k in ((-thick, 0.95), (-thick * 0.7, 1.0), (thick * 0.7, 1.0), (thick, 0.95))]
+    middle = Vector((0, 0, 0.5))
+    grid(stone, rows, 0, lambda c: c - middle, closed=True, smooth=False)
+    for row, s in zip((rows[0], rows[-1]), (-1, 1)):
+        add_face(stone, row, Vector((s, 0, 0)), 0)
+    face = turned_wall(-thick, 0.0, 180.0)
+    inner = [(-y * 0.80, 0.16 + (z - 0.16) * 0.88) for y, z in outline if z > 0.05]
+    bar(trim, [(inner[0][0], 0.20)] + inner + [(inner[-1][0], 0.20)], 0.035, -0.01, 0.022, face, 0)
+    bar(trim, [(0, 0.60), (0, 0.80)], 0.035, -0.005, 0.02, face, 0)
+    bar(trim, [(-0.07, 0.73), (0.07, 0.73)], 0.035, -0.005, 0.021, face, 0)
+    for w, half in ((0.50, 0.17), (0.43, 0.20), (0.36, 0.14)):
+        bar(trim, [(-half, w), (half, w)], 0.016, -0.005, 0.008, face, 0)
+
+
+def grave_lancet(stone, trim, earth):
+    """Плита со стрельчатым верхом, высота 1 м: та же, что act4_yard.headstone."""
+    arch = Arch(0.34, 0.36, 0.64, 5, base=-0.15)
+    headstone_body(stone, trim, arch.curve(), 0.08)
+    lump(earth, 0.55, 0.34, 0.08, 5)
+
+
+def grave_round(stone, trim, earth):
+    """Плита с плечиками и полукруглым верхом, высота 1 м."""
+    top = [(0.24 * math.cos(a), 0.76 + 0.24 * math.sin(a)) for a in (math.pi * k / 8 for k in range(9))]
+    outline = [(0.34, -0.15), (0.34, 0.70), (0.30, 0.76)] + top + [(-0.30, 0.76), (-0.34, 0.70), (-0.34, -0.15)]
+    headstone_body(stone, trim, outline, 0.09)
+    lump(earth, 0.55, 0.36, 0.08, 6)
+
+
+def grave_tomb(stone, trim, earth):
+    """Лежачая плита на низком цоколе, длина 1.9 м вдоль X."""
+    slab(stone, [(-0.92, -0.42), (0.92, -0.42), (0.92, 0.42), (-0.92, 0.42)], [(0.06, -0.15), (0.06, 0.10), (0.0, 0.15), (0.0, 0.28)], 0, top=False, bottom=False)
+    slab(stone, [(-0.92, -0.42), (0.92, -0.42), (0.92, 0.42), (-0.92, 0.42)], [(0.04, 0.28), (0.07, 0.32), (0.07, 0.40), (0.0, 0.45)], 0)
+    flat = lambda u, w, t: Vector((-w, u, 0.45 + t))
+    bar(trim, [(0, -0.70), (0, 0.66)], 0.10, -0.01, 0.03, flat, 0)
+    bar(trim, [(-0.24, 0.30), (0.24, 0.30)], 0.10, -0.01, 0.031, flat, 0)
+    lump(earth, 0.75, 1.15, 0.06, 7)
+
+
+OAK_DARK = forge.material("OakDark", 0.3)
+S, T, F, I = [M["STONE"]], [M["TRIM"], M["SHADE"]], [M["TRACERY"], M["SHADE"]], [M["IRON"]]
+HOUSE = {"Stone": S, "Trim": T, "Tracery": F, "Lead": [ROOF_LEAD], "Dark": [M["GLASS"]], "Oak": [M["OAK"]], "Iron": I}
+MODULES = {
+    "act5_fence_wall": (fence_wall, {"Stone": S, "Trim": T, "Dark": [M["GLASS"]]}),
+    "act5_arch_grille": (arch_grille, {"Grille": I, "LockPlate": [M["STEEL"]]}),
+    "act5_arch_grille_pried": (arch_grille_pried, {"Grille": I, "LockPlate": [M["STEEL"]]}),
+    "act5_fence_breach": (fence_breach, {"Stone": S, "Trim": T, "Iron": I}),
+    "act5_breach_debris": (breach_debris, {"Stone": S, "Trim": T, "Iron": I}),
+    "act5_grave_slab": (grave_slab, {"Stone": S, "Trim": T}),
+    "act5_gate": (gate, {"Stone": S, "Trim": T, "Tracery": F}),
+    "act5_gate_leaves": (gate_leaves, {"Iron": I}),
+    "act5_gate_rubble": (gate_rubble, {"Stone": S, "Trim": T, "Tracery": F, "RubbleCol-colonly": S}),
+    "act5_crypt": (house(1.5, 2.1, 2.3, 1.5, True), HOUSE),
+    "act5_lodge": (house(2.3, 3.0, 2.6, 2.3, False), HOUSE),
+}
+
+
+def merged(build, count):
+    """Для MultiMesh нужен один меш: части становятся его слотами."""
+    def run(bm):
+        parts = [bmesh.new() for _ in range(count)]
+        build(*parts)
+        for slot, part in enumerate(parts):
+            verts = {v: bm.verts.new(v.co) for v in part.verts}
+            for face in part.faces:
+                copy = bm.faces.new([verts[v] for v in face.verts])
+                # Второй слот камня в частях — тёмное поле ниш
+                copy.smooth, copy.material_index = face.smooth, slot
+            part.free()
+    return run
+
+
+REPEATED = {
+    "act5_fence_pillar": (merged(fence_pillar, 2), {"Mesh": [M["STONE"], M["TRIM"]]}),
+    "act5_fence_span": (merged(fence_span, 3), {"Mesh": [M["STONE"], M["TRIM"], M["IRON"]]}),
+    "act5_grave_iron": (merged(grave_iron, 3), {"Mesh": [M["STONE"], M["IRON"], OAK_DARK]}),
+    "act5_grave_cross": (merged(grave_cross, 3), {"Mesh": [M["STONE"], M["TRIM"], OAK_DARK]}),
+    "act5_grave_lancet": (merged(grave_lancet, 3), {"Mesh": [M["STONE"], M["TRIM"], OAK_DARK]}),
+    "act5_grave_round": (merged(grave_round, 3), {"Mesh": [M["STONE"], M["TRIM"], OAK_DARK]}),
+    "act5_grave_tomb": (merged(grave_tomb, 3), {"Mesh": [M["STONE"], M["TRIM"], OAK_DARK]}),
+}
+
+if __name__ == "__main__":
+    plan.spaced({**MODULES, **REPEATED}, ROOT, "act5_yard", 40.0)

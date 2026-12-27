@@ -29,8 +29,8 @@ const FILTER_BUS: StringName = &"Rain"
 @export var response: float = 9.0
 ## Прыжок дальше этого за кадр — возрождение: звук меняется сразу.
 @export var jump_distance: float = 3.0
-## Холодная тишина ложного чуда: насколько тише ливень и до какой частоты он глохнет.
-@export var hush_db: float = -30.0
+## Затишье ложного чуда: насколько тише ливень и до какой частоты он глохнет. Струи видны и тогда, поэтому совсем он не пропадает.
+@export var hush_db: float = -17.0
 @export var hush_cutoff_hz: float = 900.0
 @export_group("Конец акта")
 @export var leave_sec: float = 1.6
@@ -38,6 +38,7 @@ const FILTER_BUS: StringName = &"Rain"
 var _level: Vector2
 var _last_eyes: Vector3 = Vector3.INF
 var _is_leaving: bool = false
+var _closed_yard_level: Vector2
 
 @onready var _filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index(FILTER_BUS), 0)
 
@@ -68,7 +69,14 @@ func get_level(eyes: Vector3) -> Vector2:
 
 ## Дверь во двор пошла: ливень слышно так же, как на крыше.
 func open_yard() -> void:
+	_closed_yard_level = turret_levels[-1]
 	turret_levels[-1] = roof_level
+
+
+## Двор не загрузился, дверь снова закрыта.
+func close_yard() -> void:
+	turret_levels[-1] = _closed_yard_level
+	_is_leaving = false
 
 
 ## Экран гаснет: ливень уходит вместе с ним.

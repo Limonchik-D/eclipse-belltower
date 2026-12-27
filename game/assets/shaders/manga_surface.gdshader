@@ -6,6 +6,9 @@ uniform float base_tone : hint_range(0.0, 1.0) = 0.82;
 uniform float stone_blocks : hint_range(0.0, 1.0) = 0.0;
 uniform float block_scale : hint_range(0.5, 6.0) = 1.6;
 uniform float iron_grain : hint_range(0.0, 1.0) = 0.0;
+// Wet soil: hollows of the ground go into ink, humps stay on paper.
+uniform float soil : hint_range(0.0, 1.0) = 0.0;
+uniform float soil_scale : hint_range(0.2, 6.0) = 1.0;
 uniform float hatch_density : hint_range(0.4, 3.0) = 1.15;
 uniform float rim_strength : hint_range(0.0, 2.0) = 0.95;
 uniform float emissive_white : hint_range(0.0, 2.0) = 0.0;
@@ -63,6 +66,11 @@ void fragment() {
 	if (iron_grain > 0.01) {
 		float scratch = noise2d(v_world_pos.xy * 18.0 + v_world_pos.z * 11.0);
 		tone *= mix(1.0, 0.78 + 0.25 * scratch, iron_grain);
+	}
+	if (soil > 0.01) {
+		vec2 at = v_world_pos.xz * soil_scale;
+		float clod = 0.46 * noise2d(at * 0.55) + 0.38 * noise2d(mat2(vec2(1.7, 1.2), vec2(-1.2, 1.7)) * at + 7.3) + 0.16 * noise2d(mat2(vec2(4.1, -6.3), vec2(6.3, 4.1)) * at);
+		tone *= mix(1.0, 0.02 + 0.98 * smoothstep(0.42, 0.72, clod), soil);
 	}
 	ALBEDO = tone * ink_tint;
 	ROUGHNESS = 1.0;

@@ -472,7 +472,8 @@ func _check_miracle() -> void:
 	_check("Такт 1: ветер и ливень стихли, но не до нуля", AudioServer.get_bus_volume_db(ambience) < loud - 10.0 and AudioServer.get_bus_volume_db(ambience) > -60.0 and miracle.wind.volume_db < miracle._wind_db - 10.0, "%.0f дБ" % (AudioServer.get_bus_volume_db(ambience) - loud))
 	var rain: AudioStreamPlayer = _act._rain_sound
 	_check("Такт 1: ливень и глохнет, и слабеет", rain._filter.cutoff_hz < 1500.0, "%.0f Гц" % rain._filter.cutoff_hz)
-	_check("Такт 1: шум ливня уходит вместе с ветром", rain.volume_db <= rain.hush_db + 0.5 and rain.playing, "%.1f дБ" % rain.volume_db)
+	# Ливень уходит на второй план, но слышен: струи в столбе света видны
+	_check("Такт 1: шум ливня уходит вместе с ветром до −17 дБ, но не пропадает", rain.volume_db > -18.0 and rain.volume_db < -16.5 and rain.playing, "%.1f дБ" % rain.volume_db)
 	var sculpt: MeshInstance3D = _act.get_node("Roof/Gargoyle/Model/BrokenGargoyle")
 	_check("Такт 1: горгулья — чёрный силуэт", sculpt.get_instance_shader_parameter(&"silhouette") == 1.0)
 	# Силуэт стоит в луче с любого места желоба, откуда виден столб: иначе вблизи чёрная фигура пропала бы на чёрном небе
@@ -899,43 +900,47 @@ func _check_descent() -> void:
 		var before := FileAccess.get_file_as_bytes(_chapters._save_path)
 		await _stand(_player.global_position, _act.get_node("Interactables/Descent").global_position)
 		_check("Спуск: замка нет", _prompt() == DESCENT_PROMPT, _prompt())
-		var steps: Array[int] = [0]
-		var footsteps: AudioStreamPlayer = root.get_node("AudioManager")._events[&"PlayerFootsteps"]
-		var creak: AudioStreamPlayer = root.get_node("AudioManager")._events[&"StairDoorOpen"]
+		var sound: Node = root.get_node("AudioManager")
+		var footsteps: AudioStreamPlayer = sound._events[&"PlayerFootsteps"]
+		var creak: AudioStreamPlayer = sound._events[&"StairDoorOpen"]
+		var seen := {"steps": 0, "last": INF, "leaf": 0.0, "rain": 0.0, "end": false}
+		var watch := func() -> void:
+			seen.end = seen.end or _shell.get_node("MenuLayer/ActEndScreen").visible
+			var roof: Node = _shell.act_level
+			if roof == null or roof.name != &"Act4_Belltower_Roof":
+				return
+			seen.leaf = maxf(seen.leaf, absf(roof._yard_leaf.rotation.y - roof._yard_leaf_closed))
+			seen.rain = roof._rain_sound.volume_db
+			if footsteps.playing and footsteps.volume_db < seen.last and _shell._fade_rect.modulate.a >= 1.0:
+				seen.last = footsteps.volume_db
+				seen.steps += 1
+		physics_frame.connect(watch)
 		await _hold(0.8)
 		_check("Спуск: скрип створки", creak.playing)
-		var volume := {"last": INF}
-		var count := func() -> void:
-			if footsteps.playing and footsteps.volume_db < volume.last and _shell._fade_rect.modulate.a >= 1.0:
-				volume.last = footsteps.volume_db
-				steps[0] += 1
-		physics_frame.connect(count)
-		var screen: Control = _shell.get_node("MenuLayer/ActEndScreen")
-		await _until(func() -> bool: return screen.visible, 10.0)
-		physics_frame.disconnect(count)
-		await _wait(1.2)
-		_check("Спуск: створка пошла, взгляд обычный", absf(_act._yard_leaf.rotation.y) > 0.1 and _player.camera.fov == _player._base_fov and Engine.time_scale == 1.0)
-		_check("Спуск: шаги во двор в темноте, всё тише", steps[0] >= 4, "%d" % steps[0])
-		var words: Array = screen.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-		_check("Экран конца Акта IV", screen.visible and "Конец Акта IV — Свет, которого не ждали" in words and "Двор собора и финал (Акт V) в разработке" in words, str(words))
-		_check("Экран: ливень стих", not _act._rain_sound.playing or _act._rain_sound.volume_db < -30.0, "%.0f дБ" % _act._rain_sound.volume_db)
-		_check("Экран: одна кнопка «В главное меню»", screen._main_menu_button.text == "В главное меню" and screen._main_menu_button.has_focus())
+		await _until_loaded(func() -> bool: return _chapters.current_act == 5 and not _chapters.is_changing_act)
+		physics_frame.disconnect(watch)
+		_check("Спуск: створка пошла, взгляд обычный", seen.leaf > 0.1 and _player.camera.fov == _player._base_fov and Engine.time_scale == 1.0)
+		_check("Спуск: шаги во двор в темноте, всё тише", seen.steps >= 4, "%d" % seen.steps)
+		_check("За дверью — Акт V, экрана конца акта нет", _shell.act_level.name == "Act5_Courtyard_Dawn" and not seen.end)
+		_check("Спуск: ливень крыши ушёл вместе с шагами", seen.rain < -30.0, "%.0f дБ" % seen.rain)
 		if is_debug:
-			var breath: AudioStreamPlayer = root.get_node("AudioManager")._events[&"ThoughtAccent"]
-			var is_breathing := false
-			# Мысль у горгульи могла ещё дозвучать: под --fixed-fps игра обгоняет звук
-			while breath.playing:
-				await process_frame
-			for i: int in 900:
-				await physics_frame
-				is_breathing = is_breathing or breath.playing
-			_check("Под экраном конца акта крыша молчит", not is_breathing and _act._novice_light.phase == 1, "вздох %s, фаза %d, пройдено %.1f из %.1f м" % [is_breathing, _act._novice_light.phase, _act._novice_light._way, _act._novice_light._arch_way])
 			_check("Отладочный запуск: файл не изменился", FileAccess.get_file_as_bytes(_chapters._save_path) == before)
-			continue
-		_check("Сохранено: completed_act 4, судьба, записи", _saved("completed_act") == 4 and _saved("current_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
-		await _continue_from_title("Акт IV пройден, Акта V нет")
+		else:
+			_check("Сохранено: акт 5, completed_act 4, судьба, записи", _saved("current_act") == 5 and _saved("completed_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
+	await _check_yard_failure()
 	_chapters.return_to_title()
 	await _wait(0.5)
+
+
+## Акт V не загрузился: игрок остался в башенке, дверь закрыта, спуститься можно снова.
+func _check_yard_failure() -> void:
+	await _open_act(4)
+	_player.global_position = _get_turret_path()[-1] + Vector3.UP * 0.05
+	_act._on_descent()
+	_chapters.act_change_failed.emit(5)
+	await _wait(3.0)
+	_check("Двор не загрузился: дверь закрыта, подсказка вернулась", not _act._is_leaving and not _act.get_node("Interactables/Descent").is_done and absf(_act._yard_leaf.rotation.y - _act._yard_leaf_closed) < 0.01)
+	await _until_loaded(func() -> bool: return not _chapters.is_changing_act)
 
 
 ## Полный нижний и полный верхний круг: Звонарь доходит до каждой точки, нигде не стоит и не режет углы.

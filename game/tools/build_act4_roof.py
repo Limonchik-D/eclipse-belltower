@@ -35,8 +35,8 @@ DROP = 12.0                    # сколько стены видно ниже �
 PIER = 13.4                    # ось внешнего устоя аркбутана
 
 
-def slope_sheet(lead, x0, z0, x1, z1, y0, y1, seams, lift=0.0):
-    """Скат из свинцовых листов: плоскость и валики фальцев вдоль ската, на стыках листов — поперечные нахлёсты."""
+def slope_sheet(lead, x0, z0, x1, z1, y0, y1, seams, lift=0.0, is_last=False):
+    """Скат из свинцовых листов: плоскость и валики фальцев вдоль ската, на стыках листов — поперечные нахлёсты. is_last — дальше ската нет: нахлёст не выходит за край."""
     a, b = Vector((x0, 0, z0)), Vector((x1, 0, z1))
     along = (b - a).normalized()
     normal = Vector((-along.z, 0, along.x))
@@ -53,7 +53,7 @@ def slope_sheet(lead, x0, z0, x1, z1, y0, y1, seams, lift=0.0):
         # Нахлёст листов в шахматном порядке
         for f in ((0.30, 0.66) if k % 2 else (0.15, 0.48, 0.83)):
             p = a.lerp(b, f)
-            left, right = y + 0.05, y + step - 0.05
+            left, right = y + 0.05, min(y + step - 0.05, y1) if is_last else y + step - 0.05
             rows = [[p + along * d + Vector((0, yy, 0)) + normal * h for d, h in ((-0.09, 0.004), (0.0, 0.028), (0.02, 0.004))] for yy in (left, right)]
             grid(lead, rows, 0, lambda c: normal, smooth=False)
 
@@ -135,6 +135,9 @@ def flyer(stone, trim, tracery):
         grid(stone, [[Vector((x, y, z)) for x, z in inner] for y in (-half, half)], 0, lambda c: DOWN, smooth=False)
         cap = [(-half - 0.08, -0.06), (-half - 0.08, 0.06), (-0.10, 0.20), (0.10, 0.20), (half + 0.08, 0.06), (half + 0.08, -0.06)]
         grid(trim, [[Vector((x, y, z + h)) for y, h in cap] for x, z in (outer[0], outer[-1])], 0, lambda c: UP, smooth=False)
+        # Низ свесов: со двора Акта V аркбутаны видны снизу
+        for y in (-half - 0.08, half):
+            add_face(trim, [Vector((x, yy, z - 0.06)) for x, z in (outer[0], outer[-1]) for yy in ((y, y + 0.08) if x == outer[0][0] else (y + 0.08, y))], DOWN, 0)
     # Ажур между дугами
     for k in range(4):
         x = FACE + 0.8 + span * 0.8 * k / 4
@@ -357,6 +360,10 @@ def tower_flank(stone, trim):
             box(stone, (0.0, u - 0.58, z0), (depth, u + 0.58, z1), 0, skip=((-1, 0, 0), (0, 0, -1)))
             rows = [[Vector((x, u + s * 0.66, z)) for x, z in ((depth + 0.08, z1 - 0.05), (depth + 0.08, z1 + 0.05), (depth - 0.45, z1 + 0.55), (0.0, z1 + 0.60))] for s in (-1, 1)]
             grid(trim, rows, 0, lambda c: Vector((1, 0, 1)), smooth=False)
+            # Бока и низ скатов: со двора Акта V их видно сбоку и снизу
+            for s, row in zip((-1, 1), rows):
+                add_face(trim, row + [Vector((0.0, u + s * 0.66, z1 - 0.05))], Vector((0, s, 0)), 0)
+            add_face(trim, [Vector((x, u + y, z1 - 0.05)) for x, y in ((0.0, -0.66), (depth + 0.08, -0.66), (depth + 0.08, 0.66), (0.0, 0.66))], DOWN, 0)
     for u in (-2.6, 0.0, 2.6):
         blind_lancet(trim, u, 0.85, 14.8, 17.6, 1.3, place, 0.22, 0.14, trefoil=True)
         blind_lancet(trim, u, 0.85, 7.8, 11.4, 1.3, place, 0.22, 0.14, trefoil=True)

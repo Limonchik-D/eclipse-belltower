@@ -67,6 +67,7 @@ var _previous_far: float = 0.0
 @onready var _roof_door: RoofDoor = $Interactables/RoofDoor
 @onready var _descent: HoldHandle = $Interactables/Descent
 @onready var _yard_leaf: Node3D = $Roof/StairTurret/YardLeaf
+@onready var _yard_leaf_closed: float = _yard_leaf.rotation.y
 @onready var _rain_sound: RainSound = $Atmosphere/StormRain
 @onready var _roof: Node3D = $Roof
 @onready var _blood_trail: Node3D = $Roof/BloodTrail
@@ -188,7 +189,7 @@ func reset_to_checkpoint() -> void:
 func finish_in_darkness() -> void:
 	super()
 	_bellringer.set_active(false)
-	# Под экраном конца акта крыша молчит
+	# Пока слышны шаги в темноте, крыша молчит
 	_roof_storm.set_physics_process(false)
 	_miracle.set_physics_process(false)
 	_novice_light.set_physics_process(false)
@@ -256,6 +257,7 @@ func _on_reading_changed(is_reading: bool, engraving: Engraving) -> void:
 
 ## Дверь открывается внутрь: герой тянет её на себя и отступает из-под створки.
 func _on_roof_door_opening(hinge: Vector3, reach: float) -> void:
+	ChapterManager.preload_act(Acts.Id.COURTYARD)
 	var offset := player.global_position - hinge
 	offset.y = 0.0
 	if offset.length() < reach:
@@ -271,14 +273,29 @@ func _on_trap_landed() -> void:
 	ChapterManager.save_checkpoint(_trap_checkpoint)
 
 
-## Дверь ведёт в Акт V, а его ещё нет: за ней ждёт экран конца акта.
+## Дверь ведёт во двор, в Акт V.
 func _on_descent() -> void:
 	_descent.is_done = true
 	_is_leaving = true
+	if not ChapterManager.act_change_failed.is_connected(_on_yard_failed):
+		ChapterManager.act_change_failed.connect(_on_yard_failed)
 	AudioManager.play(&"StairDoorOpen")
 	_rain_sound.open_yard()
-	create_tween().tween_property(_yard_leaf, "rotation:y", _yard_leaf.rotation.y + deg_to_rad(yard_door_angle_deg), yard_door_sec).set_trans(Tween.TRANS_SINE)
-	ChapterManager.complete_act()
+	_swing_yard_leaf(deg_to_rad(yard_door_angle_deg))
+	ChapterManager.change_act(Acts.Id.COURTYARD)
+
+
+## Двор не загрузился: дверь закрывается, спуститься можно ещё раз.
+func _on_yard_failed(_act: Acts.Id) -> void:
+	_descent.is_done = false
+	_is_leaving = false
+	_rain_sound.close_yard()
+	AudioManager.play(&"StairDoorOpen")
+	_swing_yard_leaf(0.0)
+
+
+func _swing_yard_leaf(angle: float) -> void:
+	create_tween().tween_property(_yard_leaf, "rotation:y", _yard_leaf_closed + angle, yard_door_sec).set_trans(Tween.TRANS_SINE)
 
 
 func _on_player_caught() -> void:

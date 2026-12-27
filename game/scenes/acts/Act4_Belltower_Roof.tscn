@@ -1015,7 +1015,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 21, -6.2)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.88, 14, -3)
 
 [node name="Descent" type="Area3D" parent="Interactables"]
-editor_description = "Кованая дверь во двор у подножия лестничной башенки. Пока вместо Акта V — экран конца акта. Замка нет: уйти можно в любой миг."
+editor_description = "Кованая дверь во двор у подножия лестничной башенки. За ней Акт V. Замка нет: уйти можно в любой миг."
 transform = Transform3D(0.9954, 0, -0.0958, 0, 1, 0, 0.0958, 0, 0.9954, 17.043, 17.87, -42.043)
 collision_layer = 4
 collision_mask = 0
