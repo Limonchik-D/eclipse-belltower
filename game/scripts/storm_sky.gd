@@ -23,6 +23,9 @@ extends WorldEnvironment
 @export var leader_bolt: float = 0.4
 @export var leader_flash: float = 0.35
 
+## Куда и с каким рисунком ударит ближайшая молния. Пусто — случайно.
+var _next_bolt: Vector2 = Vector2.ZERO
+var _next_seed: float = 0.0
 var _is_leader: bool = false
 var _flash: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -63,7 +66,18 @@ func set_dread(amount: float) -> void:
 	_material.set_shader_parameter(&"dread", amount)
 
 
+## Ближайший разряд ударит точно туда, с заданным рисунком ветвей.
+func aim_next(direction: Vector3, bolt_seed: float) -> void:
+	_next_bolt = Vector2(direction.x, direction.z).normalized()
+	_next_seed = bolt_seed
+
+
 func _aim_bolt() -> void:
+	if _next_bolt != Vector2.ZERO:
+		_material.set_shader_parameter(&"bolt_heading", _next_bolt)
+		_material.set_shader_parameter(&"bolt_seed", _next_seed)
+		_next_bolt = Vector2.ZERO
+		return
 	var camera := get_viewport().get_camera_3d()
 	var ahead := -camera.global_basis.z if camera != null else Vector3.FORWARD
 	var heading := Vector2(ahead.x, ahead.z).rotated(deg_to_rad(_rng.randf_range(-bolt_spread_deg, bolt_spread_deg))).normalized()

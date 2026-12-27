@@ -20,7 +20,7 @@ import forge
 from act3_plan import lancet_window
 from act4_plan import *
 from forge import circle, hoop, lathe, rect, sweep
-from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, capital, circle_path, dado, foil_path, grid, moulding, panel,
+from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, capital, circle_path, crocket, dado, foil_path, grid, moulding, panel,
                     pierced_panel, reveal, rubble, shaft, slab, string_course, turned_wall)
 
 ROOT = TOOLS.parents[1]
@@ -59,10 +59,12 @@ def niche_opening(deep, trim, place, u, left=NICHE_POCKET, right=NICHE_POCKET):
     front = place(0, 0, 1) - place(0, 0, 0)
     side = place(1, 0, 0) - place(0, 0, 0)
     a0, a1 = -NICHE_HALF - left, NICHE_HALF + right
+    # Порог заходит под профиль откоса: тот отступает вглубь стены, и у его подножия не должно быть пустоты
+    sill = NICHE_HALF + 0.30
     moulding(trim, arch, WALL_MOULD, view, 0, (0, -1, 0.5))
-    reveal(deep, arch, view, -NICHE_JAMB, -0.17)
+    reveal(deep, arch, view, -NICHE_JAMB, -0.18)
     pierced_panel(deep, a0, a1, 0, NICHE_TOP, [(0.0, arch, 0.0)], view, 0, -NICHE_JAMB, back=True)
-    add_face(deep, [view(a, 0.0, t) for a, t in ((-NICHE_HALF, -NICHE_JAMB), (NICHE_HALF, -NICHE_JAMB), (NICHE_HALF, 0.0), (-NICHE_HALF, 0.0))], UP, 0)
+    add_face(deep, [view(a, 0.0, t) for a, t in ((-sill, -NICHE_JAMB), (sill, -NICHE_JAMB), (sill, 0.0), (-sill, 0.0))], UP, 0)
     for w, normal in ((0.0, UP), (NICHE_TOP, -UP)):
         add_face(deep, [view(a, w, t) for a, t in ((a0, -NICHE_DEPTH), (a1, -NICHE_DEPTH), (a1, -NICHE_JAMB), (a0, -NICHE_JAMB))], normal, 0)
     for a, normal in ((a0, side), (a1, -side)):
@@ -121,8 +123,11 @@ def wall_gate(stone, trim, tracery, glass, lead, deep):
     place = along_wall()
     arch = Arch(GATE_HALF, GATE_RISE, GATE_SPRING, 9, base=0.0)
     moulding(trim, arch, GATE_MOULD, place, 0, (0, -1, 0.5))
-    reveal(stone, arch, place, -WALL, -0.25)
+    reveal(stone, arch, place, -WALL, -0.26)
     add_face(stone, [place(a, 0.0, t) for a, t in ((-GATE_HALF, -WALL - 2.6), (GATE_HALF, -WALL - 2.6), (GATE_HALF, 0.0), (-GATE_HALF, 0.0))], UP, 0)
+    # Подножие откоса врат: профиль отступает вглубь, под ним тоже камень
+    for s in (-1, 1):
+        add_face(stone, [place(a, 0.0, t) for a, t in ((s * GATE_HALF, -0.30), (s * (GATE_HALF + 0.50), -0.30), (s * (GATE_HALF + 0.50), 0.0), (s * GATE_HALF, 0.0))], UP, 0)
     pierced_panel(stone, -INNER, INNER, 0, CLEAR, [(0.0, arch, 0.50), niche_opening(deep, trim, place, 3.7, left=0.0)], place)
     string_course(trim, 2.3, INNER, 3.42, place)
     string_course(trim, -INNER, -2.3, 3.42, place)
@@ -154,10 +159,10 @@ def under_beams(oak, iron, low):
         timber(oak, (strip, s * main, z), (INNER, s * main, z), 0.30, 0.30, mat=0)
     for x in (2.95, 3.85, 4.75):
         for y0, y1 in ((-SHAFT, SHAFT), (-INNER, -SHAFT - 0.3), (SHAFT + 0.3, INNER)):
-            timber(oak, (x, y0, z + 0.06), (x, y1, z + 0.06), 0.14, 0.18, caps=False)
+            timber(oak, (x, y0, z + 0.06), (x, y1, z + 0.06), 0.14, 0.18)
     for y in (2.95, 3.85, 4.75):
         for s in (-1, 1):
-            timber(oak, (-SHAFT, s * y, z + 0.06), (SHAFT, s * y, z + 0.06), 0.14, 0.18, caps=False)
+            timber(oak, (-SHAFT, s * y, z + 0.06), (SHAFT, s * y, z + 0.06), 0.14, 0.18)
     timber(oak, (strip, -INNER, z + 0.04), (strip, INNER, z + 0.04), 0.20, 0.24, caps=False)
     for s in (-1, 1):
         for k in (-1, 1):
@@ -188,9 +193,17 @@ def tier_floor(stone, trim, oak, iron):
     under_beams(oak, iron, 0.0)
 
 
-def rotten_floor(oak, dark, iron):
-    """Ветхий настил подмостей: отдельные доски со щелями, часть надломлена. Сквозь щели видна пропасть."""
+def rotten_floor(stone, oak, dark, iron):
+    """Ветхий настил подмостей: отдельные доски со щелями, часть надломлена. Сквозь щели видна пропасть.
+    Stone — пояс кладки за торцами досок: стены ярусов кончаются под настилом и начинаются над ним."""
     rng = random.Random(7)
+    for side in SIDES:
+        # Порожек в 5 см: из ниш пояс видно и сзади
+        place = side_place(side, 0.0)
+        rows = [[place(u, w, t) for t, w in ((-0.012, -SLAB - 0.05), (-0.012, 0.05), (-0.10, 0.05), (-0.10, -SLAB - 0.05))] for u in (-INNER - 0.05, INNER + 0.05)]
+        middle = sum(rows[0] + rows[1], Vector()) / 8
+        across = place(0, 0, 1) - place(0, 0, 0)
+        grid(stone, rows, 0, lambda c, m=middle, t=across: t * (c - m).dot(t) / 0.04 + UP * (c.z - m.z) / (SLAB / 2 + 0.04), closed=True, smooth=False)
     for x0, y0, x1, y1 in RING:
         along_x = (x1 - x0) > (y1 - y0) * 1.05
         length, width = (x1 - x0, y1 - y0) if along_x else (y1 - y0, x1 - x0)
@@ -435,6 +448,13 @@ OPEN_HALF, OPEN_SILL, OPEN_SPRING, OPEN_RISE = 1.2, 1.1, 5.0, 2.4
 CROWN_AT = TOP
 
 
+def lining(trim, arch, view, scale=1.0):
+    """Тыл профилей сквозного проёма: с другой стороны стены за откосом виден камень, а не изнанка тяг."""
+    back = [(0.0, -0.18), (0.17, -0.105), (0.30, 0.0)]
+    moulding(trim, arch, [(o * scale, t) for o, t in back], view, 0, (0, 0.4, -1))
+    moulding(trim, arch, [(o * scale, -BELFRY_WALL - t) for o, t in back], view, 0, (0, 0.4, 1))
+
+
 def bell_opening(stone, trim, tracery, oak, place, u, seed, half=OPEN_HALF):
     """Проём звонницы: откосы, средник с розеткой и обломанные жалюзи. Сквозь него видно небо и крышу."""
     rng = random.Random(seed)
@@ -442,9 +462,14 @@ def bell_opening(stone, trim, tracery, oak, place, u, seed, half=OPEN_HALF):
     view = lambda a, w, t: place(u + a, w, t)
     for face, profile in ((0.0, WALL_MOULD), (-BELFRY_WALL, [(o, -BELFRY_WALL - t) for o, t in WALL_MOULD])):
         moulding(trim, arch, profile, view, 0, (0, -1, 0.5 if face == 0.0 else -0.5))
+    lining(trim, arch, view)
     reveal(stone, arch, view, -BELFRY_WALL + 0.18, -0.18)
-    for t0, out in ((0.0, 1), (-BELFRY_WALL, -1)):
-        beam(trim, -half - 0.36, half + 0.36, [(t0 - out * 0.30, OPEN_SILL + 0.09), (t0 + out * 0.10, OPEN_SILL + 0.01), (t0 + out * 0.10, OPEN_SILL - 0.08), (t0 + out * 0.02, OPEN_SILL - 0.18), (t0 - out * 0.3, OPEN_SILL - 0.18)], view, 0)
+    # Отливы с обеих сторон, между ними подоконник во всю толщу стены
+    for out, t0 in ((1, 0.0), (-1, -BELFRY_WALL)):
+        sill = [(-0.30, 0.09), (0.10, 0.01), (0.10, -0.08), (0.02, -0.18), (-0.30, -0.18)]
+        slope = lambda a, w, t, k=out, base=t0: view(a, w, base + k * t)
+        beam(trim, -half - 0.36, half + 0.36, [(t, OPEN_SILL + w) for t, w in sill], slope, 0)
+    add_face(stone, [view(a, OPEN_SILL + 0.0905, t) for a, t in ((-half, -BELFRY_WALL + 0.295), (half, -BELFRY_WALL + 0.295), (half, -0.295), (-half, -0.295))], UP, 0)
     t0, t1 = -0.86, -0.54
     middle = (t0 + t1) / 2
     for sign in (1, -1):
@@ -495,7 +520,7 @@ def belfry_wall(stone, trim, tracery, oak):
     place = along_wall()
     belfry_shell(stone, trim, [bell_opening(stone, trim, tracery, oak, place, u, seed) for u, seed in ((-2.45, 3), (2.45, 8))])
     for u in (-4.95, 0.0, 4.95):
-        shaft(trim, 0.03, u, 0.0, [(0.17, 0.0), (0.17, 0.24), (0.10, 0.34), (0.10, 6.2)] + capital(0.10, 6.2, 0.36, 0.08), 0, 5, 190.0)
+        shaft(trim, 0.03, u, 0.0, [(0.0, 0.0), (0.17, 0.0), (0.17, 0.24), (0.10, 0.34), (0.10, 6.2)] + capital(0.10, 6.2, 0.36, 0.08), 0, 5, 190.0)
 
 
 ROOF_DOOR = (4.3, 0.70, 2.05, 1.05)   # ось вдоль стены C, полуширина, пята и подъём
@@ -510,8 +535,9 @@ def belfry_wall_door(stone, trim, tracery, oak):
     view = lambda a, w, t: place(center + a, w, t)
     moulding(trim, arch, [(o * 0.9, t) for o, t in WALL_MOULD], view, 0, (0, -1, 0.5))
     moulding(trim, arch, [(o * 0.9, -BELFRY_WALL - t) for o, t in WALL_MOULD], view, 0, (0, -1, -0.5))
+    lining(trim, arch, view, 0.9)
     reveal(stone, arch, view, -BELFRY_WALL + 0.18, -0.18)
-    add_face(stone, [view(a, 0.0, t) for a, t in ((-half, -BELFRY_WALL), (half, -BELFRY_WALL), (half, 0.0), (-half, 0.0))], UP, 0)
+    add_face(stone, [view(a, 0.0, t) for a, t in ((-half - 0.27, -BELFRY_WALL), (half + 0.27, -BELFRY_WALL), (half + 0.27, 0.0), (-half - 0.27, 0.0))], UP, 0)
     belfry_shell(stone, trim, openings + [(center, arch, 0.27)])
 
 
@@ -520,18 +546,19 @@ def pinnacle(trim, tracery, x, y, z, size, height):
     s = size / 2
     square = lambda r: [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]
     body = height * 0.42
-    slab(trim, square(s), [(0.06, z), (0.06, z + 0.12), (0.0, z + 0.20), (0.0, z + body)], 0, bottom=False)
-    slab(trim, square(s), [(0.0, z + body - 0.10), (0.08, z + body - 0.02), (0.08, z + body + 0.05), (0.0, z + body + 0.10)], 0, bottom=False)
+    slab(trim, square(s), [(0.06, z), (0.06, z + 0.12), (0.0, z + 0.20), (0.0, z + body)], 0)
+    slab(trim, square(s), [(0.0, z + body - 0.10), (0.08, z + body - 0.02), (0.08, z + body + 0.05), (0.0, z + body + 0.10)], 0)
     for angle in (0, 90, 180, 270):
         a = math.radians(angle)
         side = turned_wall(x + s * math.cos(a), y + s * math.sin(a), angle)
         blind_lancet(tracery, 0.0, s * 0.55, z + body * 0.24, z + body * 0.62, s * 0.8, side, s * 0.22, s * 0.16, steps=4)
-        # Щипец со своей двускатной кровлей, уходящей в шатёр
+        # Щипец со своей двускатной кровлей, уходящей в шатёр: замкнутый клин
         peak = z + body + size * 0.85
-        for k in (-1, 1):
-            add_face(trim, [side(k * s, z + body, s * 0.18), side(0, peak, s * 0.18), side(0, peak, -s)], side(k, 1, 0) - side(0, 0, 0), 0)
-        add_face(trim, [side(-s, z + body, s * 0.18), side(s, z + body, s * 0.18), side(0, peak, s * 0.18)], side(0, 0, 1) - side(0, 0, 0), 0)
-        bar(tracery, [(-s, z + body), (0, peak), (s, z + body)], s * 0.22, s * 0.10, s * 0.34, side, 0)
+        left, right, top, end = side(-s, z + body, s * 0.18), side(s, z + body, s * 0.18), side(0, peak, s * 0.18), side(0, peak, -s)
+        middle = (left + right + top + end) / 4
+        for corners in ((left, right, top), (left, top, end), (right, top, end), (left, right, end)):
+            add_face(trim, corners, sum(corners, Vector()) / 3 - middle, 0)
+        bar(tracery, [(-s, z + body), (0, peak), (s, z + body)], s * 0.22, s * 0.10, s * 0.34, side, 0, back=True)
     ring = lambda r, h: [Vector((x + r * math.cos(math.tau * (k + 0.5) / 8), y + r * math.sin(math.tau * (k + 0.5) / 8), h)) for k in range(8)]
     tip = z + height
     grid(trim, [ring(s * 0.92, z + body + 0.05), ring(s * 0.05, tip - height * 0.05)], 0, lambda c: Vector((c.x - x, c.y - y, 0.1)), closed=True, smooth=False)
@@ -545,9 +572,7 @@ def pinnacle(trim, tracery, x, y, z, size, height):
             p = Vector((x, y, h)) + out * r
             size_k = s * 0.24 * (1 - f * 0.5)
             quad = [p - UP * size_k * 0.7, p + out * size_k * 1.2 + UP * size_k * 0.2, p + out * size_k * 0.7 + UP * size_k * 1.2, p + UP * size_k * 0.8]
-            normal = Vector((-out.y, out.x, 0))
-            for side in (-1, 1):
-                add_face(tracery, [q + normal * side * size_k * 0.25 * (1 if q is not quad[1] else 0.4) for q in quad], normal * side, 0)
+            crocket(tracery, quad, size_k * 0.25, 0.4)
     lathe(tracery, Matrix.Translation((x, y, tip - height * 0.06)), [(s * 0.10, 0.0), (s * 0.30, height * 0.012), (s * 0.12, height * 0.03), (s * 0.24, height * 0.045), (s * 0.02, height * 0.075)], 6, smooth=False)
 
 
@@ -556,7 +581,7 @@ def belfry_corner(stone, trim, tracery):
     w = BELFRY_WALL
     box(stone, (-w, -w, 0.0), (0.0, 0.0, TOP), 0, skip=((1, 0, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)))
     for x, y, radius, facing in ((0.15, 0.15, 0.15, 45.0), (0.38, 0.06, 0.08, 90.0), (0.06, 0.38, 0.08, 0.0)):
-        shaft(trim, x, y, facing, [(radius + 0.08, 0.0), (radius + 0.08, 0.24), (radius + 0.03, 0.31), (radius, 0.40)] + capital(radius, 8.3, 0.46, 0.11), 0, 6, 250.0)
+        shaft(trim, x, y, facing, [(radius + 0.08, 0.0), (radius + 0.08, 0.24), (radius + 0.03, 0.31), (radius, 0.40)] + capital(radius, 8.3, 0.46, 0.11), 0, 7, 300.0)
     for direction in (0, 1):
         for depth, z0, z1 in ((0.95, -2.0, 3.2), (0.65, 3.2, 6.6), (0.35, 6.6, 9.2)):
             low, high = (-w - 0.08, -w - depth), (-w + 0.92, -w)
@@ -572,6 +597,7 @@ def belfry_corner(stone, trim, tracery):
             for i in range(4):
                 j = (i + 1) % 4
                 add_face(trim, [a[i] - UP * 0.08, a[j] - UP * 0.08, top[j], top[i]], (a[i] + a[j]) / 2 - center, 0)
+            add_face(trim, [p - UP * 0.08 for p in a], DOWN, 0)
         face = turned_wall(-w + 0.42, -w - 0.95, 270.0) if not direction else turned_wall(-w - 0.95, -w + 0.42, 180.0)
         blind_lancet(trim, 0.0, 0.30, 0.6, 2.2, 0.55, face, 0.11, 0.09, trefoil=True)
 
@@ -579,7 +605,7 @@ def belfry_corner(stone, trim, tracery):
 def tower_crown(stone, trim, tracery):
     """Плоский верх башни: карниз, ажурный парапет и угловые пинакли. Своего шпиля у колокольни нет."""
     r = INNER + BELFRY_WALL
-    slab(trim, [(-r, -r), (r, -r), (r, r), (-r, r)], [(0.0, -0.35), (0.12, -0.22), (0.12, -0.12), (0.30, 0.02), (0.34, 0.10), (0.34, 0.24), (0.10, 0.34)], 0, bottom=False)
+    slab(trim, [(-r, -r), (r, -r), (r, r), (-r, r)], [(0.0, -0.35), (0.12, -0.22), (0.12, -0.12), (0.30, 0.02), (0.34, 0.10), (0.34, 0.24), (0.10, 0.34)], 0)
     for angle in (0, 90, 180, 270):
         a = math.radians(angle)
         side = turned_wall((r + 0.05) * math.cos(a), (r + 0.05) * math.sin(a), angle)
@@ -603,6 +629,8 @@ def belfry_roof(oak, dark, iron):
     for i in range(12):
         y = -INNER + 2 * INNER / 12 * (i + 0.5)
         board(dark if i % 3 else oak, (-INNER, y, z + 0.24), (INNER, y, z + 0.24), 0.86, 0.06)
+    # Чёрный пол над досками: сквозь их щели снизу не видно неба
+    add_face(dark, [Vector((x, y, z + 0.30)) for x, y in ((-INNER, -INNER), (INNER, -INNER), (INNER, INNER), (-INNER, INNER))], DOWN, 0)
     for y in (-2.3, 2.3):
         timber(oak, (-INNER, y, z - 0.30), (INNER, y, z - 0.30), 0.26, 0.28)
     for x in (-3.6, -1.2, 1.2, 3.6):
@@ -752,7 +780,7 @@ def bell_rope(rope):
     points = [Vector((0.012 * math.sin(k * 0.9), 0.010 * math.sin(k * 0.7 + 1), -0.31 * k)) for k in range(3)]
     sweep(rope, points, circle(0.026, 6), Vector((0.3, 1, 0)).normalized(), smooth=True)
     end = points[-1]
-    lathe(rope, Matrix.Translation(end), [(0.024, 0.09), (0.052, 0.05), (0.052, -0.01), (0.024, -0.05)], 6)
+    lathe(rope, Matrix.Translation(end), [(0.024, -0.05), (0.052, -0.01), (0.052, 0.05), (0.024, 0.09)], 6)
     for k in range(6):
         a = math.tau * k / 6
         sweep(rope, [end + UP * 0.03, end + Vector((0.03 * math.cos(a), 0.03 * math.sin(a), -0.10)), end + Vector((0.07 * math.cos(a), 0.07 * math.sin(a), -0.17 - rng.uniform(0, 0.12)))], circle(0.010, 3), Vector((0, 1, 0)), taper=0.4)
@@ -807,7 +835,7 @@ MODULES = {
     "act4_corner": (corner, {"Stone": [M["TRIM"]], "Trim": [M["TRIM"]]}),
     "act4_ground_floor": (ground_floor, {"Stone": [M["STONE"]], "Trim": [M["TRIM"]]}),
     "act4_tier_floor": (tier_floor, {"Stone": [M["STONE"]], "Trim": [M["TRIM"]], **OAK}),
-    "act4_tier_floor_rotten": (rotten_floor, OAKS),
+    "act4_tier_floor_rotten": (rotten_floor, {"Stone": [M["STONE"]], **OAKS}),
     "act4_stair_stone": (stair_stone, {**STONES, "Rail": [M["TRIM"]]}),
     "act4_stair_oak_a": (stair_oak_a, OAK),
     "act4_stair_oak_b": (stair_oak_b, OAK),

@@ -56,6 +56,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_oak_weathered.tres",
 "use_external/path": "res://assets/shaders/mat_oak_weathered.tres"
+},
+"Stone": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_stone.tres",
+"use_external/path": "uid://cwhxcr4pjoj3x"
 }
 },
 "nodes": {
@@ -68,6 +73,9 @@ _subresources={
 },
 "PATH:OakDark": {
 "mesh_instance/cast_shadow": 0,
+"mesh_instance/layers": 3
+},
+"PATH:Stone": {
 "mesh_instance/layers": 3
 }
 }

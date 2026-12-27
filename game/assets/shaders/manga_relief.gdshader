@@ -22,6 +22,8 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	v_paper = paper_response(tone, rim_strength, hatch_density, FRAGCOORD.xy, NORMAL, VIEW);
+	// A full silhouette takes no light at all: a lantern close by would draw the face too early.
+	v_paper *= 1.0 - smoothstep(0.85, 1.0, silhouette);
 	NORMAL_MAP = texture(normal_map, UV).rgb;
 	NORMAL_MAP_DEPTH = normal_depth;
 }

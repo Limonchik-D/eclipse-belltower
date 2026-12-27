@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 27.12.2026, фаза 5В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 27.12.2026, фаза 5В.3. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -171,16 +171,16 @@
 | `assets/models/act3_niche_reliquary.glb` | Акт III. Ниша рукава: опрокинутый реликварий | 1 029 | Blender, `tools/build_act3_chapels.py` | ✅ Своя работа |
 | `assets/models/act3_epitaph.glb` | Акт III. Плита эпитафии на постаменте | 204 | Blender, `tools/build_act3_chapels.py` | ✅ Своя работа |
 | `assets/models/weeping_statue.glb` | Акт III. «Плачущая Заступница» в Хорах, 3,0 м. Материал `mat_weeping_statue.tres` | 4 900 | Hi3D Pro, облегчение, трещина и карта: `tools/build_weeping_statue.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/models/act4_wall_plain.glb` | Акт IV. Стена башни: аркатура, трифорий, узкое окно | 1 388 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_wall_flight.glb` | Акт IV. Стена вдоль марша: глухая кладка и узкая щель выше поручня | 481 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_wall_niche.glb` | Акт IV. Стена с нишей-укрытием | 2 615 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_wall_niche_side.glb` | Акт IV. Стена с нишей-укрытием у выхода с лестницы | 2 276 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_wall_gate.glb` | Акт IV. Стена входа: портал из собора, притвор и ниша | 1 806 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_wall_plain.glb` | Акт IV. Стена башни: аркатура, трифорий, узкое окно | 1 436 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_wall_flight.glb` | Акт IV. Стена вдоль марша: глухая кладка и узкая щель выше поручня | 489 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_wall_niche.glb` | Акт IV. Стена с нишей-укрытием | 2 855 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_wall_niche_side.glb` | Акт IV. Стена с нишей-укрытием у выхода с лестницы | 2 450 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_wall_gate.glb` | Акт IV. Стена входа: портал из собора, притвор и ниша | 1 916 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_corner.glb` | Акт IV. Пучок тяг в углу зала | 527 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_ground_floor.glb` | Акт IV. Пол яруса 1 и оклад колодца | 66 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_tier_floor.glb` | Акт IV. Каменный настил яруса с дубовыми балками | 1 064 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_tier_floor_rotten.glb` | Акт IV. Ветхие подмости яруса 3 с просветами | 1 972 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_stair_stone.glb` | Акт IV. Каменные марши яруса 1 | 5 611 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_tier_floor.glb` | Акт IV. Каменный настил яруса с дубовыми балками | 1 244 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_tier_floor_rotten.glb` | Акт IV. Ветхие подмости яруса 3 с просветами | 2 184 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_stair_stone.glb` | Акт IV. Каменные марши яруса 1 | 5 639 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_stair_oak_a.glb` | Акт IV. Дубовый марш | 1 068 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_stair_oak_b.glb` | Акт IV. Дубовая угловая площадка и марш | 1 396 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_rail_stone_2.glb` | Акт IV. Каменная балюстрада 1,8 м, торцы закрыты | 564 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
@@ -195,11 +195,11 @@
 | `assets/models/act4_lumber.glb` | Акт IV. Штабель брёвен, укрытие на ярусе 3 | 844 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_gate_leaf_l.glb` | Акт IV. Левая створка врат | 1 052 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_gate_leaf_r.glb` | Акт IV. Правая створка врат | 908 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_belfry_wall.glb` | Акт IV. Стена звонницы с двумя открытыми проёмами | 3 783 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_belfry_wall_door.glb` | Акт IV. Стена звонницы с дверью на крышу | 4 065 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_belfry_corner.glb` | Акт IV. Угол звонницы | 822 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_belfry_roof.glb` | Акт IV. Стропила и настил кровли звонницы | 760 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
-| `assets/models/act4_tower_crown.glb` | Акт IV. Плоский верх башни: парапет и угловые пинакли, без шпиля | 16 610 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_belfry_wall.glb` | Акт IV. Стена звонницы с двумя открытыми проёмами | 4 174 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_belfry_wall_door.glb` | Акт IV. Стена звонницы с дверью на крышу | 4 553 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_belfry_corner.glb` | Акт IV. Угол звонницы | 904 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_belfry_roof.glb` | Акт IV. Стропила и настил кровли звонницы | 762 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
+| `assets/models/act4_tower_crown.glb` | Акт IV. Плоский верх башни: парапет и угловые пинакли, без шпиля | 19 556 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_bell_frame.glb` | Акт IV. Дубовая ферма колокола | 972 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_bell_headstock.glb` | Акт IV. Дубовый хомут с коваными скобами | 688 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
 | `assets/models/act4_bell_flywheel.glb` | Акт IV. Маховик колокола, отдельный узел: падает в Фазе 5Б | 1 124 | Blender, `tools/build_act4_tower.py` | ✅ Своя работа |
@@ -219,28 +219,28 @@
 | `assets/models/act4_clockwork.glb` | Акт IV. Часовой привод: рама, колёса, шестерни, барабан, храповик, стопор и клин отдельными мешами | 9 956 | Blender, `tools/build_act4_mechanism.py` | ✅ Своя работа |
 | `assets/models/act4_sheave.glb` | Акт IV. Шкив под балкой | 348 | Blender, `tools/build_act4_mechanism.py` | ✅ Своя работа |
 | `assets/models/act4_trap.glb` | Акт IV. Откидной дубовый трап к ярусу 3 | 1 608 | Blender, `tools/build_act4_mechanism.py` | ✅ Своя работа |
-| `assets/models/act4_roof_bay.glb` | Акт IV. Травея свинцовой крыши: скаты, желоба, парапет, контрфорсы | 5 522 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_roof_bay.glb` | Акт IV. Травея свинцовой крыши: скаты, желоба, парапет, контрфорсы | 5 942 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_cresting.glb` | Акт IV. Кованый гребень конька | 1 252 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_flyer.glb` | Акт IV. Аркбутан с пинаклем | 1 562 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_aisle_roof.glb` | Акт IV. Крыша бокового нефа | 520 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_transept_roof.glb` | Акт IV. Крыша Трансепта | 7 024 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_spire.glb` | Акт IV. Ажурный шпиль над Средокрестием | 20 184 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_west_gable.glb` | Акт IV. Западный щипец Нефа | 1 322 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_stair_turret.glb` | Акт IV. Лестничная башенка на крыше: стены, кровля, верхний портал | 1 717 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
-| `assets/models/act4_turret_stair.glb` | Акт IV. Винтовая лестница внутри башенки, стены шахты и нижний портал. Плюс 1 230 треугольников коллизии | 1 992 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
+| `assets/models/act4_flyer.glb` | Акт IV. Аркбутан с пинаклем | 1 810 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_aisle_roof.glb` | Акт IV. Крыша бокового нефа | 536 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_transept_roof.glb` | Акт IV. Крыша Трансепта | 7 920 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_spire.glb` | Акт IV. Ажурный шпиль над Средокрестием | 23 768 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_west_gable.glb` | Акт IV. Западный щипец Нефа | 1 506 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_stair_turret.glb` | Акт IV. Лестничная башенка на крыше: стены, кровля, верхний портал | 1 849 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
+| `assets/models/act4_turret_stair.glb` | Акт IV. Винтовая лестница внутри башенки, стены шахты и нижний портал. Плюс 1 230 треугольников коллизии | 2 054 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
 | `assets/models/act4_yard_door.glb` | Акт IV. Кованая дверь во двор внизу башенки | 716 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
-| `assets/models/act4_roof_bay_turret.glb` | Акт IV. Травея крыши с проёмом под лестничную башенку | 4 050 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
+| `assets/models/act4_roof_bay_turret.glb` | Акт IV. Травея крыши с проёмом под лестничную башенку | 4 446 | Blender, `tools/build_act4_turret.py` | ✅ Своя работа |
 | `assets/models/act4_courtyard.glb` | Акт IV. Силуэт клуатра с северной стороны: ограда, часовня, деревья | 4 394 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
-| `assets/models/act4_tower_flank.glb` | Акт IV. Стены башни ниже крыши снаружи | 1 250 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
+| `assets/models/act4_tower_flank.glb` | Акт IV. Стены башни ниже крыши снаружи | 1 298 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille.glb` | Акт IV. Кованая решётка через желоб и скат, вместо невидимой стены | 4 936 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_roof_grille_gable.glb` | Акт IV. Та же решётка у щипца между башнями | 3 584 | Blender, `tools/build_act4_roof.py` | ✅ Своя работа |
 | `assets/models/act4_frame_hook.glb` | Акт IV. Ржавый такелажный крюк на раме колокола и щепа вокруг него. Без тени | 209 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/act4_gargoyle_banner.glb` | Акт IV. Обрывок тёмного стяга на древке у горгульи, качает шейдер. Без тени | 186 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
-| `assets/models/act4_roof_bay_breach.glb` | Акт IV. Травея крыши с проломом в южном парапете: виден двор | 5 536 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
-| `assets/models/act4_yard.glb` | Акт IV. Южный двор под проломом: ограда с дренажной аркой, склеп, дорожка. Земля светлая, `mat_yard_earth.tres`: на ней виден круг фонаря. Без тени | 3 232 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_roof_bay_breach.glb` | Акт IV. Травея крыши с проломом в южном парапете: виден двор | 5 960 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
+| `assets/models/act4_yard.glb` | Акт IV. Южный двор под проломом: ограда с дренажной аркой, склеп, дорожка. Земля светлая, `mat_yard_earth.tres`: на ней виден круг фонаря. Без тени | 3 276 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/act4_yard_grille.glb` | Акт IV. Решётка дренажной арки под навесным замком, если Послушника не спасли. Пригодится в Акте V | 624 | Blender, `tools/build_act4_beats.py` | ✅ Своя работа |
 | `assets/models/tower_great_bell.glb` | Акт IV. Большой Погребальный колокол. Материал `mat_tower_great_bell.tres` | 4 800 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/models/broken_gargoyle.glb` | Акт IV. Расколотая горгулья на коньке: фигура 4 800 и готический пьедестал отдельным мешем. Родной постамент срезан. Материал `mat_broken_gargoyle.tres` | 7 979 | Фигура — Hi3D Pro, пьедестал свой: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
+| `assets/models/broken_gargoyle.glb` | Акт IV. Расколотая горгулья на коньке: фигура 4 800 и готический пьедестал отдельным мешем. Родной постамент срезан. Материал `mat_broken_gargoyle.tres` | 8 151 | Фигура — Hi3D Pro, пьедестал свой: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/tower_predecessor.glb` | Акт IV. Мёртвый Предшественник на подмостях, тень выключена. Материал `mat_tower_predecessor.tres` | 3 888 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/gothic_lantern.glb` | Фонарь в руке игрока и на полу Крипты | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
 | `assets/models/portcullis_gate.glb` | Решётка ворот | 816 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |

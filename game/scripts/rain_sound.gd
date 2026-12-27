@@ -17,7 +17,7 @@ const FILTER_BUS: StringName = &"Rain"
 @export_group("Крыша")
 @export var roof_level: Vector2 = Vector2(0.0, 20500.0)
 ## За столько метров от стены звонницы шум открывается полностью.
-@export var doorway_depth: float = 1.0
+@export var doorway_depth: float = 0.55
 @export_group("Лестничная башенка")
 @export var turret_top: Marker3D
 @export var turret_bottom: Marker3D
@@ -26,7 +26,7 @@ const FILTER_BUS: StringName = &"Rain"
 @export var turret_levels: Array[Vector2] = [Vector2(-13.0, 800.0), Vector2(-5.0, 3500.0)]
 @export_group("Плавность")
 ## Чем больше, тем быстрее звук догоняет игрока.
-@export var response: float = 3.0
+@export var response: float = 9.0
 ## Прыжок дальше этого за кадр — возрождение: звук меняется сразу.
 @export var jump_distance: float = 3.0
 ## Холодная тишина ложного чуда: насколько тише ливень и до какой частоты он глохнет.

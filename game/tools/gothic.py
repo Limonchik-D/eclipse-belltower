@@ -97,8 +97,9 @@ def moulding(bm, arch, profile, place, mat, probe, half=False):
             face.normal_flip()
 
 
-def bar(bm, path, width, t0, t1, place, mat, closed=False):
-    """Каменный прут масверка вдоль ломаной (u, w): три видимые стороны, лицо на t1 на треть уже основания."""
+def bar(bm, path, width, t0, t1, place, mat, closed=False, back=False):
+    """Каменный прут масверка вдоль ломаной (u, w): три видимые стороны и торцы, лицо на t1 на треть уже основания.
+    back — прут виден и сзади: у него есть спинка."""
     points = [Vector(p) for p in path]
     if closed and (points[0] - points[-1]).length < 1e-5:
         points.pop()
@@ -113,6 +114,21 @@ def bar(bm, path, width, t0, t1, place, mat, closed=False):
         rows.append(rows[0])
     front = place(0, 0, 1) - place(0, 0, 0)
     grid(bm, rows, mat, lambda c: front)
+    if back:
+        grid(bm, [[row[0], row[3]] for row in rows], mat, lambda c: -front * math.copysign(1, t1 - t0))
+    if not closed:
+        for row, inner in ((rows[0], rows[1]), (rows[-1], rows[-2])):
+            add_face(bm, row, row[0] - inner[0], mat)
+
+
+def crocket(bm, quad, half, tip=1.0):
+    """Крабб: четырёхугольный листок толщиной 2 * half, замкнутый со всех сторон. tip — доля толщины у второй вершины."""
+    normal = (quad[1] - quad[0]).cross(quad[2] - quad[0]).normalized()
+    rows = [[q + normal * side * half * (tip if k == 1 else 1.0) for k, q in enumerate(quad)] for side in (-1, 1)]
+    middle = sum(quad, Vector()) / 4
+    grid(bm, rows, 0, lambda c: c - middle, closed=True, smooth=False)
+    for row, side in zip(rows, (-1, 1)):
+        add_face(bm, row, normal * side, 0)
 
 
 def shaft(bm, x, y, facing, rings, mat, segments=SHAFT_SEGMENTS, sweep=210.0):
@@ -229,7 +245,7 @@ def dado(bm, u0, u1, place, step=1.36):
     for i in range(count):
         blind_lancet(bm, u0 + step * (i + 0.5), step / 2 - 0.06, 0.52, 1.22, min(0.92, step * 0.68), place, 0.14, 0.09)
     for i in range(count + 1):
-        shaft(bm, 0.045, u0 + step * i, 0.0, [(0.085, 0.48), (0.05, 0.58), (0.05, 1.06), (0.09, 1.20), (0.09, 1.26)], 0, 4, 180.0)
+        shaft(bm, 0.045, u0 + step * i, 0.0, [(0.085, 0.48), (0.05, 0.58), (0.05, 1.06), (0.09, 1.20), (0.09, 1.26), (0.0, 1.27)], 0, 6, 300.0)
 
 
 def wall_rib(bm, vault, steps, place):
@@ -251,7 +267,9 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
         grid(bm, rows, mat, lambda c, m=middle: side * (c - place(0, 0, 0)).dot(side) + up * (c.z - place(0, m, 0).z), closed=True, smooth=False)
         add_face(bm, rows[0], -along, mat)
         add_face(bm, rows[1], along, mat)
-    arch = Arch(step / 2 - 0.055, step * 0.52, 0.56, 4)
+    # У широкого шага арочка выше: её вершина и верх стенки прячутся в поручне
+    rise = min(step * 0.52, 0.45)
+    arch, top = Arch(step / 2 - 0.055, rise, 0.56, 4), max(0.88, 0.58 + rise)
     for i in range(count):
         center = u0 + step * (i + 0.5)
         curve = [(center + u, w) for u, w in arch.curve()]
@@ -259,13 +277,13 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
         for t in (-0.07, 0.07):
             for a, b in zip(edge, edge[1:]):
                 if b[0] - a[0] > 1e-6:
-                    add_face(bm, [place(*a, t), place(*b, t), place(b[0], 0.88, t), place(a[0], 0.88, t)], side * t, mat)
+                    add_face(bm, [place(*a, t), place(*b, t), place(b[0], top, t), place(a[0], top, t)], side * t, mat)
         for a, b in zip(edge, edge[1:]):
             if b[0] - a[0] > 1e-6:
-                add_face(bm, [place(u, 0.88, t) for u, t in ((a[0], -0.07), (b[0], -0.07), (b[0], 0.07), (a[0], 0.07))], up, mat)
+                add_face(bm, [place(u, top, t) for u, t in ((a[0], -0.07), (b[0], -0.07), (b[0], 0.07), (a[0], 0.07))], up, mat)
         grid(bm, [[place(u, w, t) for u, w in edge] for t in (-0.07, 0.07)], mat, lambda c: -up, smooth=False)
     for u, out in ((u0, -along), (u1, along)):
-        add_face(bm, [place(u, w, t) for w, t in ((0.56, -0.07), (0.56, 0.07), (0.88, 0.07), (0.88, -0.07))], out, mat)
+        add_face(bm, [place(u, w, t) for w, t in ((0.56, -0.07), (0.56, 0.07), (top, 0.07), (top, -0.07))], out, mat)
     for i in range(count + 1):
         spot = place(u0 + step * i, 0, 0)
         base = spot.z

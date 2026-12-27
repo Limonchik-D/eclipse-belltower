@@ -21,8 +21,12 @@ signal intensity_changed(intensity: float)
 @export var afterglow_levels: Vector2 = Vector2(0.3, 0.5)
 
 ## Сцена просит темноты: сама молния не бьёт, отсчёт стоит. strike() работает и тогда.
-var is_held: bool = false
+var is_held: bool:
+	get:
+		return not _holders.is_empty()
 
+var _holders: Array[Object] = []
+var _interval: Vector2
 var _time_left: float = 0.0
 var _tween: Tween
 var _rng := RandomNumberGenerator.new()
@@ -30,7 +34,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	_schedule_next()
+	reset_pace()
 
 
 func _process(delta: float) -> void:
@@ -39,6 +43,34 @@ func _process(delta: float) -> void:
 	_time_left -= delta
 	if _time_left <= 0.0:
 		strike()
+
+
+## Просить темноты могут несколько сцен сразу: молния ждёт, пока её не отпустят все.
+func hold(holder: Object) -> void:
+	if holder not in _holders:
+		_holders.append(holder)
+
+
+func release(holder: Object) -> void:
+	_holders.erase(holder)
+
+
+## Гроза в этом месте гуще или реже обычной: от x до y секунд между ударами.
+func set_pace(interval: Vector2) -> void:
+	if interval == _interval:
+		return
+	_interval = interval
+	_schedule_next()
+
+
+func reset_pace() -> void:
+	set_pace(Vector2(min_interval, max_interval))
+
+
+## Сцена акта ушла: гроза снова обычная.
+func reset() -> void:
+	_holders.clear()
+	reset_pace()
 
 
 ## Ударить сейчас. Отсчёт до следующей молнии начинается заново.
@@ -60,7 +92,7 @@ func strike() -> void:
 
 
 func _schedule_next() -> void:
-	_time_left = _rng.randf_range(min_interval, max_interval)
+	_time_left = _rng.randf_range(_interval.x, _interval.y)
 
 
 func _set_intensity(value: float) -> void:

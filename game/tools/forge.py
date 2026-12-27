@@ -56,7 +56,7 @@ def sweep(bm, points, section, normal, taper=1.0, closed=False, smooth=False):
         for k in range(sides):
             bm.faces.new((p[k], p[(k + 1) % sides], q[(k + 1) % sides], q[k])).smooth = smooth
     if not closed:
-        bm.faces.new(rings[0])
+        bm.faces.new(rings[0][::-1])
         bm.faces.new(rings[-1])
 
 
@@ -70,7 +70,7 @@ def lathe(bm, matrix, profile, sides, smooth=True, twist=0.0):
     for lower, upper in zip(rings, rings[1:]):
         for k in range(sides):
             bm.faces.new((lower[k], lower[(k + 1) % sides], upper[(k + 1) % sides], upper[k])).smooth = smooth
-    bm.faces.new(rings[0])
+    bm.faces.new(rings[0][::-1])
     bm.faces.new(rings[-1])
 
 

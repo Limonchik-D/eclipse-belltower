@@ -1,6 +1,6 @@
 extends ActLevel
 ## Акт IV: башня-колокольня, четыре яруса, и свинцовая крыша. Путь на ярус 3 открывает упавший трап, путь на крышу — упавший колокол.
-## Схваткой на звоннице управляет BelfryDuel, двумя сценами на крыше — FalseMiracle и NoviceLight.
+## Схваткой на звоннице управляет BelfryDuel, грозой и двумя сценами на крыше — RoofStorm, FalseMiracle и NoviceLight.
 
 ## Пауза перед вспышкой при входе: экран успевает выйти из затемнения.
 @export var entrance_flash_delay: float = 1.4
@@ -71,6 +71,7 @@ var _previous_far: float = 0.0
 @onready var _roof: Node3D = $Roof
 @onready var _blood_trail: Node3D = $Roof/BloodTrail
 @onready var _miracle: FalseMiracle = $Roof/FalseMiracle
+@onready var _roof_storm: RoofStorm = $Roof/RoofStorm
 @onready var _novice_light: NoviceLight = $Roof/Courtyard/NoviceLight
 @onready var _roof_launch: Marker3D = $SpawnPoints/RoofLaunch
 @onready var _navigation: NavigationRegion3D = $NavigationRegion3D
@@ -94,7 +95,7 @@ func _exit_tree() -> void:
 		player.floor_block_on_wall = true
 	# Ушёл, не досмотрев двор: молния не должна остаться выключенной в следующем акте
 	if is_instance_valid(lightning):
-		lightning.is_held = false
+		lightning.reset()
 
 
 func start() -> void:
@@ -115,6 +116,7 @@ func start() -> void:
 	_duel.setup(player, hud, lightning)
 	_duel.noise_made.connect(_bellringer.perception.hear_noise)
 	_miracle.setup(player, hud, lightning)
+	_roof_storm.setup(player, lightning)
 	_novice_light.setup(player, hud, lightning)
 	match ChapterManager.debug_spot:
 		ChapterManager.DebugSpot.BELFRY:
@@ -187,6 +189,7 @@ func finish_in_darkness() -> void:
 	super()
 	_bellringer.set_active(false)
 	# Под экраном конца акта крыша молчит
+	_roof_storm.set_physics_process(false)
 	_miracle.set_physics_process(false)
 	_novice_light.set_physics_process(false)
 	_novice_light.lookout.stop()

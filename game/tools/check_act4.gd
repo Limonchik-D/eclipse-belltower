@@ -1,8 +1,8 @@
 extends SceneTree
-## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка, обрушение настила и замедление, ливень по ярусам, ложное чудо, наезд взгляда и Послушник во дворе, лестница башенки и спуск, чистота кладки и перил.
+## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка, обрушение настила и замедление, ливень по ярусам, гроза у двери на крышу, ложное чудо, наезд взгляда и Послушник во дворе, лестница башенки и спуск, чистота кладки и перил.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act4.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- slow, -- rain, -- build, -- slide, -- miracle, -- novice, -- descent, -- palette в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- slow, -- rain, -- build, -- slide, -- banner, -- storm, -- miracle, -- sky, -- novice, -- descent, -- palette в конце команды.
 ## Цвет кадра headless не рисует: часть palette нужна ещё раз с окном, той же командой без --headless.
 ## Аргумент запуска проверяется отдельно: -- arg --act=4
 
@@ -88,7 +88,7 @@ func _run() -> void:
 	var steps: Dictionary[String, Callable] = {
 		"save": _check_save, "dev": _check_dev_panel, "arrival": _check_arrival, "trap": _check_trap, "walk": _check_walk,
 		"roof": _check_roof, "patrol": _check_patrol, "chase": _check_chase, "pockets": _check_pockets, "look": _check_look,
-		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "slow": _check_slow_motion, "rain": _check_rain, "build": _check_build, "slide": _check_slide, "miracle": _check_miracle, "sky": _check_sky, "novice": _check_novice, "descent": _check_descent, "palette": _check_palette,
+		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "slow": _check_slow_motion, "rain": _check_rain, "build": _check_build, "slide": _check_slide, "banner": _check_banner, "storm": _check_storm, "miracle": _check_miracle, "sky": _check_sky, "novice": _check_novice, "descent": _check_descent, "palette": _check_palette,
 	}
 	if "arg" in parts:
 		_check("Аргумент --act=4: отладочный запуск с записями паломника", _chapters._direct_act == 4 and _chapters.is_debug_launch and _chapters.has_journal)
@@ -462,11 +462,12 @@ func _check_miracle() -> void:
 	_check("Такт 1: в дверях чуда ещё нет", miracle.phase == phases["WAITING"] and not miracle._shaft.visible and miracle.amount == 0.0)
 	await _stand(_player.global_position, Vector3(4.3, 22.6, 5.0))
 	await _stand(Vector3(4.55, 21.05, -9.6), Vector3(4.55, 22.6, 0.0))
-	await _wait(1.0)
-	_check("Такт 1: спиной к горгулье свет не встаёт", miracle.phase == phases["WAITING"])
+	await _wait(3.5)
+	_check("Такт 1: спиной к горгулье свет не встаёт", miracle.phase == phases["WAITING"] and _act._roof_storm.has_struck)
 	await _stand(_player.global_position, miracle.gargoyle.global_position + Vector3.UP * 1.5)
 	await _until(func() -> bool: return miracle.phase == phases["SHINING"], 2.0)
 	await _wait(miracle.open_sec + 0.2)
+	_check("Такт 1: белого контура у горгульи нет", miracle.sculpt.get_instance_shader_parameter(&"shown") == 0.0)
 	_check("Такт 1: взгляд вдоль конька раскрывает тучи и столб", miracle.amount == 1.0 and miracle._shaft.visible and miracle.sky._material.get_shader_parameter(&"rent") == 1.0)
 	_check("Такт 1: ветер и ливень стихли, но не до нуля", AudioServer.get_bus_volume_db(ambience) < loud - 10.0 and AudioServer.get_bus_volume_db(ambience) > -60.0 and miracle.wind.volume_db < miracle._wind_db - 10.0, "%.0f дБ" % (AudioServer.get_bus_volume_db(ambience) - loud))
 	var rain: AudioStreamPlayer = _act._rain_sound
@@ -474,19 +475,36 @@ func _check_miracle() -> void:
 	_check("Такт 1: шум ливня уходит вместе с ветром", rain.volume_db <= rain.hush_db + 0.5 and rain.playing, "%.1f дБ" % rain.volume_db)
 	var sculpt: MeshInstance3D = _act.get_node("Roof/Gargoyle/Model/BrokenGargoyle")
 	_check("Такт 1: горгулья — чёрный силуэт", sculpt.get_instance_shader_parameter(&"silhouette") == 1.0)
+	# Силуэт стоит в луче с любого места желоба, откуда виден столб: иначе вблизи чёрная фигура пропала бы на чёрном небе
+	var foot: Vector3 = miracle.global_position
+	var axis: Vector3 = foot.direction_to(miracle._top.global_position)
+	var torso: Vector3 = miracle.gargoyle.global_position + Vector3.UP * 2.0
+	var worst := 0.0
+	for z: float in range(-12, -26, -1):
+		var eyes := Vector3(4.55, 22.63, z)
+		var side := eyes.direction_to(torso).cross(axis).normalized()
+		worst = maxf(worst, absf((foot - eyes).dot(side)))
+	_check("Такт 1: силуэт стоит в луче, издали и вблизи", worst < miracle._shaft.mesh.bottom_radius * 0.6, "мимо оси до %.1f м" % worst)
 	_check("Такт 1: столб без тени, молния ждёт, мысли ещё нет", miracle._shaft.cast_shadow == 0 and _shell.lightning.is_held and thoughts[0] == 0 and miracle._shaft.find_children("*", "Light3D", true, false).is_empty())
 	var began: float = miracle._phase_time
 	await _walk([Vector3(4.55, 21, -17.0)], 6.0)
 	_check("Такт 1: до порога свет держится", miracle.phase == phases["SHINING"] and miracle.amount == 1.0, "%.1f м, %.1f с" % [miracle._get_distance(), miracle._phase_time - began])
-	await _walk([Vector3(4.55, 21, -20.6)], 6.0)
-	_check("Такт 1: ближе порога столб гаснет", miracle.phase == phases["FADING"] and miracle.fade_distance >= 9.0 and miracle.fade_distance <= 10.0, "%.1f м" % miracle._get_distance())
+	await _until(func() -> bool: return miracle._phase_time > miracle.min_hold_sec + 0.1, 5.0)
+	_check("Такт 1: срок вышел, но издали столб стоит", miracle.phase == phases["SHINING"], "%.1f м" % miracle._get_distance())
+	await _walk([Vector3(4.55, 21, -23.0)], 6.0)
+	_check("Такт 1: ближе порога столб гаснет", miracle.phase == phases["FADING"] and miracle.fade_distance >= 7.5 and miracle.fade_distance <= 8.5 and miracle.min_hold_sec >= 3.5, "%.1f м" % miracle._get_distance())
 	var flashes: Array[int] = [0]
 	_shell.lightning.flashed.connect(func() -> void: flashes[0] += 1)
 	var time := await _until(func() -> bool: return miracle.phase == phases["DARK"], 3.0)
-	_check("Такт 1: погас за ~1.5 с, ветер вернулся", is_equal_approx(miracle.fade_sec, 1.5) and time < 1.6 and miracle.amount == 0.0 and not miracle._shaft.visible and is_equal_approx(AudioServer.get_bus_volume_db(ambience), loud) and is_equal_approx(miracle.wind.volume_db, miracle._wind_db))
-	_check("Такт 1: ливень вернулся, силуэт снова камень", rain.volume_db > -0.5 and sculpt.get_instance_shader_parameter(&"silhouette") == 0.0, "%.1f дБ" % rain.volume_db)
+	_check("Такт 1: погас за ~1.2 с, ветер вернулся", is_equal_approx(miracle.fade_sec, 1.2) and time < 1.3 and miracle.amount == 0.0 and not miracle._shaft.visible and is_equal_approx(AudioServer.get_bus_volume_db(ambience), loud) and is_equal_approx(miracle.wind.volume_db, miracle._wind_db))
+	_check("Такт 1: ливень вернулся, силуэт снова камень", rain.volume_db > -0.5 and sculpt.get_instance_shader_parameter(&"silhouette") == 0.0 and sculpt.get_instance_shader_parameter(&"shown") == 1.0, "%.1f дБ" % rain.volume_db)
+	await _stand(_player.global_position, Vector3(4.3, 22.6, 5.0))
+	await _wait(1.0)
+	_check("Такт 1: отвернулся — вспышка ждёт взгляда", flashes[0] == 0 and thoughts[0] == 0)
+	await _stand(_player.global_position, miracle.gargoyle.global_position + Vector3.UP * 1.5)
+	await _until(func() -> bool: return flashes[0] > 0, 0.5)
 	time = await _until(func() -> bool: return thoughts[0] > 0, 2.0)
-	_check("Такт 1: мысль №6 через полсекунды", thoughts[0] == 1 and miracle.thought == ROOF_THOUGHT and absf(time - miracle.thought_delay_sec) < 0.1, "%.2f с" % time)
+	_check("Такт 1: мысль №6 сразу за вспышкой", thoughts[0] == 1 and miracle.thought == ROOF_THOUGHT and time < miracle.thought_delay_sec + 0.1, "%.2f с" % time)
 	_check("Такт 1: вспышка показала камень, молния снова идёт сама", flashes[0] == 1 and not _shell.lightning.is_held)
 	await _wait(6.0)
 	await _stand(Vector3(4.55, 21.05, -9.6), miracle.gargoyle.global_position)
@@ -498,7 +516,7 @@ func _check_miracle() -> void:
 	await _open_roof(1)
 	miracle = _act._miracle
 	Input.action_press("sprint")
-	await _walk([Vector3(4.55, 21, -13.8)], 6.0)
+	await _walk([Vector3(4.55, 21, -16.5)], 6.0)
 	_check("Такт 1: вблизи свет встаёт и без взгляда", miracle.phase == phases["SHINING"], "%.1f м" % miracle._get_distance())
 	await _walk(ROOF.slice(1), 25.0)
 	Input.action_release("sprint")
@@ -514,7 +532,7 @@ func _check_miracle() -> void:
 	time = await _until(func() -> bool: return miracle.phase == phases["DARK"], miracle.max_shine_sec + 4.0)
 	await _wait(1.0)
 	_check("Такт 1: игрок не подходит — свет гаснет сам, мысль ждёт", miracle.phase == phases["DARK"] and not _hud.is_line_shown(), "%.1f с" % time)
-	await _walk([Vector3(4.55, 21, -20.6)], 8.0)
+	await _walk([Vector3(4.55, 21, -21.0)], 8.0)
 	_check("Такт 1: подошёл — мысль пришла", miracle.phase == phases["OVER"] and _hud.is_line_shown())
 
 
@@ -567,7 +585,7 @@ func _check_sky() -> void:
 	var levels: Array[float] = []
 	var struck: Array[float] = []
 	var bolts: Array[Array] = []
-	_shell.lightning.is_held = true
+	_shell.lightning.hold(self)
 	_shell.lightning.intensity_changed.connect(func(level: float) -> void: levels.append(level))
 	_shell.lightning.flashed.connect(func() -> void: struck.append(levels.back()))
 	for i: int in 3:
@@ -596,6 +614,10 @@ func _check_novice() -> void:
 		await _open_roof(fate)
 		var title: String = ["Не решена", "Спасён", "Брошен"][fate]
 		var novice: Node3D = _act._novice_light
+		# Гроза у двери и чудо сюда не вмешиваются: игрок пришёл не по крыше
+		_act._miracle.set_physics_process(false)
+		_act._roof_storm.set_physics_process(false)
+		_shell.lightning.release(_act._roof_storm)
 		var phases: Dictionary = novice.get_script().get_script_constant_map()["Phase"]
 		await _stand(Vector3(16.85, 21.05, -25.0), novice.route[0].global_position)
 		await _wait(2.0)
@@ -657,14 +679,15 @@ func _check_novice() -> void:
 		var top := 0.0
 		var sill: float = novice.route[-2].global_position.x + 0.5
 		time = 0.0
-		while novice.phase != phases["OVER"] and time < 12.0:
+		while novice.phase != phases["GONE"] and time < 12.0:
 			await physics_frame
 			time += FRAME
 			if novice.global_position.x > sill and novice.global_position.x < sill + 1.1:
 				top = maxf(top, skeleton.to_global(skeleton.get_bone_global_pose(head).origin).y - novice.global_position.y)
 		_check("Спасён: под сводом идёт согнувшись", _anim(visual) == &"stoop_walk" and top > 0.5 and top < 1.45, "голова на %.2f м" % top)
 		_check("Спасён: ушёл за ограду и погас", not novice.visible and novice.global_position.x > novice.route[-2].global_position.x + 3.0 and not _is_clear(eyes, lantern.global_position))
-		_check("Спасён: герой молчит, молния снова идёт", lines[0] == 0 and not _shell.lightning.is_held)
+		await _check_last_flash(novice, phases)
+		_check("Спасён: герой молчит, у пролома молния снова идёт", lines[0] == 0 and not _shell.lightning.is_held)
 		await _stand(Vector3(16.85, 21.05, -37.5), novice.route[0].global_position)
 		await _wait(novice.lookout.out_sec + 0.4)
 		_check("Отошёл от пролома: взгляд прежний", _player.camera.fov == _player._base_fov and _player._look_scale == 1.0, "%.0f°" % _player.camera.fov)
@@ -678,6 +701,172 @@ func _check_novice() -> void:
 		_check("Фонарь Послушника: без теней, малый радиус, светит только на двор", not lamp.shadow_enabled and lamp.omni_range <= 5.0 and lamp.light_cull_mask == 64 and _is_grey(lamp.light_color))
 		var meshes := novice.find_children("*", "MeshInstance3D", true, false)
 		_check("Послушник и фонарь: без тени, слой двора", meshes.size() >= 6 and meshes.all(func(mesh: MeshInstance3D) -> bool: return mesh.cast_shadow == 0 and mesh.layers == 64), "%d" % meshes.size())
+
+
+## Послушника больше нет: миг темноты, одна холодная вспышка показывает открытую арку, потом снова темно.
+func _check_last_flash(novice: Node3D, phases: Dictionary) -> void:
+	var yard_light: SpotLight3D = _act.get_node("Lighting/LightningYard")
+	var thunder: AudioStreamPlayer = root.get_node("AudioManager").thunder
+	var watch := {"flashes": 0, "peak": 0.0, "late": 0.0, "rumble": -1.0}
+	_shell.lightning.flashed.connect(func() -> void: watch.flashes += 1)
+	_check("Спасён, вспышка: арка открыта, молнию держит темнота", not novice.grille.visible and _shell.lightning.is_held)
+	var time := await _until(func() -> bool: return watch.flashes > 0, 6.0)
+	_check("Спасён, вспышка: через 0.6–0.8 с после того, как он скрылся", time >= 0.6 and time <= 0.85, "%.2f с" % time)
+	thunder.stop()
+	time = 0.0
+	while novice.phase == phases["EMPTY"] and time < 6.0:
+		await physics_frame
+		time += FRAME
+		watch.peak = maxf(watch.peak, yard_light.light_energy if yard_light.visible else 0.0)
+		watch.late = maxf(watch.late, yard_light.light_energy if yard_light.visible and time > 1.0 else 0.0)
+		if thunder.playing and watch.rumble < 0.0:
+			watch.rumble = time
+	_check("Спасён, вспышка: осветила двор, одна, и снова темно", watch.flashes == 1 and watch.peak > 20.0 and watch.late == 0.0 and absf(time - novice.gone_dark_sec) < 0.2, "яркость %.0f, темно %.1f с" % [watch.peak, time])
+	_check("Спасён, вспышка: гром далёкий", absf(watch.rumble - novice.gone_thunder_sec) < 0.1, "%.2f с" % watch.rumble)
+
+
+## Порог крыши шагом и бегом: ливень открывается сразу и без провала, первая молния бьёт через миг, ложное чудо ждёт её и держится, пока его не разглядели.
+func _check_storm() -> void:
+	for is_running: bool in [false, true]:
+		var title := "Бегом" if is_running else "Шагом"
+		await _open_roof(1)
+		var storm: Node3D = _act._roof_storm
+		var miracle: Node3D = _act._miracle
+		var phases: Dictionary = miracle.get_script().get_script_constant_map()["Phase"]
+		var rain: AudioStreamPlayer = _act._rain_sound
+		var sky: StormSky = storm.sky
+		var thunder: AudioStreamPlayer = root.get_node("AudioManager").thunder
+		_player.global_position = Vector3(4.3, 21.05, -4.9)
+		await _wait(1.0)
+		_check(title + ": в башне гроза прежняя, 8–15 с", not storm.has_struck and _shell.lightning._interval == Vector2(8.0, 15.0) and not _shell.lightning.is_held)
+		thunder.stop()
+		var watch := {"time": -FRAME, "bolt": -1.0, "flashes": 0, "open": -1.0, "full": 0.0, "shine": 0.0, "fade": INF, "rumble": -1.0, "lowest": 0.0, "half": -80.0, "drop": 0.0, "last": rain.volume_db}
+		var bolt: Array[Vector2] = []
+		var on_flash := func() -> void:
+			watch.flashes += 1
+			if watch.flashes == 1:
+				watch.bolt = watch.time
+				var way: Vector3 = (storm.bolt_target.global_position - _player.camera.global_position)
+				bolt.append(sky._material.get_shader_parameter(&"bolt_heading"))
+				bolt.append(Vector2(way.x, way.z).normalized())
+				bolt.append(Vector2(sky._material.get_shader_parameter(&"bolt_seed"), storm.bolt_seed))
+		_shell.lightning.flashed.connect(on_flash)
+		if is_running:
+			Input.action_press("sprint")
+		Input.action_press("move_forward")
+		var limit := 0.0
+		while _player.global_position.z > -28.8 and limit < 16.0:
+			var way := Vector3(4.55, 21, -29.0) - _player.global_position
+			_player.rotation.y = atan2(-way.x, -way.z)
+			await physics_frame
+			limit += FRAME
+			if _player.global_position.z > -6.95:
+				continue
+			watch.time += FRAME
+			if thunder.playing and watch.rumble < 0.0:
+				watch.rumble = watch.time
+			if miracle.phase == phases["WAITING"]:
+				watch.lowest = minf(watch.lowest, rain.volume_db)
+				watch.drop = maxf(watch.drop, watch.last - rain.volume_db)
+				if watch.time <= 0.5:
+					watch.half = rain.volume_db
+			elif watch.open < 0.0:
+				watch.open = watch.time
+			watch.last = rain.volume_db
+			watch.full += FRAME if miracle.amount >= 1.0 else 0.0
+			watch.shine += FRAME if miracle.phase == phases["SHINING"] else 0.0
+			if miracle.phase == phases["FADING"]:
+				watch.fade = minf(watch.fade, miracle._get_distance()) if is_inf(watch.fade) else watch.fade
+		Input.action_release("move_forward")
+		Input.action_release("sprint")
+		_shell.lightning.flashed.disconnect(on_flash)
+		_check(title + ": у двери на крышу ливень не проваливается", watch.lowest > -2.7 and watch.drop < 0.01, "не тише %.1f дБ, спад до %.2f дБ" % [watch.lowest, watch.drop])
+		_check(title + ": ливень открыт полностью за 0.5 с", watch.half > -0.3, "%.2f дБ" % watch.half)
+		_check(title + ": первая молния через 1.0–1.5 с после порога, туда, куда задано", watch.bolt >= 1.0 and watch.bolt <= 1.5 and absf(bolt[0].angle_to(bolt[1])) < deg_to_rad(1.0) and is_equal_approx(bolt[2].x, bolt[2].y), "%.2f с" % watch.bolt)
+		_check(title + ": гром этой молнии звучит до чуда", absf(watch.rumble - watch.bolt - storm.thunder_delay_sec) < 0.1 and watch.rumble < watch.open, "%.2f с" % watch.rumble)
+		_check(title + ": чудо не раньше чем через секунду после молнии", watch.open - watch.bolt >= 0.98 and watch.open - watch.bolt < 1.5, "%.2f с" % (watch.open - watch.bolt))
+		_check(title + ": столб виден достаточно долго", watch.full >= (2.0 if is_running else 2.9) and watch.shine >= (3.0 if is_running else 3.9), "полный свет %.1f с, до распада %.1f с, распад с %.1f м" % [watch.full, watch.shine, watch.fade])
+		_check(title + ": на крыше гроза гуще", _shell.lightning._interval == storm.roof_interval and storm.roof_interval.x >= 4.0)
+		_player.global_position = Vector3(4.3, 21.05, -4.6)
+		await _frames(3)
+		_check(title + ": вернулся в башню — гроза прежняя", _shell.lightning._interval == Vector2(8.0, 15.0))
+	# Выглянул и вернулся: отсчёт начинается заново. Спиной молния немного ждёт, потом бьёт так, чтобы её было видно
+	await _open_roof(1)
+	var storm: Node3D = _act._roof_storm
+	await _stand(Vector3(4.4, 21.05, -8.0), Vector3(4.4, 22.6, 5.0))
+	await _wait(0.8)
+	_check("Выглянул: первую молнию случайные не опередят", _shell.lightning.is_held and not storm.has_struck)
+	_player.global_position = Vector3(4.3, 21.05, -4.6)
+	await _wait(1.5)
+	_check("Выглянул и вернулся: молния не ударила, гроза отпущена", not storm.has_struck and not _shell.lightning.is_held)
+	await _stand(Vector3(4.4, 21.05, -8.0), Vector3(4.4, 22.6, 5.0))
+	await _until(func() -> bool: return storm.has_struck, 4.0)
+	await _frames(8)
+	var heading: Vector2 = storm.sky._material.get_shader_parameter(&"bolt_heading")
+	var gaze: Vector3 = -_player.camera.global_basis.z
+	_check("Спиной к шпилю: молния подождала взгляда и ударила в поле зрения", absf(storm._time - storm.bolt_delay_sec - storm.gaze_wait_sec) < 0.1 and absf(rad_to_deg(heading.angle_to(Vector2(gaze.x, gaze.z))) - storm.gaze_offset_deg) < 1.0, "%.2f с" % storm._time)
+	# Акт кончился посреди темноты: гроза следующего акта обычная
+	var lightning: Node = _shell.lightning
+	lightning.hold(storm)
+	_act.free()
+	_check("Акт ушёл: гроза снова обычная", not lightning.is_held and lightning._interval == Vector2(8.0, 15.0))
+
+
+## Стяг за горгульей: при самом сильном ветре полотнище нигде не касается ни изваяния, ни пьедестала, а издали всё ещё продолжает плечо.
+## Размах каждой точки считается по формуле шейдера banner_cloth: вдоль Z и по высоте.
+func _check_banner() -> void:
+	await _open_roof(1)
+	var gargoyle: Node3D = _act.get_node("Roof/Gargoyle")
+	var cloth: MeshInstance3D = _act.get_node("Roof/GargoyleBanner/Cloth")
+	var body := StaticBody3D.new()
+	body.collision_layer = 1 << 30
+	_act.add_child(body)
+	for mesh: MeshInstance3D in gargoyle.find_children("*", "MeshInstance3D", true, false):
+		var shape := CollisionShape3D.new()
+		shape.shape = mesh.mesh.create_trimesh_shape()
+		body.add_child(shape)
+		shape.global_transform = mesh.global_transform
+	await _frames(3)
+	var material: ShaderMaterial = cloth.get_active_material(0)
+	var sway: float = material.get_shader_parameter(&"sway") * 1.4
+	var gust: float = material.get_shader_parameter(&"gust") * 1.5
+	var arrays := cloth.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var gap := INF
+	for margin: float in [0.0, 0.02, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.3]:
+		for i: int in range(0, order.size(), 3):
+			var hull := ConvexPolygonShape3D.new()
+			var corners := PackedVector3Array()
+			for k: int in 3:
+				var loose := pow(uvs[order[i + k]].x, 2.0)
+				var reach := Vector3(margin, loose * gust + margin, loose * sway + margin)
+				for corner: int in 8:
+					corners.append(points[order[i + k]] + reach * Vector3(1.0 if corner & 1 else -1.0, 1.0 if corner & 2 else -1.0, 1.0 if corner & 4 else -1.0))
+			hull.points = corners
+			var query := PhysicsShapeQueryParameters3D.new()
+			query.shape = hull
+			query.margin = 0.0
+			query.transform = cloth.global_transform
+			query.collision_mask = 1 << 30
+			if not root.world_3d.direct_space_state.intersect_shape(query, 1).is_empty():
+				gap = minf(gap, margin)
+				break
+		if gap < INF:
+			break
+	body.queue_free()
+	_check("Стяг: в самый сильный порыв между полотнищем и горгульей есть просвет", gap > 0.08, "не меньше %s м" % ("0.3" if is_inf(gap) else "%.2f" % gap))
+	# С места, где игрок видит чудо, полотнище начинается у плеча и уходит вправо
+	var eyes := Vector3(4.6, 22.65, -13.0)
+	var side := eyes.direction_to(gargoyle.global_position).cross(Vector3.UP).normalized()
+	var along := func(point: Vector3) -> float: return rad_to_deg(eyes.direction_to(point).dot(side))
+	var torso: float = along.call(gargoyle.global_position)
+	var ends := Vector2(INF, -INF)
+	for point: Vector3 in points:
+		var angle: float = along.call(cloth.global_transform * point)
+		ends = Vector2(minf(ends.x, angle), maxf(ends.y, angle))
+	_check("Стяг: издали он всё ещё вторая рука", ends.x - torso < 3.0 and ends.y - torso > 5.0, "от %.1f° до %.1f° правее пьедестала" % [ends.x - torso, ends.y - torso])
 
 
 ## Луч сквозь видимые модели двора, аркбутанов и парапета.
@@ -1421,7 +1610,7 @@ func _check_rain() -> void:
 		jump = maxf(jump, absf(rain.volume_db - last))
 		last = rain.volume_db
 	await _wait(1.5)
-	_check("Выход на крышу: ливень открывается плавно", jump < 0.2 and rain.volume_db > -0.3, "шаг до %.2f дБ" % jump)
+	_check("Выход на крышу: ливень открывается плавно", jump < 0.3 and rain.volume_db > -0.3, "шаг до %.2f дБ" % jump)
 	# Фонарь ливню не указ: сравнивается настоящий уровень шины, а не только числа
 	var tone := AudioStreamPlayer.new()
 	tone.stream = _make_tone()

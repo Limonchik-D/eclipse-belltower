@@ -132,6 +132,7 @@ func set_lantern_open(is_open: bool) -> void:
 ## Насколько стихла буря: 0 — обычный эмбиент, 1 — почти тишина. Плавность задаёт сцена.
 func set_storm_hush(amount: float) -> void:
 	_hush_amount = amount
+	thunder.set_hush(amount)
 	_update_ambience()
 
 
@@ -171,6 +172,7 @@ func reset_effects() -> void:
 	_lantern_open = true
 	_kill(_muffle_tween)
 	_hush_amount = 0.0
+	thunder.set_hush(0.0)
 	_apply_muffle(0.0)
 	set_bellringer_behind_stone(false)
 

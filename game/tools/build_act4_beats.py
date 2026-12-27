@@ -49,14 +49,15 @@ def frame_hook(iron, oak):
 
 def gargoyle_banner(staff, cloth):
     """Обрывок стяга на кованом древке за спинкой пьедестала. Полотнище продолжает плечо там, где у горгульи обломано крыло: издали это вторая рука.
+    Древко отнесено от камня на кронштейнах, полотнище уходит назад: в самый сильный порыв оно не достаёт до крыла (check_act4, часть banner).
     Начало — на коньке под горгульей, +X — на юг, по ветру. UV.x полотнища: 0 — у древка, 1 — у рваного края."""
-    foot, top = Vector((0.10, 0.60, 0.05)), Vector((0.28, 0.66, 3.30))
+    foot, top = Vector((0.24, 0.84, -0.05)), Vector((0.42, 0.90, 3.30))
     sweep(staff, [foot, top], circle(0.026, 6), Vector((0, 1, 0)), taper=0.8, smooth=True)
     axis = (top - foot).normalized()
     lathe(staff, Matrix.Translation(top), [(0.020, -0.02), (0.045, 0.02), (0.018, 0.06), (0.030, 0.10), (0.003, 0.24)], 6, smooth=False)
     for h in (0.42, 0.62):
         p = foot + axis * h
-        box(staff, (p.x - 0.045, p.y - 0.13, p.z - 0.022), (p.x + 0.045, p.y + 0.04, p.z + 0.022))
+        box(staff, (p.x - 0.03, 0.50, p.z - 0.022), (p.x + 0.03, p.y + 0.04, p.z + 0.022))
     # Полотнище: рваный край длинными языками, снизу короче
     rng = random.Random(5)
     columns, rows = 9, 7
@@ -69,7 +70,7 @@ def gargoyle_banner(staff, cloth):
         for i in range(columns):
             u = i / (columns - 1)
             sag = -0.10 * u * u - 0.10 * u * v
-            line.append(anchor + Vector((reach[j] * u, 0.09 * math.sin(u * 7.5 + v * 1.7) * u, sag + rng.uniform(-0.02, 0.02) * u)))
+            line.append(anchor + Vector((reach[j] * u, 0.09 * math.sin(u * 7.5 + v * 1.7) * u + 0.14 * u, sag + rng.uniform(-0.02, 0.02) * u)))
         points.append(line)
     uv = cloth.loops.layers.uv.new("UVMap")
     for j in range(rows - 1):
@@ -99,6 +100,8 @@ def roof_bay_breach(lead, stone, trim, tracery, glass, leading, iron):
         for (y0, h0), (y1, h1) in zip(line, line[1:]):
             add_face(trim, [Vector((x + t, y0, 0)), Vector((x + t, y1, 0)), Vector((x + t, y1, h1)), Vector((x + t, y0, h0))], Vector((out, 0, 0)), 0)
     grid(trim, [[Vector((x + t, y, h)) for y, h in line] for t in (-0.15, 0.15)], 0, lambda c: UP, smooth=False)
+    for (y, h), out in ((line[0], -1), (line[-1], 1)):
+        add_face(trim, [Vector((x + t, y, z)) for t, z in ((-0.15, 0), (0.15, 0), (0.15, h), (-0.15, h))], Vector((0, out, 0)), 0)
     # Погнутая железная тяга, что шла внутри поручня: дальше не пройти
     y0, y1 = BREACH
     bent = bezier((x, y0 - 0.1, 0.95), (x + 0.10, y0 + 0.5, 0.55), (x + 0.45, y1 - 0.8, 0.34), (x, y1 + 0.1, 0.95), 9)
@@ -173,7 +176,13 @@ def house(stone, lead, dark, trim, center, angle, half_x, half_y, wall, rise):
         add_face(stone, [at(-half_x, s * half_y, 0), at(half_x, s * half_y, 0), at(half_x, s * half_y, wall), at(0, s * half_y, wall + rise), at(-half_x, s * half_y, wall)], flat @ Vector((0, s, 0)), 0)
         eave = 0.28
         drop = rise * eave / half_x
-        add_face(lead, [at(s * (half_x + eave), -half_y - 0.2, wall - drop), at(s * (half_x + eave), half_y + 0.2, wall - drop), at(0, half_y + 0.2, wall + rise + 0.04), at(0, -half_y - 0.2, wall + rise + 0.04)], flat @ Vector((s * rise, 0, half_x)), 0)
+        # Скат — плита толщиной 5 см: её край видно и снизу
+        low, high = Vector((s * (half_x + eave), 0, wall - drop)), Vector((0, 0, wall + rise + 0.04))
+        sheet = [[at(p.x, y, p.z) for p in (low, high, high - UP * 0.05, low - UP * 0.05)] for y in (-half_y - 0.2, half_y + 0.2)]
+        middle = sum(sheet[0] + sheet[1], Vector()) / 8
+        grid(lead, sheet, 0, lambda c, m=middle: (c - m).dot(flat @ Vector((s * rise, 0, half_x))) * (flat @ Vector((s * rise, 0, half_x))), closed=True, smooth=False)
+        for row, out in zip(sheet, (-1, 1)):
+            add_face(lead, row, flat @ Vector((0, out, 0)), 0)
     add_face(dark, [at(-half_x - 0.02, y, z) for y, z in ((-0.5, 0), (0.5, 0), (0.5, 1.6), (0, 2.1), (-0.5, 1.6))], flat @ Vector((-1, 0, 0)), 0)
     timber(trim, at(0, -half_y - 0.25, wall + rise + 0.05), at(0, half_y + 0.25, wall + rise + 0.05), 0.16, 0.14, up=(0, 0, 1))
 

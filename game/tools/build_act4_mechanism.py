@@ -42,6 +42,12 @@ PAWL_AT = Vector((4.40, RATCHET_AT, 2.66))
 TRAP_LENGTH = math.hypot(2 * CORNER - 0.5, FLIGHT)   # низ не доходит до угла: между ним и козлами вала остаётся проход
 
 
+def close(bm):
+    """Сначала сшить торцы с боками, потом искать, где у тела наружу: иначе торец — отдельная грань, и повернуть её не с чем сверить."""
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+
 def radius(teeth):
     return MODULE * teeth / 2
 
@@ -182,7 +188,7 @@ def build_clockwork(collection, m):
 
     frame(parts, three, iron, oak)
     for name, (bm, at, mat) in parts.items():
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        close(bm)
         finish(collection, name, bm, [mat], 34.0)
         collection.objects[name].location = at
 
@@ -286,7 +292,7 @@ def build_trap(collection, m):
     box(iron, at + Vector((-0.10, -0.05, -0.24)), at + Vector((0.10, 0.02, 0.02)))
     hoop(iron, Matrix.Translation(at + UP * 0.07) @ TO_Y, [(0.066 + 0.018 * math.cos(b), 0.018 * math.sin(b)) for b in (math.tau * k / 6 for k in range(6))], 12)
     finish(collection, "Oak", oak, [m["OAK"]])
-    bmesh.ops.recalc_face_normals(iron, faces=iron.faces)
+    close(iron)
     finish(collection, "Iron", iron, [m["IRON"]])
 
 
@@ -302,7 +308,7 @@ def build_sheave(collection, m):
     lathe(cheeks, Matrix.Translation((0, -0.12, 0)) @ TO_Y, [(0.026, 0.0), (0.026, 0.24)], 8)
     box(cheeks, (-0.16, -0.10, 0.29), (0.16, 0.10, 0.33))
     for bm in (cheeks, wheel):
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        close(bm)
     finish(collection, "Cheeks", cheeks, [m["IRON"]])
     finish(collection, "Wheel", wheel, [m["IRON"]])
 

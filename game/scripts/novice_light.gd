@@ -1,10 +1,10 @@
 class_name NoviceLight
 extends Node3D
 ## Такт 2 на крыше, живой Послушник. Спасённый выходит с фонарём из-за склепа, хромая, идёт вдоль ограды к дренажной арке, оглядывается на башню,
-## сгибается под сводом и уходит. Кого не спасли, того во дворе нет: одна холодная вспышка показывает пустое кладбище и решётку на замке, и снова темно. Взгляд при этом не наезжает.
+## сгибается под сводом и уходит. Миг темноты, и холодная вспышка показывает пустой двор и открытую арку. Кого не спасли, того во дворе нет: одна холодная вспышка показывает пустое кладбище и решётку на замке, и снова темно. Взгляд при этом не наезжает.
 ## Герой молчит в обоих случаях.
 
-enum Phase { WAITING, WALKING, PAUSED, LEAVING, EMPTY, OVER }
+enum Phase { WAITING, WALKING, PAUSED, LEAVING, GONE, EMPTY, OVER }
 
 ## Место у пролома в парапете: отсюда виден двор, здесь же взгляд наезжает.
 @export var lookout: LookoutZoom
@@ -24,6 +24,15 @@ enum Phase { WAITING, WALKING, PAUSED, LEAVING, EMPTY, OVER }
 @export var empty_look_sec: float = 0.6
 ## Столько после вспышки во дворе темно, и молния ждёт.
 @export var empty_sec: float = 7.0
+@export_group("Ушёл")
+## Столько темно после того, как он скрылся в арке вместе с фонарём. Потом бьёт вспышка.
+@export var gone_flash_sec: float = 0.7
+## Игрок отвёл взгляд: вспышка ждёт его, но не дольше этого.
+@export var gone_wait_sec: float = 3.0
+## Гром далёкий: приходит через столько после вспышки.
+@export var gone_thunder_sec: float = 1.1
+## Столько после вспышки снова темно.
+@export var gone_dark_sec: float = 3.0
 @export_group("Походка")
 @export var walk_speed: float = 0.8
 ## Под сводом он идёт согнувшись и медленнее.
@@ -60,6 +69,8 @@ var _has_breathed: bool = false
 var _is_here: bool = false
 var _is_saved: bool = false
 var _look_time: float = 0.0
+## Сколько темноты после вспышки.
+var _dark_sec: float = 0.0
 
 @onready var _novice: NoviceVisual = $Novice
 @onready var _lantern: Node3D = $Lantern
@@ -90,6 +101,7 @@ func setup(player: PlayerController, hud: GameHud, lightning: LightningControlle
 
 func _physics_process(delta: float) -> void:
 	_phase_time += delta
+	_keep_dark()
 	match phase:
 		Phase.WAITING:
 			_wait_for_look(delta)
@@ -101,7 +113,7 @@ func _physics_process(delta: float) -> void:
 			_look_back(delta)
 			if not _has_breathed and _phase_time >= breath_delay_sec:
 				_has_breathed = true
-				if _is_at_lookout():
+				if _is_here:
 					AudioManager.play(&"ThoughtAccent", breath_boost_db)
 			if _phase_time >= pause_sec:
 				_set_phase(Phase.LEAVING)
@@ -109,9 +121,11 @@ func _physics_process(delta: float) -> void:
 			_walk(stoop_speed, delta)
 			if _way >= _path.get_baked_length():
 				hide()
-				_finish()
+				_set_phase(Phase.GONE)
+		Phase.GONE:
+			_flash_after_him()
 		Phase.EMPTY:
-			if _phase_time >= empty_sec:
+			if _phase_time >= _dark_sec:
 				_finish()
 
 
@@ -128,20 +142,23 @@ func _prepare_yard() -> void:
 
 
 ## Пока игрок у пролома, молния молчит: во дворе должно быть темно, есть там кто-то или нет.
+func _keep_dark() -> void:
+	_is_here = _is_at_lookout()
+	if _is_here:
+		_lightning.hold(self)
+	else:
+		_lightning.release(self)
+
+
 func _wait_for_look(delta: float) -> void:
-	var is_here := _is_at_lookout()
-	if is_here != _is_here:
-		_is_here = is_here
-		_lightning.is_held = is_here
 	_silence = 0.0 if _hud.is_line_shown() else _silence + delta
-	if not is_here or _silence < silence_sec:
+	if not _is_here or _silence < silence_sec:
 		_look_time = 0.0
 		return
 	if not _is_saved:
 		_look_time = _look_time + delta if lookout.is_gazing() else 0.0
 		if _look_time >= empty_look_sec - lookout.dwell_sec:
-			_set_phase(Phase.EMPTY)
-			_lightning.strike()
+			_flash(empty_sec)
 	elif lookout.amount >= start_zoom:
 		_set_phase(Phase.WALKING)
 		_yaw = _get_heading()
@@ -150,13 +167,28 @@ func _wait_for_look(delta: float) -> void:
 		show()
 
 
+## Огонька больше нет. Вспышка показывает то, что осталось: кресты, склеп, ограду и открытую арку. Кто уже отошёл от пролома, её не ждёт.
+func _flash_after_him() -> void:
+	if not _is_here:
+		_finish()
+	elif _phase_time >= gone_flash_sec and lookout.is_gazing() or _phase_time >= gone_flash_sec + gone_wait_sec:
+		AudioManager.thunder.next_delay = gone_thunder_sec
+		_flash(gone_dark_sec)
+
+
+func _flash(dark_sec: float) -> void:
+	_dark_sec = dark_sec
+	_set_phase(Phase.EMPTY)
+	_lightning.strike()
+
+
 func _is_at_lookout() -> bool:
 	var offset := lookout.global_position - _player.global_position
 	return Vector2(offset.x, offset.z).length() <= zone_radius
 
 
 func _finish() -> void:
-	_lightning.is_held = false
+	_lightning.release(self)
 	_set_phase(Phase.OVER)
 	set_physics_process(false)
 

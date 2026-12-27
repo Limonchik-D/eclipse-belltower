@@ -1,8 +1,9 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_add, cull_front, depth_draw_never, shadows_disabled, fog_disabled;
 
 // Cold shaft of light from the breach in the clouds down to the ridge, the false miracle of Act IV. Pure grey, lights nothing by itself.
 // Same principle as rose_beam: drawn after the manga post pass. The gargoyle stands in front and stays a solid black silhouette.
+// Only the far wall of the cone is drawn, so whoever stands inside the shaft still covers it.
 // The cone is only a stencil. Everything is drawn by how far the view ray passes from its axis, so the cone itself has no visible edge.
 
 uniform float brightness : hint_range(0.0, 1.0) = 0.62;

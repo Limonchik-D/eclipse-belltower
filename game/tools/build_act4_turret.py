@@ -64,14 +64,15 @@ def shell(stone, trim, tracery):
         face = side(k)
         if k == 6:
             pierced_panel(stone, -half, half, -DROP, TOP, [(0.0, DOOR, 0.0)], face)
-            bar(trim, DOOR.curve(0.05), 0.12, -0.02, 0.10, face, 0)
+            bar(trim, DOOR.curve(0.06), 0.12, -0.02, 0.10, face, 0)
         else:
             panel(stone, -half, half, -DROP, TOP, face)
             blind_lancet(trim, 0.0, half * 0.55, 1.1, 2.3, 0.55, face, 0.09, 0.08, trefoil=True)
         beam(trim, -half - 0.03, half + 0.03, [(0.0, TOP - 0.35), (0.09, TOP - 0.22), (0.16, TOP - 0.05), (0.16, TOP + 0.06), (0.0, TOP + 0.12)], face, 0)
         gable = [(-half, TOP + 0.1), (0.0, TOP + 1.25), (half, TOP + 0.1)]
-        add_face(trim, [face(u, w, 0.04) for u, w in gable], face(0, 0, 1) - face(0, 0, 0), 0)
-        bar(tracery, gable, 0.09, 0.02, 0.13, face, 0)
+        for t, out in ((0.04, 1), (0.02, -1)):
+            add_face(trim, [face(u, w, t) for u, w in gable], (face(0, 0, 1) - face(0, 0, 0)) * out, 0)
+        bar(tracery, gable, 0.09, 0.02, 0.13, face, 0, back=True)
         tip = Vector((0, APOTHEM, TOP + 6.6))
         p, q = ring(k, OUTER * 0.98) + UP * TOP, ring(k + 1, OUTER * 0.98) + UP * TOP
         add_face(trim, [p, q, tip], (p + q) / 2 - Vector((0, APOTHEM, TOP)), 0)
@@ -124,12 +125,25 @@ def parapet(bm, width, height, coping=None):
     """Каменная преграда на свободном крае верхней площадки."""
     out, along = spot(EDGE, 1.0, 0) - spot(EDGE, 0.0, 0), spot(EDGE + 90.0, 1.0, 0) - spot(EDGE + 90.0, 0.0, 0)
     at = lambda r, t, z: spot(EDGE, r, z) + along * t
+    # Камень прямой, столб круглый: торец уходит в столб целиком, вместе с дальним углом
+    inner = 0.10
     for t, s in ((0.0, -1), (width, 1)):
-        add_face(bm, [at(NEWEL - 0.02, t, -SOFFIT), at(RADIUS + 0.02, t, -SOFFIT), at(RADIUS + 0.02, t, height), at(NEWEL - 0.02, t, height)], along * s, 0)
-    add_face(bm, [at(NEWEL - 0.02, 0.0, height), at(RADIUS + 0.02, 0.0, height), at(RADIUS + 0.02, width, height), at(NEWEL - 0.02, width, height)], UP, 0)
+        add_face(bm, [at(inner, t, -SOFFIT), at(RADIUS + 0.02, t, -SOFFIT), at(RADIUS + 0.02, t, height), at(inner, t, height)], along * s, 0)
+    add_face(bm, [at(inner, 0.0, height), at(RADIUS + 0.02, 0.0, height), at(RADIUS + 0.02, width, height), at(inner, width, height)], UP, 0)
     if coping:
         profile = [(-0.05, height - 0.03), (-0.07, height + 0.03), (width / 2, height + 0.10), (width + 0.07, height + 0.03), (width + 0.05, height - 0.03)]
-        grid(coping, [[at(r, t, z) for t, z in profile] for r in (NEWEL - 0.02, RADIUS + 0.02)], 0, lambda c: UP, smooth=False)
+        rows = [[at(r, t, z) for t, z in profile] for r in (inner, RADIUS + 0.02)]
+        grid(coping, rows, 0, lambda c: UP, smooth=False)
+        add_face(coping, [rows[0][0], rows[0][-1], rows[1][-1], rows[1][0]], DOWN, 0)
+
+
+def threshold(bm):
+    """Порог двери во двор: плита во всю глубину проёма, впритык под створкой, и притвор перед ней со скошенными рёбрами.
+    Оба камня уходят под косяки: сверху, снизу и сбоку под створкой виден только камень."""
+    add_face(bm, [end_place(u, 0.012 - DEPTH, t) for u, t in ((-0.80, -0.75), (0.80, -0.75), (0.80, 0.02), (-0.80, 0.02))], UP, 0)
+    # Створка стоит на t = -0.14 и открывается от игрока: притвор ей не мешает и на 3 см перекрывает её низ
+    profile = [(0.14, -0.01), (0.12, 0.030), (0.09, 0.050), (-0.080, 0.050), (-0.096, 0.036), (-0.096, -0.01)]
+    grid(bm, [[end_place(u, w - DEPTH, t) for t, w in profile] for u in (-0.80, 0.80)], 0, lambda c: UP, smooth=False)
 
 
 def body(bm):
@@ -166,6 +180,7 @@ def stair(steps, core, wall, trim, tracery, glass, detail, col):
     curve = YARD.curve()
     middle = end_place(0.0, YARD.spring, -0.15)
     grid(core, [[end_place(u, w, t) for u, w in curve] for t in (0.0, -0.75)], 0, lambda c: middle - c, smooth=False)
+    threshold(core)
     parapet(core, 0.16, 0.95, trim)
     around = spread(0.0, 360.0, 36.0)[:-1]
     grid(core, [[spot(x, NEWEL, z) for x in around] for z in (-DEPTH, SPRING + 0.35)], 0, away, closed=True)

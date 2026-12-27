@@ -22,7 +22,7 @@ from act3_plan import lancet_window
 from act4_plan import *
 from build_act4_tower import pinnacle
 from forge import circle, hoop, lathe, rect, sweep
-from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, circle_path, foil_path, grid, moulding, panel, pierced_panel,
+from gothic import (Arch, add_face, along_wall, balustrade, bar, beam, blind_lancet, circle_path, crocket, foil_path, grid, moulding, panel, pierced_panel,
                     slab, string_course, turned_wall)
 
 ROOT = TOOLS.parents[1]
@@ -91,7 +91,7 @@ def roof_bay(lead, stone, trim, tracery, glass, leading, breach=None, stair=None
         else:
             slope_sheet(lead, s * EAVES, 0.10, 0.0, RISE, 0.0, BAY, 8)
         # Карниз ската, желоб и его свинцовое дно
-        grid(lead, [[Vector((s * x, y, z)) for x, z in ((EAVES + 0.02, 0.12), (EAVES + 0.10, 0.06), (EAVES + 0.06, 0.0), (WALK, 0.0))] for y in (0.0, end)], 0, lambda c: UP + Vector((s * 0.2, 0, 0)), smooth=False)
+        grid(lead, [[Vector((s * x, y, z)) for x, z in ((EAVES - 0.08, 0.08), (EAVES + 0.02, 0.12), (EAVES + 0.10, 0.06), (EAVES + 0.06, 0.0), (FACE + 0.12, 0.0))] for y in (0.0, end)], 0, lambda c: UP + Vector((s * 0.2, 0, 0)), smooth=False)
         for y in (y for y in (1.0, 3.0, 5.0) if y < end):
             box(lead, (min(s * (EAVES + 0.08), s * WALK), y - 0.045, 0.0), (max(s * (EAVES + 0.08), s * WALK), y + 0.045, 0.035), 0, skip=((0, 0, -1),))
         side = lambda u, w, t, k=s: Vector((k * (WALK + 0.15 + t), u if k > 0 else BAY - u, w))
@@ -139,9 +139,8 @@ def flyer(stone, trim, tracery):
     for k in range(4):
         x = FACE + 0.8 + span * 0.8 * k / 4
         f = (x - FACE) / span
-        for y in (-0.10, 0.10):
-            side = (lambda u, w, t: Vector((u, -0.02 - t, w))) if y < 0 else (lambda u, w, t: Vector((u, 0.02 + t, w)))
-            bar(tracery, [(x, -5.1 - 1.7 * f), (x, -2.0 - 1.5 * f)], 0.13, 0.0, 0.10, side, 0)
+        for s in (-1, 1):
+            bar(tracery, [(x, -5.1 - 1.7 * f), (x, -2.0 - 1.5 * f)], 0.13, 0.0, 0.12, lambda u, w, t, k=s: Vector((u, k * t, w)), 0)
 
 
 def aisle_roof(lead, stone, trim):
@@ -206,7 +205,7 @@ def spire(stone, trim, tracery):
             view = lambda p, w, t, c=u: face(c + p, w, t)
             middle = view(0, 8.0, -0.35)
             grid(stone, [[view(p, w, t) for p, w in arch.curve()] for t in (-0.7, 0.0)], 0, lambda c, m=middle: m - c, smooth=False)
-            bar(trim, [(u + p, w) for p, w in arch.curve(0.10)], 0.22, -0.02, 0.16, face, 0)
+            bar(trim, [(u + p, w) for p, w in arch.curve(0.11)], 0.22, -0.02, 0.16, face, 0)
             for back in (False, True):
                 deep = (lambda p, w, t: face(p, w, -0.35 + t)) if not back else (lambda p, w, t: face(p, w, -0.35 - t))
                 bar(tracery, [(u, 5.2), (u, 10.6)], 0.16, 0.0, 0.10, deep, 0)
@@ -232,10 +231,8 @@ def spire(stone, trim, tracery):
             f = j / 26.5
             p = a.lerp(b, f) + out * 0.12 * (1 - f * 0.5)
             s = 0.30 * (1 - f * 0.6)
-            n = Vector((-out.y, out.x, 0))
             quad = [p - UP * s * 0.7, p + out * s * 1.2 + UP * s * 0.2, p + out * s * 0.7 + UP * s * 1.3, p + UP * s * 0.8]
-            for side in (-1, 1):
-                add_face(tracery, [q + n * side * s * 0.28 for q in quad], n * side, 0)
+            crocket(tracery, quad, s * 0.28)
         for low, high in zip(levels, levels[1:]):
             p, q, r, s = at(k, low), at(k + 1, low), at(k + 1, high), at(k, high)
             timber(tracery, s, r, 0.12, 0.20)

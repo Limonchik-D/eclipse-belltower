@@ -8,7 +8,8 @@ render_mode cull_front, depth_draw_never, diffuse_lambert, specular_disabled, am
 uniform float width : hint_range(0.0, 0.02) = 0.0035;
 uniform float max_width = 0.09;
 // 0 hides the rim: the figure must stay a plain black silhouette (the false miracle on the roof).
-instance uniform float shown : hint_range(0.0, 1.0) = 1.0;
+// Slot 0 belongs to the silhouette of manga_relief: both passes sit on one mesh, and without a slot of its own this value would overwrite it.
+instance uniform float shown : hint_range(0.0, 1.0), instance_index(1) = 1.0;
 uniform float light_needed : hint_range(0.0, 2.0) = 0.25;
 // The bell pin: its glint needs no lamp and fades instead of snapping.
 uniform float self_lit : hint_range(0.0, 1.0) = 0.0;
