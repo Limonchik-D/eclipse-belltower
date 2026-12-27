@@ -53,11 +53,12 @@ float hash21(vec2 p) {
 	return fract(p.x * p.y);
 }
 
+// The corners go through integers: a float "+ 1.0" was folded into the hash and neighbouring cells disagreed about their shared corner.
 float noise2d(vec2 p) {
-	vec2 i = floor(p);
+	ivec2 i = ivec2(floor(p));
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+	return mix(mix(hash21(vec2(i)), hash21(vec2(i + ivec2(1, 0))), f.x), mix(hash21(vec2(i + ivec2(0, 1))), hash21(vec2(i + ivec2(1, 1))), f.x), f.y);
 }
 
 float clouds(vec2 p) {
@@ -71,14 +72,38 @@ float clouds(vec2 p) {
 	return sum;
 }
 
+// Integer hash: a knot shared by two pieces of the bolt must give both of them exactly the same number.
+// hash21 differed there by a few hundredths on the GPU, the line jumped and its slope drew a thin black arc across the whole sky.
+float knot_hash(int knot, float seed) {
+	uint n = uint(knot + 1024) * 1597334677u ^ floatBitsToUint(seed) * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float((n ^ (n >> 16u)) & 65535u) / 65535.0;
+}
+
 // Broken line, -0.5..0.5: straight between the knots, never a smooth wave.
 float zigzag(float x, float seed) {
 	float knot = floor(x);
-	return mix(hash21(vec2(knot, seed)), hash21(vec2(knot + 1.0, seed)), x - knot) - 0.5;
+	return mix(knot_hash(int(knot), seed), knot_hash(int(knot) + 1, seed), x - knot) - 0.5;
 }
 
 float trunk(float height) {
 	return 0.34 * zigzag(height * 5.0, bolt_seed) + 0.11 * zigzag(height * 14.0, bolt_seed + 3.7) + 0.04 * zigzag(height * 37.0, bolt_seed + 8.1);
+}
+
+// True distance to the channel. Dividing the side offset by the slope smeared the ink into horizontal teeth on every steep bend.
+float channel_distance(float side, float height) {
+	const float STEP = 0.0135;
+	float nearest = 1.0;
+	vec2 from = vec2(trunk(height - 4.0 * STEP) - side, -4.0 * STEP);
+	for (int i = -3; i <= 4; i++) {
+		float rise = float(i) * STEP;
+		vec2 to = vec2(trunk(height + rise) - side, rise);
+		vec2 run = to - from;
+		nearest = min(nearest, length(from + run * clamp(-dot(from, run) / dot(run, run), 0.0, 1.0)));
+		from = to;
+	}
+	return nearest;
 }
 
 // x — light of the channel, y — how close the clouds are to it, z — ink around the channel: it stays white on black even over a lit cloud.
@@ -92,10 +117,9 @@ vec3 bolt_light(vec3 eye) {
 	if (bolt <= 0.0 || away > 0.9) {
 		return light;
 	}
-	float slope = (trunk(height + 0.004) - path) / 0.004;
 	// It comes out of the clouds high above and grows down to the valley
 	float grown = step(mix(1.05, -0.05, bolt_reach), height) * (1.0 - smoothstep(0.95, 1.15, height));
-	float line = away / sqrt(1.0 + slope * slope);
+	float line = away < 0.35 ? channel_distance(side, height) : away;
 	float width = bolt_width * (0.65 + 0.7 * bolt);
 	light.x = (1.0 - smoothstep(width * 0.6, width, line)) * grown;
 	light.z = (1.0 - smoothstep(width * 3.0, width * 9.0, line)) * grown;

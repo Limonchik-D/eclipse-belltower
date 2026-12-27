@@ -247,14 +247,17 @@
 | `assets/models/act5_tower_west.glb` | Акт V. Западная сторона башни с порталом | 6 910 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_tower_south.glb` | Акт V. Южная сторона юго-западной башни, верх контрфорса обрушен | 6 832 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_apse.glb` | Акт V. Хор и апсида, дальний силуэт. Без тени | 17 077 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
-| `assets/models/act5_fence_wall.glb` | Акт V. Глухая каменная ограда с дренажной аркой | 1 518 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_fence_wall.glb` | Акт V. Глухая каменная ограда с дренажной аркой | 1 830 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_fence_pillar.glb` | Акт V. Каменный столб кованой ограды, для `MultiMesh`. Без тени | 212 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_fence_span.glb` | Акт V. Пролёт кованой ограды на цоколе, для `MultiMesh`. Без тени | 2 438 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_fence_breach.glb` | Акт V. Пролёт с брешью: выбитые и согнутые пики. Без тени | 1 890 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_breach_debris.glb` | Акт V. Камни и прутья у бреши. Без тени | 756 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_grave_slab.glb` | Акт V. Надгробие у бреши, его двигают в Фазе 6Б. Без тени | 148 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_breach_debris.glb` | Акт V. Камни и прутья у бреши. Без тени | 712 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_gravestone_slab.glb` | Акт V. Расколотая надгробная плита с крестом: её тащат к бреши. Без тени | 188 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_gravestone_stump.glb` | Акт V. Пень того же надгробия под сколотым краем плиты. Без тени | 93 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_novice_note.glb` | Акт V. Холст с углём и камень под фонарь Послушника. Без тени | 430 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_breach_blood.glb` | Акт V. Кровь на цоколе и пиках после перелаза, снята с формы бреши. Без тени | 2 885 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_arch_grille.glb` | Акт V. Решётка дренажной арки под навесным замком. Без тени | 2 112 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_arch_grille_pried.glb` | Акт V. Та же решётка, отжатая и брошенная снаружи. Без тени | 1 928 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
+| `assets/models/act5_arch_grille_pried.glb` | Акт V. Та же решётка, выдернутая во двор, перекошенная и подпёртая ломом. Без тени | 2 132 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_gate.glb` | Акт V. Главные ворота в западной ограде, верх обрушен | 5 160 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_gate_leaves.glb` | Акт V. Смятые кованые створки ворот. Без тени | 6 264 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_gate_rubble.glb` | Акт V. Завал в воротах, с коллизией. Без тени | 11 254 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
@@ -265,7 +268,7 @@
 | `assets/models/act5_grave_lancet.glb` | Акт V. Стрельчатое надгробие, для `MultiMesh`. Без тени | 269 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_grave_round.glb` | Акт V. Скруглённое надгробие, для `MultiMesh`. Без тени | 297 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_grave_tomb.glb` | Акт V. Плита-саркофаг, для `MultiMesh`. Без тени | 115 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
-| `assets/models/act5_ground.glb` | Акт V. Земля двора, дорога с колеями, лужи, коллизия | 32 206 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_ground.glb` | Акт V. Земля двора, дорога с колеями и поворотом за угол ограды, лужи, коллизия | 36 730 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_a.glb` | Акт V. Корявое сухое дерево, для `MultiMesh`. Без тени | 4 720 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_b.glb` | Акт V. Корявое сухое дерево, второй вид. Без тени | 4 488 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_c.glb` | Акт V. Корявое сухое дерево, третий вид. Без тени | 3 966 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
@@ -377,6 +380,13 @@
 | `ogg/axe_wrench.ogg` | Топор вырван из дубового столба | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
 | `ogg/oak_strain.ogg` | Дуб скрипит, пока топор раскачивают | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
 | `ogg/deck_break.ogg` | Настил звонаря ломается под колоколом | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
+| `ogg/mud_step_1.ogg` … `mud_step_4.ogg` | Акт V. Шаг по мокрой грязи двора и дороги | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/tired_gasp.ogg` | Акт V. Хриплый выдох вместо спринта | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/grille_rattle.ogg` | Акт V. Лязг запертой решётки | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/slab_drag.ogg` | Акт V. Скрежет плиты по гравию, петля 3,2 с | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/slab_drop.ogg` | Акт V. Плита ложится на цоколь | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/fence_climb_pain.ogg` | Акт V. Срыв с пик и сдавленный крик | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/mud_fall.ogg` | Акт V. Падение в грязь | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `chain_snap.wav` | Срыв цепи печати | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `belltower_door_open.wav` | Открываются врата средокрестия | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
@@ -425,6 +435,7 @@
 | `banner_cloth.gdshader` | Качание стяга на ветру | Claude Code | ✅ Своя работа |
 | `novice_light.gdshader` | Огонёк Послушника во дворе: белая точка с ореолом, всегда лицом к камере | Claude Code | ✅ Своя работа |
 | `blood_decal.gdshader` | Кровь на полу: рваный контур, зерно, перекрёстная штриховка. Без алого канала она чёрная | Claude Code | ✅ Своя работа |
+| `blood_smear.gdshader` | Кровь на цоколе и пиках: сплошной алый с той же штриховкой, что у пятен на полу | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
 
 Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
@@ -454,6 +465,7 @@
 | `assets/textures/predecessor_note.png` | Картинка карточки «Записка на подмостях», 960 × 1280, серая `L8` | Кадр самой игры, `tools/render_clue_cards.gd` | ✅ Кадр из своей сцены, фигура — Hi3D (строка 7) |
 | `assets/textures/tower_plaque_scratches.png` | Надпись на табличке у портала | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/mason_mark_scratches.png` | Метка каменщика `D.M. · MMXXVI` на крыше | `tools/draw_door_scratches.py` | ✅ Своя работа |
+| `assets/textures/novice_note.png` | Картинка карточки «Записка на холсте», 960 × 1280, серая `L8` | `tools/draw_novice_note.py` | ✅ Своя работа |
 | `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/pilgrim_kneeling_normal.png`, `pilgrim_crawling_normal.png`, `crypt_skeleton_normal.png` | Карты нормалей паломников и скелета в Крипте, 1024² | Запечены с моделей Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |

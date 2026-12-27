@@ -1,0 +1,15 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/mud_step_1.ogg" id="1_mud_step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/mud_step_2.ogg" id="2_mud_step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/mud_step_3.ogg" id="3_mud_step_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/mud_step_4.ogg" id="4_mud_step_4"]
+
+[resource]
+random_pitch = 1.07
+random_volume_offset_db = 1.5
+streams_count = 4
+stream_0/stream = ExtResource("1_mud_step_1")
+stream_1/stream = ExtResource("2_mud_step_2")
+stream_2/stream = ExtResource("3_mud_step_3")
+stream_3/stream = ExtResource("4_mud_step_4")

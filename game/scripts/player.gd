@@ -11,6 +11,8 @@ signal noise_made(world_position: Vector3, radius: float)
 signal look_target_changed(target: Node)
 ## Удержание E от 0 до 1. 0 — отпущено или сорвалось.
 signal hold_progress_changed(ratio: float)
+## Обессиленный герой попробовал бежать и не смог.
+signal sprint_refused
 
 @export var walk_speed: float = 2.7
 @export_group("Спринт")
@@ -38,6 +40,16 @@ signal hold_progress_changed(ratio: float)
 @export_range(0.0, 1.0) var limp_step_threshold: float = 0.3
 ## Как быстро гаснет толчок от удара.
 @export var shove_damping: float = 6.0
+@export_group("Из последних сил")
+## Акт V: бежать герой уже не может, только хромает. Шаг раненой ногой медленнее на долю weak_limp_drag, в среднем выходит около 1.8 м/с.
+@export var weak_walk_speed: float = 1.95
+@export_range(0.0, 0.5) var weak_limp_drag: float = 0.2
+## Шаги короче и чаще, чем положено при такой скорости.
+@export var weak_step_rate: float = 1.45
+@export var weak_limp_dip: float = 0.09
+@export var weak_limp_roll_deg: float = 3.6
+## Крен в другую сторону, пока опора на здоровой ноге: доля от крена раненой.
+@export_range(0.0, 1.0) var weak_counter_roll: float = 0.25
 @export_group("Взгляд ведёт сцена")
 ## На сколько градусов надо двинуть взгляд самому, чтобы доводка тут же отпустила камеру.
 @export var steer_release_deg: float = 3.0
@@ -68,6 +80,8 @@ signal hold_progress_changed(ratio: float)
 @export var lantern_bob_damping: float = 8.0
 ## Материал железа фонаря в руке: по нему видно, открыта ли шторка.
 @export var viewmodel_material: ShaderMaterial
+## Сколько крови на фонаре, когда рука ранена.
+@export_range(0.0, 1.0) var lantern_blood: float = 0.72
 ## Куда смотрят враги, проверяя видимость игрока: голова и корпус.
 @export var sight_points: Array[Marker3D] = []
 
@@ -93,6 +107,18 @@ var has_lantern: bool = true
 ## Запас сил от 0 до 1.
 var stamina: float = 1.0
 var is_sprinting: bool = false
+## Герой еле идёт: Акт V включает это на весь акт.
+var is_weak: bool = false
+## Вес раненой ноги в этот миг: 0 — опора на здоровую, 1 — нога подломилась.
+var limp: float = 0.0
+## Скорость не выше этой, м/с: так герой тянет груз.
+var speed_limit: float = INF
+## Чем звучит шаг: имя узла в AudioManager.tscn.
+var footstep_event: StringName = &"PlayerFootsteps"
+## Груз в руках: пока он есть, E достаётся ему, куда бы игрок ни смотрел.
+var burden: Node
+## На сколько метров опущен фонарь, пока руки заняты.
+var burden_lantern_drop: float = 0.0
 
 var _recovery_delay_left: float = 0.0
 var _is_exhausted: bool = false
@@ -166,6 +192,7 @@ func set_controls_enabled(enabled: bool) -> void:
 	if not enabled:
 		velocity = Vector3.ZERO
 		is_sprinting = false
+		limp = 0.0
 		_turn_lag_target = Vector2.ZERO
 		_cancel_hold()
 		_set_look_target(null)
@@ -206,6 +233,21 @@ func set_head_pose(height: float, pitch: float, roll: float) -> void:
 	_pitch = pitch
 	head.rotation.x = pitch
 	camera.rotation.z = roll
+
+
+## Акт V: рана берёт своё. Вместе со слабостью на фонаре появляется кровь с руки.
+func set_weak(enabled: bool) -> void:
+	is_weak = enabled
+	viewmodel_material.set_shader_parameter(&"blood", lantern_blood if enabled else 0.0)
+
+
+## Всё, что акт поменял в герое, возвращается к обычному.
+func clear_act_state() -> void:
+	set_weak(false)
+	speed_limit = INF
+	footstep_event = &"PlayerFootsteps"
+	burden = null
+	burden_lantern_drop = 0.0
 
 
 func set_kill_tremble(amount: float) -> void:
@@ -407,6 +449,9 @@ func _physics_process(delta: float) -> void:
 	_update_sprint(delta, input_vec.length_squared() > 0.01)
 	var run_speed := wounded_sprint_speed if ChapterManager.player_wounded else sprint_speed
 	var move_speed := run_speed if is_sprinting else walk_speed
+	if is_weak:
+		move_speed = weak_walk_speed * (1.0 - weak_limp_drag * limp)
+	move_speed = minf(move_speed, speed_limit)
 	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 	var move_damp := 1.0 - exp(-10.0 * delta)
 	var stop_damp := 1.0 - exp(-12.0 * delta)
@@ -425,10 +470,11 @@ func _physics_process(delta: float) -> void:
 	# Smooth head bob and heavy leather boot footsteps
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var cam_target_pos := Vector3.ZERO
-	var limp := 0.0
+	limp = 0.0
+	var roll := 0.0
 	if is_on_floor() and horiz_speed > 0.35:
 		var speed_ratio := clampf(horiz_speed / walk_speed, 0.0, sprint_speed / walk_speed)
-		_bob_phase += delta * bob_frequency * speed_ratio
+		_bob_phase += delta * bob_frequency * speed_ratio * (weak_step_rate if is_weak else 1.0)
 		var sin_bob := sin(_bob_phase)
 		var cos_half := cos(_bob_phase * 0.5)
 		cam_target_pos = Vector3(
@@ -438,12 +484,15 @@ func _physics_process(delta: float) -> void:
 		)
 		if ChapterManager.player_wounded:
 			limp = pow(maxf(cos_half, 0.0), 2.0)
-			cam_target_pos.y -= limp * limp_dip
+			cam_target_pos.y -= limp * (weak_limp_dip if is_weak else limp_dip)
+			roll = limp * deg_to_rad(weak_limp_roll_deg if is_weak else limp_roll_deg)
+			if is_weak:
+				roll -= pow(maxf(-cos_half, 0.0), 2.0) * deg_to_rad(weak_limp_roll_deg) * weak_counter_roll
 		# Trigger footstep at bottom of stride
 		if _last_step_sin >= -0.75 and sin_bob < -0.75:
 			var step_db := sprint_step_boost_db if is_sprinting else 0.0
 			# Раненую ногу герой бережёт: ступает тише
-			AudioManager.play(&"PlayerFootsteps", step_db + (limp_step_db if limp > limp_step_threshold else 0.0))
+			AudioManager.play(footstep_event, step_db + (limp_step_db if limp > limp_step_threshold else 0.0))
 			if is_sprinting:
 				noise_made.emit(global_position, sprint_noise_radius)
 		_last_step_sin = sin_bob
@@ -451,7 +500,7 @@ func _physics_process(delta: float) -> void:
 	var cam_damp := 1.0 - exp(-9.0 * delta)
 	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
 	if ChapterManager.player_wounded:
-		camera.rotation.z = lerpf(camera.rotation.z, limp * deg_to_rad(limp_roll_deg), cam_damp)
+		camera.rotation.z = lerpf(camera.rotation.z, roll, cam_damp)
 
 	if not is_reading:
 		_set_look_target(_find_interactable())
@@ -521,7 +570,7 @@ func _process(delta: float) -> void:
 	_wall_shift = lerpf(_wall_shift, blocked, 1.0 - exp(-lantern_wall_damping * delta))
 	var wall_offset := (Vector3.DOWN * lantern_wall_drop - reach.normalized()) * _wall_shift
 
-	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * (_rig_drop + _zoom_drop) + wall_offset
+	lantern_rig.position = _rig_base_pos + _current_bob_offset + Vector3.DOWN * (_rig_drop + _zoom_drop + burden_lantern_drop) + wall_offset
 	lantern_rig.rotation = Vector3(
 		_rig_base_rot.x + _current_sway.y,
 		_rig_base_rot.y,
@@ -549,6 +598,11 @@ func _process(delta: float) -> void:
 
 
 func _update_sprint(delta: float, wants_to_move: bool) -> void:
+	if is_weak:
+		is_sprinting = false
+		if wants_to_move and Input.is_action_just_pressed("sprint"):
+			sprint_refused.emit()
+		return
 	is_sprinting = wants_to_move and not _is_exhausted and Input.is_action_pressed("sprint")
 	if is_sprinting:
 		_recovery_delay_left = stamina_recovery_delay
@@ -631,6 +685,8 @@ func _cancel_hold() -> void:
 
 
 func _find_interactable() -> Node:
+	if burden != null:
+		return burden
 	if not interact_ray.is_colliding():
 		return null
 	var col := interact_ray.get_collider()

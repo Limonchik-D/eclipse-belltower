@@ -45,11 +45,12 @@ def tail(signal, delays, gains):
     return out
 
 
-def save(name, signal, peak):
+def save(name, signal, peak, fade_out=True):
     signal = np.tanh(signal / np.max(np.abs(signal)) * 1.25)
     signal = signal / np.max(np.abs(signal)) * peak
     fade = min(len(signal) // 8, int(SR * 0.25))
-    signal[-fade:] *= np.linspace(1.0, 0.0, fade)
+    if fade_out:
+        signal[-fade:] *= np.linspace(1.0, 0.0, fade)
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "s.wav"
         with wave.open(str(path), "wb") as file:

@@ -80,9 +80,10 @@ def aisle_bay_turret(lead, stone, trim, tracery, glass, leading, dark):
             plinth(trim, u0, u1, face, GROUND, 0.9)
             if abs(angle) == 45.0:
                 blind_lancet(trim, 0.0, 0.36, GROUND + 1.5, GROUND + 3.0, 0.65, face, 0.10, 0.09, trefoil=True)
-        beam(trim, u0 - (0.03 if u0 else 0), u1 + (0.03 if u1 else 0), [(0.0, top - 0.35), (0.09, top - 0.22), (0.16, top - 0.05), (0.16, top + 0.06), (0.0, top + 0.12)], face, 0)
+        # Углы восьмигранника: выступ t продолжает грань на t * tan(22.5°), иначе между соседними гранями щель
+        beam(trim, u0 - (0.067 if u0 else 0), u1 + (0.067 if u1 else 0), [(0.0, top - 0.35), (0.09, top - 0.22), (0.16, top - 0.05), (0.16, top + 0.06), (0.0, top + 0.12)], face, 0)
         # Каменный шатёр прислонён к стене
-        p, q, tip = face(u0, top + 0.04, 0.14), face(u1, top + 0.04, 0.14), Vector((AISLE + 0.02, center.y, top + 1.9))
+        p, q, tip = face(u0 - (0.058 if u0 else 0), top + 0.04, 0.14), face(u1 + (0.058 if u1 else 0), top + 0.04, 0.14), Vector((AISLE + 0.02, center.y, top + 1.9))
         add_face(trim, [p, q, tip], (p + q) / 2 - center + UP - Vector((0, 0, top)), 0)
     # Площадка и ступени; по сторонам низкие щёки со скошенным верхом
     front = AISLE + apothem

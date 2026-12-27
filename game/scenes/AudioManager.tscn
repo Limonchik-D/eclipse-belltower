@@ -21,6 +21,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBellFar.tres" id="FuneralBellFar"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/ChapelLeversReset.tres" id="ChapelLeversReset"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/MudSteps.tres" id="MudSteps"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/TiredGasp.tres" id="TiredGasp"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -143,4 +145,16 @@ bus = &"SFX"
 editor_description = "Цепи трёх капелл сорвались, рычаги разом бьют вверх."
 stream = ExtResource("ChapelLeversReset")
 volume_db = 1.0
+bus = &"SFX"
+
+[node name="MudSteps" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Шаг по мокрой грязи: двор и дорога Акта V."
+stream = ExtResource("MudSteps")
+volume_db = -8.0
+bus = &"Footsteps"
+
+[node name="TiredGasp" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Хриплый выдох: раненый попробовал бежать и не смог. Акт V."
+stream = ExtResource("TiredGasp")
+volume_db = -5.0
 bus = &"SFX"

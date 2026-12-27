@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cvvwr21isln5f"
-path="res://.godot/imported/act5_grave_slab.glb-eb6a0c780def8f7420f4a58c1503ac67.scn"
+uid="uid://cnkmgj2mvtdl1"
+path="res://.godot/imported/act5_breach_blood.glb-51c23de5ce71abfe7c4f72b736fd67d2.scn"
 
 [deps]
 
-source_file="res://assets/models/act5_grave_slab.glb"
-dest_files=["res://.godot/imported/act5_grave_slab.glb-eb6a0c780def8f7420f4a58c1503ac67.scn"]
+source_file="res://assets/models/act5_breach_blood.glb"
+dest_files=["res://.godot/imported/act5_breach_blood.glb-51c23de5ce71abfe7c4f72b736fd67d2.scn"]
 
 [params]
 
@@ -42,22 +42,17 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"Moulding": {
+"Blood": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
-"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
-},
-"Stone": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_stone.tres",
-"use_external/path": "uid://cwhxcr4pjoj3x"
+"use_external/fallback_path": "res://assets/shaders/mat_blood_smear.tres",
+"use_external/path": "res://assets/shaders/mat_blood_smear.tres"
 }
 },
 "nodes": {
-"PATH:Stone": {
+"PATH:Pikes": {
 "mesh_instance/cast_shadow": 0
 },
-"PATH:Trim": {
+"PATH:Plinth": {
 "mesh_instance/cast_shadow": 0
 }
 }

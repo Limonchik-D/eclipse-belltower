@@ -4,7 +4,7 @@ extends SceneTree
 ## Проходит игру от Акта II до смерти, возрождения и новой игры. Код выхода 1, если есть провал.
 
 const EVENTS_DIR: String = "res://assets/audio/events/"
-const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind", "NoviceBreath", "StormRain"]
+const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind", "NoviceBreath", "StormRain", "SlabDrag"]
 
 var _failed: int = 0
 var _audio: Node

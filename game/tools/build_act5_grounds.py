@@ -38,7 +38,10 @@ def smooth(points, per=6):
     return out + [p[-2]]
 
 
-ROAD = smooth([(56.7, -84), (61.7, -66), (66.7, -50), (68.9, -37), (67.2, -20), (64.1, -2), (62.7, 15), (62.7, 31), (64.1, 46), (68.7, 61), (76.7, 77), (87.7, 94)], 7)
+ROAD = smooth([(-32, -88), (-8, -79), (18, -74), (36, -70.5), (48.6, -66.2), (59.2, -59.4), (66.2, -48.6), (68.6, -36), (67.2, -20), (64.1, -2), (62.7, 15), (62.7, 31), (64.1, 46), (68.7, 61), (76.7, 77), (87.7, 94)], 7)
+CORNER = IRON_START - PITCH * 18   # юго-западный угол ограды: дальше она идёт на север, вдоль западного фасада
+END = (48.6, -66.2)                # поваленное дерево: конец проходимой дороги
+PANORAMA = (60.4, -58.1)
 # Главная тропа: от ступеней башенки вокруг склепа к арке. С (48, 23.5) она та же, что в act4_yard.glb; раньше обходит надгробие
 PATH = smooth([(27.2, 39.9), (28.7, 35.4), (28.9, 30.0), (29.8, 25.0), (32.6, 20.9), (37.2, 18.9), (41.6, 18.3), (45.4, 19.7), (48.2, 23.5), (50.8, 29.0), (51.8, 34.5), (53.4, 39.0), (55.9, 41.0)], 5)
 TO_GATE = smooth([(32.6, 20.9), (31.8, 13.5), (33.6, 6.8), (36.4, 1.6)], 5)
@@ -83,10 +86,12 @@ def base_height(x, y):
         return 0.0
     distance, side = to_line(x, y, ROAD)
     soft = 0.12 * wave(x, y, 6.0, 4.0) * ease(57.2, 59.7, x + max(0.0, -y - 6.0))
+    # За углом ограды дорога берёт пригорок: с него собор виден поверх пик
+    soft += 1.30 * ease(-CORNER + 1.6, -CORNER + 12.0, -y)
     if side > 0:
         rough = 0.55 * wave(x, y, 11.0, 2.0) + 0.9 * wave(x, y, 31.0, 7.0)
         return soft + ease(3.6, 7.0, distance) * 0.85 + ease(7.0, 22.0, distance) * (1.1 + rough)
-    return soft + ease(20.0, 60.0, -y) * 0.8 * (1 + wave(x, y, 26.0, 9.0)) * ease(6.0, 20.0, distance)
+    return soft + ease(20.0, 60.0, -y) * 0.8 * (1 + wave(x, y, 26.0, 9.0)) * ease(6.0, 20.0, distance) * ease(1.5, 9.0, abs(y - CORNER))
 
 
 RUTS = [(-4.0, -0.05), (-3.1, 0.03), (-2.3, 0.05), (-1.35, 0.07), (-1.02, -0.02), (-0.80, -0.10), (-0.58, -0.02), (-0.25, 0.05), (0.25, 0.05), (0.58, -0.02), (0.80, -0.11), (1.02, -0.02), (1.35, 0.08), (2.3, 0.05), (3.1, 0.03), (4.0, -0.05)]
@@ -121,8 +126,8 @@ def steps(a, b, step):
 
 def ground(earth, mud, water, col):
     """Земля от собора до пустоши, раскисшая дорога с колеёй, тропы и лужи."""
-    xs = steps(-66, 21, 7) + steps(21, 81, 1.5) + steps(81, 144, 7) + [144]
-    ys = steps(-138, -66, 7) + steps(-66, 69, 1.5) + steps(69, 138, 7) + [138]
+    xs = steps(-66, 15, 7) + steps(15, 81, 1.5) + steps(81, 144, 7) + [144]
+    ys = steps(-138, -81, 7) + steps(-81, 69, 1.5) + steps(69, 138, 7) + [138]
 
     def surface(x, y):
         distance, _ = to_line(x, y, ROAD)
@@ -132,7 +137,7 @@ def ground(earth, mud, water, col):
     for k, line in enumerate(TRAILS):
         strip(mud, line, [(-1.05, -0.05), (-0.70, 0.030), (-0.30, 0.016), (0.0, 0.028), (0.30, 0.014), (0.70, 0.030), (1.05, -0.05)], 0, 0.16, 11 + k)
     puddles(water)
-    walk = [[Vector((x, y, walk_height(x, y))) for x in steps(22.0, 79.0, 1.0) + [79.0]] for y in steps(-62.0, 66.0, 1.0) + [66.0]]
+    walk = [[Vector((x, y, walk_height(x, y))) for x in steps(22.0, 79.0, 1.0) + [79.0]] for y in steps(-76.0, 66.0, 1.0) + [66.0]]
     grid(col, walk, 0, lambda c: UP)
 
 
@@ -140,7 +145,7 @@ def puddles(water):
     """Лужи: плоские пятна неправильной формы в колее и на тропах."""
     rng = random.Random(19)
     spots = []
-    for i in range(10, len(ROAD) - 14, 2):
+    for i in range(20, len(ROAD) - 14, 2):
         p, q = ROAD[i], ROAD[i + 1]
         along = (q - p).normalized()
         across = Vector((along.y, -along.x))
@@ -383,9 +388,11 @@ def graves():
 HOUSES = [(47.6, 31.6, 2.9), (52.4, 49.6, 4.3)]
 TREES = [("tree_a", 43.0, 28.6, 0.6, 1.0), ("tree_b", 51.4, 44.6, 2.0, 0.9), ("tree_c", 39.0, 42.0, 4.0, 0.72),   # три дерева Акта IV
          ("tree_a", 29.6, 5.2, 2.6, 0.95), ("tree_c", 53.3, 19.6, 1.2, 0.9), ("tree_b", 34.6, 56.0, 5.0, 1.0),
-         ("tree_a", 59.6, -47.2, 1.1, 1.18), ("tree_b", 72.3, -25.0, 3.6, 1.22), ("tree_c", 73.5, -44.4, 0.4, 1.1), ("tree_a", 70.3, -8.0, 5.1, 1.0), ("tree_c", 69.3, 8.6, 2.2, 1.05),
+         ("tree_a", 45.4, -56.6, 1.1, 1.12), ("tree_b", 72.3, -25.0, 3.6, 1.22), ("tree_c", 74.4, -44.4, 0.4, 1.1), ("tree_a", 70.3, -8.0, 5.1, 1.0), ("tree_c", 69.3, 8.6, 2.2, 1.05),
          ("tree_b", 69.1, 24.6, 0.9, 1.0), ("tree_a", 70.1, 38.6, 3.3, 1.08), ("tree_c", 74.1, 52.6, 4.4, 1.1), ("tree_b", 62.7, 58.2, 1.6, 0.95), ("tree_a", 79.5, -14.0, 2.9, 1.15), ("tree_b", 81.1, 14.6, 4.7, 1.1),
-         ("tree_c", 60.3, -52.8, 2.1, 1.05), ("tree_b", 40.6, -46.4, 5.6, 1.1), ("tree_c", 33.0, -34.0, 1.9, 1.0), ("tree_a", 24.0, -42.0, 0.2, 1.1), ("tree_b", 12.0, -36.0, 3.0, 1.0), ("tree_a", 76.7, -60.0, 1.0, 1.2), ("tree_c", 68.3, -64.0, 3.9, 1.1)]
+         ("tree_c", 60.8, -50.6, 2.1, 1.0), ("tree_b", 31.0, -56.0, 5.6, 1.1), ("tree_c", 53.2, -33.0, 1.9, 0.9), ("tree_a", 24.0, -42.0, 0.2, 1.1), ("tree_b", 12.0, -36.0, 3.0, 1.0), ("tree_a", 75.6, -57.4, 1.0, 1.2), ("tree_c", 67.4, -67.4, 3.9, 1.1),
+         # Лес за поворотом: дорога уходит в него
+         ("tree_b", 55.2, -74.6, 2.7, 1.15), ("tree_a", 42.4, -78.0, 4.1, 1.2), ("tree_c", 30.0, -64.4, 0.7, 1.15), ("tree_a", 27.2, -80.6, 2.2, 1.1)]
 # Живая изгородь из терновника: от склепа до сторожки и дальше к ограде. Из-за неё к арке ведёт только тропа
 HEDGE = [(47.3, 34.5), (47.8, 35.9), (48.4, 37.3), (49.0, 38.7), (49.4, 40.1), (49.6, 41.5), (49.7, 42.9), (49.9, 44.3), (50.3, 45.6)]
 
@@ -405,17 +412,17 @@ def places():
     # Терновник: изгородь, щель за сторожкой, вал за дорогой и оба её конца
     for x, y in HEDGE + [(55.3, 47.2), (55.4, 48.6)]:
         out["bramble"].append(placed(x + rng.uniform(-0.12, 0.12), y, rng.uniform(0, 6.28), rng.uniform(0.95, 1.2), 0.0, height=0.0))
-    for i in range(16, len(ROAD) - 22):
+    for i in range(26, len(ROAD) - 22):
         along = (ROAD[i + 1] - ROAD[i]).normalized()
         across = Vector((along.y, -along.x))
         for f in (0.15, 0.65):
             if rng.random() < 0.80:
                 p = ROAD[i].lerp(ROAD[i + 1], f) + across * rng.uniform(4.5, 5.6)
                 out["bramble"].append(placed(p.x, p.y, rng.uniform(0, 6.28), rng.uniform(0.9, 1.45), 0.05))
-    for y, x0, x1 in ((-53.0, 57.7, 71.7), (57.6, 57.7, 73.7)):
-        for k in range(9):
-            x = x0 + (x1 - x0) * k / 8
-            out["bramble"].append(placed(x, y + rng.uniform(-0.5, 0.5), rng.uniform(0, 6.28), rng.uniform(1.0, 1.4), 0.05))
+    for a, b, count in (((45.6, -50.2), (47.2, -71.6), 13), ((57.7, 57.6), (73.7, 57.6), 9)):
+        for k in range(count):
+            p = Vector(a).lerp(Vector(b), k / (count - 1))
+            out["bramble"].append(placed(p.x + rng.uniform(-0.3, 0.3), p.y + rng.uniform(-0.3, 0.3), rng.uniform(0, 6.28), rng.uniform(1.0, 1.4), 0.05))
     # Трава: по двору и обочинам, гуще у стен и надгробий
     anchors = [m.translation for _, m in boxes]
     while len(out["grass_tuft"]) < 760:
@@ -428,11 +435,11 @@ def places():
         elif roll < 0.72:
             x, y = rng.choice([rng.uniform(55.1, 55.8), rng.uniform(57.5, 58.5)]), rng.uniform(-3.8, 58.0)
         else:
-            i = rng.randrange(14, len(ROAD) - 20)
+            i = rng.randrange(24, len(ROAD) - 20)
             side = rng.choice([-1, 1]) * rng.uniform(2.9, 4.8)
             along = (ROAD[i + 1] - ROAD[i]).normalized()
             x, y = ROAD[i].x + along.y * side, ROAD[i].y - along.x * side
-        if abs(x - IRON_X) < 0.75 or not clear_of(x, y, 1.0) or (abs(x - GATE_X) < 4.8 and -8 < y < 0) or (x < 28.6 and 37.6 < y < 42.2) or (abs(y - IRON_END) < 0.7 and x < 57.2):
+        if abs(x - IRON_X) < 0.75 or not clear_of(x, y, 1.0) or (abs(x - GATE_X) < 4.8 and -8 < y < 0) or (x < 28.6 and 37.6 < y < 42.2) or (min(abs(y - IRON_END), abs(y - CORNER)) < 0.7 and x < 57.2):
             continue
         out["grass_tuft"].append(placed(x, y, rng.uniform(0, 6.28), rng.uniform(0.75, 1.5), 0.0))
     # Остатки мостовой на тропах: целые куски и проплешины
@@ -452,7 +459,7 @@ def places():
                     out["cobble"].append(placed(q.x, q.y, math.atan2(across.y, across.x) + rng.uniform(-0.25, 0.25), rng.uniform(0.86, 1.10), -0.012, (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06))) @ Matrix.Diagonal((rng.uniform(0.75, 1.1), 1.0, 1.0, 1.0)))
             at += 0.37
     for _ in range(70):
-        x, y = (rng.uniform(26.4, 55.5), rng.uniform(-3.4, 61.0)) if rng.random() < 0.6 else (rng.uniform(57.7, 68.7), rng.uniform(-48.0, 54.0))
+        x, y = (rng.uniform(26.4, 55.5), rng.uniform(-3.4, 61.0)) if rng.random() < 0.6 else (rng.uniform(57.7, 68.7), rng.uniform(-58.0, 54.0))
         if clear_of(x, y, 0.9, 0.3):
             out["loose_stone"].append(placed(x, y, rng.uniform(0, 6.28), rng.uniform(0.4, 1.3), 0.02, (rng.uniform(-0.3, 0.3), 0.0)))
     # Кромка леса: силуэты лицом к двору
@@ -460,6 +467,10 @@ def places():
         a = math.tau * (k + rng.uniform(-0.4, 0.4)) / 150
         radius = rng.uniform(82, 132)
         x, y = CENTER.x + radius * math.cos(a), CENTER.y + radius * math.sin(a)
+        # Плоский силуэт вблизи выдаёт себя: у поворота дороги кромка леса отступает
+        while (Vector((x, y)) - Vector(PANORAMA)).length < 50.0:
+            radius += 4.0
+            x, y = CENTER.x + radius * math.cos(a), CENTER.y + radius * math.sin(a)
         # Локальная ось -X смотрит на середину двора
         out["far_tree_a" if k % 2 else "far_tree_b"].append(placed(x, y, a, rng.uniform(0.8, 1.5), 0.3))
     # Кованая ограда: юг, запад по обе стороны ворот и вдоль дороги у западного фасада
@@ -469,6 +480,11 @@ def places():
         middle = y - PITCH / 2
         if k < 18 and abs(middle - 5.6) > 0.1:
             out["fence_span"].append(placed(IRON_X, middle, 0.0, height=0.0))
+    # За углом она идёт вдоль западного фасада
+    for k in range(1, 12):
+        x = IRON_X - PITCH * k
+        out["fence_pillar"].append(placed(x, CORNER, math.pi / 2, height=0.0))
+        out["fence_span"].append(placed(x + PITCH / 2, CORNER, math.pi / 2, height=0.0))
     # Западная сторона: от ворот до угла четыре пролёта чуть короче южных
     gate_end = GATE_X + GATE_PIER + 0.4
     pitch = (IRON_X - gate_end) / 4
