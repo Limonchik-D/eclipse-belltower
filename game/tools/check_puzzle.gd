@@ -561,7 +561,7 @@ func _check_journal() -> void:
 	_hud.clear()
 	_tap("interact")
 	await _wait(0.6)
-	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Записи паломника [J / Tab]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
+	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Записи паломника [J]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
 	_check("Подбор: улики, прочитанные раньше, зажигают индикатор", _hud.new_clue_indicator.is_visible_in_tree())
 	_check("Подбор: мысль", _hud.line_panel.visible and _hud.line_label.text.contains("Записи паломника и обломок угля. В темноте память подводит быстрее ног."), _hud.line_label.text)
 	_check("Подбор: книжки на скамье больше нет, флаг стоит", chapters.has_journal and not pickup.get_node("Model").visible and pickup.get_interact_prompt() == "")

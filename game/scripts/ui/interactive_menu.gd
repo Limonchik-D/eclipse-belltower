@@ -1,7 +1,7 @@
 class_name InteractiveMenu
 extends Control
-## Главное меню. Фон — заранее снятый поворот головы: положение курсора или стика по X выбирает кадр.
-## Замена заглушки на Veo — замена ресурса frames.
+## Главное меню. Фон — ролик Veo с Звонарём, разобранный на кадры: положение курсора или стика по X поворачивает его
+## голову. Кадры готовит tools/build_menu_veo.py.
 
 signal continue_requested
 signal start_requested

@@ -8,12 +8,12 @@ signal reading_changed(is_reading: bool)
 signal crowbar_taken(crowbar: PickupItem)
 
 @export_group("Дверь")
-@export var door_prompt: String = "E — открыть дверь"
+@export var door_prompt: String = "{interact} — открыть дверь"
 ## На сколько градусов створка уходит внутрь.
 @export var door_open_deg: float = -148.0
 @export var door_open_sec: float = 1.3
 @export_group("Повязка")
-@export var blindfold_prompt: String = "E — осмотреть повязку"
+@export var blindfold_prompt: String = "{interact} — осмотреть повязку"
 @export_multiline var blindfold_line: String = "Повязка с его глаз. Больше он её не наденет."
 
 var is_door_open: bool = false

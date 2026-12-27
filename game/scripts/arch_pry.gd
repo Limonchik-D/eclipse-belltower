@@ -13,7 +13,7 @@ signal crowbar_lost
 signal bled(point: Vector3)
 
 @export_group("Замок")
-@export var prompt_lock: String = "E — проверить решётку"
+@export var prompt_lock: String = "{interact} — проверить решётку"
 @export var lock_line: String = "Замок не поддаётся. Нужно искать другой выход."
 @export var lock_shake: float = 0.22
 @export_group("Лом")

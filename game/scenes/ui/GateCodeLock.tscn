@@ -129,6 +129,6 @@ offset_top = 490.0
 offset_right = 550.0
 offset_bottom = 528.0
 theme_override_font_sizes/font_size = 15
-text = "A / D — диск    W / S — знак    E — повернуть    Esc — отойти"
+text = "{move_left} / {move_right} — диск    {move_forward} / {move_back} — знак    {interact} — повернуть    Esc — отойти"
 horizontal_alignment = 1
 vertical_alignment = 1

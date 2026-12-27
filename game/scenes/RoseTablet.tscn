@@ -14,7 +14,7 @@ size = Vector3(0.8, 1.5, 0.6)
 [node name="RoseTablet" type="Node3D"]
 editor_description = "Каменная стела с наклонной плитой: круг из шести знаков, оси и три круга Розы. Лицо в +Z."
 script = ExtResource("1")
-prompt = "E — осмотреть табличку"
+prompt = "{interact} — осмотреть табличку"
 journal_title = "ТАБЛИЧКА У ОКНА-РОЗЫ"
 
 [node name="Model" parent="." instance=ExtResource("model")]

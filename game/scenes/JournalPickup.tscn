@@ -11,8 +11,8 @@ size = Vector3(0.7, 0.36, 0.5)
 [node name="JournalPickup" type="Node3D"]
 editor_description = "Записи паломника: раскрытая книжка с обломком угля. E берёт её. Низ книжки в начале координат, читатель со стороны +Z. Тела нет: ни герою, ни Звонарю она не мешает."
 script = ExtResource("1")
-prompt = "E — взять записи паломника"
-item_name = "Записи паломника [J / Tab]"
+prompt = "{interact} — взять записи паломника"
+item_name = "Записи паломника [{journal}]"
 icon = ExtResource("icon")
 
 [node name="Model" parent="." instance=ExtResource("journal")]

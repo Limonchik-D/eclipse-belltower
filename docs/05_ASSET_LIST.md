@@ -16,6 +16,7 @@
 | 6 | 🟡 `game/LICENSES.txt` | Перечислены Phaser, Three.js и Rapier, которых в игре нет. Перед релизом оставить Godot, добавить шрифты и гром |
 | 7 | 🟠 Звонарь, его колокол, два паломника, Послушник, скелет Крипты `crypt_skeleton.glb` и «Плачущая Заступница» `weeping_statue.glb`, Большой колокол `tower_great_bell.glb`, горгулья `broken_gargoyle.glb` и Предшественник `tower_predecessor.glb`, их карты нормалей: Hi3D Pro | Коммерческие права на тарифе Pro подтверждены Режиссёром 24.12.2026 (Terms of Use §4.3 и FAQ Hi3D). `Created with Hi3D` стоит в титрах (`CreditsScreen.tscn`). Осталось сохранить копию условий |
 | 8 | 🟡 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png` | Gemini (Google), генерация по заданию Режиссёра. Перед релизом сверить условия Google для Steam |
+| 9 | 🟡 Фон главного меню `menu_veo_01…31.png` | Veo (Google), ролик сделан Режиссёром. Сверить условия Google для коммерческого использования и указать в Steam AI Disclosure |
 
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
@@ -244,8 +245,8 @@
 | `assets/models/act5_pier_foot.glb` | Акт V. Низ устоя аркбутана | 836 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_transept_foot.glb` | Акт V. Южный рукав Трансепта ниже кровли: портал на сплошном каменном пороге, аркатура, стекло розы | 6 085 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_west_front.glb` | Акт V. Западный фасад между башнями: главный портал и роза | 9 080 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
-| `assets/models/act5_tower_west.glb` | Акт V. Западная сторона башни с порталом | 6 910 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
-| `assets/models/act5_tower_south.glb` | Акт V. Южная сторона юго-западной башни, верх контрфорса обрушен | 6 832 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_tower_west.glb` | Акт V. Западная сторона башни с порталом | 6 922 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
+| `assets/models/act5_tower_south.glb` | Акт V. Южная сторона юго-западной башни, верх контрфорса обрушен | 6 842 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_apse.glb` | Акт V. Хор и апсида, дальний силуэт. Без тени | 17 077 | Blender, `tools/build_act5_cathedral.py` | ✅ Своя работа |
 | `assets/models/act5_fence_wall.glb` | Акт V. Глухая каменная ограда с дренажной аркой | 1 830 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
 | `assets/models/act5_fence_pillar.glb` | Акт V. Каменный столб кованой ограды, для `MultiMesh`. Без тени | 212 | Blender, `tools/build_act5_yard.py` | ✅ Своя работа |
@@ -278,7 +279,7 @@
 | `assets/models/act5_tree_a.glb` | Акт V. Корявое сухое дерево, для `MultiMesh`. Без тени | 4 720 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_b.glb` | Акт V. Корявое сухое дерево, второй вид. Без тени | 4 488 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_tree_c.glb` | Акт V. Корявое сухое дерево, третий вид. Без тени | 3 966 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
-| `assets/models/act5_fallen_tree.glb` | Акт V. Поваленное дерево, закрывает конец дороги. Без тени | 1 276 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
+| `assets/models/act5_fallen_tree.glb` | Акт V. Поваленное дерево, закрывает оба конца дороги и путь на восток от бреши. Без тени | 1 276 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_bramble.glb` | Акт V. Терновник, для `MultiMesh`. Без тени | 780 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_grass_tuft.glb` | Акт V. Пучок жухлой травы, для `MultiMesh`. Без тени | 66 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
 | `assets/models/act5_cobble.glb` | Акт V. Камень мостовой, для `MultiMesh`. Без тени | 38 | Blender, `tools/build_act5_grounds.py` | ✅ Своя работа |
@@ -452,14 +453,14 @@
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
 | `ui_ink_paper.gdshader` | Чёрный лист титров с зерном и волокном бумаги | Claude Code | ✅ Своя работа |
 
-Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
+Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_bark_fallen` (кора поваленных стволов), `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
 
 ## Интерфейс и текстуры
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
 | `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска: 8 файлов | Claude Code | ✅ Своя работа |
-| `assets/ui/menu/crypt_placeholder_01…12.png` | Временный фон меню: кадры самой игры | `tools/render_menu_placeholder.gd` | ✅ Кадры игры. Позже замена на Veo |
+| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8 | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟡 Сверить условия Google для коммерческого использования на тарифе, где снят ролик. Указать в Steam AI Disclosure |
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/ui/items/iron_prybar.svg` | Иконка прута в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/winch_pin.svg` | Иконка клина в плашке взятого предмета | Claude Code | ✅ Своя работа |

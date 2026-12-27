@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка интерфейса: меню, настройки, пауза, чистый HUD, подсказки, гравюра, мысли, дверь между актами и удержание E.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_interface.gd
-## Настройки игрока в user://settings.cfg проверка сохраняет и возвращает. Код выхода 1, если есть провал.
+## Настройки игрока в user://settings.cfg автотест не трогает: у него свой файл. Части можно гонять порознь и одновременно: -- menu, -- play, -- exits, -- journal, -- ink в конце команды. Часть ink нужна ещё раз с окном, без --headless. Код выхода 1, если есть провал.
 
 const HOLD_PART: float = 1.0
 
@@ -23,20 +23,29 @@ func _run() -> void:
 	_chapters = root.get_node("ChapterManager")
 	_audio = root.get_node("AudioManager")
 	_settings = root.get_node("GameSettings")
-	await _open_game()
-	await _check_menu()
-	_check_settings()
-	await _check_act1()
-	await _check_engraving()
-	await _check_lines()
-	await _check_pause()
-	await _check_door(true, 0.0)
-	await _check_seals()
-	await _open_game()
-	await _check_door(false, 6.0)
-	await _check_pause_exits()
-	await _check_journal()
-	_check_old_name()
+	var parts := OS.get_cmdline_user_args()
+	if parts.is_empty() or "menu" in parts:
+		await _open_game()
+		await _check_menu()
+		_check_settings()
+		await _check_keys()
+	if parts.is_empty() or "play" in parts:
+		await _open_game()
+		await _check_act1()
+		await _check_engraving()
+		await _check_lines()
+		await _check_pause()
+		await _check_door(true, 0.0)
+		await _check_seals()
+	if parts.is_empty() or "exits" in parts:
+		await _open_game()
+		await _check_door(false, 6.0)
+		await _check_pause_exits()
+	if parts.is_empty() or "journal" in parts:
+		await _check_journal()
+		_check_old_name()
+	if parts.is_empty() or "ink" in parts:
+		await _check_ink()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
 	quit(1 if _failed > 0 else 0)
 
@@ -58,15 +67,20 @@ func _open_game() -> void:
 func _check_menu() -> void:
 	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
 	_check("Меню: видно, 3D под ним не рисуется, HUD скрыт", menu.visible and root.disable_3d and not _hud.hud_root.visible)
-	_check("Меню: 12 кадров, старых TitleOverlay и TitleCamera нет", menu.frames.get_frame_count(menu.animation) == 12
+	_check("Меню: 31 кадр Veo, заглушки крипты, старых TitleOverlay и TitleCamera нет", menu.frames.get_frame_count(menu.animation) == 31
+		and not ResourceLoader.exists("res://assets/ui/menu/crypt_placeholder.tres")
 		and root.find_child("TitleOverlay", true, false) == null and root.find_child("TitleCamera", true, false) == null)
-	for step: Array in [[0.0, 0], [1.0, 11]]:
+	for i: int in menu.frames.get_frame_count(menu.animation):
+		var image: Image = menu.frames.get_frame_texture(menu.animation, i).get_image()
+		if image.get_format() != Image.FORMAT_L8 or image.get_size() != Vector2i(1280, 720):
+			_check("Меню: кадр %d серый, 1280×720" % (i + 1), false)
+	for step: Array in [[0.0, 0], [1.0, 30], [0.5, 15]]:
 		_move_mouse(step[0])
 		await _frames(2)
 		var first: int = menu.frame_index
 		await _wait(2.0)
 		_check("Меню: курсор X=%.0f%%, плавно до кадра %d" % [step[0] * 100.0, step[1] + 1], menu.frame_index == step[1] and first != step[1])
-	for step: Array in [[-1.0, 0], [0.0, 6], [1.0, 11]]:
+	for step: Array in [[-1.0, 0], [0.0, 15], [1.0, 30]]:
 		var stick := InputEventJoypadMotion.new()
 		stick.axis = JOY_AXIS_LEFT_X
 		stick.axis_value = step[0]
@@ -78,35 +92,100 @@ func _check_menu() -> void:
 	_check("Меню: настройки открываются поверх", panel.visible and not menu.get_node("Menu").visible)
 
 
-## Запись на диск и чтение новым экземпляром, как после перезапуска игры.
+## Запись на диск и чтение, как после перезапуска игры. Файл игрока при этом цел.
 func _check_settings() -> void:
-	var path: String = _settings.PATH
-	var had_file := FileAccess.file_exists(path)
-	var backup := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
-	var old := [_settings.mouse_look, _settings.stick_look, _settings.master_volume, _settings.render_scale]
-
+	_check("Настройки: автотест пишет в свой файл", _settings._path != _settings.PATH and _settings._path.contains("test"))
+	var player_file := FileAccess.get_file_as_bytes(_settings.PATH)
 	var panel: Control = _shell.get_node("MenuLayer/InteractiveMenu/SettingsPanel")
-	panel.get_node("%MouseSlider").value = 1.5
-	panel.get_node("%StickSlider").value = 0.7
-	panel.get_node("%VolumeSlider").value = 0.4
-	panel.get_node("%RenderSlider").value = 0.8
+	var names: Array[String] = ["mouse_look", "stick_look", "master_volume", "render_scale", "ink_density"]
+	var values: Array[float] = [1.5, 0.7, 0.4, 0.8, 1.25]
+	for i: int in names.size():
+		panel.get_node("%" + ["MouseSlider", "StickSlider", "VolumeSlider", "RenderSlider", "InkSlider"][i]).value = values[i]
 	_check("Настройки: громкость слышна сразу", is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.4))
 	_check("Настройки: масштаб рендера 3D действует сразу", is_equal_approx(root.scaling_3d_scale, 0.8) and panel.get_node("%RenderValue").text == "80 %", panel.get_node("%RenderValue").text)
+	var ink: HSlider = panel.get_node("%InkSlider")
+	_check("Штриховка: ползунок 50–125 %, подпись меняется", ink.min_value == 0.5 and ink.max_value == 1.25 and panel.get_node("%InkValue").text == "125 %", panel.get_node("%InkValue").text)
 	panel.close()
-	var fresh: Node = _settings.get_script().new()
-	fresh.load_settings()
-	_check("Настройки: читаются из user://settings.cfg", is_equal_approx(fresh.mouse_look, 1.5) and is_equal_approx(fresh.stick_look, 0.7) and is_equal_approx(fresh.master_volume, 0.4)
-		and is_equal_approx(fresh.render_scale, 0.8), "мышь %.1f, стик %.1f, громкость %.1f, рендер %.2f" % [fresh.mouse_look, fresh.stick_look, fresh.master_volume, fresh.render_scale])
-	fresh.free()
+	for value_name: String in names:
+		_settings.set(value_name, 1.0)
+	_settings.load_settings()
+	_check("Настройки: читаются с диска", range(names.size()).all(func(i: int) -> bool: return is_equal_approx(_settings.get(names[i]), values[i])), str(names.map(func(value_name: String) -> float: return _settings.get(value_name))))
+	var broken := ConfigFile.new()
+	broken.set_value("settings", "mouse_look", "много")
+	broken.set_value("settings", "ink_density", 9.0)
+	broken.save(_settings._path)
+	_settings.load_settings()
+	_check("Настройки: испорченное число не читается, лишнее ограничено", is_equal_approx(_settings.mouse_look, 1.5) and is_equal_approx(_settings.ink_density, 1.25))
+	for value_name: String in names:
+		_settings.set(value_name, 1.0)
+	_settings.save_settings()
+	_check("Настройки: файл игрока не изменился", FileAccess.get_file_as_bytes(_settings.PATH) == player_file)
 
-	_settings.mouse_look = old[0]
-	_settings.stick_look = old[1]
-	_settings.master_volume = old[2]
-	_settings.render_scale = old[3]
-	if had_file:
-		FileAccess.open(path, FileAccess.WRITE).store_buffer(backup)
-	else:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+## Переназначение клавиш из панели: ввод, Esc, повтор, запрет, запись, испорченный файл, сброс.
+func _check_keys() -> void:
+	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
+	menu.get_node("%SettingsButton").pressed.emit()
+	await _frames(2)
+	var panel: Control = menu.get_node("SettingsPanel")
+	var buttons: Dictionary[StringName, Button] = {}
+	for button: Button in panel.get_node("%Controls").find_children("*", "KeyBindButton", true, false):
+		buttons[button.action] = button
+	_check("Клавиши: восемь действий, исходные W S A D Shift F E J", buttons.size() == 8 and ["move_forward", "move_back", "move_left", "move_right", "sprint", "toggle_lantern", "interact", "journal"].map(func(action: String) -> String: return buttons[action].text) == ["W", "S", "A", "D", "Shift", "F", "E", "J"], str(buttons.values().map(func(button: Button) -> String: return button.text)))
+	_check("Панель настроек целиком на экране 1280×720", panel.get_node("CenterBox/Panel").size.y <= 716.0 and panel.get_node("CenterBox/Panel").size.x <= 1276.0, str(panel.get_node("CenterBox/Panel").size))
+	var message: Label = panel.get_node("%KeysMessage")
+	var use := buttons[&"interact"]
+	use.pressed.emit()
+	_check("Клавиши: кнопка ждёт", use.text == use.text_waiting and message.text.contains("Esc"), message.text)
+	await _key(KEY_ESCAPE)
+	_check("Клавиши: Esc отменяет ввод, панель открыта", panel.visible and use.text == "E" and _settings.get_key(&"interact") == KEY_E)
+	use.pressed.emit()
+	await _key(KEY_F)
+	_check("Клавиши: занятая отклонена и названа", use.is_waiting and _settings.get_key(&"interact") == KEY_E and message.text.contains("Фонарь"), message.text)
+	for key: Key in [KEY_TAB, KEY_F12]:
+		await _key(key)
+		_check("Клавиши: %s не принимается" % OS.get_keycode_string(key), use.is_waiting and _settings.get_key(&"interact") == KEY_E and message.text.contains("систем"), message.text)
+	_check("Клавиши: Esc и F9 не отдаются", not _settings.get_key_refusal(&"interact", KEY_ESCAPE).is_empty() and not _settings.get_key_refusal(&"interact", KEY_F9).is_empty())
+	await _key(KEY_UP)
+	_check("Клавиши: стрелка занята шагом", use.is_waiting and message.text.contains("Вперёд"), message.text)
+	await _key(KEY_G)
+	_check("Клавиши: G принята", not use.is_waiting and use.text == "G" and _settings.get_key(&"interact") == KEY_G)
+	for pair: Array in [[&"journal", KEY_K], [&"toggle_lantern", KEY_SPACE], [&"move_forward", KEY_I]]:
+		buttons[pair[0]].pressed.emit()
+		await _key(pair[1])
+	_check("Клавиши: пробел подписан по-русски", buttons[&"toggle_lantern"].text == "Пробел", buttons[&"toggle_lantern"].text)
+	var press := InputEventKey.new()
+	press.pressed = true
+	press.physical_keycode = KEY_G
+	var old_press := press.duplicate() as InputEventKey
+	old_press.physical_keycode = KEY_E
+	_check("Клавиши: действие слушается G, а не E", press.is_action_pressed(&"interact") and not old_press.is_action_pressed(&"interact"))
+	_check("Клавиши: геймпад и стрелки на месте", InputMap.action_get_events(&"move_forward").size() == 3 and InputMap.action_get_events(&"interact").size() == 2)
+	_check("Подсказки: новые клавиши", _settings.fill_keys("{interact} — открыть, {journal}, {toggle_lantern}, {move}") == "G — открыть, K, Пробел, IASD" and _hud.new_clue_label.text == "[K] Новая запись", _settings.fill_keys("{interact} {journal} {toggle_lantern} {move}"))
+	_hud.show_item("Записи паломника [{journal}]", null)
+	_check("Подсказки: плашка предмета", _hud.item_label.text == "Записи паломника [K]", _hud.item_label.text)
+	_hud.show_hint("{toggle_lantern} — закрыть фонарь")
+	_check("Подсказки: обучающая", _hud.prompt_label.text == "Пробел — закрыть фонарь", _hud.prompt_label.text)
+	panel.close()
+	_settings.reset_keys()
+	_check("Подсказка на экране меняется вместе с клавишей", _hud.prompt_label.text == "F — закрыть фонарь", _hud.prompt_label.text)
+	_hud.clear()
+	_settings.load_settings()
+	_check("Клавиши: после перезапуска те же", _settings.get_key(&"interact") == KEY_G and _settings.get_key(&"journal") == KEY_K and _settings.get_key(&"toggle_lantern") == KEY_SPACE and _settings.get_key(&"move_forward") == KEY_I)
+	for case: Array in [["повтор", KEY_G], ["запретная", KEY_ESCAPE], ["не число", "G"]]:
+		var file := ConfigFile.new()
+		file.load(_settings._path)
+		file.set_value("keys", "journal", case[1])
+		file.save(_settings._path)
+		_settings.load_settings()
+		_check("Клавиши: в файле %s — исходная раскладка" % case[0], _settings.get_key(&"interact") == KEY_E and _settings.get_key(&"journal") == KEY_J)
+		_settings.set_key(&"interact", KEY_G)
+	panel.open()
+	panel.get_node("%ResetButton").pressed.emit()
+	_check("«Сбросить по умолчанию»: все восемь", panel.get_node("%ResetButton").text == "Сбросить по умолчанию" and use.text == "E" and _settings.REBINDABLE.keys().all(func(action: StringName) -> bool: return _settings.get_key(action) == _settings._default_keys[action]))
+	panel.close()
+	var journal_keys := InputMap.action_get_events(&"journal").filter(func(event: InputEvent) -> bool: return event is InputEventKey)
+	_check("Журнал: единственная клавиша — J", journal_keys.size() == 1 and journal_keys[0].physical_keycode == KEY_J)
 
 
 func _check_act1() -> void:
@@ -242,7 +321,6 @@ func _check_pause() -> void:
 	var words: Control = pause.get_node("CenterBox")
 	var panel: Control = pause.get_node("SettingsPanel")
 	_check("Настройки из паузы: «Пауза / Продолжить» под ними не видно", panel.is_visible_in_tree() and not words.visible)
-	var file_before := FileAccess.file_exists(_settings.PATH)
 	panel.get_node("%BackButton").pressed.emit()
 	await _frames(2)
 	_check("Назад из настроек: меню паузы снова на экране", paused and words.is_visible_in_tree() and not panel.visible)
@@ -250,8 +328,6 @@ func _check_pause() -> void:
 	await _frames(2)
 	await _key(KEY_ESCAPE)
 	_check("Esc из настроек: назад в паузу, а не в игру", paused and pause.visible and not pause.get_node("SettingsPanel").visible)
-	if not file_before:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings.PATH))
 	await _key(KEY_ESCAPE)
 	_check("Esc из паузы: игра идёт", not paused and not pause.visible and _hud.visible and _player.controls_enabled)
 
@@ -480,9 +556,6 @@ func _check_seals() -> void:
 
 ## Записи паломника: клавиши печатают в заметках и не управляют игрой, книжка закрывается с одного нажатия, Звонарь захлопывает её без потери текста.
 func _check_journal() -> void:
-	var controls := (load("res://scenes/ui/SettingsPanel.tscn") as PackedScene).instantiate()
-	_check("Настройки: строка записей паломника", controls.find_child("JournalAction", true, false).text == "Записи паломника (дневник улик)" and controls.find_child("JournalKeys", true, false).text == "J / Tab")
-	controls.free()
 	_chapters.launch_standalone(2)
 	await _wait(1.0)
 	var deadline := Time.get_ticks_msec() + 40000
@@ -501,20 +574,22 @@ func _check_journal() -> void:
 	await _wait(5.0)
 	var journal: CanvasLayer = _shell.get_node("JournalOverlay")
 	var notes: TextEdit = journal.get_node("%Notes")
-	await _key(KEY_TAB)
-	_check("Записи паломника не взяты: Tab молчит", not journal.is_open)
+	await _key(KEY_J)
+	_check("Записи паломника не взяты: J молчит", not journal.is_open)
 	_chapters.has_journal = true
 	await _key(KEY_TAB)
-	_check("Tab открывает, мир идёт дальше", journal.is_open and _player.is_reading and not paused and _shell.state == 1 and not notes.has_focus())
+	_check("Tab книжку не открывает", not journal.is_open)
+	await _key(KEY_J)
+	_check("J открывает, мир идёт дальше", journal.is_open and _player.is_reading and not paused and _shell.state == 1 and not notes.has_focus())
 	_check("Пустые страницы: «Листы пусты.» и «Записать углём…»", journal.get_node("%EmptyLabel").is_visible_in_tree() and journal.get_node("%EmptyLabel").text == "Листы пусты." and notes.placeholder_text == "Записать углём…")
 	# Книжка на скамье ещё лежит: под прицелом у игрока есть что взять, но E не должна до неё дойти
-	await _key(KEY_TAB)
+	await _key(KEY_J)
 	var pickup: Node3D = act.journal_pickup
 	await _stand(pickup.global_position + Vector3(0.4, -0.45, 1.1), pickup.global_position + Vector3.UP * 0.05)
-	var had_target: bool = _prompt() == pickup.prompt
+	var had_target: bool = _prompt() == _settings.fill_keys(pickup.prompt)
 	_hud.show_thought("Проверка")
 	await _frames(5)
-	await _key(KEY_TAB)
+	await _key(KEY_J)
 	await _wait(8.0)
 	_check("Мысль ждёт, пока книжка открыта", journal.is_open and _hud.line_panel.visible)
 	var spot := _player.global_position
@@ -530,8 +605,8 @@ func _check_journal() -> void:
 	_check("Мысль погасла в свой срок", not _hud.line_panel.visible)
 	var dev: CanvasLayer = _shell.get_node("DevPanel")
 	dev.open()
-	await _key(KEY_TAB)
-	_check("Панель F9 открыта: Tab книжку не открывает", dev.visible and not journal.is_open)
+	await _key(KEY_J)
+	_check("Панель F9 открыта: J книжку не открывает", dev.visible and not journal.is_open)
 	dev.close()
 	await _key(KEY_J)
 	await _key(KEY_ENTER)
@@ -549,7 +624,8 @@ func _check_journal() -> void:
 	_check("Открыли снова: текст на месте", journal.is_open and notes.text == "wasdefjо")
 	notes.grab_focus()
 	await _key(KEY_TAB)
-	_check("Tab из поля: закрыто, табуляции в тексте нет", not journal.is_open and notes.text == "wasdefjо")
+	_check("Tab из поля: книжка открыта, табуляции в тексте нет, курсор на месте", journal.is_open and notes.text == "wasdefjо" and notes.has_focus())
+	await _key(KEY_ESCAPE)
 	await _key(KEY_J)
 	journal.get_node("%CloseButton").pressed.emit()
 	await _frames(2)
@@ -645,7 +721,7 @@ func _check_new_clue(act: Node3D, journal: CanvasLayer) -> void:
 	var screen := root.get_visible_rect()
 	var area := mark.get_global_rect()
 	_hud.show_seal_counter(1, 3)
-	_hud.show_item("Записи паломника [J / Tab]", mark.get_node("Icon").texture)
+	_hud.show_item("Записи паломника [{journal}]", mark.get_node("Icon").texture)
 	await _frames(3)
 	_check("Индикатор: целиком на экране, счётчик и плашку предмета не закрывает", screen.encloses(area) and not area.intersects(_hud.seal_counter.get_global_rect()) and not area.intersects(_hud.item_notice.get_global_rect()), str(area))
 	_hud.clear()
@@ -659,21 +735,59 @@ func _check_new_clue(act: Node3D, journal: CanvasLayer) -> void:
 	await _frames(2)
 	_check("Индикатор: под карточкой улики скрыт", not mark.visible)
 	_player.set_reading(false)
-	for key: Key in [KEY_J, KEY_TAB]:
+	for clue: String in ["УЛИКА 1", "УЛИКА 2"]:
+		act.clue_read.emit(clue, "Текст")
 		await _frames(2)
 		var was_shown := mark.is_visible_in_tree()
-		await _key(key)
-		_check("Индикатор: %s открывает книжку и гасит его" % OS.get_keycode_string(key), was_shown and journal.is_open and not mark.visible)
+		await _key(KEY_J)
+		_check("Индикатор: J открывает книжку и гасит его", was_shown and journal.is_open and not mark.visible)
 		await _key(KEY_ESCAPE)
 		await _frames(2)
 		_check("Индикатор: книжку закрыли — не вернулся", not journal.is_open and not mark.visible)
-		act.clue_read.emit("УЛИКА 1", "Текст")
+		act.clue_read.emit(clue, "Текст")
 		await _frames(2)
 		_check("Индикатор: повторное чтение его не зажигает", not mark.visible)
-		if key == KEY_J:
-			act.clue_read.emit("УЛИКА 2", "Текст")
 	# Остальные проверки книжки начинают с чистых листов
 	journal.clear()
+
+
+## Ползунок штриховки на настоящем кадре: рисунок меняется, а чужого цвета нет ни на одном значении.
+func _check_ink() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("ПРОПУСК  Плотность штриховки: headless не рисует, нужен запуск с окном")
+		return
+	for act: int in [2, 5]:
+		_chapters.launch_standalone(act)
+		await _wait(1.0)
+		while current_scene == null or current_scene.get("state") != 1:
+			await process_frame
+		_shell = current_scene
+		_shell.lightning.set_process(false)
+		await _wait(3.0)
+		_shell.hud.hide()
+		_shell.player.set_physics_process(false)
+		var strokes: Array[float] = []
+		for density: float in [0.5, 0.75, 1.0, 1.25]:
+			_settings.ink_density = density
+			# Ровный свет вспышки: иначе в кадре почти нет полутонов, а штрихуются только они
+			for i: int in 6:
+				_shell.lightning.intensity_changed.emit(0.7)
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var image := root.get_texture().get_image()
+			image.convert(Image.FORMAT_RGB8)
+			var data := image.get_data()
+			var foreign := 0
+			var ink := 0
+			for i: int in range(0, data.size(), 3):
+				# Алое Акту V положено: красный больше, зелёный и синий равны
+				if absi(data[i + 1] - data[i + 2]) > 3 or data[i] < data[i + 1] or (act == 2 and data[i] != data[i + 1]):
+					foreign += 1
+				ink += int(data[i] < 90)
+			strokes.append(ink / float(data.size() / 3) * 100.0)
+			_check("Штриховка %d %%, Акт %d: чужого цвета нет" % [roundi(density * 100.0), act], foreign == 0, "%d" % foreign)
+		_check("Акт %d: чем больше плотность, тем больше туши" % act, strokes[0] < strokes[1] and strokes[1] < strokes[2] and strokes[2] < strokes[3], str(strokes))
+	_settings.ink_density = 1.0
 
 
 ## Прежнее название книжки не осталось ни в одной сцене, скрипте или ресурсе, который видит игрок.

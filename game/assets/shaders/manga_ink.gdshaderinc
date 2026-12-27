@@ -5,6 +5,9 @@
 // A lamp turns the pixel into paper when reach * max(N.L * v_paper.x, v_paper.y) gets to 1: x is the hatched tone, y the rim highlight.
 varying vec2 v_paper;
 
+// The player's "hatching density": 1 is the drawing as intended, below it strokes thin out, above it they crowd.
+global uniform float ink_density;
+
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
@@ -42,6 +45,8 @@ vec2 paper_response(float tone, float rim, float density, vec2 pixel, vec3 norma
 	} else if (h1 >= -0.62) {
 		needed = 0.28;
 	}
+	// The cross-hatch step stays put, the others spread away from it or draw closer
+	needed = 0.13 * pow(needed / 0.13, ink_density);
 	// Tone includes albedo, so mortar seams stay dark ink
 	vec2 paper = vec2(tone / needed, 0.0);
 	// Seinen manga white rim highlight on silhouettes, a slightly broken hand-inked line.

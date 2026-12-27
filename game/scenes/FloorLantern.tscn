@@ -34,7 +34,7 @@ _data = {
 [node name="FloorLantern" type="Node3D"]
 editor_description = "Тлеющий фонарь на полу Крипты: маяк после пробуждения. E поднимает его. Надгробие тлеющий свет не достаёт (слой 4): надпись открывается только в луче поднятого фонаря. Свет настраивается в Model/Ember и в анимации smoulder."
 script = ExtResource("1")
-prompt = "E — поднять фонарь"
+prompt = "{interact} — поднять фонарь"
 item_name = "Фонарь"
 
 [node name="Model" type="Node3D" parent="."]

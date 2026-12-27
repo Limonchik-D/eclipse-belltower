@@ -76,9 +76,9 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 ## Взгляд сам доворачивается к колоколу, пока игрок не двинул мышью.
 @export var look_steer_sec: float = 0.6
 @export_group("Подсказки")
-@export var prompt_wedge: String = "E — выбить клин"
+@export var prompt_wedge: String = "{interact} — выбить клин"
 @export var prompt_wedge_no_axe: String = "Забит намертво. Нужен топор."
-@export var prompt_pin: String = "E — выбить главный штифт!"
+@export var prompt_pin: String = "{interact} — выбить главный штифт!"
 @export var prompt_pin_no_axe: String = "Высоко. Рукой не достать."
 @export var prompt_pin_wedged: String = "Раму ещё держит клин."
 @export var prompt_pin_early: String = "Рано. Пусть возьмётся за верёвку."

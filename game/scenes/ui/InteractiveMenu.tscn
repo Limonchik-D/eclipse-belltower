@@ -3,14 +3,14 @@
 [ext_resource type="Script" path="res://scripts/ui/interactive_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsPanel.tscn" id="3"]
-[ext_resource type="SpriteFrames" path="res://assets/ui/menu/crypt_placeholder.tres" id="4"]
-[ext_resource type="Texture2D" path="res://assets/ui/menu/crypt_placeholder_06.png" id="5"]
+[ext_resource type="SpriteFrames" path="res://assets/ui/menu/menu_veo.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_16.png" id="5"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
-offsets = PackedFloat32Array(0, 0.3, 0.62)
-colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.7, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0, 0.3, 0.55, 0.78, 1)
+colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.72, 0, 0, 0, 0, 0, 0, 0, 0.05, 0, 0, 0, 0.6)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
 gradient = SubResource("Gradient_scrim")
@@ -57,9 +57,9 @@ layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 84.0
+offset_left = 56.0
 offset_top = -170.0
-offset_right = 464.0
+offset_right = 396.0
 offset_bottom = 170.0
 grow_vertical = 2
 theme_override_constants/separation = 12

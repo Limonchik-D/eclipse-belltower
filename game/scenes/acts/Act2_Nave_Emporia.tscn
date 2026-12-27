@@ -1152,7 +1152,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.35, 0, -15.2)
 [node name="RoseWheel_1" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.7, 0, -14.6)
 number = 1
-prompt_turn = "E — повернуть «Стража» [%s]"
+prompt_turn = "{interact} — повернуть «Стража» [%s]"
 prompt_locked = "«Страж» заперт [%s]"
 start_sign = 1
 target_sign = 5
@@ -1162,7 +1162,7 @@ rod = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Rod1")
 [node name="RoseWheel_2" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -14.6)
 number = 2
-prompt_turn = "E — повернуть «Судью» [%s]"
+prompt_turn = "{interact} — повернуть «Судью» [%s]"
 prompt_locked = "«Судья» заперт [%s]"
 start_sign = 2
 target_sign = 3
@@ -1172,7 +1172,7 @@ rod = NodePath("../../CathedralNave/SecondFloor/WesternTribune/Shutters/Rod2")
 [node name="RoseWheel_3" parent="SecondFloorPoints" node_paths=PackedStringArray("ring", "rod") instance=ExtResource("rose_wheel")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.7, 0, -14.6)
 number = 3
-prompt_turn = "E — повернуть «Свидетеля» [%s]"
+prompt_turn = "{interact} — повернуть «Свидетеля» [%s]"
 prompt_locked = "«Свидетель» заперт [%s]"
 start_sign = 0
 target_sign = 4

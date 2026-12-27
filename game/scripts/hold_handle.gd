@@ -10,7 +10,7 @@ signal strained(ratio: float)
 signal released
 signal finished
 
-@export var prompt: String = "E — "
+@export var prompt: String = "{interact} — "
 ## Подсказка, пока браться нельзя. Пустая строка — подсказки нет.
 @export var prompt_blocked: String = ""
 @export var hold_duration: float = 1.0

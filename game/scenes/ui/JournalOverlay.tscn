@@ -31,7 +31,7 @@ border_width_bottom = 1
 border_color = Color(0.75, 0.75, 0.75, 1)
 
 [node name="JournalOverlay" type="CanvasLayer"]
-editor_description = "Записи паломника. Слева улики, вписанные сами, справа заметки игрока. Открывает их GameShell по J или Tab."
+editor_description = "Записи паломника. Слева улики, вписанные сами, справа заметки игрока. Открывает их GameShell по J."
 layer = 22
 script = ExtResource("1")
 entry_scene = ExtResource("5")

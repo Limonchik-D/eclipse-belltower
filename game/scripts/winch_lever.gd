@@ -8,10 +8,10 @@ signal slipped
 ## Игрок взялся за рычаг в полной темноте, без фонаря.
 signal touched_in_dark
 
-@export var prompt_idle: String = "E — потянуть рычаг"
+@export var prompt_idle: String = "{interact} — потянуть рычаг"
 ## После первого срыва, пока клина нет.
 @export var prompt_no_pin: String = "Нужен железный клин для лебёдки"
-@export var prompt_with_pin: String = "E — вставить клин и поднять решётку"
+@export var prompt_with_pin: String = "{interact} — вставить клин и поднять решётку"
 @export_group("Рычаг, градусы")
 @export var lever_rest_deg: float = -32.0
 @export var lever_slip_deg: float = 6.0

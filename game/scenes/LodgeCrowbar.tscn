@@ -11,7 +11,7 @@ size = Vector3(0.5, 1.5, 0.6)
 [node name="LodgeCrowbar" type="Node3D"]
 editor_description = "Тяжёлый лом в скобе сторожки: E берёт его. Стоит на жале, лапа отогнута к -X."
 script = ExtResource("1")
-prompt = "E — взять железный лом"
+prompt = "{interact} — взять железный лом"
 item_name = "Железный лом"
 icon = ExtResource("icon")
 

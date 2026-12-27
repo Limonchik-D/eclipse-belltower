@@ -22,6 +22,15 @@ uniform float dawn_height = 0.105;
 uniform float dawn_width = 0.085;
 uniform float morning_tone : hint_range(0.0, 1.0) = 0.40;
 
+// Act V, before the dawn: a pale break in the clouds over the turn of the road. Grey only, it calls the player west.
+group_uniforms beacon;
+uniform float beacon : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 beacon_heading = vec2(0.0, 1.0);
+// Sine of the elevation of its middle, then half-width (radians) and half-height.
+uniform float beacon_height = 0.20;
+uniform vec2 beacon_size = vec2(0.50, 0.19);
+uniform float beacon_tone : hint_range(0.0, 1.0) = 0.62;
+
 // Everything about the bolt is driven by storm_sky.gd from the flash of LightningController.
 group_uniforms lightning;
 uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
@@ -208,6 +217,14 @@ void sky() {
 		}
 
 		tone += horizon_haze * exp(-abs(EYEDIR.y) * haze_falloff) * (0.7 + 0.3 * torn);
+
+		if (beacon > 0.0 && dot(EYEDIR.xz, beacon_heading) > 0.0) {
+			float along = atan(EYEDIR.x * beacon_heading.y - EYEDIR.z * beacon_heading.x, dot(EYEDIR.xz, beacon_heading));
+			vec2 at = vec2(along, EYEDIR.y - beacon_height) / beacon_size;
+			// Its edges are bitten by the clouds, and thick ones still cross it
+			float gap = 1.0 - smoothstep(0.55, 1.15, length(at) + 0.75 * (torn - 0.45));
+			tone = max(tone, beacon * beacon_tone * gap);
+		}
 
 		vec3 to_sun = normalize(eclipse_direction);
 		float away = acos(clamp(dot(EYEDIR, to_sun), -1.0, 1.0));

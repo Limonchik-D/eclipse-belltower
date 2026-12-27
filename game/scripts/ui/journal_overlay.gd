@@ -42,7 +42,7 @@ func _ready() -> void:
 	_notes.text_changed.connect(_on_notes_changed)
 
 
-## Раньше оболочки и поля заметок: Esc не ставит паузу, Tab не печатается, а буквы поле получает само.
+## Раньше оболочки и поля заметок: Esc не ставит паузу, Tab ничего не делает (Shift+Tab — оверлей Steam), а буквы поле получает само.
 func _input(event: InputEvent) -> void:
 	if not is_open:
 		if _is_guarding() and (event.is_action("toggle_lantern") or event.is_action("interact") or _is_click(event, MOUSE_BUTTON_LEFT)):
@@ -51,6 +51,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_game") or _is_click(event, MOUSE_BUTTON_RIGHT) or (event.is_action_pressed("journal") and not _is_typed(event)):
 		get_viewport().set_input_as_handled()
 		close()
+	elif event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_TAB:
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.is_action_pressed("ui_text_newline") and not _notes.has_focus():
 		get_viewport().set_input_as_handled()
 		_notes.grab_focus()
@@ -166,10 +168,10 @@ func _on_notes_changed() -> void:
 	_notes.set_caret_column(maxi(column, 0))
 
 
-## Буква J в заметках — это буква. Tab закрывает книжку всегда.
+## Буква J в заметках — это буква.
 func _is_typed(event: InputEvent) -> bool:
 	var key := event as InputEventKey
-	return key != null and key.physical_keycode != KEY_TAB and _notes.has_focus()
+	return key != null and _notes.has_focus()
 
 
 func _is_click(event: InputEvent, button: MouseButton) -> bool:

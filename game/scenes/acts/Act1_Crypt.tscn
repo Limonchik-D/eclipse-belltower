@@ -691,17 +691,17 @@ shape = SubResource("BoxShape_landing_area")
 
 [node name="MoveHint" type="Node" parent="Hints" unique_id=1709425836]
 script = ExtResource("hint")
-text = "WASD — идти"
+text = "{move} — идти"
 delay = 2.0
 
 [node name="LanternHint" type="Node" parent="Hints" unique_id=1526521959]
 script = ExtResource("hint")
-text = "F — закрыть фонарь"
+text = "{toggle_lantern} — закрыть фонарь"
 duration = 8.0
 
 [node name="SprintHint" type="Node" parent="Hints" unique_id=757377202]
 script = ExtResource("hint")
-text = "Shift — бежать (шумно)"
+text = "{sprint} — бежать (шумно)"
 duration = 6.0
 
 [node name="LanternHintArea" type="Area3D" parent="Hints"]

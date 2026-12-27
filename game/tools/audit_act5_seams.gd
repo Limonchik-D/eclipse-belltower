@@ -35,7 +35,7 @@ const JOINTS: Array[Array] = [
 const JOINT_RAYS: int = 1500
 const JOINT_REACH: float = 9.0
 ## Дождь и след крови прозрачны. Травинки и шипы — сдвоенные листы с зазором 1 мм, между ними луч и проходит. Кромка леса — плоские силуэты за пределами двора. Ткань знамени рисуется с двух сторон.
-const SKIPPED: Array[String] = ["Atmosphere", "BloodTrail", "Blood", "ForestA", "ForestB", "Grass", "Brambles", "GargoyleBanner/Cloth"]
+const SKIPPED: Array[String] = ["Atmosphere", "BloodTrail", "Blood", "ForestA", "ForestB", "Grass", "Brambles", "BreachBlock/Bramble", "GargoyleBanner/Cloth"]
 
 var _space: PhysicsDirectSpaceState3D
 var _shells: Dictionary[RID, Dictionary] = {}
@@ -63,6 +63,8 @@ func _run() -> void:
 		act.get_node("Atmosphere").free()
 		act.get_node("Yard/DrainageArch/StateLocked").visible = state == "locked"
 		act.get_node("Yard/DrainageArch/StateSaved").visible = state == "saved"
+		(act.get_node("Road/BreachBlock") as Node3D).visible = state == "locked"
+		(act.get_node("Road/BreachBlock/Body/Col") as CollisionShape3D).disabled = state == "saved"
 		# Сторожка: содержимое ветки и дверь нараспашку, чтобы смотреть и изнутри
 		var lodge: WatchLodge = act.get_node("Yard/Lodge")
 		(lodge.get_node("StateSaved") as Node3D).visible = state == "saved"

@@ -13,7 +13,7 @@ signal drawn_bolt_inspected
 ## Лязг заклинившего засова, который могут услышать враги. Радиус в метрах.
 signal noise_made(world_position: Vector3, radius: float)
 
-@export var prompt_lock: String = "E — осмотреть засов"
+@export var prompt_lock: String = "{interact} — осмотреть засов"
 @export var open_angle_deg: float = 94.0
 @export var open_duration: float = 3.6
 @export_group("Засов")

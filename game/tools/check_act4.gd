@@ -388,7 +388,7 @@ func _check_walk() -> void:
 	_check("Пешком: к двери на крышу", await _walk(TO_ROOF_DOOR, 12.0), str(_player.global_position))
 	var door: Node3D = _act.get_node("Interactables/RoofDoor")
 	await _stand(_player.global_position, door.global_position + Vector3.UP * 1.5)
-	_check("Дверь на крышу заперта", _prompt() == door.prompt_locked, _prompt())
+	_check("Дверь на крышу заперта", _prompt() == root.get_node("GameSettings").fill_keys(door.prompt_locked), _prompt())
 	_tap("interact")
 	await _frames(4)
 	_check("Звонница: контрольная точка у входа", _chapters._checkpoint_marker == _act.get_path_to(_act.get_node("SpawnPoints/CheckpointBelfry")))

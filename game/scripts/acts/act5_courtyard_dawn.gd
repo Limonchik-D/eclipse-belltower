@@ -26,7 +26,7 @@ extends ActLevel
 @export_multiline var gate_thought: String = "Ноги не держат. Но стоять на коленях больше нельзя."
 ## Мысль приходит, когда до GateThoughtSpot остаётся столько метров.
 @export var gate_thought_distance: float = 3.0
-@export var prompt_rubble: String = "E — осмотреть завал"
+@export var prompt_rubble: String = "{interact} — осмотреть завал"
 @export var rubble_line: String = "Камни до верха. Придётся искать выход вдоль ограды."
 @export_group("Брешь")
 @export var breach_line: String = "Высоко. Нужна опора под ноги."
@@ -34,18 +34,18 @@ extends ActLevel
 @export var breach_look_delay: float = 0.6
 @export var breach_look_sec: float = 0.9
 @export_group("Колодец")
-@export var prompt_well: String = "E — заглянуть в колодец"
+@export var prompt_well: String = "{interact} — заглянуть в колодец"
 @export var well_line: String = "Глубоко и черно. До дна не дотянуться."
 @export_group("За оградой")
 @export_multiline var road_thought: String = "Темнота осталась. Но огонь был во мне."
-## Столько метров герой проходит по дороге, прежде чем это понять.
-@export var road_thought_walk: float = 4.0
+## Мысль приходит через столько секунд после перелаза или выхода из арки: герой уже встал и спокойно идёт.
+@export var road_thought_delay: float = 3.7
 
 var _previous_far: float = 0.0
 var _is_gate_thought_said: bool = false
 var _is_road_thought_said: bool = false
-var _road_walked: float = 0.0
-var _last_place: Vector3
+var _is_on_road: bool = false
+var _road_time: float = 0.0
 var _ground: VisibleGround
 
 @onready var _arch_open: Node3D = $Yard/DrainageArch/StateSaved
@@ -68,6 +68,8 @@ var _ground: VisibleGround
 @onready var _rain: RainVolume = $Atmosphere/Rain
 @onready var _rain_sound: AudioStreamPlayer = $Atmosphere/StormRain
 @onready var _rain_filter: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index(RainSound.FILTER_BUS), 0)
+@onready var _breach_block: Node3D = $Road/BreachBlock
+@onready var _breach_block_shape: CollisionShape3D = $Road/BreachBlock/Body/Col
 @onready var _roadside: Marker3D = $Road/RoadsideSpot
 @onready var _dawn: DawnFinale = $DawnFinale
 @onready var _dawn_start: Marker3D = $Road/DawnDebugSpot
@@ -125,7 +127,6 @@ func start() -> void:
 		player.place_at(_dawn_start.global_transform)
 		_is_road_thought_said = true
 	ChapterManager.debug_spot = ChapterManager.DebugSpot.START
-	_last_place = player.global_position
 	set_physics_process(true)
 	var tween := create_tween()
 	tween.tween_interval(entrance_flash_delay)
@@ -146,7 +147,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	_update_footsteps()
 	_muffle_rain(delta)
-	_follow_road()
+	_follow_road(delta)
 	if not _is_gate_thought_said and player.global_position.distance_to(_gate_spot.global_position) <= gate_thought_distance:
 		_say_gate_thought()
 
@@ -157,6 +158,8 @@ func _set_arch_open(is_open: bool) -> void:
 	_arch_locked.visible = not is_open
 	_arch_lock_shape.disabled = is_open
 	_arch_pried_shape.disabled = not is_open
+	_breach_block.visible = not is_open
+	_breach_block_shape.disabled = is_open
 
 
 ## Дождь стучит по кровле сторожки, а не вокруг головы.
@@ -166,14 +169,15 @@ func _muffle_rain(delta: float) -> void:
 	_rain_filter.cutoff_hz = lerpf(_rain_filter.cutoff_hz, indoor_cutoff_hz if is_indoors else AudioManager.OPEN_CUTOFF_HZ, 1.0 - exp(-indoor_response * delta))
 
 
-## Мысль за оградой: герой уже выбрался и прошёл несколько шагов сам.
-func _follow_road() -> void:
-	var step := player.global_position - _last_place
-	_last_place = player.global_position
-	if _is_road_thought_said or is_intro_playing or player.global_position.x < _roadside.global_position.x:
+## За оградой в тучах открывается просвет, а чуть позже приходит последняя мысль. Пока идёт сцена или на экране другая строка, она ждёт.
+func _follow_road(delta: float) -> void:
+	if is_intro_playing or player.global_position.x < _roadside.global_position.x:
 		return
-	_road_walked += Vector2(step.x, step.z).length()
-	if _road_walked >= road_thought_walk and not hud.is_line_shown():
+	if not _is_on_road:
+		_is_on_road = true
+		_dawn.open_beacon()
+	_road_time += delta
+	if not _is_road_thought_said and _road_time >= road_thought_delay and not hud.is_line_shown():
 		_is_road_thought_said = true
 		hud.show_thought(road_thought)
 

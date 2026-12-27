@@ -35,12 +35,14 @@ const CHRONICLE: String = "Мы сами сковали небо в час За�
 const CHRONICLE_THOUGHT: String = "Они заперли небо своими руками. Ради покоя."
 const EPITAPH: String = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
 const EPITAPHS: Array[Array] = [
-	["КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД", "Погребён в 1355 году. Тот, кто держит посох на крышке, первым скрепил обет Вечной Ночи. Ансельма похоронили двадцатью тремя годами позже."],
-	["КАПЕЛЛА II · БРАТ АНСЕЛЬМ", "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на тринадцать лет раньше Ансельма."],
+	["КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД", "Погребён в 1355 году. Тот, кто держит посох на крышке, первым скрепил обет Вечной Ночи. Ансельма похоронили на 23 года позже."],
+	["КАПЕЛЛА II · БРАТ АНСЕЛЬМ", "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на 13 лет раньше Ансельма."],
 	["КАПЕЛЛА III · ДИАКОН ЛУКА", "Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня."],
 	["КАПЕЛЛА IV · ЕПИСКОП ВАРФОЛОМЕЙ", "Оставил в камне лазы для беглецов. Он отверг обет и ушёл до ночи Затмения. Трое достойных не предали свет."],
 	["КАПЕЛЛА V · ИМЯ СБИТО", "1369 год. Имя стёрто его же рукой, когда он выбрал колокол вместо лица. Гроб пуст. Он велел гасить каждый огонь."],
 ]
+## Прописные числа, которых в эпитафиях больше нет.
+const NUMBER_WORDS: Array[String] = ["надцат", "двадцат", "тридцат", "сорок", "десят"]
 const PLAQUE: Array = ["ЗАСОВ КОЛОКОЛЬНИ", "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ скрепил обет Вечной Ночи и не сжёг чужой фонарь."]
 const NEEDS_LIGHT: String = "Открой фонарь, чтобы прочесть"
 ## Где стоит игрок у рычага, в координатах капеллы.
@@ -101,6 +103,8 @@ func _run() -> void:
 		await _check_chase()
 	if parts.is_empty() or "tombs" in parts:
 		await _check_tombs()
+	if parts.is_empty() or "numbers" in parts:
+		_check_numbers()
 	if parts.is_empty() or "puzzle" in parts:
 		await _check_reading()
 		await _check_levers()
@@ -138,7 +142,7 @@ func _check_leave() -> void:
 		var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
 		var door: Node3D = _act.get_node("CathedralNave/BelltowerPassage/TranseptDoor")
 		if case == "не встретил":
-			_check("Дверь стоит в проходе за Вратами, подсказка есть", door.get_interact_prompt() == "E — открыть дверь")
+			_check("Дверь стоит в проходе за Вратами, подсказка есть", door.get_interact_prompt() == "{interact} — открыть дверь")
 		_player.global_position = Vector3(0.0, 2.6, -72.0)
 		match case:
 			"ушёл":
@@ -1388,7 +1392,7 @@ func _check_journal() -> void:
 	_check("Книжка в Акте III: «E — взять записи паломника»", _prompt() == "E — взять записи паломника", _prompt())
 	_tap("interact")
 	await _frames(3)
-	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Записи паломника [J / Tab]" and _hud.item_notice.visible)
+	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Записи паломника [J]" and _hud.item_notice.visible)
 	await _check_new_clue(journal)
 	var expected: Array[Array] = []
 	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
@@ -1635,3 +1639,19 @@ func _frames(count: int) -> void:
 
 func _wait(seconds: float) -> void:
 	await create_timer(seconds, false).timeout
+
+
+## Смещения лет написаны цифрами, и по самим текстам карточек выходит прежний ответ: IV → III → II.
+func _check_numbers() -> void:
+	var numbers := RegEx.create_from_string("\\d+")
+	var found: Array[Array] = []
+	for i: int in range(1, 6):
+		var epitaph: Node = (load("res://scenes/clues/EpitaphChapel%d.tscn" % i) as PackedScene).instantiate()
+		var caption: String = epitaph.get_node("Card").caption
+		epitaph.free()
+		_check("Эпитафия %d: числа цифрами" % i, NUMBER_WORDS.all(func(word: String) -> bool: return not caption.to_lower().contains(word)), caption)
+		found.append(numbers.search_all(caption).map(func(number: RegExMatch) -> int: return number.get_string().to_int()))
+	_check("Эпитафии: 1355 и 23, 13, 1374, 1369", found == [[1355, 23], [13], [1374], [], [1369]], str(found))
+	var anselm: int = found[0][0] + found[0][1]
+	var bartholomew: int = anselm - found[1][0]
+	_check("Год к году: IV → III → II", bartholomew < found[2][0] and found[2][0] < anselm, "%d, %d, %d" % [bartholomew, found[2][0], anselm])

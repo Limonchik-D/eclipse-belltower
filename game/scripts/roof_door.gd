@@ -6,11 +6,11 @@ signal touched(line: String)
 ## Створка пошла на игрока: где её петля и докуда она достаёт. Кто стоит ближе, отступает.
 signal opening(hinge: Vector3, reach: float)
 
-@export var prompt_locked: String = "E — толкнуть дверь"
+@export var prompt_locked: String = "{interact} — толкнуть дверь"
 @export var line_locked: String = "Брус закован в скобы. За дверью воет крыша."
 ## То же, когда у героя уже есть топор.
 @export var line_locked_axe: String = "Топор отскакивает от скоб. Не взять."
-@export var prompt_open: String = "E — выйти на крышу"
+@export var prompt_open: String = "{interact} — выйти на крышу"
 ## Полотно уходит внутрь звонницы и ложится вдоль глухой стены.
 @export var open_angle_deg: float = 90.0
 @export var open_duration: float = 1.4

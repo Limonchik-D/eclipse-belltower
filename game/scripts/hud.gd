@@ -51,6 +51,9 @@ var _caught_tween: Tween
 @onready var item_icon: TextureRect = $HudRoot/ItemNotice/Row/Icon
 @onready var item_label: Label = $HudRoot/ItemNotice/Row/Label
 @onready var new_clue_indicator: HBoxContainer = $HudRoot/NewClueIndicator
+@onready var new_clue_label: Label = $HudRoot/NewClueIndicator/Label
+## Текст с местом для клавиши, как он записан в сцене.
+@onready var _new_clue_text: String = new_clue_label.text
 @onready var reticle_dot: ColorRect = $HudRoot/ReticleDot
 @onready var hold_ring: HoldRing = $HudRoot/HoldRing
 @onready var prompt_panel: PanelContainer = $HudRoot/PromptPanel
@@ -72,6 +75,8 @@ var _caught_tween: Tween
 
 func _ready() -> void:
 	retry_button.pressed.connect(retry_requested.emit)
+	GameSettings.keys_changed.connect(_update_key_names)
+	_update_key_names()
 	hud_root.hide()
 	new_clue_indicator.hide()
 	clear()
@@ -117,7 +122,7 @@ func set_interact_prompt(text: String) -> void:
 	_update_prompt_panel()
 
 
-## Обучающая подсказка. Живёт в панели действия и уступает место действию под прицелом.
+## Обучающая подсказка, клавиши в ней — «{interact}». Живёт в панели действия и уступает место действию под прицелом.
 func show_hint(text: String) -> void:
 	_hint_text = text
 	_update_prompt_panel()
@@ -170,7 +175,7 @@ func hide_counter() -> void:
 
 ## Взятый предмет: иконка и название под счётчиком печатей. Инвентаря в игре нет, это только весть.
 func show_item(text: String, icon: Texture2D) -> void:
-	item_label.text = text
+	item_label.text = GameSettings.fill_keys(text)
 	item_icon.texture = icon
 	_item_tween = _show_for(item_notice, _item_tween, seal_counter_fade, item_notice_duration)
 
@@ -288,8 +293,14 @@ func _hide_caught_overlay() -> void:
 
 
 func _update_prompt_panel() -> void:
-	prompt_label.text = _hint_text if _prompt_text.is_empty() else _prompt_text
+	prompt_label.text = GameSettings.fill_keys(_hint_text) if _prompt_text.is_empty() else _prompt_text
 	prompt_panel.visible = not prompt_label.text.is_empty()
+
+
+## Игрок сменил клавиши в настройках.
+func _update_key_names() -> void:
+	new_clue_label.text = GameSettings.fill_keys(_new_clue_text)
+	_update_prompt_panel()
 
 
 func _show_counter(text: String) -> void:

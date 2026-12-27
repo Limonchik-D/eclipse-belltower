@@ -1,7 +1,7 @@
 class_name GateCodeLock
 extends CanvasLayer
 ## Окно кодового засова: три диска со знаками плит нефа. Мир за окном не останавливается.
-## A/D — выбрать диск, W/S — повернуть, E — повернуть засов, Esc или правая кнопка мыши — отойти. Всё то же мышью и левым стиком.
+## Клавиши шага: влево и вправо — выбрать диск, вперёд и назад — повернуть. Действие — повернуть засов, Esc или правая кнопка мыши — отойти. Всё то же мышью и левым стиком.
 
 signal closed
 ## Диск dial (0–2) повернули на один знак: direction 1 — к следующему, -1 — к предыдущему.
@@ -31,6 +31,9 @@ var _shake_tween: Tween
 @onready var _panel_right: float = _panel.offset_right
 @onready var _status: Label = %Status
 @onready var _turn_button: Button = %TurnButton
+@onready var _keys: Label = $Root/Panel/Keys
+## Текст с местами для клавиш, как он записан в сцене.
+@onready var _keys_text: String = _keys.text
 @onready var _dials: Array[GateDial] = [%Dial1, %Dial2, %Dial3]
 
 
@@ -68,6 +71,7 @@ func open() -> void:
 	is_open = true
 	_is_accepted = false
 	_status.text = text_idle
+	_keys.text = GameSettings.fill_keys(_keys_text)
 	_select(_selected)
 	show()
 	set_process_input(true)

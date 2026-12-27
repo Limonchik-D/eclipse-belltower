@@ -20,7 +20,7 @@ size = Vector2(1.9, 1.04)
 [node name="ClueCrawling" type="Node3D"]
 editor_description = "Улика «Стража»: рука «Боровшегося» тянется к медальону «Шаг», над ним на стене выцарапана строка. Начало координат на полу у стены, лицо в +Z."
 script = ExtResource("1")
-prompt = "E — прочесть надпись"
+prompt = "{interact} — прочесть надпись"
 
 [node name="Scratches" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.012)

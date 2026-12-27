@@ -16,7 +16,7 @@ size = Vector3(0.84, 1.05, 0.9)
 [node name="PredecessorNote" type="Node3D"]
 editor_description = "Предшественник: поднял трап, забил клин, забрал верёвку колокола. Сидит спиной к стене, +Z — куда он смотрит. Записка приколота рядом."
 script = ExtResource("engraving")
-prompt = "E — прочесть записку"
+prompt = "{interact} — прочесть записку"
 needs_light = true
 
 [node name="Model" parent="." instance=ExtResource("tower_predecessor")]

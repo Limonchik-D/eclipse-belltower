@@ -9,6 +9,8 @@ uniform float iron_grain : hint_range(0.0, 1.0) = 0.0;
 // Wet soil: hollows of the ground go into ink, humps stay on paper.
 uniform float soil : hint_range(0.0, 1.0) = 0.0;
 uniform float soil_scale : hint_range(0.2, 6.0) = 1.0;
+// The same grain on a trunk that lies along its own Z: it follows the wood instead of ringing it like a barrel.
+uniform bool soil_lying = false;
 uniform float hatch_density : hint_range(0.4, 3.0) = 1.15;
 uniform float rim_strength : hint_range(0.0, 2.0) = 0.95;
 uniform float emissive_white : hint_range(0.0, 2.0) = 0.0;
@@ -17,6 +19,7 @@ uniform vec3 ink_tint : source_color = vec3(1.0);
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
+varying vec2 v_soil_at;
 #include "manga_ink.gdshaderinc"
 
 // Triplanar stone block seams & distressed ink cracks
@@ -55,6 +58,7 @@ float stone_ink_pattern(vec3 wp, vec3 wn) {
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_soil_at = soil_lying ? 2.6 * VERTEX.xy + VERTEX.z * vec2(0.34, -0.22) : v_world_pos.xz;
 }
 
 void fragment() {
@@ -68,7 +72,7 @@ void fragment() {
 		tone *= mix(1.0, 0.78 + 0.25 * scratch, iron_grain);
 	}
 	if (soil > 0.01) {
-		vec2 at = v_world_pos.xz * soil_scale;
+		vec2 at = v_soil_at * soil_scale;
 		float clod = 0.46 * noise2d(at * 0.55) + 0.38 * noise2d(mat2(vec2(1.7, 1.2), vec2(-1.2, 1.7)) * at + 7.3) + 0.16 * noise2d(mat2(vec2(4.1, -6.3), vec2(6.3, 4.1)) * at);
 		tone *= mix(1.0, 0.02 + 0.98 * smoothstep(0.42, 0.72, clod), soil);
 	}

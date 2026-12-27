@@ -117,6 +117,8 @@ var limp: float = 0.0
 var speed_limit: float = INF
 ## Чем звучит шаг: имя узла в AudioManager.tscn.
 var footstep_event: StringName = &"PlayerFootsteps"
+## Сцена ведёт героя: направление шага в мире. Пока не ноль, он идёт сам, а клавиши и взгляд игрока молчат. Работает при выключенном управлении.
+var guided_way: Vector3 = Vector3.ZERO
 ## Груз в руках: пока он есть, E достаётся ему, куда бы игрок ни смотрел.
 var burden: Node
 ## На сколько метров опущен фонарь, пока руки заняты.
@@ -256,6 +258,7 @@ func clear_act_state() -> void:
 	footstep_event = &"PlayerFootsteps"
 	burden = null
 	burden_lantern_drop = 0.0
+	guided_way = Vector3.ZERO
 
 
 func set_kill_tremble(amount: float) -> void:
@@ -427,11 +430,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not controls_enabled:
+	var is_guided := guided_way != Vector3.ZERO
+	if not controls_enabled and not is_guided:
 		return
 
 	# Optional gamepad right-stick look
-	var stick_speed := gamepad_look_speed * GameSettings.stick_look * _look_scale
+	var stick_speed := gamepad_look_speed * GameSettings.stick_look * _look_scale if controls_enabled else 0.0
 	var look_x := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var look_y := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	var max_sway_z := deg_to_rad(lantern_max_sway_deg)
@@ -453,13 +457,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	# Horizontal movement
-	var input_vec := Vector2.ZERO if is_reading else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vec := Vector2.ZERO if is_reading or not controls_enabled else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	_update_sprint(delta, input_vec.length_squared() > 0.01)
 	var run_speed := wounded_sprint_speed if ChapterManager.player_wounded else sprint_speed
 	var move_speed := run_speed if is_sprinting else walk_speed
 	move_speed = lerpf(move_speed, weak_walk_speed * (1.0 - weak_limp_drag * limp), weakness)
 	move_speed = minf(move_speed, speed_limit)
-	var move_dir := (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
+	var move_dir := guided_way if is_guided else (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y)).normalized()
 	var move_damp := 1.0 - exp(-10.0 * delta)
 	var stop_damp := 1.0 - exp(-12.0 * delta)
 	if move_dir.length_squared() > 0.001:
@@ -508,7 +512,7 @@ func _physics_process(delta: float) -> void:
 	if ChapterManager.player_wounded:
 		camera.rotation.z = lerpf(camera.rotation.z, roll, cam_damp)
 
-	if not is_reading:
+	if not is_reading and controls_enabled:
 		_set_look_target(_find_interactable())
 	_update_hold(delta)
 
@@ -518,7 +522,7 @@ func _process(delta: float) -> void:
 	_breath_time += delta
 
 	# Camera trauma shake & kill-sequence throat-grab trembling (active even when controls are locked)
-	if not controls_enabled:
+	if not controls_enabled and guided_way == Vector3.ZERO:
 		var offset := Vector3.ZERO
 		if _kill_tremble > 0.0005:
 			offset.x += _rng.randf_range(-_kill_tremble, _kill_tremble)
@@ -704,7 +708,8 @@ func _find_interactable() -> Node:
 	return null
 
 
-func _set_prompt(text: String) -> void:
+func _set_prompt(raw_text: String) -> void:
+	var text := GameSettings.fill_keys(raw_text)
 	if text != _current_prompt:
 		_current_prompt = text
 		emit_signal("interact_prompt_changed", text)

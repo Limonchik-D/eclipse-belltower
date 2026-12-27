@@ -11,7 +11,7 @@ signal noise_made(world_position: Vector3, radius: float)
 
 ## Номер капеллы, от 1 до 5.
 @export_range(1, 5) var chapel: int = 1
-@export var prompt_raised: String = "E — опустить рычаг (Капелла %s)"
+@export var prompt_raised: String = "{interact} — опустить рычаг (Капелла %s)"
 @export var prompt_pulled: String = "Противовес опущен"
 ## Сколько секунд держать E. Сначала натягивается цепь, последние pull_duration секунд идёт рукоять.
 @export var hold_duration: float = 1.2

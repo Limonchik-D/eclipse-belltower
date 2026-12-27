@@ -1,19 +1,28 @@
 class_name DawnFinale
 extends Node3D
-## Конец пути. На подходе к пригорку гроза смолкает; на самом пригорке герой оборачивается к собору, тучи расходятся, и у горизонта проступает единственная полоса рассвета.
+## Конец пути. За оградой просвет в тучах зовёт на запад, на подходе к пригорку гроза смолкает. Зона Trigger лежит поперёк всей дороги: в ней герой уже сам доходит до пригорка,
+## оборачивается к собору, тучи расходятся, и у горизонта проступает единственная полоса рассвета.
 ## Собор и земля остаются тушью: янтарь лежит только в небе.
 
-## Герой обернулся: управление забирает акт.
+## Герой вошёл в зону финала: управление забирает акт.
 signal began
 ## Панорама показана, пора гасить кадр.
 signal finished
 
 @export_group("Подход")
 ## За столько метров до пригорка молнии прекращаются и дождь начинает стихать.
-@export var hush_distance: float = 13.0
+@export var hush_distance: float = 17.0
 @export var rain_fade_sec: float = 4.5
 @export var wind_event: StringName = &"DawnWind"
+## За столько секунд в тучах раскрывается просвет.
+@export var beacon_sec: float = 3.0
+@export_group("Последние шаги")
+## Взгляд уходит от того, куда смотрел игрок, к верху пригорка, с.
+@export var lead_look_sec: float = 1.6
+## Дольше этого герой к пригорку не идёт: даже если он за что-то зацепился, разворот начнётся.
+@export var walk_limit_sec: float = 12.0
 @export_group("Разворот")
+## За столько метров до пригорка герой начинает оборачиваться.
 @export var reach_distance: float = 2.6
 ## Мягкий поворот к собору и последние шаги на пригорок, с.
 @export var turn_sec: float = 2.0
@@ -40,12 +49,14 @@ var _wounded: WoundedState
 var _lightning: LightningController
 var _rain: RainVolume
 var _rain_sound: AudioStreamPlayer
+var _walk_time: float = 0.0
 
 @export_group("Узлы")
 @export var sky: StormSky
 @export var glow: DirectionalLight3D
 @export var spot: Marker3D
 @onready var _look_spot: Marker3D = $CathedralSpot
+@onready var _trigger: Area3D = $Trigger
 
 
 func _ready() -> void:
@@ -61,12 +72,19 @@ func setup(player: PlayerController, wounded: WoundedState, lightning: Lightning
 	set_physics_process(true)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var way := spot.global_position - _player.global_position
-	var distance := Vector2(way.x, way.z).length()
-	if not is_hushed and distance <= hush_distance:
+	way.y = 0.0
+	if is_begun:
+		_walk_time += delta
+		_player.guided_way = way.normalized()
+		if way.length() <= reach_distance or _walk_time >= walk_limit_sec:
+			_turn_back()
+		return
+	if not is_hushed and way.length() <= hush_distance:
 		_hush_storm()
-	if distance <= reach_distance and _player.controls_enabled and not _player.is_reading:
+	# Опрос, а не сигнал входа: кто вошёл с открытой книжкой, начнёт финал, как только её закроет
+	if _player.controls_enabled and not _player.is_reading and _trigger.overlaps_body(_player):
 		_begin()
 
 
@@ -74,7 +92,13 @@ func _physics_process(_delta: float) -> void:
 func _exit_tree() -> void:
 	_set_dawn(0.0)
 	if is_begun and is_instance_valid(_player):
+		_player.guided_way = Vector3.ZERO
 		_player.set_zoom(0.0, panorama_fov)
+
+
+## Герой выбрался за ограду: над поворотом дороги светлеет.
+func open_beacon() -> void:
+	create_tween().tween_property(sky, "beacon", 1.0, beacon_sec).set_trans(Tween.TRANS_SINE)
 
 
 func _hush_storm() -> void:
@@ -86,12 +110,20 @@ func _hush_storm() -> void:
 	tween.tween_property(_rain, "thinning", 1.0, rain_fade_sec)
 
 
+## Управление у сцены, герой хромает к пригорку сам.
 func _begin() -> void:
 	is_begun = true
-	set_physics_process(false)
 	if not is_hushed:
 		_hush_storm()
 	began.emit()
+	_player.steer_look(spot.global_position, lead_look_sec)
+
+
+## Последние шаги: разворот к собору и рассвет.
+func _turn_back() -> void:
+	set_physics_process(false)
+	_player.guided_way = Vector3.ZERO
+	_player.velocity = Vector3.ZERO
 	_wounded.soothe(soothe_sec)
 	AudioManager.fade_in(breath_event, breath_fade_sec)
 	# Взгляд рассчитан с места, где герой остановится: качание шага к тому времени уляжется, камера вернётся к голове

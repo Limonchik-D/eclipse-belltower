@@ -223,7 +223,8 @@ def tower_buttress(stone, trim, u, top=None, seed=1):
             break
         broken = top is not None and top < z1
         high = top if broken else z1
-        box(stone, (0.0, u - 0.58, z0), (deep, u + 0.58, high), 0, skip=((-1, 0, 0), (0, 0, -1), (0, 0, 1)))
+        # Спинка нужна: у угла башни контрфорс выступает за стену на 8 см, и со двора в эту щель было бы видно насквозь
+        box(stone, (0.0, u - 0.58, z0), (deep, u + 0.58, high), 0, skip=((0, 0, -1), (0, 0, 1)))
         if broken:
             # Рваный верх: кладка ступенями, камни сидят в теле контрфорса
             rng = random.Random(seed)

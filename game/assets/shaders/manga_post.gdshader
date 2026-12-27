@@ -27,6 +27,9 @@ group_uniforms paper;
 uniform float paper_grain_strength : hint_range(0.0, 0.25) = 0.042;
 uniform float ink_fleck_strength : hint_range(0.0, 0.2) = 0.014;
 
+// The player's "hatching density", the same number manga_ink.gdshaderinc reads.
+global uniform float ink_density;
+
 group_uniforms accents;
 uniform float red_accent_intensity : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 blood_color : source_color = vec3(0.46, 0.022, 0.022);
@@ -175,11 +178,12 @@ void fragment() {
 	// --- Paper ---
 	float grain = hash12(FRAGCOORD.xy) - 0.5;
 	float fiber = sin(FRAGCOORD.y * 0.55 + hash12(vec2(floor(FRAGCOORD.x * 0.25), 3.1)) * 6.28) * 0.5;
-	float paper_tex = (grain * 0.6 + fiber * 0.4) * paper_grain_strength * smoothstep(0.04, 0.35, mono);
+	float paper_tex = (grain * 0.6 + fiber * 0.4) * paper_grain_strength * ink_density * smoothstep(0.04, 0.35, mono);
 	float grit = hash12(FRAGCOORD.xy + 91.7);
-	if (mono > 0.80 && grit < ink_fleck_strength * 0.06) {
+	float flecks = ink_fleck_strength * ink_density;
+	if (mono > 0.80 && grit < flecks * 0.06) {
 		mono = 0.72;
-	} else if (mono < 0.05 && grit > 1.0 - ink_fleck_strength * 0.012) {
+	} else if (mono < 0.05 && grit > 1.0 - flecks * 0.012) {
 		mono = 0.42;
 	}
 

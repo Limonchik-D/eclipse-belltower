@@ -9,9 +9,9 @@ signal let_go
 signal place_requested
 
 @export_group("Подсказки")
-@export var prompt_grip: String = "E — взяться за плиту"
-@export var prompt_release: String = "E — отпустить плиту"
-@export var prompt_place: String = "E — подставить плиту"
+@export var prompt_grip: String = "{interact} — взяться за плиту"
+@export var prompt_release: String = "{interact} — отпустить плиту"
+@export var prompt_place: String = "{interact} — подставить плиту"
 @export_group("Рывки")
 ## Рывок и передышка: секунды и скорость, м/с. В среднем около 0.95.
 @export var pull_sec: float = 1.1

@@ -15,7 +15,7 @@ size = Vector3(0.3, 1.4, 0.95)
 [node name="TowerPlaque" type="Node3D"]
 editor_description = "Каменная табличка у портала «В БАШНЮ». +X — от стены в рукав. На камне — начало правила, целиком его даёт E при открытом фонаре."
 script = ExtResource("1")
-prompt = "E — прочесть надпись"
+prompt = "{interact} — прочесть надпись"
 needs_light = true
 
 [node name="Model" parent="." instance=ExtResource("model")]

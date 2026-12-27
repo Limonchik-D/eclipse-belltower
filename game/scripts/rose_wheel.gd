@@ -13,7 +13,7 @@ const STEP: float = TAU / 6.0
 
 ## Номер кольца: столько засечек на стойке.
 @export_range(1, 3) var number: int = 1
-@export var prompt_turn: String = "E — повернуть «Стража» [%s]"
+@export var prompt_turn: String = "{interact} — повернуть «Стража» [%s]"
 @export var prompt_locked: String = "«Страж» заперт [%s]"
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var start_sign: int = 0
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var target_sign: int = 0

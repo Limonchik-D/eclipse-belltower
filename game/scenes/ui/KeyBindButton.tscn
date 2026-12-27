@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/key_bind_button.gd" id="1"]
+
+[node name="KeyBindButton" type="Button"]
+custom_minimum_size = Vector2(150, 0)
+theme_type_variation = &"KeyBind"
+text = "E"
+clip_text = true
+script = ExtResource("1")

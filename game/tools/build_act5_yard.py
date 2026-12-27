@@ -506,7 +506,8 @@ def gate(stone, trim, tracery):
         moulding(trim, arch, [(0.52, 0.0), (0.48, 0.10), (0.36, 0.10), (0.33, 0.02), (0.27, 0.02), (0.24, 0.12), (0.12, 0.12), (0.09, 0.0), (0.0, -0.16)], face, 0, (0, -1, 0.5))
         for side in (-1, 1):
             engaged_shaft(trim, face(side * (GATE_HALF + 0.30), 0.0, 0.10), angle, 0.12, GATE_SPRING, 0.0, 0.42, 0.10, 8)
-    reveal(stone, arch, turned_wall(0.0, 0.0, -90.0), -deep + 0.02, deep - 0.02)
+    # Откос начинается там, где кончается скос налечника: выступая из-под него, он открывал бы свою изнанку
+    reveal(stone, arch, turned_wall(0.0, 0.0, -90.0), -deep + 0.16, deep - 0.16)
     for a, b in zip(marks, marks[1:]):
         top = broken_top((a + b) / 2)
         add_face(stone, [Vector((x, y, top)) for x, y in ((a, -deep), (b, -deep), (b, deep), (a, deep))], UP, 0)

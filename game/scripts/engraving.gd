@@ -5,7 +5,7 @@ extends Node3D
 ## Игрок начал или закончил рассматривать: на это время акт останавливает его шаг.
 signal reading_changed(is_reading: bool)
 
-@export var prompt: String = "E — осмотреть гравюру"
+@export var prompt: String = "{interact} — осмотреть гравюру"
 ## Мелкий текст: с закрытым фонарём его не прочесть. Открыт ли фонарь, сообщает акт через is_lit.
 @export var needs_light: bool = false
 @export var prompt_dark: String = "Открой фонарь, чтобы прочесть"

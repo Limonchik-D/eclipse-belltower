@@ -35,6 +35,16 @@ extends WorldEnvironment
 	set(value):
 		dawn_azimuth_deg = value
 		_paint_clouds()
+## Светлый просвет в тучах над западным поворотом дороги: зовёт героя к пригорку. Только ч/б. 0 — его нет.
+@export_range(0.0, 1.0) var beacon: float = 0.0:
+	set(value):
+		beacon = value
+		_paint_clouds()
+## Где просвет: поворот от востока (-Z) к югу, град.
+@export_range(-180.0, 180.0) var beacon_azimuth_deg: float = 180.0:
+	set(value):
+		beacon_azimuth_deg = value
+		_paint_clouds()
 @export_group("Молния")
 ## Разряд бьёт в случайную сторону, но не дальше этого угла от взгляда: иначе половину молний никто бы не увидел.
 @export var bolt_spread_deg: float = 45.0
@@ -120,3 +130,6 @@ func _paint_clouds() -> void:
 		sky_material.set_shader_parameter(&"dawn_amber", dawn_amber_intensity)
 		var azimuth := deg_to_rad(dawn_azimuth_deg)
 		sky_material.set_shader_parameter(&"dawn_heading", Vector2(sin(azimuth), -cos(azimuth)))
+		var west := deg_to_rad(beacon_azimuth_deg)
+		sky_material.set_shader_parameter(&"beacon", beacon)
+		sky_material.set_shader_parameter(&"beacon_heading", Vector2(sin(west), -cos(west)))

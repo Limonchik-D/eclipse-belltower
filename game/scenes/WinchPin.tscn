@@ -11,7 +11,7 @@ size = Vector3(0.7, 0.36, 0.45)
 [node name="WinchPin" type="Node3D"]
 editor_description = "Железный клин для лебёдки: E берёт его. Клин лежит вдоль X, кольцо на +X."
 script = ExtResource("1")
-prompt = "E — взять железный клин"
+prompt = "{interact} — взять железный клин"
 item_name = "Железный клин"
 icon = ExtResource("icon")
 

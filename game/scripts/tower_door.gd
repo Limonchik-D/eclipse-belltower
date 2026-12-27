@@ -7,9 +7,9 @@ extends StaticBody3D
 signal touched(line: String)
 signal opening
 
-@export var prompt_locked: String = "E — осмотреть засов"
+@export var prompt_locked: String = "{interact} — осмотреть засов"
 @export var line_locked: String = "Путь к Колокольне заперт засовом капелл."
-@export var prompt_open: String = "E — открыть врата колокольни"
+@export var prompt_open: String = "{interact} — открыть врата колокольни"
 @export_group("Засов")
 ## На сколько метров брус поднимает один рычаг и на сколько — верная тройка.
 @export var step_lift: float = 0.25

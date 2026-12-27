@@ -40,8 +40,9 @@ def smooth(points, per=6):
 
 ROAD = smooth([(-32, -88), (-8, -79), (18, -74), (36, -70.5), (48.6, -66.2), (59.2, -59.4), (66.2, -48.6), (68.6, -36), (67.2, -20), (64.1, -2), (62.7, 15), (62.7, 31), (64.1, 46), (68.7, 61), (76.7, 77), (87.7, 94)], 7)
 CORNER = IRON_START - PITCH * 18   # юго-западный угол ограды: дальше она идёт на север, вдоль западного фасада
+HILL = (27.0, 37.0)                # подъём на пригорок рассвета: начало и верх, вдоль -Y
 END = (48.6, -66.2)                # поваленное дерево: конец проходимой дороги
-PANORAMA = (67.4, -47.2)          # отсюда шпиль стоит отдельно, правее обеих башен
+PANORAMA = (65.8, -39.0)          # отсюда шпиль стоит отдельно, правее обеих башен
 # Главная тропа: от ступеней башенки вокруг склепа к арке. С (48, 23.5) она та же, что в act4_yard.glb; раньше обходит надгробие
 PATH = smooth([(27.2, 39.9), (28.7, 35.4), (28.9, 30.0), (29.8, 25.0), (32.6, 20.9), (37.2, 18.9), (41.6, 18.3), (45.4, 19.7), (48.2, 23.5), (50.8, 29.0), (51.8, 34.5), (53.4, 39.0), (55.9, 41.0)], 5)
 TO_GATE = smooth([(32.6, 20.9), (31.8, 13.5), (33.6, 6.8), (36.4, 1.6)], 5)
@@ -53,6 +54,8 @@ FROM_BREACH = smooth([(57.3, 5.6), (60.1, 4.8), (62.9, 1.6)], 5)
 TRAILS = [PATH, TO_GATE, TO_BREACH, BREACH_TO_ARCH, FROM_ARCH, FROM_BREACH]
 # Насколько гуще камни мостовой: вдоль ограды тропа должна вести
 PAVING = [0.20, 0.0, 0.34, 0.34, 0.0, 0.0]
+# Настил по середине дороги: от арки мимо бреши и вверх на пригорок. Светлые камни видно в луче фонаря издалека
+LEAD = smooth([(62.3, 37.6), (62.6, 27.0), (62.7, 15.0), (63.8, 1.0), (65.5, -10.0), (67.0, -20.0), (67.5, -28.0), (67.0, -34.0), (65.8, -39.4)], 7)
 SLAB = (53.5, 10.4)                # расколотая плита у тропы: вокруг неё ничего похожего
 SLAB_CLEAR = 3.5
 WELL = (46.4, 48.8)
@@ -94,7 +97,7 @@ def base_height(x, y):
     distance, side = to_line(x, y, ROAD)
     soft = 0.12 * wave(x, y, 6.0, 4.0) * ease(57.2, 59.7, x + max(0.0, -y - 6.0))
     # У угла ограды дорога берёт пригорок: с него собор виден поверх пик. К самой ограде подъём сходит на нет
-    soft += 1.30 * max(ease(-CORNER + 1.6, -CORNER + 12.0, -y), ease(-CORNER - 11.6, -CORNER - 2.6, -y) * ease(58.4, 62.8, x))
+    soft += 1.30 * max(ease(-CORNER + 1.6, -CORNER + 12.0, -y), ease(HILL[0], HILL[1], -y) * ease(58.4, 62.8, x))
     if side > 0:
         rough = 0.55 * wave(x, y, 11.0, 2.0) + 0.9 * wave(x, y, 31.0, 7.0)
         return soft + ease(3.6, 7.0, distance) * 0.85 + ease(7.0, 22.0, distance) * (1.1 + rough)
@@ -109,6 +112,16 @@ def walk_height(x, y):
     height = base_height(x, y)
     distance, _ = to_line(x, y, ROAD)
     return height + 0.03 * (1.0 - ease(2.4, 3.8, distance))
+
+
+def mud_lift(x, y):
+    """Насколько грязь дороги выше base_height в этой точке: профиль RUTS с учётом стороны."""
+    distance, side = to_line(x, y, ROAD)
+    d = distance * side
+    for (a, h0), (b, h1) in zip(RUTS, RUTS[1:]):
+        if a <= d <= b:
+            return max(h0 + (h1 - h0) * (d - a) / (b - a), -0.02) + 0.012
+    return 0.0
 
 
 def strip(bm, line, sections, mat, jitter=0.0, seed=1):
@@ -397,7 +410,7 @@ TREES = [("tree_a", 43.0, 28.6, 0.6, 1.0), ("tree_b", 51.4, 44.6, 2.0, 0.9), ("t
          ("tree_a", 29.6, 5.2, 2.6, 0.95), ("tree_c", 53.3, 19.6, 1.2, 0.9), ("tree_b", 34.6, 56.0, 5.0, 1.0),
          ("tree_a", 45.4, -56.6, 1.1, 1.12), ("tree_b", 72.3, -25.0, 3.6, 1.22), ("tree_c", 74.4, -44.4, 0.4, 1.1), ("tree_a", 70.3, -8.0, 5.1, 1.0), ("tree_c", 69.3, 8.6, 2.2, 1.05),
          ("tree_b", 69.1, 24.6, 0.9, 1.0), ("tree_a", 70.1, 38.6, 3.3, 1.08), ("tree_c", 74.1, 52.6, 4.4, 1.1), ("tree_b", 62.7, 58.2, 1.6, 0.95), ("tree_a", 79.5, -14.0, 2.9, 1.15), ("tree_b", 81.1, 14.6, 4.7, 1.1),
-         ("tree_c", 60.8, -50.6, 2.1, 1.0), ("tree_b", 31.0, -56.0, 5.6, 1.1), ("tree_c", 53.2, -33.0, 1.9, 0.9), ("tree_a", 24.0, -42.0, 0.2, 1.1), ("tree_b", 12.0, -36.0, 3.0, 1.0), ("tree_a", 75.6, -57.4, 1.0, 1.2), ("tree_c", 67.4, -67.4, 3.9, 1.1),
+         ("tree_c", 60.8, -50.6, 2.1, 1.0), ("tree_b", 31.0, -56.0, 5.6, 1.1), ("tree_c", 53.6, -43.2, 1.9, 0.9), ("tree_a", 24.0, -42.0, 0.2, 1.1), ("tree_b", 12.0, -36.0, 3.0, 1.0), ("tree_a", 75.6, -57.4, 1.0, 1.2), ("tree_c", 67.4, -67.4, 3.9, 1.1),
          # Лес за поворотом: дорога уходит в него
          ("tree_b", 55.2, -74.6, 2.7, 1.15), ("tree_a", 42.4, -78.0, 4.1, 1.2), ("tree_c", 30.0, -64.4, 0.7, 1.15), ("tree_a", 27.2, -80.6, 2.2, 1.1)]
 # Живая изгородь из терновника: от склепа до сторожки и дальше к ограде. Из-за неё к арке ведёт только тропа
@@ -408,6 +421,25 @@ def clear_of(x, y, trails=1.3, houses=0.0):
     if any(to_line(x, y, line)[0] < trails for line in TRAILS):
         return False
     return all((Vector((x, y)) - Vector((hx, hy))).length > r + houses for hx, hy, r in HOUSES)
+
+
+def lead_stones(cobbles):
+    """Настил LEAD: три неровных ряда между колеями. Свой генератор случайных чисел — остальные камни остаются на местах."""
+    rng = random.Random(83)
+    length = [0.0]
+    for a, b in zip(LEAD, LEAD[1:]):
+        length.append(length[-1] + (b - a).length)
+    at = 0.2
+    while at < length[-1]:
+        i = min(bisect.bisect_right(length, at) - 1, len(LEAD) - 2)
+        p = LEAD[i].lerp(LEAD[i + 1], (at - length[i]) / (length[i + 1] - length[i]))
+        along = (LEAD[i + 1] - LEAD[i]).normalized()
+        across = Vector((along.y, -along.x))
+        for k in (-1, 0, 1):
+            if rng.random() < (0.86 if k == 0 else 0.58):
+                q = p + across * (0.45 * k + rng.uniform(-0.06, 0.06)) + along * (0.18 if k else 0.0)
+                cobbles.append(placed(q.x, q.y, math.atan2(across.y, across.x) + rng.uniform(-0.25, 0.25), rng.uniform(0.88, 1.12), -mud_lift(q.x, q.y), (rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05))) @ Matrix.Diagonal((rng.uniform(0.8, 1.1), 1.0, 1.0, 1.0)))
+        at += 0.40
 
 
 def places():
@@ -426,10 +458,14 @@ def places():
             if rng.random() < 0.80:
                 p = ROAD[i].lerp(ROAD[i + 1], f) + across * rng.uniform(4.5, 5.6)
                 out["bramble"].append(placed(p.x, p.y, rng.uniform(0, 6.28), rng.uniform(0.9, 1.45), 0.05))
-    for a, b, count in (((45.6, -50.2), (47.2, -71.6), 13), ((57.7, 57.6), (73.7, 57.6), 9)):
+    for a, b, count in (((45.6, -50.2), (47.2, -71.6), 13), ((57.9, 47.2), (74.6, 50.6), 9)):
         for k in range(count):
             p = Vector(a).lerp(Vector(b), k / (count - 1))
             out["bramble"].append(placed(p.x + rng.uniform(-0.3, 0.3), p.y + rng.uniform(-0.3, 0.3), rng.uniform(0, 6.28), rng.uniform(1.0, 1.4), 0.05))
+    # Сразу за аркой дорога на восток закрыта: поваленное дерево и терновник от ограды до вала
+    thorns = random.Random(77)
+    for x, y in [(58.0, 48.6), (59.7, 48.9), (61.3, 49.4), (70.6, 48.4), (72.4, 48.8), (74.0, 49.2), (75.8, 50.4)]:
+        out["bramble"].append(placed(x, y, thorns.uniform(0, 6.28), thorns.uniform(1.15, 1.5), 0.05))
     # Трава: по двору и обочинам, гуще у стен и надгробий
     anchors = [m.translation for _, m in boxes]
     while len(out["grass_tuft"]) < 760:
@@ -465,6 +501,7 @@ def places():
                     q = p + across * (0.44 * k + rng.uniform(-0.05, 0.05)) + along * (0.18 if k % 2 else 0.0)
                     out["cobble"].append(placed(q.x, q.y, math.atan2(across.y, across.x) + rng.uniform(-0.25, 0.25), rng.uniform(0.86, 1.10), -0.012, (rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06))) @ Matrix.Diagonal((rng.uniform(0.75, 1.1), 1.0, 1.0, 1.0)))
             at += 0.37
+    lead_stones(out["cobble"])
     for _ in range(70):
         x, y = (rng.uniform(26.4, 55.5), rng.uniform(-3.4, 61.0)) if rng.random() < 0.6 else (rng.uniform(57.7, 68.7), rng.uniform(-58.0, 54.0))
         if clear_of(x, y, 0.9, 0.3):
@@ -507,6 +544,7 @@ def places():
     data["breach_to_arch"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in BREACH_TO_ARCH]
     data["well"] = [WELL[0], round(base_height(*WELL), 3), -WELL[1]]
     data["slab"] = [SLAB[0], round(base_height(*SLAB), 3), -SLAB[1]]
+    data["lead"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in LEAD]
     data["to_breach"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in TO_BREACH]
     data["from_arch"] = [[round(p.x, 3), 0.0, round(-p.y, 3)] for p in FROM_ARCH]
     data["road"] = [[round(p.x, 3), round(walk_height(p.x, p.y), 3), round(-p.y, 3)] for p in ROAD]

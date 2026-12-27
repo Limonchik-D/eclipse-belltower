@@ -14,7 +14,7 @@ size = Vector3(0.8, 1.4, 0.7)
 [node name="ClueLectern" type="Node3D"]
 editor_description = "Улика «Судьи»: каменный пюпитр с хроникой на цепи. Читатель стоит со стороны +Z."
 script = ExtResource("1")
-prompt = "E — прочесть хронику"
+prompt = "{interact} — прочесть хронику"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

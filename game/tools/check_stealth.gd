@@ -983,7 +983,7 @@ func _check_novice_saved() -> void:
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
 	_look_at_point(lock.global_position)
 	await _frames(20)
-	_check("Замок: подсказка", hud.prompt_label.text == lock.prompt, hud.prompt_label.text)
+	_check("Замок: подсказка", hud.prompt_label.text == root.get_node("GameSettings").fill_keys(lock.prompt), hud.prompt_label.text)
 	_check("Замок: мысль о звоне сразу, до срыва", hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
 
 	var heard: Array[float] = []
@@ -1039,7 +1039,7 @@ func _check_prybar(niche: Node3D) -> void:
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
 	_look_at_point(lock.global_position)
 	await _frames(20)
-	_check("Замок без прута: подсказка осмотра", hud.prompt_label.text == lock.prompt_no_tool and not lock.can_hold(), hud.prompt_label.text)
+	_check("Замок без прута: подсказка осмотра", hud.prompt_label.text == root.get_node("GameSettings").fill_keys(lock.prompt_no_tool) and not lock.can_hold(), hud.prompt_label.text)
 	_player._try_interact()
 	Input.action_press("interact")
 	await _frames(roundi(3.0 / FRAME))

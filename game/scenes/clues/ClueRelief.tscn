@@ -14,7 +14,7 @@ size = Vector3(1.72, 0.2, 0.22)
 [node name="ClueRelief" type="Node3D"]
 editor_description = "Улика «Свидетеля»: настенная плита, на которой сбиты «Колокол» и «Оковы», а медальон Свидетеля пуст. Начало координат на полу у стены, лицо в +Z."
 script = ExtResource("1")
-prompt = "E — осмотреть барельеф"
+prompt = "{interact} — осмотреть барельеф"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
