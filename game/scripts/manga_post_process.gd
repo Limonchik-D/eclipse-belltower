@@ -21,12 +21,19 @@ var lightning_flash: float = 0.0:
 		lightning_flash = clampf(value, 0.0, 1.0)
 		_push(&"lightning_flash", lightning_flash)
 
+## Тьма Затмения, от -1 до 1: удар Погребального колокола сгущает её к краям кадра, выбитый клин ослабляет.
+var dread: float = 0.0:
+	set(value):
+		dread = clampf(value, -1.0, 1.0)
+		_push(&"dread", dread)
+
 
 func _ready() -> void:
 	# Материал общий и переживает перезагрузку сцены, поэтому сбрасываем его явно.
 	ChapterManager.accents_changed.connect(_on_accents_changed)
 	_on_accents_changed(ChapterManager.red_accent_intensity, ChapterManager.dawn_tint_intensity)
 	set_lightning_flash(0.0)
+	dread = 0.0
 
 
 func set_lightning_flash(intensity: float) -> void:

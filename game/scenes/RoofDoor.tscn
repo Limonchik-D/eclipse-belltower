@@ -23,6 +23,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0, 0.74)
 [node name="Model" parent="Leaf" instance=ExtResource("act4_roof_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -0.18)
 
+[node name="Oak" parent="Leaf/Model" index="0"]
+extra_cull_margin = 0.5
+
+[node name="Iron" parent="Leaf/Model" index="1"]
+extra_cull_margin = 0.5
+
 [node name="Col" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.56)
 shape = SubResource("Box_1p4_3_0p2")
@@ -72,3 +78,5 @@ unit_size = 9
 max_distance = 60
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
+
+[editable path="Leaf/Model"]

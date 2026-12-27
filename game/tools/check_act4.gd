@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка Акта IV: переход и сохранение, панель отладки, приход Звонаря, часовой привод трапа, проход пешком от врат до звонницы и по крыше, обход и погоня по ярусам, карманы, записка, свет и цвет, круг вокруг колокола, схватка на звоннице и её контрольная точка, обрушение настила и замедление, ливень по ярусам, ложное чудо, наезд взгляда и Послушник во дворе, лестница башенки и спуск, чистота кладки и перил.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_act4.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- slow, -- rain, -- build, -- miracle, -- novice, -- descent, -- palette в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- save, -- dev, -- arrival, -- trap, -- walk, -- roof, -- patrol, -- chase, -- pockets, -- look, -- belfry, -- duel, -- retry, -- slow, -- rain, -- build, -- slide, -- miracle, -- novice, -- descent, -- palette в конце команды.
 ## Цвет кадра headless не рисует: часть palette нужна ещё раз с окном, той же командой без --headless.
 ## Аргумент запуска проверяется отдельно: -- arg --act=4
 
@@ -34,6 +34,15 @@ const RING: Array[Vector3] = [Vector3(3.7, 21, -3.7), Vector3(3.7, 21, 3.7), Vec
 const AXE_SPOT: Vector3 = Vector3(2.4, 21.05, -3.7)
 const WEDGE_SPOT: Vector3 = Vector3(-2.6, 21.05, 3.5)
 const PIN_SPOT: Vector3 = Vector3(3.1, 21.05, 0.0)
+## Марш: низ, верх и сторона перил. Конец — на полу за краем марша, мимо столба; старт — на SLIDE_INSET ближе, уже у перил.
+const SLIDES: Dictionary[String, Array] = {
+	"A": [Vector3(4.3, 0.0, 4.6), Vector3(-4.3, 3.5, 4.6), Vector3(0.0, 0.0, -1.0)],
+	"B": [Vector3(-4.6, 3.5, 4.3), Vector3(-4.6, 7.0, -4.3), Vector3(1.0, 0.0, 0.0)],
+}
+const SLIDE_ANGLE: float = 35.0
+const SLIDE_INSET: float = 1.1
+## Предел изменения подъёма между соседними кадрами. На переходе с пола на пандус бегом оно само около 0.03 м.
+const SLIDE_JERK: float = 0.045
 const PALETTE_VIEWS: Array[Array] = [
 	[Vector3(-2.6, 21.05, -4.2), Vector3(2.0, 22.5, -2.0), "звонница"],
 	[Vector3(3.8, 21.05, 3.8), Vector3(0.0, 23.0, 0.0), "колокол"],
@@ -42,7 +51,11 @@ const PALETTE_VIEWS: Array[Array] = [
 	[Vector3(3.6, 21.05, 0.4), Vector3(2.3, 22.6, 1.1), "крюк на раме"],
 ]
 const DESCENT_PROMPT: String = "E — выйти во двор собора"
-const RAIL_MODELS: Array[String] = ["act4_rail_stone_2", "act4_rail_stone_4", "act4_rail_stone_7", "act4_rail_oak_2", "act4_rail_oak_4", "act4_rail_oak_7", "act4_stair_stone"]
+const RAIL_MODELS: Array[String] = ["act4_rail_stone_2", "act4_rail_stone_4", "act4_rail_stone_7", "act4_rail_oak_2", "act4_rail_oak_4", "act4_rail_oak_7", "act4_rail_post", "act4_stair_stone"]
+## Эти меши замкнуты целиком: на каждое ребро приходится встречное.
+const CLOSED_MODELS: Array[Array] = [["act4_rail_stone_2", "Rail"], ["act4_rail_stone_4", "Rail"], ["act4_rail_stone_7", "Rail"], ["act4_rail_post", "Rail"], ["act4_stair_stone", "Rail"], ["act4_roof_door", "Oak"], ["act4_yard_door", "Oak"], ["act4_deck_threshold", "Oak"]]
+## Глаза игрока на пути по крыше: порог, северный желоб, конёк, южный желоб.
+const ECLIPSE_SPOTS: Array[Vector3] = [Vector3(4.6, 22.65, -7.0), Vector3(4.6, 22.65, -12.0), Vector3(4.6, 22.65, -20.0), Vector3(4.6, 22.65, -26.0), Vector3(7.7, 24.2, -24.0), Vector3(10.7, 25.4, -14.0), Vector3(10.7, 25.4, -20.0), Vector3(10.7, 25.4, -26.0), Vector3(13.7, 24.2, -28.0), Vector3(16.8, 22.65, -28.0), Vector3(16.8, 22.65, -34.0)]
 const ROOF_THOUGHT: String = "Смотрит. Но рук не подаст."
 const WOUND_THOUGHT: String = "Больно. Значит, я ещё здесь."
 const ROOF: Array[Vector3] = [Vector3(4.55, 21, -8.5), Vector3(4.55, 21, -29.6), Vector3(10.7, 24, -29.8), Vector3(16.85, 21, -29.8), Vector3(16.85, 21, -39.2)]
@@ -75,7 +88,7 @@ func _run() -> void:
 	var steps: Dictionary[String, Callable] = {
 		"save": _check_save, "dev": _check_dev_panel, "arrival": _check_arrival, "trap": _check_trap, "walk": _check_walk,
 		"roof": _check_roof, "patrol": _check_patrol, "chase": _check_chase, "pockets": _check_pockets, "look": _check_look,
-		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "slow": _check_slow_motion, "rain": _check_rain, "build": _check_build, "miracle": _check_miracle, "novice": _check_novice, "descent": _check_descent, "palette": _check_palette,
+		"belfry": _check_belfry, "duel": _check_duel, "retry": _check_retry, "slow": _check_slow_motion, "rain": _check_rain, "build": _check_build, "slide": _check_slide, "miracle": _check_miracle, "sky": _check_sky, "novice": _check_novice, "descent": _check_descent, "palette": _check_palette,
 	}
 	if "arg" in parts:
 		_check("Аргумент --act=4: отладочный запуск с записями паломника", _chapters._direct_act == 4 and _chapters.is_debug_launch and _chapters.has_journal)
@@ -457,6 +470,7 @@ func _check_miracle() -> void:
 	_check("Такт 1: взгляд вдоль конька раскрывает тучи и столб", miracle.amount == 1.0 and miracle._shaft.visible and miracle.sky._material.get_shader_parameter(&"rent") == 1.0)
 	_check("Такт 1: ветер и ливень стихли, но не до нуля", AudioServer.get_bus_volume_db(ambience) < loud - 10.0 and AudioServer.get_bus_volume_db(ambience) > -60.0 and miracle.wind.volume_db < miracle._wind_db - 10.0, "%.0f дБ" % (AudioServer.get_bus_volume_db(ambience) - loud))
 	var rain: AudioStreamPlayer = _act._rain_sound
+	_check("Такт 1: ливень и глохнет, и слабеет", rain._filter.cutoff_hz < 1500.0, "%.0f Гц" % rain._filter.cutoff_hz)
 	_check("Такт 1: шум ливня уходит вместе с ветром", rain.volume_db <= rain.hush_db + 0.5 and rain.playing, "%.1f дБ" % rain.volume_db)
 	var sculpt: MeshInstance3D = _act.get_node("Roof/Gargoyle/Model/BrokenGargoyle")
 	_check("Такт 1: горгулья — чёрный силуэт", sculpt.get_instance_shader_parameter(&"silhouette") == 1.0)
@@ -490,6 +504,7 @@ func _check_miracle() -> void:
 	Input.action_release("sprint")
 	# Капли крови падают вслед за игроком
 	var drops: Array[Node] = _act.get_node("Roof/BloodTrail").get_children()
+	_check_blood("Крыша", drops)
 	_check("Капли на крыше: 4–6, без тени", drops.size() in range(4, 7) and drops.all(func(drop: MeshInstance3D) -> bool: return drop.cast_shadow == 0 and drop.visible))
 	_check("Такт 1: пробежал мимо — всё погасло, буря на месте", miracle.phase == phases["OVER"] and miracle.amount == 0.0 and miracle.hush == 0.0)
 	# Стоит и смотрит: тучи закрываются сами
@@ -501,6 +516,78 @@ func _check_miracle() -> void:
 	_check("Такт 1: игрок не подходит — свет гаснет сам, мысль ждёт", miracle.phase == phases["DARK"] and not _hud.is_line_shown(), "%.1f с" % time)
 	await _walk([Vector3(4.55, 21, -20.6)], 8.0)
 	_check("Такт 1: подошёл — мысль пришла", miracle.phase == phases["OVER"] and _hud.is_line_shown())
+
+
+## Идти некому: одна короткая вспышка через ~0.6 с взгляда, угол обзора не трогается, потом темно.
+func _check_empty_yard(title: String, novice: Node3D, lines: Array[int]) -> void:
+	var phases: Dictionary = novice.get_script().get_script_constant_map()["Phase"]
+	var fov: float = _player.camera.fov
+	var watch := {"flashes": 0, "seen": false, "fov": 0.0, "peak": 0.0}
+	_shell.lightning.flashed.connect(func() -> void: watch.flashes += 1)
+	var yard_light: SpotLight3D = _act.get_node("Lighting/LightningYard")
+	var time := await _until(func() -> bool: return watch.flashes > 0, 3.0)
+	_check(title + ": вспышка через ~0.6 с взгляда во двор", absf(time - novice.empty_look_sec) < 0.25, "%.2f с" % time)
+	for i: int in roundi((novice.empty_sec + 1.0) * 60.0):
+		await physics_frame
+		watch.seen = watch.seen or novice.is_visible_in_tree()
+		watch.fov = maxf(watch.fov, absf(_player.camera.fov - fov))
+		if novice.phase == phases["EMPTY"]:
+			watch.peak = maxf(watch.peak, yard_light.light_energy if yard_light.visible and novice._phase_time > 1.0 else 0.0)
+	_check(title + ": камера не наезжает", watch.fov < 0.01 and novice.lookout.amount == 0.0, "угол ушёл на %.2f°" % watch.fov)
+	_check(title + ": во дворе ничего не движется, герой молчит", not watch.seen and novice.phase == phases["OVER"] and lines[0] == 0)
+	_check(title + ": вспышка одна, после неё снова темно, потом гроза идёт сама", watch.flashes == 1 and watch.peak == 0.0 and not _shell.lightning.is_held, "вспышек %d" % watch.flashes)
+
+
+## Затмение открыто с крыши, молния бьёт в две фазы и каждый раз новая.
+func _check_sky() -> void:
+	await _open_roof(1)
+	_act._miracle.set_physics_process(false)
+	var sky: StormSky = _act.get_node("StormSky")
+	_check("Затмение: 38–46° над горизонтом", sky.eclipse_elevation_deg >= 38.0 and sky.eclipse_elevation_deg <= 46.0, "%.0f°, азимут %.0f°" % [sky.eclipse_elevation_deg, sky.eclipse_azimuth_deg])
+	var direction := sky.get_eclipse_direction()
+	_check("Затмение: небо рисует его там же", direction.is_equal_approx(sky._material.get_shader_parameter(&"eclipse_direction")))
+	var meshes: Array[Array] = []
+	for mesh: MeshInstance3D in _act.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh != null and mesh.is_visible_in_tree() and mesh.layers & 4 > 0 or mesh.global_position.y > 20.0 and mesh.is_visible_in_tree():
+			var faces := mesh.mesh.generate_triangle_mesh()
+			if faces != null and not mesh.is_ancestor_of(sky) and not String(mesh.get_path()).contains("Rain") and mesh.name != "Shaft":
+				meshes.append([mesh.global_transform * mesh.get_aabb(), faces, mesh.global_transform.affine_inverse()])
+	var hidden: Array[Vector3] = []
+	var side := direction.cross(Vector3.UP).normalized()
+	# Диск с короной: 5° от середины
+	var reach := deg_to_rad(5.0)
+	for spot: Vector3 in ECLIPSE_SPOTS:
+		for i: int in 9:
+			var way := (direction + (side.rotated(direction, TAU * i / 8.0) * reach if i < 8 else Vector3.ZERO)).normalized()
+			if meshes.any(func(item: Array) -> bool: return (item[0] as AABB).intersects_segment(spot, spot + way * 150.0) != null and not (item[1] as TriangleMesh).intersect_ray((item[2] as Transform3D) * spot, ((item[2] as Transform3D).basis * way).normalized()).is_empty()):
+				hidden.append(spot)
+				break
+	_check("Затмение: диск с короной не закрыт ни от двери, ни на желобах, ни на коньке", hidden.is_empty() and meshes.size() > 50, "точек %d, закрыт из %s" % [ECLIPSE_SPOTS.size(), hidden])
+	# Профиль вспышки, по кадрам
+	var levels: Array[float] = []
+	var struck: Array[float] = []
+	var bolts: Array[Array] = []
+	_shell.lightning.is_held = true
+	_shell.lightning.intensity_changed.connect(func(level: float) -> void: levels.append(level))
+	_shell.lightning.flashed.connect(func() -> void: struck.append(levels.back()))
+	for i: int in 3:
+		levels.clear()
+		var frames := 0
+		_shell.lightning.strike()
+		while frames < 60:
+			await physics_frame
+			frames += 1
+			if frames == 8:
+				bolts.append([sky._material.get_shader_parameter(&"bolt_seed"), sky._material.get_shader_parameter(&"bolt_heading"), sky._material.get_shader_parameter(&"bolt")])
+	var main := levels.find(1.0)
+	var leader: float = levels.slice(0, main).max()
+	var dip: float = levels.slice(levels.find(leader), main).min()
+	var after := levels.slice(levels.rfind(1.0))
+	var rises := range(1, after.size()).filter(func(i: int) -> bool: return after[i] > after[i - 1]).size()
+	_check("Молния: лидер, провал, главный удар, неровное угасание", leader > 0.2 and leader < 0.5 and dip < leader and rises >= 1 and levels.back() == 0.0, "лидер %.2f, провал %.2f" % [leader, dip])
+	_check("Молния: гром и враг — на самом ярком кадре, один раз за удар", struck.size() == 3 and struck.min() == 1.0, str(struck))
+	_check("Молния: каждый разряд новый и виден целиком", bolts[0][0] != bolts[1][0] and bolts[1][0] != bolts[2][0] and bolts.all(func(bolt: Array) -> bool: return bolt[2] == 1.0 and absf((bolt[1] as Vector2).length() - 1.0) < 0.01))
+	_check("Молния: погасла, канала в небе нет", sky._material.get_shader_parameter(&"bolt") == 0.0 and sky._material.get_shader_parameter(&"lightning_flash") == 0.0)
 
 
 ## Такт 2: спасённый Послушник идёт к арке, хромая. Если его нет, двор пуст. Герой молчит.
@@ -527,6 +614,10 @@ func _check_novice() -> void:
 		_player.set_reading(false)
 		var lines: Array[int] = [0]
 		_hud.line_panel.visibility_changed.connect(func() -> void: lines[0] += int(_hud.line_panel.visible))
+		_check(title + ": решётка арки " + ("убрана" if fate == 1 else "на замке"), novice.grille.visible == (fate != 1))
+		if fate != 1:
+			await _check_empty_yard(title, novice, lines)
+			continue
 		# Огонёк выходит, когда взгляд ещё наезжает: яркость в первом кадре
 		var first_glow: Array[float] = []
 		await _until(func() -> bool:
@@ -534,14 +625,6 @@ func _check_novice() -> void:
 				first_glow.append(novice._flame.get_instance_shader_parameter(&"strength"))
 			return novice.lookout.amount == 1.0, 3.0)
 		_check(title + ": взгляд наехал до %.0f°" % novice.lookout.zoomed_fov, is_equal_approx(_player.camera.fov, novice.lookout.zoomed_fov) and absf(novice.lookout.zoomed_fov - 42.0) < 0.5)
-		if fate != 1:
-			var is_seen := false
-			for i: int in roundi((novice.empty_sec + 4.0) * 60.0):
-				await physics_frame
-				is_seen = is_seen or novice.is_visible_in_tree()
-			_check(title + ": во дворе ничего не движется, герой молчит", not is_seen and novice.phase == phases["OVER"] and lines[0] == 0)
-			_check(title + ": молния снова идёт", not _shell.lightning.is_held)
-			continue
 		var visual: Node3D = novice.get_node("Novice")
 		var skeleton: Skeleton3D = visual.skeleton
 		var head := skeleton.find_bone("mixamorig_Head")
@@ -651,10 +734,13 @@ func _check_descent() -> void:
 		if is_debug:
 			var breath: AudioStreamPlayer = root.get_node("AudioManager")._events[&"ThoughtAccent"]
 			var is_breathing := false
+			# Мысль у горгульи могла ещё дозвучать: под --fixed-fps игра обгоняет звук
+			while breath.playing:
+				await process_frame
 			for i: int in 900:
 				await physics_frame
 				is_breathing = is_breathing or breath.playing
-			_check("Под экраном конца акта крыша молчит", not is_breathing and _act._novice_light.phase == 1)
+			_check("Под экраном конца акта крыша молчит", not is_breathing and _act._novice_light.phase == 1, "вздох %s, фаза %d, пройдено %.1f из %.1f м" % [is_breathing, _act._novice_light.phase, _act._novice_light._way, _act._novice_light._arch_way])
 			_check("Отладочный запуск: файл не изменился", FileAccess.get_file_as_bytes(_chapters._save_path) == before)
 			continue
 		_check("Сохранено: completed_act 4, судьба, записи", _saved("completed_act") == 4 and _saved("current_act") == 4 and _saved("novice_fate") == 1 and _saved("has_journal") == true)
@@ -1014,6 +1100,7 @@ func _check_duel() -> void:
 	_check("Хромота: взгляд проседает и кренится", limp.roll > deg_to_rad(0.6) and limp.low < -0.04, "крен %.1f°, просадка %.3f м" % [rad_to_deg(limp.roll), limp.low])
 	_check("Раненый спринт", limp.speed > 3.7 and limp.speed < 4.0, "%.2f м/с" % limp.speed)
 	_check("Кровь тянется следом", duel._blood.get_child_count() >= 3, "%d" % duel._blood.get_child_count())
+	_check_blood("Звонница", duel._blood.get_children() + [duel._hook_blood.get_node("OnFloor")])
 	# Окно без выбитого клина
 	await _stand(PIN_SPOT, bell.pin_handle.global_position)
 	await _until(func() -> bool: return duel.is_window_open(), 15.0)
@@ -1036,8 +1123,16 @@ func _check_duel() -> void:
 	await _hold(0.7)
 	await _frames(4)
 	_check("Клин отпустили рано: он на месте", not bell.is_wedge_out and bell._wedge.position.is_equal_approx(bell._wedge_rest.origin))
+	# Просвет может тут же закрыть удар колокола: Звонарь уже под ним
+	var bright: Array[float] = [0.0, 0.0]
+	var watch_seal := func() -> void:
+		bright[0] = minf(bright[0], minf(duel._seal.dread, _player.manga_post.dread))
+		bright[1] = maxf(bright[1], bell._tremor)
+	physics_frame.connect(watch_seal)
 	await _hold(1.35)
 	await _wait(0.7)
+	physics_frame.disconnect(watch_seal)
+	_check("Клин выбит: колокол гудит и дрожит, тьма на миг отступила", bell._hum_sfx.stream != null and bright[1] > 0.9 and bright[0] < -0.6, "просвет %.2f" % bright[0])
 	_check("Клин выбит: лежит на полу, тяга подпрыгнула", bell.is_wedge_out and absf(bell._wedge.global_position.y - 21.07) < 0.05 and bell._tie.position.y > bell._tie_rest.y + 0.08)
 	var bell_sway := 0.0
 	for i: int in 200:
@@ -1060,10 +1155,9 @@ func _check_duel() -> void:
 	_player.set_physics_process(true)
 	await _stand(PIN_SPOT, bell.pin_handle.global_position)
 	var axis: Vector3 = bell._swing.global_position
-	_check("Окно: Звонарь стоит ровно под осью колокола", _flat(_bellringer.global_position, axis) < 0.05 and _bellringer.global_position.y < bell.get_lip_height() and bell.is_ringing, "в стороне на %.2f м" % _flat(_bellringer.global_position, axis))
-	var bones: Skeleton3D = _bellringer.find_children("*", "Skeleton3D", true, false)[0]
-	var hands: Array = ["LeftHand", "RightHand"].map(func(bone: String) -> Vector3: return bones.to_global(bones.get_bone_global_pose(bones.find_bone(bone)).origin) - _bellringer.global_position)
-	_check("Окно: он звонит, руки подняты к верёвке", _anim(_bellringer.visual) == &"ring_bell" and hands.all(func(hand: Vector3) -> bool: return hand.y > 2.0 and Vector2(hand.x, hand.z).length() < 0.5), str(hands))
+	_check("Окно: Звонарь стоит под колоколом", _flat(_bellringer.global_position, axis) < 0.3 and _bellringer.global_position.y < bell.get_lip_height() and bell.is_ringing, "в стороне на %.2f м" % _flat(_bellringer.global_position, axis))
+	_check_ring_pose(bell)
+	_check_chains_clear()
 	_check("Окно: штифт отблёскивает и дрожит", bell.is_pin_glinting() and bell._pin_meshes[0].get_instance_shader_parameter(&"shown") > 0.0)
 	_check("Настил цел: 12 кусков лежат и держат", bell._segments.size() == 12 and bell._segments.all(func(part: RigidBody3D) -> bool: return part.freeze and part.collision_layer > 0))
 	_check("Окно: подсказка", _prompt() == "E — выбить главный штифт!", _prompt())
@@ -1088,8 +1182,7 @@ func _check_duel() -> void:
 	await _wait(4.0)
 	var rest: Array = bell._segments.map(func(part: RigidBody3D) -> Vector3: return part.global_position)
 	_check("Обломки настила на дне колодца и замерли", bell._segments.all(func(part: RigidBody3D) -> bool: return part.freeze and part.is_visible_in_tree()) and rest.all(func(at: Vector3) -> bool: return at.y < 3.5 and at.y > -0.2 and absf(at.x) < 6.0 and absf(at.z) < 6.0), "выше всех %.2f м" % rest.map(func(at: Vector3) -> float: return at.y).max())
-	var lip: float = bell._swing.to_global(Vector3(0.0, -3.2, 0.0)).y
-	_check("Колокол лежит на дне башни", absf(lip) < 0.5 and not bell._wreck_shape.disabled, "%.2f м" % lip)
+	_check_wreck(bell)
 	_check("Обломок сорвал засов: дверь приоткрыта", door.is_unlocked and absf(rad_to_deg(angle_difference(door._closed_yaw, door._leaf.rotation.y)) - door.ajar_angle_deg) < 0.5)
 	_check("Штифт больше ничего не предлагает", _prompt() == "", _prompt())
 	_check("Рана и алый остаются", _chapters.player_wounded and _chapters.red_accent_intensity == 1.0)
@@ -1104,6 +1197,70 @@ func _check_duel() -> void:
 	_chapters.return_to_title()
 	await _wait(0.6)
 	_check("Главное меню и новая игра: раны нет", not _chapters.player_wounded and not _chapters.bellringer_defeated and _chapters.red_accent_intensity == 0.0)
+
+
+## Левый кулак на верёвке перед лицом, правая рука с колокольчиком опущена и отведена от тела.
+func _check_ring_pose(bell: Node3D) -> void:
+	var bones: Skeleton3D = _bellringer.find_children("*", "Skeleton3D", true, false)[0]
+	var at := func(bone: String) -> Vector3: return bones.to_global(bones.get_bone_global_pose(bones.find_bone(bone)).origin)
+	var palm: Vector3 = (at.call("LeftHand") + at.call("LeftMiddleProximal")) * 0.5
+	var fist: Vector3 = at.call("LeftHand")
+	var head: Vector3 = at.call("Head")
+	_check("Окно: левый кулак держит верёвку", _anim(_bellringer.visual) == &"ring_bell" and _flat(palm, bell._rope.global_position) < 0.09, "ладонь в %.2f м от верёвки" % _flat(palm, bell._rope.global_position))
+	_check("Окно: рука идёт перед лицом, а не сквозь него", _flat(fist, head) > 0.25, "%.2f м" % _flat(fist, head))
+	var bell_hand: Vector3 = at.call("RightHand")
+	_check("Окно: колокольчик опущен и отведён в сторону", bell_hand.y < head.y - 0.6 and _flat(bell_hand, _bellringer.global_position) > 0.5, "ниже головы на %.2f м, в стороне на %.2f м" % [head.y - bell_hand.y, _flat(bell_hand, _bellringer.global_position)])
+
+
+## Дорога Звонаря под колокол и обратно свободна: ни одна цепь не проходит сквозь него.
+func _check_chains_clear() -> void:
+	var duel: Node3D = _act._duel
+	var way: Array[Vector3] = [duel._deck_entry.global_position, duel._deck_edge.global_position, duel._deck_stand.global_position]
+	var chains := _act.find_children("*", "Path3D", true, false).filter(func(path: Path3D) -> bool: return path.get_script() != null and path.is_visible_in_tree())
+	var gap := INF
+	var nearest := ""
+	for i: int in way.size() - 1:
+		for k: int in 21:
+			var feet := way[i].lerp(way[i + 1], k / 20.0)
+			for chain: Path3D in chains:
+				for point: Vector3 in chain.curve.get_baked_points():
+					var at := chain.to_global(point)
+					if at.y > feet.y and at.y < feet.y + 2.3 and _flat(at, feet) < gap:
+						gap = _flat(at, feet)
+						nearest = "%s у %s" % [_act.get_path_to(chain), at.snappedf(0.01)]
+	_check("Цепи: дорога Звонаря под колокол свободна", chains.size() > 2 and gap > 0.45, "ближе всех %s — %.2f м" % [nearest, gap])
+
+
+## Пятна крови лежат на ровном полу: под краями та же высота, ступеней и обрывов рядом нет.
+func _check_blood(title: String, drops: Array) -> void:
+	var space := root.world_3d.direct_space_state
+	var bad: Array[Vector3] = []
+	for drop: BloodSplash in drops:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(drop.global_position + Vector3.UP * 0.2, drop.global_position + Vector3.DOWN * 0.2, 1))
+		if hit.is_empty() or not drop.is_floor_flat(space, hit.position, drop.global_basis.x.length(), 1):
+			bad.append(drop.global_position.snappedf(0.01))
+	_check(title + ": пятна крови не висят и не режутся ступенями", bad.is_empty() and not drops.is_empty(), "пятен %d, плохих %s" % [drops.size(), bad])
+
+
+## Колокол лежит на боку, ярмо и маховик — отдельно на полу, ничто не висит и не вложено друг в друга, вокруг груды можно пройти.
+func _check_wreck(bell: Node3D) -> void:
+	var lean := rad_to_deg(bell._swing.global_basis.y.angle_to(Vector3.UP))
+	_check("Колокол лежит на боку", lean > 75.0 and lean < 125.0, "ось наклонена на %.0f°" % lean)
+	var low: Array[float] = []
+	for part: Node3D in [bell._bell, bell._headstock, bell._flywheel]:
+		low.append(_lowest(part))
+	_check("Колокол, ярмо и маховик лежат, а не висят", low[0] > -0.1 and low[0] < 0.36 and absf(low[1]) < 0.08 and absf(low[2]) < 0.08, "нижние точки %s" % str(low.map(func(y: float) -> float: return snappedf(y, 0.01))))
+	var wheel := rad_to_deg(bell._flywheel.global_basis.x.angle_to(Vector3.UP))
+	_check("Маховик лежит на полу под малым углом, рядом с колоколом", minf(wheel, 180.0 - wheel) < 25.0 and _flat(bell._flywheel.global_position, bell._bell.global_position) > 2.6 and bell._flywheel.get_parent() == bell, "наклон %.0f°, от колокола %.1f м" % [minf(wheel, 180.0 - wheel), _flat(bell._flywheel.global_position, bell._bell.global_position)])
+	_check("Преграды груды включены", bell._wreck_shapes.size() == 3 and bell._wreck_shapes.all(func(shape: CollisionShape3D) -> bool: return not shape.disabled))
+
+
+func _lowest(part: Node3D) -> float:
+	var low := INF
+	for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+		for point: Vector3 in mesh.mesh.get_faces():
+			low = minf(low, (mesh.global_transform * point).y)
+	return low
 
 
 ## Гибель на ярусе 4 возвращает ко входу на звонницу, схватка начинается заново. Две попытки подряд, вторая — до победы.
@@ -1152,18 +1309,27 @@ func _check_retry() -> void:
 	var ringer: Skeleton3D = visual.find_children("*", "Skeleton3D", true, false)[0]
 	var hand := ringer.find_bone("LeftHand")
 	var hand_low := INF
+	var hand_high := -INF
 	var toll_hands: Array[float] = []
+	var darkest := 0.0
+	var pulses := 0
 	while duel.phase == phases["RINGING"]:
 		var clip := _anim(visual)
 		await physics_frame
 		var hand_height := ringer.to_global(ringer.get_bone_global_pose(hand).origin).y
 		hand_low = minf(hand_low, hand_height)
+		hand_high = maxf(hand_high, hand_height)
+		if duel._seal.dread >= duel._seal.toll_peak - 0.01 and darkest < duel._seal.toll_peak - 0.01:
+			pulses += 1
+		darkest = duel._seal.dread
 		if duel._tolls > toll_hands.size():
 			toll_hands.append(hand_height)
 		if clip != &"ring_bell" and not clip in foreign:
 			foreign.append(clip)
 	_check("Каждый удар колокола — рывок верёвки, поза одна: ring_bell", duel._pulls == duel._tolls and duel._tolls == 3 and foreign.is_empty(), "рывков %d, ударов %d %s" % [duel._pulls, duel._tolls, foreign])
-	_check("Колокол бьёт, когда руки внизу", toll_hands.size() == 3 and toll_hands.all(func(height: float) -> bool: return height - hand_low < 0.06), "руки выше нижней точки на %s м" % str(toll_hands.map(func(height: float) -> float: return snappedf(height - hand_low, 0.01))))
+	_check("Каждый удар сгущает тьму", pulses == 3, "%d" % pulses)
+	_check("Верёвку он тянет с размахом", hand_high - hand_low > 0.5, "%.2f м" % (hand_high - hand_low))
+	_check("Колокол бьёт, когда рука внизу", toll_hands.size() == 3 and toll_hands.all(func(height: float) -> bool: return height - hand_low < 0.06), "руки выше нижней точки на %s м" % str(toll_hands.map(func(height: float) -> float: return snappedf(height - hand_low, 0.01))))
 	await _until(func() -> bool: return duel.phase == phases["CHASE"], 5.0)
 	for handler: Callable in [_act._on_player_caught, duel._on_player_caught]:
 		_bellringer.player_caught.connect(handler)
@@ -1224,8 +1390,8 @@ func _check_rain() -> void:
 	_act._novice_light.set_physics_process(false)
 	var rain: AudioStreamPlayer = _act._rain_sound
 	var filter: AudioEffectLowPassFilter = rain._filter
-	var ambience := AudioServer.get_bus_index(&"Ambience")
-	_check("Ливень идёт в шину Ambience через свой фильтр", rain.playing and rain.bus == &"Rain" and AudioServer.get_bus_send(AudioServer.get_bus_index(&"Rain")) == &"Ambience" and ambience >= 0)
+	var rain_bus := AudioServer.get_bus_index(&"Rain")
+	_check("Ливень идёт своей шиной прямо в Master: сайдчейна и приглушения от фонаря на ней нет", rain.playing and rain.bus == &"Rain" and AudioServer.get_bus_send(rain_bus) == &"Master" and range(AudioServer.get_bus_effect_count(rain_bus)).all(func(i: int) -> bool: return AudioServer.get_bus_effect(rain_bus, i) is AudioEffectLowPassFilter))
 	_check("Ливень — бесшовная петля", (rain.stream.get_stream(0) if rain.stream is AudioStreamRandomizer else rain.stream).loop)
 	# Место, громкость от и до, срез от и до
 	var places: Dictionary[String, Array] = {
@@ -1256,12 +1422,35 @@ func _check_rain() -> void:
 		last = rain.volume_db
 	await _wait(1.5)
 	_check("Выход на крышу: ливень открывается плавно", jump < 0.2 and rain.volume_db > -0.3, "шаг до %.2f дБ" % jump)
-	var loud := AudioServer.get_bus_volume_db(ambience)
+	# Фонарь ливню не указ: сравнивается настоящий уровень шины, а не только числа
+	var tone := AudioStreamPlayer.new()
+	tone.stream = _make_tone()
+	tone.bus = &"Rain"
+	rain.volume_db = -80.0
+	rain.set_process(false)
+	root.add_child(tone)
+	tone.play()
+	await _real_wait(0.5)
+	var open_db := await _measure_bus(rain_bus)
+	_player.set_lantern_open(false)
+	await _real_wait(1.0)
+	var closed_db := await _measure_bus(rain_bus)
+	_check("Фонарь закрыт: ливень на крыше звучит так же", absf(open_db - closed_db) <= 0.1 and open_db > -40.0, "открыт %.2f дБ, закрыт %.2f дБ" % [open_db, closed_db])
+	_player.set_lantern_open(true)
+	tone.queue_free()
+	rain.set_process(true)
+	await _wait(1.5)
+	# Петля длиной 52 с: с 50-й секунды звук проходит через стык
+	rain.play(50.0)
+	await _real_wait(4.0)
+	_check("Ливень не обрывается на стыке петли (52 с)", rain.playing and rain.get_playback_position() < 10.0, "%.1f с" % rain.get_playback_position())
+	var loud := AudioServer.get_bus_volume_db(rain_bus)
 	_shell._pause()
 	await create_timer(1.0).timeout
-	_check("Пауза: ливень глохнет вместе с шиной Ambience, но не обрывается", rain.playing and (AudioServer.get_bus_volume_db(ambience) < loud - 3.0 or _is_bus_muffled(ambience)))
+	_check("Пауза: ливень глохнет, но не обрывается", rain.playing and AudioServer.get_bus_volume_db(rain_bus) < loud - 3.0 and _is_bus_muffled(rain_bus))
 	_shell._resume()
 	await _wait(1.0)
+	_check("После паузы ливень прежний", is_equal_approx(AudioServer.get_bus_volume_db(rain_bus), loud) and not _is_bus_muffled(rain_bus) and rain.volume_db > -0.3)
 	# Капли: в закрытых ярусах их нет
 	var volume: Node3D = _act.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is RainVolume)[0]
 	_player.global_position = Vector3(-2.8, 14.05, -4.3)
@@ -1270,6 +1459,37 @@ func _check_rain() -> void:
 	_player.global_position = Vector3(3.6, 21.05, -3.0)
 	await _frames(4)
 	_check("Капли начинаются со звонницы, на ярусе 3 их нет", volume.min_height >= 21.0 and is_dry and volume.visible)
+
+
+## Ровный тон 440 Гц, петля в целое число периодов: уровень шины от него не плавает.
+func _make_tone() -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(44100 * 2)
+	for i: int in 44100:
+		data.encode_s16(i * 2, roundi(9000.0 * sin(TAU * 440.0 * i / 44100.0)))
+	var tone := AudioStreamWAV.new()
+	tone.format = AudioStreamWAV.FORMAT_16_BITS
+	tone.mix_rate = 44100
+	tone.data = data
+	tone.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	tone.loop_end = 44100
+	return tone
+
+
+## Настоящие секунды: под --fixed-fps игра идёт быстрее звука.
+func _real_wait(seconds: float) -> void:
+	var until := Time.get_ticks_msec() + roundi(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await process_frame
+
+
+## Пик шины за полсекунды, дБ.
+func _measure_bus(bus: int) -> float:
+	var peak := -200.0
+	for i: int in 10:
+		await _real_wait(0.05)
+		peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(bus, 0))
+	return peak
 
 
 func _is_bus_muffled(bus: int) -> bool:
@@ -1292,6 +1512,11 @@ func _check_build() -> void:
 			faces.append_array(mesh.mesh.get_faces())
 		var count := _count_holes(faces)
 		_check("%s: торцы закрыты, насквозь не видно" % title, count.x <= count.y / 2000 and count.y > 100, "лучей %d, дыр %d" % [count.y, count.x])
+		model.free()
+	for item: Array in CLOSED_MODELS:
+		var model := (load("res://assets/models/%s.glb" % item[0]) as PackedScene).instantiate()
+		var open_edges := _count_open_edges((model.find_child(item[1], true, false) as MeshInstance3D).mesh.get_faces())
+		_check("%s, %s: меш замкнут" % item, open_edges == 0, "открытых рёбер %d" % open_edges)
 		model.free()
 	await _open_quiet_act()
 	await _lower_trap()
@@ -1345,6 +1570,68 @@ func _check_build() -> void:
 	_check("Клеймо каменщика: на крыше, без тени и подсказки, маска без сжатия", mark.cast_shadow == 0 and texture.resource_path.ends_with("mason_mark_scratches.png") and texture.get_image().get_format() in [Image.FORMAT_L8, Image.FORMAT_RGB8, Image.FORMAT_RGBA8])
 
 
+## Игрок прижимается к перилам и к стене на каждом марше, вверх и вниз, шагом и бегом: ход ровный, без рывков по высоте и без зависаний.
+func _check_slide() -> void:
+	await _open_quiet_act()
+	await _lower_trap()
+	_player.stamina_duration = 60.0
+	for tier: int in 3:
+		for side: String in SLIDES:
+			var ends: Array = SLIDES[side].duplicate()
+			# Трап короче каменного марша, а сразу за ним стоят козлы вала
+			if tier == 1 and side == "A":
+				ends[0] = Vector3(3.2, 0.0, 4.6)
+			for is_down: bool in [false, true]:
+				for is_at_rail: bool in [true, false]:
+					for is_running: bool in [false, true]:
+						await _slide(tier, side, ends, is_down, is_at_rail, is_running)
+
+
+func _slide(tier: int, side: String, ends: Array, is_down: bool, is_at_rail: bool, is_running: bool) -> void:
+	var lift := Vector3.UP * FLOORS[tier]
+	var from := (ends[1] if is_down else ends[0]) as Vector3 + lift
+	var to := (ends[0] if is_down else ends[1]) as Vector3 + lift
+	var along := (to - from) * Vector3(1.0, 0.0, 1.0)
+	var length := along.length()
+	along /= length
+	var press := (ends[2] as Vector3) * (1.0 if is_at_rail else -1.0)
+	_player.global_position = from + along * SLIDE_INSET + Vector3.UP * (0.1 if is_down else 0.1 + 0.5 * SLIDE_INSET)
+	_player.velocity = Vector3.ZERO
+	await _frames(20)
+	var direction := along + press * tan(deg_to_rad(SLIDE_ANGLE))
+	_player.rotation.y = atan2(-direction.x, -direction.z)
+	Input.action_press("move_forward")
+	if is_running:
+		Input.action_press("sprint")
+	var last := _player.global_position
+	var last_rise := 0.0
+	var jerk := 0.0
+	var hung := 0
+	var longest := 0
+	var spot := Vector3.ZERO
+	var time := 0.0
+	# Разгон в счёт не идёт
+	var skip := 15
+	while (_player.global_position - from).dot(along) < length and time < 9.0:
+		await physics_frame
+		time += FRAME
+		var step := _player.global_position - last
+		last = _player.global_position
+		if skip > 0:
+			skip -= 1
+			last_rise = step.y
+			continue
+		if absf(step.y - last_rise) > jerk:
+			jerk = absf(step.y - last_rise)
+			spot = last
+		last_rise = step.y
+		hung = hung + 1 if step.dot(along) < 0.4 * FRAME * _player.walk_speed else 0
+		longest = maxi(longest, hung)
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	_check("Скольжение: ярус %d, марш %s %s, вдоль %s, %s" % [tier + 1, side, "вниз" if is_down else "вверх", "перил" if is_at_rail else "стены", "бегом" if is_running else "шагом"], time < 9.0 and jerk < SLIDE_JERK and longest <= 2, "%.1f с, рывок %.3f м у %s, заминка %d кадров" % [time, jerk, spot.snappedf(0.01), longest])
+
+
 func _is_part_of_rail(node: Node) -> bool:
 	while node != _act:
 		if String(node.name).begins_with("Rail") or String(node.name).begins_with("ShaftRail"):
@@ -1381,6 +1668,21 @@ func _count_holes(faces: PackedVector3Array) -> Vector2i:
 					count.y += 1
 					count.x += int(normal.dot(ray[1] - ray[0]) > 0.0)
 	return count
+
+
+## Рёбра, у которых нет встречного: сквозь них видно изнанку.
+func _count_open_edges(faces: PackedVector3Array) -> int:
+	var edges: Dictionary[String, int] = {}
+	for i: int in range(0, faces.size(), 3):
+		for k: int in 3:
+			var a := Vector3i((faces[i + k] * 5000.0).round())
+			var b := Vector3i((faces[i + (k + 1) % 3] * 5000.0).round())
+			if a == b:
+				continue
+			var is_forward := a < b
+			var key := "%s%s" % ([a, b] if is_forward else [b, a])
+			edges[key] = edges.get(key, 0) + (1 if is_forward else -1)
+	return edges.values().filter(func(count: int) -> bool: return count != 0).size()
 
 
 ## Ход по винтовой лестнице башенки: от верхней площадки до двери во двор.
@@ -1443,6 +1745,11 @@ func _check_palette() -> void:
 		worst_roof = maxi(worst_roof, (await _count_frame(spot, Vector3(10.7, 26.0, -27.9), false)).y)
 	miracle._shaft.hide()
 	miracle._set_amount(0.0)
+	var sky: StormSky = miracle.sky
+	var eyes := Vector3(10.7, 23.8, -20.0)
+	_check("Чёрное Затмение: цвета нет", (await _count_frame(eyes, eyes + Vector3.UP * 1.6 + sky.get_eclipse_direction() * 40.0, false)) == Vector2i.ZERO)
+	var bolt_dots := await _count_frame(eyes, Vector3(12.0, 33.0, -50.0), true)
+	_check("Ветвистая молния: чужих цветов нет", bolt_dots.y == 0, "алых %d, чужих %d" % [bolt_dots.x, bolt_dots.y])
 	_check("Столб света: чужих цветов нет", worst_roof == 0, "%d" % worst_roof)
 	var novice: Node3D = _act._novice_light
 	novice.set_physics_process(false)
@@ -1567,7 +1874,8 @@ func _report_walls(title: String, start: Vector3) -> void:
 func _is_wall_seen(meshes: Array[Array], from: Vector3, side: Vector3, distance: float) -> bool:
 	# Между балясинами и прутьями решётки луч проскакивает: смотрим и чуть левее, и чуть правее
 	var across := side.cross(Vector3.UP)
-	var shifts: Array[Vector3] = [Vector3.UP * -0.4, Vector3.UP * 0.4]
+	# Порог проёма над колодцем низкий: 0.4 м
+	var shifts: Array[Vector3] = [Vector3.UP * -0.4, Vector3.UP * 0.4, Vector3.UP * -0.6]
 	for i: int in range(-4, 5):
 		shifts.append(across * 0.05 * i)
 		# Прут в проломе парапета провис: только там преграда ниже остальных

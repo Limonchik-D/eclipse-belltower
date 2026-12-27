@@ -17,6 +17,7 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 @export var bell: GreatBell
 @export var bellringer: FacelessBellringer
 @export var roof_door: RoofDoor
+@export var sky: StormSky
 @export_group("Приход Звонаря")
 ## Сколько секунд от взятия топора до выхода Звонаря на последний марш и когда звучат два его колокольчика.
 @export var summon_sec: float = 4.5
@@ -110,6 +111,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _deck_entry: Marker3D = $DeckEntry
 @onready var _deck_edge: Marker3D = $DeckEdge
 @onready var _deck_stand: Marker3D = $DeckStand
+@onready var _seal: EclipseSeal = $EclipseSeal
 @onready var _slow_motion: SlowMotion = $SlowMotion
 @onready var _blood: Node3D = $Blood
 @onready var _hook_blood: Node3D = $HookBlood
@@ -138,6 +140,7 @@ func setup(player: PlayerController, hud: GameHud, lightning: LightningControlle
 	_player = player
 	_hud = hud
 	_lightning = lightning
+	_seal.setup(sky, player.manga_post)
 	_refresh_prompts()
 	set_physics_process(true)
 
@@ -164,6 +167,7 @@ func reset() -> void:
 	_axe.put_back()
 	roof_door.is_axe_tried = false
 	bell.reset()
+	_seal.reset()
 	_set_phase(Phase.WAITING)
 	set_physics_process(true)
 
@@ -361,7 +365,7 @@ func _start_ringing() -> void:
 	_set_phase(Phase.RINGING)
 
 
-## Рывки верёвки через равные промежутки: первый удар — вместе с окном. Клип ring_bell идёт в том же ритме сам.
+## Рывки верёвки через равные промежутки: первый удар — вместе с окном. Каждый удар сгущает тьму: ради этого Звонарь и бросает погоню. Клип ring_bell идёт в том же ритме сам.
 func _ring(delta: float) -> void:
 	var time := _phase_time - telegraph_sec
 	if time >= window_sec:
@@ -373,9 +377,9 @@ func _ring(delta: float) -> void:
 	if time >= _tolls * toll_interval and _tolls < _pulls:
 		_tolls += 1
 		bell.toll()
+		_seal.toll()
 		_player.add_camera_shake(hit_shake)
 		if _tolls == 1:
-			_lightning.strike()
 			_refresh_prompts()
 	if bell.is_wedge_out and time >= 0.0:
 		bell.show_pin_ready(delta, window_sec - time)
@@ -425,6 +429,8 @@ func _on_wedge_released() -> void:
 func _on_wedge_finished() -> void:
 	_hits = 0
 	bell.knock_wedge_out()
+	_seal.crack()
+	_player.add_camera_shake(hit_shake)
 	_hud.show_thought(line_wedge_out)
 	_refresh_prompts()
 
@@ -440,6 +446,7 @@ func _on_pin_struck() -> void:
 ## Штифт вылетел, цепи лопаются: взгляд идёт к колоколу, и на самом изломе настила время замедляется.
 func _collapse() -> void:
 	bell.collapse()
+	_seal.release()
 	_player.add_camera_shake(collapse_shake)
 	_player.steer_look(_collapse_look.global_position, look_steer_sec)
 	create_tween().tween_callback(_slow_motion.play).set_delay(bell.get_break_delay() - slow_lead_sec)
@@ -499,13 +506,21 @@ func _drip() -> void:
 		_spill(spot + side, _rng.randf_range(blood_drop_size.x, blood_drop_size.y))
 
 
+## Пятно ложится только на ровный пол. На ступенях и у края капля пропадает: висеть в воздухе ей нельзя.
 func _spill(spot: Vector3, size: float) -> void:
 	_blood_from = _player.global_position
-	_blood_left -= 1
-	var query := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.5, spot + Vector3.DOWN * 1.0, bellringer.perception.sight_blockers)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var mask := bellringer.perception.sight_blockers
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.5, spot + Vector3.DOWN * 1.0, mask))
 	if hit.is_empty():
 		return
 	var splash := blood_scene.instantiate() as BloodSplash
+	# У края большое пятно не помещается, а маленькое ещё может лечь
+	while size > blood_drop_size.x and not splash.is_floor_flat(space, hit.position, size, mask):
+		size = maxf(size * 0.6, blood_drop_size.x)
+	if not splash.is_floor_flat(space, hit.position, size, mask):
+		splash.free()
+		return
+	_blood_left -= 1
 	_blood.add_child(splash)
 	splash.lay(hit.position, hit.normal, size, _rng.randf_range(0.0, 100.0), _blood_left)

@@ -8,14 +8,14 @@ size = Vector3(0.194, 0.3, 2)
 [sub_resource type="BoxShape3D" id="Box_7p82624_0p3_1p8"]
 size = Vector3(7.82624, 0.3, 1.8)
 
-[sub_resource type="BoxShape3D" id="Box_6p87624_1_0p16"]
-size = Vector3(6.87624, 1, 0.16)
+[sub_resource type="ConvexPolygonShape3D" id="Convex_RailA"]
+points = PackedVector3Array(3.5, -0.25, 3.87, 3.5, 1.05, 3.87, -3.87, 3.435, 3.87, -3.87, 4.735, 3.87, 3.5, -0.25, 3.71, 3.5, 1.05, 3.71, -3.87, 3.435, 3.71, -3.87, 4.735, 3.71)
 
 [sub_resource type="BoxShape3D" id="Box_0p75_1p2_0p65"]
 size = Vector3(0.75, 1.2, 0.65)
 
 [node name="StairOakA" type="Node3D"]
-editor_description = "Дубовый марш вдоль стены A. Начало координат — ось башни на полу яруса. Под ступенями гладкий пандус."
+editor_description = "Дубовый марш вдоль стены A. Начало координат — ось башни на полу яруса. Под ступенями гладкий пандус, вдоль перил — одна гладкая направляющая до угла площадки."
 
 [node name="Model" parent="." instance=ExtResource("act4_stair_oak_a")]
 
@@ -36,8 +36,7 @@ transform = Transform3D(0.89443, 0.44721, 0, -0.44721, 0.89443, 0, 0, 0, 1, 0.12
 shape = SubResource("Box_7p82624_0p3_1p8")
 
 [node name="RailA" type="CollisionShape3D" parent="Rails"]
-transform = Transform3D(0.89443, 0.44721, 0, -0.44721, 0.89443, 0, 0, 0, 1, -0.00715, 2.40932, 3.79)
-shape = SubResource("Box_6p87624_1_0p16")
+shape = SubResource("Convex_RailA")
 
 [node name="NavPadding" type="StaticBody3D" parent="."]
 editor_description = "Только для запекания навмеша: путь Звонаря огибает нижний конец перил с запасом. Игроку и лучам не мешает."

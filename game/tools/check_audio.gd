@@ -45,6 +45,7 @@ func _check_buses() -> void:
 	var compressor := AudioServer.get_bus_effect(1, 1) as AudioEffectCompressor
 	_check("Сайдчейн Ambience от Bellringer", compressor != null and compressor.sidechain == &"Bellringer")
 	_check("BellringerSteps идёт в Bellringer", AudioServer.get_bus_send(5) == &"Bellringer")
+	_check("Rain идёт прямо в Master", AudioServer.get_bus_send(7) == &"Master")
 	_check("Лимитер на Master", AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
 
 
@@ -232,7 +233,7 @@ func _check_pause_muffle(shell: Node, player: Node) -> void:
 
 ## Доли приглушения от 0 до 1: от паузы и от закрытого фонаря.
 func _is_pause_muffled(pause: float, lantern: float) -> bool:
-	var nominal: Dictionary[StringName, float] = {&"Ambience": _audio.muffle_volume_db * lantern, &"Footsteps": -1.7170057, &"SFX": 0.0, &"Bellringer": 0.0}
+	var nominal: Dictionary[StringName, float] = {&"Ambience": _audio.muffle_volume_db * lantern, &"Footsteps": -1.7170057, &"SFX": 0.0, &"Bellringer": 0.0, &"Rain": 0.0}
 	for bus: StringName in nominal:
 		var index := AudioServer.get_bus_index(bus)
 		var last := AudioServer.get_bus_effect_count(index) - 1

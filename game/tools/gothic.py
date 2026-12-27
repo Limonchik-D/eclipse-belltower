@@ -238,7 +238,7 @@ def wall_rib(bm, vault, steps, place):
 
 
 def balustrade(bm, u0, u1, place, mat=0, step=0.54):
-    """Ажурный каменный парапет высотой 1.05 м, видимый с двух сторон: цоколь, колонки, стрельчатые арочки, поручень. Тело замкнуто: торцы и низ закрыты."""
+    """Ажурный каменный парапет высотой 1.05 м, видимый с двух сторон: цоколь, колонки, стрельчатые арочки, поручень. Тело замкнуто со всех сторон."""
     count = max(1, round((u1 - u0) / step))
     step = (u1 - u0) / count
     side = place(0, 0, 1) - place(0, 0, 0)
@@ -260,13 +260,19 @@ def balustrade(bm, u0, u1, place, mat=0, step=0.54):
             for a, b in zip(edge, edge[1:]):
                 if b[0] - a[0] > 1e-6:
                     add_face(bm, [place(*a, t), place(*b, t), place(b[0], 0.88, t), place(a[0], 0.88, t)], side * t, mat)
+        for a, b in zip(edge, edge[1:]):
+            if b[0] - a[0] > 1e-6:
+                add_face(bm, [place(u, 0.88, t) for u, t in ((a[0], -0.07), (b[0], -0.07), (b[0], 0.07), (a[0], 0.07))], up, mat)
         grid(bm, [[place(u, w, t) for u, w in edge] for t in (-0.07, 0.07)], mat, lambda c: -up, smooth=False)
     for u, out in ((u0, -along), (u1, along)):
         add_face(bm, [place(u, w, t) for w, t in ((0.56, -0.07), (0.56, 0.07), (0.88, 0.07), (0.88, -0.07))], out, mat)
     for i in range(count + 1):
         spot = place(u0 + step * i, 0, 0)
         base = spot.z
-        shaft(bm, spot.x, spot.y, 0.0, [(r, base + z) for r, z in ((0.085, 0.15), (0.085, 0.21), (0.052, 0.26), (0.052, 0.48), (0.085, 0.55), (0.085, 0.58))], mat, 6, 360.0)
+        shaft(bm, spot.x, spot.y, 0.0, [(r, base + z) for r, z in ((0.085, 0.08), (0.085, 0.21), (0.052, 0.26), (0.052, 0.48), (0.085, 0.55), (0.085, 0.58))], mat, 6, 360.0)
+        # Капитель шире арочек: без крышки сверху видна полая колонка
+        for z, normal in ((0.08, -up), (0.58, up)):
+            add_face(bm, [Vector((spot.x + 0.085 * math.cos(math.tau * k / 6 - math.pi), spot.y + 0.085 * math.sin(math.tau * k / 6 - math.pi), base + z)) for k in range(6)], normal, mat)
 
 
 # ---------------------------------------------------------------- своды над любым планом

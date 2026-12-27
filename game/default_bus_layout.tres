@@ -47,6 +47,10 @@ cutoff_hz = 20500.0
 resource_name = "RainZone"
 cutoff_hz = 20500.0
 
+[sub_resource type="AudioEffectLowPassFilter" id="PauseMuffle_Rain"]
+resource_name = "PauseMuffle"
+cutoff_hz = 20500.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_m4s7r")
 bus/0/effect/0/enabled = true
@@ -107,6 +111,8 @@ bus/7/solo = false
 bus/7/mute = false
 bus/7/bypass_fx = false
 bus/7/volume_db = 0.0
-bus/7/send = &"Ambience"
+bus/7/send = &"Master"
 bus/7/effect/0/effect = SubResource("RainZone")
 bus/7/effect/0/enabled = true
+bus/7/effect/1/effect = SubResource("PauseMuffle_Rain")
+bus/7/effect/1/enabled = false

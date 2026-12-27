@@ -5,6 +5,5 @@
 [resource]
 render_priority = 10
 shader = ExtResource("1")
-shader_parameter/brightness = 0.34
-shader_parameter/edge_softness = 0.8
-shader_parameter/ray_count = 16.0
+shader_parameter/brightness = 0.8
+shader_parameter/cone = Vector3(3, 5, 60)

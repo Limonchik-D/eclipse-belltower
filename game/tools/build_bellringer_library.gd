@@ -8,20 +8,25 @@ const TARGET: String = "res://assets/animations/bellringer.res"
 const LOOPED: Array[StringName] = [&"idle", &"search", &"patrol", &"chase"]
 ## Когда каблук касается пола, секунды клипа: левая нога, правая.
 const FOOTSTEPS: Dictionary[StringName, Array] = {&"patrol": [0.45, 1.19], &"chase": [0.30, 0.71]}
-## Звон на настиле: первая поза стойки, руки подняты к верёвке под языком колокола. Период равен toll_interval схватки,
-## руки внизу на RING_TOLL_AT секунде: это telegraph_sec схватки, удар колокола приходится сюда.
+## Звон на настиле: первая поза стойки, левая рука тянет верёвку из-под колокола, правая с колокольчиком опущена. Период равен toll_interval схватки,
+## рука внизу на RING_TOLL_AT секунде: это telegraph_sec схватки, удар колокола приходится сюда.
 const RING_PERIOD: float = 2.7
 const RING_TOLL_AT: float = 1.2
 const RING_STEP: float = 0.1
 ## За сколько секунд он тянет вниз и за сколько выпрямляется.
 const RING_PULL_SEC: Vector2 = Vector2(0.65, 1.15)
-## Запястья (левое; правое ниже на RING_GRIP), насколько тянет вниз и приседает, м. Модель смотрит в +Z.
-const RING_WRIST: Vector3 = Vector3(0.05, 2.62, 0.2)
-const RING_GRIP: float = 0.13
-const RING_PULL: float = 0.3
+## Левый кулак держит верёвку: где она проходит перед ним и на какой высоте он её берёт, м. Модель смотрит в +Z.
+const RING_ROPE: Vector3 = Vector3(0.0, 2.62, 0.42)
+## Запястье от верёвки и куда смотрит кисть: большой палец вверху, пальцы сомкнуты вокруг верёвки.
+const RING_WRIST: Vector3 = Vector3(0.05, -0.05, -0.085)
+const RING_HAND: Vector3 = Vector3(-0.12, 0.45, 0.85)
+const RING_FIST_DEG: float = -68.0
+## Правая рука с колокольчиком опущена и отведена в сторону, м.
+const RING_BELL_WRIST: Vector3 = Vector3(-0.66, 1.38, 0.1)
+const RING_PULL: float = 0.6
 const RING_CROUCH: float = 0.13
 const RING_SHOULDER_DEG: float = 22.0
-const RING_LEAN_DEG: float = 7.0
+const RING_LEAN_DEG: float = 9.0
 
 
 func _initialize() -> void:
@@ -94,9 +99,30 @@ func _pose_ring(skeleton: Skeleton3D, idle: Animation, pull: float) -> void:
 		var out := 1.0 if side == "Left" else -1.0
 		_reach(skeleton, side + "UpperLeg", side + "LowerLeg", side + "Foot", feet[side].origin, Vector3(0.1 * out, 0.0, 1.0))
 		_set_global_basis(skeleton, side + "Foot", feet[side].basis)
-		_turn(skeleton, side + "Shoulder", Vector3.BACK, RING_SHOULDER_DEG * out)
-		var wrist := Vector3(RING_WRIST.x * out, RING_WRIST.y - (0.0 if side == "Left" else RING_GRIP) - RING_PULL * pull, RING_WRIST.z)
-		_reach(skeleton, side + "UpperArm", side + "LowerArm", side + "Hand", wrist, Vector3(out, -0.4, 0.5))
+	_turn(skeleton, "LeftShoulder", Vector3.BACK, RING_SHOULDER_DEG * (1.0 - pull))
+	_reach(skeleton, "LeftUpperArm", "LeftLowerArm", "LeftHand", RING_ROPE + RING_WRIST + Vector3.DOWN * RING_PULL * pull, Vector3(0.7, -1.0, 0.0))
+	_grip(skeleton)
+	var bell_hand := _get_global(skeleton, skeleton.find_bone("RightHand")).basis
+	_reach(skeleton, "RightUpperArm", "RightLowerArm", "RightHand", RING_BELL_WRIST, Vector3(-0.6, 0.0, -1.0))
+	_set_global_basis(skeleton, "RightHand", bell_hand)
+
+
+## Левая кисть встаёт поперёк верёвки большим пальцем вверх и сжимается в кулак.
+func _grip(skeleton: Skeleton3D) -> void:
+	var hand := _get_global(skeleton, skeleton.find_bone("LeftHand"))
+	var along := hand.origin.direction_to(_get_global(skeleton, skeleton.find_bone("LeftMiddleProximal")).origin)
+	var across := _get_global(skeleton, skeleton.find_bone("LeftLittleProximal")).origin.direction_to(_get_global(skeleton, skeleton.find_bone("LeftIndexProximal")).origin)
+	var turned := _get_frame(RING_HAND.normalized(), Vector3.UP) * _get_frame(along, across).inverse()
+	_set_global_basis(skeleton, "LeftHand", turned * hand.basis)
+	for finger: String in ["Index", "Middle", "Ring", "Little"]:
+		for joint: String in ["Proximal", "Intermediate", "Distal"]:
+			_turn(skeleton, "Left" + finger + joint, Vector3.UP, RING_FIST_DEG)
+
+
+## Оси кисти: вдоль пальцев и поперёк, от мизинца к указательному.
+func _get_frame(along: Vector3, across: Vector3) -> Basis:
+	var side := along.cross(across).normalized()
+	return Basis(along, side.cross(along), side)
 
 
 func _turn(skeleton: Skeleton3D, bone: String, axis: Vector3, degrees: float) -> void:

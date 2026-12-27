@@ -11,11 +11,11 @@ size = Vector3(0.34, 3.2, 0.34)
 [sub_resource type="BoxShape3D" id="Box_1p8_0p3_7p82624"]
 size = Vector3(1.8, 0.3, 7.82624)
 
-[sub_resource type="BoxShape3D" id="Box_0p16_1_6p87624"]
-size = Vector3(0.16, 1, 6.87624)
+[sub_resource type="ConvexPolygonShape3D" id="Convex_RailB"]
+points = PackedVector3Array(-3.87, 3.065, 3.87, -3.87, 4.365, 3.87, -3.87, 6.75, -3.5, -3.87, 8.05, -3.5, -3.71, 3.065, 3.87, -3.71, 4.365, 3.87, -3.71, 6.75, -3.5, -3.71, 8.05, -3.5)
 
 [node name="StairOakB" type="Node3D"]
-editor_description = "Дубовая площадка в углу AB на столбах и марш вдоль стены B. Начало координат — ось башни на полу яруса. Под ступенями гладкий пандус."
+editor_description = "Дубовая площадка в углу AB на столбах и марш вдоль стены B. Начало координат — ось башни на полу яруса. Под ступенями гладкий пандус, вдоль перил — одна гладкая направляющая до угла площадки."
 
 [node name="Model" parent="." instance=ExtResource("act4_stair_oak_b")]
 
@@ -40,5 +40,4 @@ transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, -4.6
 shape = SubResource("Box_1p8_0p3_7p82624")
 
 [node name="RailB" type="CollisionShape3D" parent="Rails"]
-transform = Transform3D(1, 0, 0, 0, 0.89443, -0.44721, 0, 0.44721, 0.89443, -3.79, 5.90932, -0.00715)
-shape = SubResource("Box_0p16_1_6p87624")
+shape = SubResource("Convex_RailB")

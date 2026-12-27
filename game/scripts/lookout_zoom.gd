@@ -18,6 +18,8 @@ extends Marker3D
 @export var exit_angle_deg: float = 32.0
 @export var exit_sec: float = 0.15
 
+## Ложь — игрок только вглядывается, угол обзора не меняется.
+var can_zoom: bool = true
 ## 0 — обычный угол обзора, 1 — наезд закончен.
 var amount: float = 0.0
 
@@ -57,9 +59,16 @@ func stop() -> void:
 	_apply(0.0)
 
 
+## Стоит у места и смотрит на цель дольше dwell_sec.
+func is_gazing() -> bool:
+	return _is_on
+
+
 func _run(is_on: bool) -> void:
 	_is_on = is_on
 	_time = 0.0
+	if is_on and not can_zoom:
+		return
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()

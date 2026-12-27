@@ -29,8 +29,9 @@ const FILTER_BUS: StringName = &"Rain"
 @export var response: float = 3.0
 ## Прыжок дальше этого за кадр — возрождение: звук меняется сразу.
 @export var jump_distance: float = 3.0
-## Насколько ещё тише ливень в холодной тишине ложного чуда: складывается с приглушением шины Ambience.
-@export var hush_db: float = -14.0
+## Холодная тишина ложного чуда: насколько тише ливень и до какой частоты он глохнет.
+@export var hush_db: float = -30.0
+@export var hush_cutoff_hz: float = 900.0
 @export_group("Конец акта")
 @export var leave_sec: float = 1.6
 
@@ -50,7 +51,7 @@ func _process(delta: float) -> void:
 	_last_eyes = eyes
 	_level = _blend(_level, target, weight) if weight < 1.0 else target
 	volume_db = _level.x + hush_db * miracle.hush
-	_filter.cutoff_hz = _level.y
+	_filter.cutoff_hz = _level.y * pow(minf(hush_cutoff_hz / _level.y, 1.0), miracle.hush)
 
 
 ## Громкость и срез для такого места глаз.

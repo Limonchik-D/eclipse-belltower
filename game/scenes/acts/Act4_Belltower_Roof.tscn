@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/storm_sky.gd" id="storm_sky_"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/GroundFloor.tscn" id="GroundFloor"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallPlain.tscn" id="WallPlain"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallFlight.tscn" id="WallFlight"]
+[ext_resource type="PackedScene" path="res://scenes/architecture/act4/RailPostStone.tscn" id="RailPostStone"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallGate.tscn" id="WallGate"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/WallNiche.tscn" id="WallNiche"]
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/TierCorner.tscn" id="TierCorner"]
@@ -71,6 +73,7 @@
 [ext_resource type="PackedScene" path="res://scenes/architecture/act4/RoofBayBreach.tscn" id="RoofBayBreach"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_gargoyle_banner.glb" id="act4_gargoyle_banner"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_yard.glb" id="act4_yard"]
+[ext_resource type="PackedScene" path="res://assets/models/act4_yard_grille.glb" id="act4_yard_grille"]
 [ext_resource type="PackedScene" path="res://scenes/BloodSplash.tscn" id="BloodSplash"]
 [ext_resource type="Script" path="res://scripts/false_miracle.gd" id="false_miracle"]
 [ext_resource type="Script" path="res://scripts/novice_light.gd" id="novice_light"]
@@ -265,8 +268,8 @@ size = Vector2(0.032, 0.032)
 
 [sub_resource type="CylinderMesh" id="Mesh_shaft"]
 material = ExtResource("mat_storm_shaft")
-top_radius = 1.5
-bottom_radius = 2.0
+top_radius = 5.0
+bottom_radius = 3.0
 height = 60.0
 radial_segments = 32
 rings = 1
@@ -312,7 +315,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="WallA" parent="Tower/Tier1" instance=ExtResource("WallPlain")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
 
-[node name="WallB" parent="Tower/Tier1" instance=ExtResource("WallPlain")]
+[node name="WallB" parent="Tower/Tier1" instance=ExtResource("WallFlight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
 
 [node name="WallC" parent="Tower/Tier1" instance=ExtResource("WallGate")]
@@ -350,7 +353,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="WallA" parent="Tower/Tier2" instance=ExtResource("WallPlain")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
 
-[node name="WallB" parent="Tower/Tier2" instance=ExtResource("WallPlain")]
+[node name="WallB" parent="Tower/Tier2" instance=ExtResource("WallFlight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
 
 [node name="WallC" parent="Tower/Tier2" instance=ExtResource("WallNicheSide")]
@@ -392,6 +395,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.58, 0, 0)
 [node name="RailStripWest" parent="Tower/Tier2" instance=ExtResource("RailStone2")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.6, 0, 3.6)
 
+[node name="RailPostNW" parent="Tower/Tier2" instance=ExtResource("RailPostStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, 2.05)
+
+[node name="RailPostSW" parent="Tower/Tier2" instance=ExtResource("RailPostStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, 2.05)
+
+[node name="RailPostNE" parent="Tower/Tier2" instance=ExtResource("RailPostStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0, -2.05)
+
+[node name="RailPostSE" parent="Tower/Tier2" instance=ExtResource("RailPostStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -2.05)
+
+[node name="RailPostStrip" parent="Tower/Tier2" instance=ExtResource("RailPostStone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0, 3.6)
+
 [node name="FenceUnderTrap" parent="Tower/Tier2" instance=ExtResource("RailOak4")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.6, 0, 3.82)
 
@@ -411,7 +429,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="WallA" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 5.5)
 
-[node name="WallB" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
+[node name="WallB" parent="Tower/Tier3" instance=ExtResource("WallFlight")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 0)
 
 [node name="WallC" parent="Tower/Tier3" instance=ExtResource("WallPlain")]
@@ -522,10 +540,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="GreatBell" parent="Tower/Belfry" instance=ExtResource("GreatBell")]
 
-[node name="BelfryDuel" parent="Tower/Belfry" node_paths=PackedStringArray("bell", "bellringer", "roof_door") instance=ExtResource("BelfryDuel")]
+[node name="BelfryDuel" parent="Tower/Belfry" node_paths=PackedStringArray("bell", "bellringer", "roof_door", "sky") instance=ExtResource("BelfryDuel")]
 bell = NodePath("../GreatBell")
 bellringer = NodePath("../../../FacelessBellringer")
 roof_door = NodePath("../../../Interactables/RoofDoor")
+sky = NodePath("../../../StormSky")
 
 [node name="Roof" type="Node3D" parent="."]
 editor_description = "Свинцовая крыша нефа: ложное чудо у горгульи, пролом над двором и спуск. Начало координат — ось конька на уровне желоба. Рисуется, только когда глаза игрока выше roof_visible_height."
@@ -727,7 +746,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93, -27.9)
 
 [node name="FalseMiracle" type="Node3D" parent="Roof" node_paths=PackedStringArray("gargoyle", "sky", "wind", "sculpt", "cloth")]
 editor_description = "Такт 1, ложное чудо: разрыв туч и столб света за горгульей. Узел — подножие столба. Дистанции и время — в экспортах."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 2.2, -31.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.2, -31.2)
 script = ExtResource("false_miracle")
 gargoyle = NodePath("../Gargoyle")
 sky = NodePath("../../StormSky")
@@ -736,8 +755,8 @@ sculpt = NodePath("../Gargoyle/Model/BrokenGargoyle")
 cloth = NodePath("../GargoyleBanner/Cloth")
 
 [node name="Shaft" type="MeshInstance3D" parent="Roof/FalseMiracle"]
-editor_description = "Столб света. Ничего не освещает и тени не даёт. Видимостью управляет FalseMiracle."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+editor_description = "Столб света: наклонные лучи из разрыва туч. Ничего не освещает и тени не даёт. Видимостью управляет FalseMiracle."
+transform = Transform3D(0.9398, -0.2653, -0.2154, 0.3417, 0.7297, 0.5922, -0.0000, -0.6302, 0.7764, -7.4827, 20.5774, -17.7714)
 layers = 4
 cast_shadow = 0
 instance_shader_parameters/strength = 1.0
@@ -745,7 +764,7 @@ mesh = SubResource("Mesh_shaft")
 
 [node name="ShaftTop" type="Marker3D" parent="Roof/FalseMiracle"]
 editor_description = "Верх столба: над ним расходятся тучи."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.4430, 42.4682, -36.6771)
 gizmo_extents = 2.0
 
 [node name="BloodTrail" type="Node3D" parent="Roof"]
@@ -791,6 +810,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.3, -21, -41)
 
 [node name="Yard" parent="Roof/Courtyard" instance=ExtResource("act4_yard")]
 
+[node name="ArchGrille" parent="Roof/Courtyard" instance=ExtResource("act4_yard_grille")]
+editor_description = "Решётка дренажной арки под навесным замком. Стоит, если Послушника не спасли; у спасённого арка открыта. В Акте V на этом месте та же."
+visible = false
+
 [node name="NoviceRoute" type="Node3D" parent="Roof/Courtyard"]
 editor_description = "Путь Послушника по земле: из-за склепа вдоль ограды, к порогу арки, за ограду."
 
@@ -814,11 +837,12 @@ editor_description = "Середина тропы вдоль ограды: сю�
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.9, 4.2)
 gizmo_extents = 0.8
 
-[node name="NoviceLight" type="Node3D" parent="Roof/Courtyard" node_paths=PackedStringArray("lookout", "route")]
+[node name="NoviceLight" type="Node3D" parent="Roof/Courtyard" node_paths=PackedStringArray("lookout", "route", "grille")]
 editor_description = "Спасённый Послушник с фонарём. Идёт по NoviceRoute один раз, когда игрок впервые вглядывается во двор из пролома."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 9.2)
 script = ExtResource("novice_light")
 lookout = NodePath("../../../SpawnPoints/CourtyardLookoutSpot")
+grille = NodePath("../ArchGrille")
 route = [NodePath("../NoviceRoute/BehindCrypt"), NodePath("../NoviceRoute/PastCrypt"), NodePath("../NoviceRoute/Turn"), NodePath("../NoviceRoute/ArchSill"), NodePath("../NoviceRoute/BeyondFence")]
 
 [node name="Novice" parent="Roof/Courtyard/NoviceLight" instance=ExtResource("NoviceModel")]
@@ -1064,10 +1088,10 @@ spot_attenuation = 0.85
 spot_angle = 7
 
 [node name="LightningYard" type="SpotLight3D" parent="Lighting"]
-editor_description = "Далёкий слабый отсвет на южном дворе (слой 7): едва видны ограда, склеп и кресты. Пока игрок у пролома, молния не бьёт."
+editor_description = "Холодный отсвет на южном дворе (слой 7): на миг видны кресты, склеп и дренажная арка. Пока игрок у пролома, сама молния не бьёт: единственную вспышку даёт NoviceLight, если двор пуст."
 transform = Transform3D(0.70711, 0.5, -0.5, 0, 0.70711, 0.70711, 0.70711, -0.5, 0.5, 22, 34, -6)
 visible = false
-light_energy = 7.0
+light_energy = 26.0
 light_cull_mask = 64
 spot_range = 90
 spot_attenuation = 0.85
@@ -1184,7 +1208,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 21.05, -4.9)
 gizmo_extents = 0.4
 
 [node name="CourtyardLookoutSpot" type="Marker3D" parent="SpawnPoints" node_paths=PackedStringArray("target")]
-editor_description = "5В, Такт 2: у пролома в южном парапете. Кто стоит здесь и смотрит на LookoutTarget, вглядывается: угол обзора сужается."
+editor_description = "5В, Такт 2: у пролома в южном парапете. Кто стоит здесь и смотрит на LookoutTarget, вглядывается: угол обзора сужается, если Послушник спасён."
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.95, 21.05, -32.9)
 gizmo_extents = 0.6
 script = ExtResource("lookout_zoom")

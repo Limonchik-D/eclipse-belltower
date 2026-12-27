@@ -1,8 +1,8 @@
-"""Акт IV, крыша и рана: такелажный крюк на ферме колокола, обрывок стяга у горгульи, пролом в южном парапете и двор за ним.
+"""Акт IV, крыша и рана: такелажный крюк на ферме колокола, обрывок стяга у горгульи, пролом в южном парапете, двор за ним и решётка его дренажной арки.
 
 Офлайн-инструмент, в рантайм не входит. Запуск в фоне:
     blender --background --factory-startup --python game/tools/build_act4_beats.py
-Сохраняет assets_raw/models/act4_beats.blend и game/assets/models/act4_{frame_hook,gargoyle_banner,roof_bay_breach,yard}.glb. Оси — как в act4_plan.py.
+Сохраняет assets_raw/models/act4_beats.blend и game/assets/models/act4_{frame_hook,gargoyle_banner,roof_bay_breach,yard,yard_grille}.glb. Оси — как в act4_plan.py.
 """
 import math
 import random
@@ -17,7 +17,7 @@ import act3_plan as plan
 import forge
 from act4_plan import *
 from build_act4_roof import ROOF_LEAD, SHELL, WALK, roof_bay, tree
-from forge import bezier, circle, lathe, rect, sweep
+from forge import bezier, block, circle, lathe, rect, sweep
 from gothic import Arch, add_face, bar, grid, panel, pierced_panel, reveal, slab, turned_wall
 
 ROOT = TOOLS.parents[1]
@@ -196,12 +196,36 @@ def headstone(bm, place, height):
         add_face(bm, row, place.to_3x3() @ Vector((s, 0, 0)), 0)
 
 
+def yard_grille(iron):
+    """Кованая решётка дренажной арки под навесным замком. Стоит, если Послушника не спасли. Прутья толстые: на неё смотрят с крыши, с 36 м."""
+    arch = Arch(ARCH_HALF, 0.86, ARCH_SPRING, 5, base=0.0)
+    face = turned_wall(0.0, 0.0, 180.0)
+    curve = arch.curve()
+
+    def top(u):
+        for (u0, w0), (u1, w1) in zip(curve, curve[1:]):
+            if u0 != u1 and min(u0, u1) <= u <= max(u0, u1):
+                return w0 + (w1 - w0) * (u - u0) / (u1 - u0)
+        return ARCH_SPRING
+
+    for k in range(-3, 4):
+        u = 0.24 * k
+        block(iron, tuple(face(u, top(u) / 2, -0.16)), (0.08, 0.08, top(u)), 0.012)
+    for w in (0.30, 0.86, 1.30):
+        half = max(u for u in (i * 0.01 for i in range(86)) if top(u) >= w)
+        block(iron, tuple(face(0.0, w, -0.10)), (0.06, half * 2, 0.10), 0.012)
+    # Навесной замок с дужкой на средней перекладине
+    block(iron, tuple(face(0.12, 0.62, -0.03)), (0.10, 0.26, 0.26), 0.03)
+    sweep(iron, [Vector(face(0.12 + 0.08 * math.cos(a), 0.74 + 0.16 * math.sin(a), -0.03)) for a in [math.pi * i / 8 for i in range(9)]], circle(0.024, 8), Vector((1, 0, 0)))
+
+
 def main():
     m = plan.materials()
     modules = {
         "act4_frame_hook": (frame_hook, {"HookIron": [m["IRON"]], "HookSplinters": [m["OAK"]]}),
         "act4_gargoyle_banner": (gargoyle_banner, {"Staff": [m["IRON"]], "Cloth": [forge.material("BannerCloth", 0.05)]}),
         "act4_roof_bay_breach": (roof_bay_breach, {"Lead": [ROOF_LEAD], **SHELL, "Glass": [m["GLASS"]], "Leading": [m["TRIM"], m["SHADE"], m["LEAD"]], "Iron": [m["IRON"]]}),
+        "act4_yard_grille": (yard_grille, {"Grille": [m["TRIM"]]}),
         "act4_yard": (yard, {"Earth": [forge.material("OakDark", 0.3)], "Stone": [m["STONE"]], "Trim": [m["TRIM"]], "Lead": [ROOF_LEAD], "Dark": [m["GLASS"]]}),
     }
     plan.spaced(modules, ROOT, "act4_beats", 60.0)

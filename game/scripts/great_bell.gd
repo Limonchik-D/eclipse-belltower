@@ -24,9 +24,13 @@ signal landed
 @export var wedge_pull: float = 0.14
 @export var wedge_drop_duration: float = 0.5
 @export var tie_jump: float = 0.11
+## Без клина колокол гудит и дрожит: сколько секунд, на сколько метров и сколько раз в секунду.
+@export var tremor_sec: float = 3.2
+@export var tremor_shift: float = 0.012
+@export var tremor_rate: float = 14.0
 @export_group("Верёвка")
 ## На сколько звонарь тянет верёвку вниз, за сколько секунд и за сколько она возвращается. Те же числа в клипе ring_bell.
-@export var rope_pull: float = 0.3
+@export var rope_pull: float = 0.6
 @export var rope_pull_sec: Vector2 = Vector2(0.65, 1.15)
 @export_group("Штифт поддаётся")
 ## Белый отблеск на металле, пока звонарь под колоколом: период пульса и он же, когда окно вот-вот закроется.
@@ -46,9 +50,14 @@ signal landed
 @export var fall_duration: float = 1.8
 ## Доля пути колокола, которую пролетают гири на цепях.
 @export var weight_drop_ratio: float = 0.5
-## Насколько маховик отстаёт от колокола и заваливается.
+## Насколько маховик отстаёт от колокола и заваливается, пока ещё висит на ярме.
 @export var wheel_lag: float = 0.9
 @export var wheel_tilt_deg: float = 16.0
+## Середина колокола от оси качания: вокруг неё он опрокидывается на бок.
+@export var bell_middle: Vector3 = Vector3(0.0, -2.1, 0.0)
+## Удар о настил срывает ярмо и маховик с колокола. Сколько секунд они летят до груды и сколько скатываются с неё на пол: x — ярмо, y — маховик.
+@export var torn_fall_sec: Vector2 = Vector2(1.35, 1.5)
+@export var torn_roll_sec: Vector2 = Vector2(0.4, 0.6)
 ## Через столько после начала падения срывается обломок рамы.
 @export var chunk_delay: float = 0.5
 @export var chunk_flight_duration: float = 0.7
@@ -77,15 +86,20 @@ var _phase: float = 0.0
 var _wedge_rest: Transform3D
 var _tie_rest: Vector3
 var _rope_rest: Vector3
+var _swing_rest: Vector3
+var _tremor: float = 0.0
 var _rope_tween: Tween
 var _pin_rest: Vector3
 var _glint_phase: float = 0.0
 var _is_pin_ready: bool = false
+## Доля времени падения, на которой губа колокола касается настила: высота растёт как квадрат времени.
+var _break_ratio: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 @onready var wedge_handle: HoldHandle = $WedgeHandle
 @onready var pin_handle: TapHandle = $PinHandle
 @onready var _swing: Node3D = $Swing
+@onready var _headstock: Node3D = $Swing/Headstock
 @onready var _flywheel: Node3D = $Swing/Flywheel
 @onready var _bell: Node3D = $Swing/Bell
 @onready var _pin: Node3D = $Pin
@@ -100,7 +114,11 @@ var _rng := RandomNumberGenerator.new()
 @onready var _debris_rest: Node3D = $DebrisRest
 @onready var _chunk: Node3D = $Chunk
 @onready var _wreck: Marker3D = $Wreck
-@onready var _wreck_shape: CollisionShape3D = $WreckBody/Col
+@onready var _headstock_hit: Marker3D = $HeadstockHit
+@onready var _headstock_wreck: Marker3D = $HeadstockWreck
+@onready var _wheel_hit: Marker3D = $WheelHit
+@onready var _wheel_wreck: Marker3D = $WheelWreck
+@onready var _wreck_shapes: Array[Node] = $WreckBody.get_children()
 @onready var _pin_floor: Marker3D = $PinFloor
 @onready var _wedge_floor: Marker3D = $WedgeFloor
 @onready var _chunk_peak: Marker3D = $ChunkPeak
@@ -114,6 +132,7 @@ var _rng := RandomNumberGenerator.new()
 @onready var _snap_sfx: AudioStreamPlayer3D = $SnapSfx
 @onready var _rope_sfx: AudioStreamPlayer3D = $Rope/PullSfx
 @onready var _toll_sfx: AudioStreamPlayer3D = $Swing/TollSfx
+@onready var _hum_sfx: AudioStreamPlayer3D = $Swing/HumSfx
 @onready var _fall_sfx: AudioStreamPlayer3D = $Swing/FallSfx
 @onready var _break_sfx: AudioStreamPlayer3D = $Deck/BreakSfx
 @onready var _impact_sfx: AudioStreamPlayer3D = $Wreck/ImpactSfx
@@ -123,8 +142,11 @@ func _ready() -> void:
 	_wedge_rest = _wedge.transform
 	_tie_rest = _tie.position
 	_rope_rest = _rope.position
+	_swing_rest = _swing.position
 	_pin_rest = _pin.position
 	_rng.randomize()
+	var hung := _swing.transform * bell_middle
+	_break_ratio = sqrt((get_lip_height() - _deck.global_position.y) / (hung.y - (_wreck.transform * bell_middle).y))
 	hide_pin_ready()
 
 
@@ -132,6 +154,9 @@ func _process(delta: float) -> void:
 	_phase += delta * TAU / sway_period
 	_sway_deg = lerpf(_sway_deg, _get_sway_target(), 1.0 - exp(-sway_damping * delta))
 	_swing.rotation.x = deg_to_rad(_sway_deg) * sin(_phase)
+	_tremor = move_toward(_tremor, 0.0, delta / tremor_sec)
+	var beat := _phase * sway_period * tremor_rate
+	_swing.position = _swing_rest + Vector3(sin(beat), 0.0, cos(beat * 1.31)) * tremor_shift * _tremor
 
 
 ## Перед новой попыткой схватки. После обрушения возвращать нечего: погибнуть уже не от кого.
@@ -139,6 +164,8 @@ func reset() -> void:
 	is_wedge_out = false
 	is_ringing = false
 	_sway_deg = 0.0
+	_tremor = 0.0
+	_hum_sfx.stop()
 	_wedge.transform = _wedge_rest
 	_tie.position = _tie_rest
 	_rope.position = _rope_rest
@@ -154,6 +181,9 @@ func lie_fallen() -> void:
 	pin_handle.prompt = ""
 	wedge_handle.is_done = true
 	_swing.transform = _wreck.transform
+	for part: Array in [[_headstock, _headstock_wreck], [_flywheel, _wheel_wreck]]:
+		(part[0] as Node3D).reparent(self)
+		(part[0] as Node3D).transform = (part[1] as Marker3D).transform
 	_pin.transform = _pin_floor.transform
 	_wedge.transform = _wedge_floor.transform
 	_tie.position = _tie_rest + Vector3.UP * tie_jump
@@ -165,7 +195,7 @@ func lie_fallen() -> void:
 		segment.global_transform = (_debris_rest.get_child(i) as Node3D).global_transform
 	for part: Node3D in [_rope] + _weights:
 		part.hide()
-	_wreck_shape.set_deferred(&"disabled", false)
+	_enable_wreck()
 
 
 ## Клин выходит рывками, пока по нему бьют.
@@ -182,6 +212,8 @@ func knock_wedge_out() -> void:
 	wedge_handle.is_done = true
 	_creak_sfx.play()
 	_snap_sfx.play()
+	_hum_sfx.play()
+	_tremor = 1.0
 	var fall := create_tween().set_parallel()
 	fall.tween_property(_wedge, "position", _wedge_floor.position, wedge_drop_duration).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	fall.tween_property(_wedge, "rotation", _wedge_floor.rotation, wedge_drop_duration)
@@ -237,12 +269,12 @@ func get_lip_height() -> float:
 	return _bell.global_position.y
 
 
-## Через сколько секунд после удара по штифту губа колокола коснётся настила. Падение — твин с квадратичным разгоном.
+## Через сколько секунд после удара по штифту губа колокола коснётся настила.
 func get_break_delay() -> float:
-	return fall_delay + fall_duration * sqrt((get_lip_height() - _deck.global_position.y) / (_swing.position.y - _wreck.position.y))
+	return fall_delay + fall_duration * _break_ratio
 
 
-## Штифт выбит: маховик срывается, цепи лопаются, колокол уходит в колодец и проламывает настил.
+## Штифт выбит: маховик срывается, цепи лопаются, колокол уходит в колодец и проламывает настил. На дне он лежит на боку, сорванные ярмо и маховик — рядом.
 func collapse() -> void:
 	is_fallen = true
 	set_process(false)
@@ -261,17 +293,47 @@ func collapse() -> void:
 	fall.tween_callback(_snap_sfx.play).set_delay(fall_delay * 0.6)
 	fall.tween_callback(_fall_sfx.play).set_delay(fall_delay)
 	var drop := _wreck.position - _swing.position
-	_fall(fall, _swing, drop)
-	_fall(fall, _rope, drop)
+	var break_delay := get_break_delay()
+	var hung := _swing.transform
+	fall.tween_method(_drop_bell.bind(hung), 0.0, 1.0, fall_duration).set_delay(fall_delay)
+	_fall(fall, _rope, Vector3.UP * drop.y)
 	for weight: Node3D in _weights:
 		_fall(fall, weight, Vector3.DOWN * absf(drop.y) * weight_drop_ratio)
-	fall.tween_property(_swing, "rotation", _wreck.rotation, fall_duration).set_delay(fall_delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(_flywheel, "position:y", wheel_lag, fall_duration * 0.4).set_delay(fall_delay)
-	fall.tween_property(_flywheel, "rotation:z", deg_to_rad(wheel_tilt_deg), fall_duration * 0.4).set_delay(fall_delay)
-	fall.tween_property(_flywheel, "position:y", 0.0, fall_duration * 0.2).set_delay(fall_delay + fall_duration * 0.8)
-	fall.tween_callback(_break_deck).set_delay(get_break_delay())
+	var lag := break_delay - fall_delay
+	fall.tween_property(_flywheel, "position:y", wheel_lag, lag).set_delay(fall_delay)
+	fall.tween_property(_flywheel, "rotation:z", deg_to_rad(wheel_tilt_deg), lag).set_delay(fall_delay)
+	fall.tween_callback(_break_deck).set_delay(break_delay)
+	fall.tween_callback(_tear_off.bind(_headstock, _headstock_hit, _headstock_wreck, torn_fall_sec.x, torn_roll_sec.x)).set_delay(break_delay)
+	fall.tween_callback(_tear_off.bind(_flywheel, _wheel_hit, _wheel_wreck, torn_fall_sec.y, torn_roll_sec.y)).set_delay(break_delay)
 	fall.tween_callback(_throw_chunk).set_delay(fall_delay + chunk_delay)
 	fall.chain().tween_callback(_land)
+
+
+## Падение колокола с квадратичным разгоном. До настила он летит стоймя, ниже заваливается на бок вокруг своей середины: так он не задевает края колодца.
+func _drop_bell(time: float, hung: Transform3D) -> void:
+	var turn := smoothstep(_break_ratio, 1.0, time)
+	var turned := hung.basis.get_rotation_quaternion().slerp(_wreck.basis.get_rotation_quaternion(), turn)
+	var middle := hung * bell_middle
+	var rest := _wreck.transform * bell_middle
+	middle = Vector3(lerpf(middle.x, rest.x, turn), lerpf(middle.y, rest.y, time * time), lerpf(middle.z, rest.z, turn))
+	_swing.transform = Transform3D(Basis(turned), middle - turned * bell_middle)
+
+
+## Сорванная деталь отстаёт от колокола, бьёт ребром о груду и скатывается на пол рядом с ней.
+func _tear_off(part: Node3D, hit: Marker3D, rest: Marker3D, fall_sec: float, roll_sec: float) -> void:
+	part.reparent(self)
+	var flight := create_tween()
+	flight.tween_property(part, "position", hit.position, fall_sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	flight.parallel().tween_property(part, "quaternion", hit.quaternion, fall_sec)
+	flight.tween_property(part, "position:x", rest.position.x, roll_sec)
+	flight.parallel().tween_property(part, "position:z", rest.position.z, roll_sec)
+	flight.parallel().tween_property(part, "position:y", rest.position.y, roll_sec).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	flight.parallel().tween_property(part, "quaternion", rest.quaternion, roll_sec).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+func _enable_wreck() -> void:
+	for shape: CollisionShape3D in _wreck_shapes:
+		shape.set_deferred(&"disabled", false)
 
 
 func _fall(tween: Tween, part: Node3D, drop: Vector3) -> void:
@@ -326,7 +388,7 @@ func _land() -> void:
 	_rope.hide()
 	for weight: Node3D in _weights:
 		weight.hide()
-	_wreck_shape.set_deferred(&"disabled", false)
+	_enable_wreck()
 	landed.emit()
 
 

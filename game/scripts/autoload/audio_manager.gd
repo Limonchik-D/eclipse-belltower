@@ -4,8 +4,8 @@ extends Node
 
 const SILENT_DB: float = -60.0
 const OPEN_CUTOFF_HZ: float = 20500.0
-## Шины игры, которые глохнут на паузе. BellringerSteps идёт через Bellringer. UI сюда не входит: меню звучит чисто.
-const PAUSED_BUSES: Array[StringName] = [&"Ambience", &"Footsteps", &"SFX", &"Bellringer"]
+## Шины игры, которые глохнут на паузе. BellringerSteps идёт через Bellringer. Rain от фонаря, темноты и колокольчика не зависит: ливень глушат только место игрока, пауза и ложное чудо. UI сюда не входит: меню звучит чисто.
+const PAUSED_BUSES: Array[StringName] = [&"Ambience", &"Footsteps", &"SFX", &"Bellringer", &"Rain"]
 const PAUSE_EFFECT_NAME: String = "PauseMuffle"
 
 @export_group("Смена эмбиента")
@@ -16,7 +16,7 @@ const PAUSE_EFFECT_NAME: String = "PauseMuffle"
 @export var muffle_cutoff_hz: float = 400.0
 @export var muffle_volume_db: float = -6.0
 @export_group("Буря стихла")
-## Разрыв туч на крыше Акта IV: ветер и ливень уходят, но не до полной тишины.
+## Разрыв туч на крыше Акта IV: ветер уходит, но не до полной тишины. Ливень стихает сам, в rain_sound.gd.
 @export var hush_cutoff_hz: float = 900.0
 @export var hush_volume_db: float = -16.0
 @export_group("Меню паузы")

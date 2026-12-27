@@ -27,6 +27,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/NoviceChainBreak.tres" id="NoviceChainBreak"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="FuneralBell"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellFall.tres" id="BellFall"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/BellHum.tres" id="BellHum"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellImpact.tres" id="BellImpact"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PortcullisGrind.tres" id="PortcullisGrind"]
 
@@ -62,8 +63,15 @@ size = Vector3(0.6, 0.5, 0.36)
 size = Vector3(0.9, 0.7, 0.8)
 
 [sub_resource type="CylinderShape3D" id="Cyl_wreck"]
-height = 2.8
-radius = 1.3
+height = 2.6
+radius = 1.05
+
+[sub_resource type="CylinderShape3D" id="Cyl_wheel"]
+height = 0.34
+radius = 1.42
+
+[sub_resource type="BoxShape3D" id="Box_headstock"]
+size = Vector3(3.2, 0.9, 0.56)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_sparks"]
 direction = Vector3(1, 0.4, 0)
@@ -461,44 +469,44 @@ gizmo_extents = 0.4
 editor_description = "Где куски настила лежат на ярусе 1 вокруг колокола. Нужны отладочному запуску с крыши: в игре они падают сами. Порядок — как у Seg01–Seg12."
 
 [node name="Rest01" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.85686, 0.03773, 0.51417, 0.18579, 0.90771, -0.37622, -0.48091, 0.4179, 0.77077, -0.37084, -20.6748, 2.05131)
+transform = Transform3D(0.89875, 0.00066, -0.43846, -0.00095, 1.00000, -0.00044, 0.43846, 0.00081, 0.89875, -1.27138, -20.63470, 1.59063)
 
 [node name="Rest02" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.9515, 0.0041, -0.30761, 0.00298, -0.99999, -0.00413, -0.30762, 0.00302, -0.9515, 0.55307, -18.1601, 0.70037)
+transform = Transform3D(0.88554, 0.38261, 0.26350, -0.46457, 0.72998, 0.50130, -0.00055, -0.56634, 0.82417, 2.78313, -20.23189, 5.13765)
 
 [node name="Rest03" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(-0.9952, -0.02578, 0.09436, -0.0259, 0.99966, 0, -0.09433, -0.00244, -0.99554, -3.95874, -20.9626, 1.28041)
+transform = Transform3D(0.93981, -0.00009, -0.34169, -0.00000, -1.00000, 0.00026, -0.34169, -0.00025, -0.93981, -0.75051, -20.63730, -0.53680)
 
 [node name="Rest04" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(-0.06755, -0.00182, -0.99771, -0, -1, 0.00182, -0.99772, 0.00012, 0.06755, 3.66991, -20.9566, 0.81446)
+transform = Transform3D(0.51684, 0.66325, 0.54126, -0.02631, 0.64427, -0.76435, -0.85567, 0.38081, 0.35044, 2.22221, -20.62643, 1.43288)
 
 [node name="Rest05" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(-0.04216, -0.08265, -0.99569, 0.01187, -0.99654, 0.08222, -0.99904, -0.00835, 0.043, -2.95013, -21.0008, -0.92701)
+transform = Transform3D(0.99931, 0.03727, -0.00067, -0.03727, 0.99930, -0.00212, 0.00059, 0.00214, 1.00000, -1.05209, -20.63667, -0.55355)
 
 [node name="Rest06" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(-0.9631, 0.16113, -0.21558, 0.15935, 0.98689, 0.02573, 0.2169, -0.00957, -0.97615, 2.91229, -20.8284, -1.31477)
+transform = Transform3D(-0.79215, -0.00227, -0.61032, 0.00012, -0.99999, 0.00356, -0.61033, 0.00274, 0.79215, -0.84499, -20.63799, -1.22363)
 
 [node name="Rest07" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.99955, 0.02821, -0.01036, -0.01528, 0.77391, 0.63311, 0.02588, -0.63267, 0.77399, -0.84105, -20.7067, -2.05171)
+transform = Transform3D(0.98998, -0.14084, 0.00997, -0.00002, 0.07050, 0.99751, -0.14119, -0.98752, 0.06979, -0.40064, -20.24558, -0.63416)
 
 [node name="Rest08" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.64949, 0.00401, -0.76036, -0.00174, 0.99999, 0.00379, 0.76037, -0.00114, 0.64949, 2.55821, -20.9546, -1.9202)
+transform = Transform3D(0.87920, 0.15022, 0.45216, 0.01839, 0.93759, -0.34726, -0.47610, 0.31362, 0.82156, 1.45606, -20.48906, -1.96358)
 
 [node name="Rest09" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.99497, -0.01701, 0.0987, -0.01708, -0.99985, -0.00014, 0.09868, -0.00154, -0.99512, -1.91909, -20.6087, 1.01428)
+transform = Transform3D(1.00000, 0.00015, 0.00000, -0.00015, 1.00000, -0.00000, -0.00000, 0.00000, 1.00000, -1.79294, -20.60168, 1.03124)
 
 [node name="Rest10" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(1e-05, -0.66476, 0.74706, -1, -1e-05, 0, 0, -0.74706, -0.66476, -2.85534, -20.94, -1.65291)
+transform = Transform3D(0.99991, -0.00517, 0.01206, 0.00516, 0.99999, 0.00117, -0.01207, -0.00111, 0.99993, -2.21737, -20.92850, 0.55904)
 
 [node name="Rest11" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.99991, -0.01237, 0.00545, 0.01238, 0.99992, -0.00127, -0.00544, 0.00134, 0.99998, 1.79929, -20.6052, 1.03763)
+transform = Transform3D(0.10773, 0.87082, -0.47966, 0.93453, -0.25330, -0.24998, -0.33918, -0.42133, -0.84109, 1.52740, -18.95274, -0.10589)
 
 [node name="Rest12" type="Marker3D" parent="DebrisRest"]
-transform = Transform3D(0.9424, 0.00886, 0.33438, -0.00965, 0.99995, 0.0007, -0.33436, -0.00389, 0.94244, 2.39961, -20.9286, 0.43201)
+transform = Transform3D(0.48758, -0.00699, -0.87305, -0.01374, -0.99991, 0.00034, -0.87297, 0.01183, -0.48763, 4.59125, -20.92066, -3.89145)
 
 [node name="Wreck" type="Marker3D" parent="."]
-editor_description = "Где останавливается ось качания: колокол лежит на дне колодца."
-transform = Transform3D(0.99255, -0.12037, -0.01906, 0.12187, 0.98033, 0.15527, 0, -0.15643, 0.98769, 0.05, -17.75, 0.05)
+editor_description = "Где останавливается ось качания: колокол лежит на боку поперёк бортика колодца."
+transform = Transform3D(0.0979, 0.52204, -0.84728, 0.96178, -0.2684, -0.05424, -0.25573, -0.80959, -0.52836, 2.11684, -20.39102, -0.90724)
 gizmo_extents = 0.4
 
 [node name="ImpactSfx" type="AudioStreamPlayer3D" parent="Wreck"]
@@ -510,15 +518,45 @@ max_distance = 120
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 
+[node name="HeadstockHit" type="Marker3D" parent="."]
+editor_description = "Ярмо ударяется о груду ребром."
+transform = Transform3D(0.92281, 0.29984, 0.24192, -0.30902, 0.95106, 0, -0.23008, -0.07476, 0.9703, 0.2, -18.1, -0.7)
+gizmo_extents = 0.4
+
+[node name="HeadstockWreck" type="Marker3D" parent="."]
+editor_description = "Ярмо лежит на полу у бортика колодца."
+transform = Transform3D(0.96284, 0.27006, -0.0011, -0.00873, 0.02707, -0.9996, -0.26992, 0.96246, 0.02842, 0.96342, -20.68972, -2.77284)
+gizmo_extents = 0.4
+
+[node name="WheelHit" type="Marker3D" parent="."]
+editor_description = "Маховик ударяется о бортик ребром, почти стоя."
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -0.75, -19.1, -0.75)
+gizmo_extents = 0.4
+
+[node name="WheelWreck" type="Marker3D" parent="."]
+editor_description = "Маховик лежит на полу плашмя, краем на бортике."
+transform = Transform3D(-0.06474, -0.70703, -0.70421, 0.99413, -0.10703, 0.01607, -0.08673, -0.69903, 0.70981, -2.87842, -20.78094, -2.86524)
+gizmo_extents = 0.4
+
 [node name="WreckBody" type="StaticBody3D" parent="."]
 editor_description = "Груда на ярусе 1. Включается, когда колокол упал."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -21, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="Col" type="CollisionShape3D" parent="WreckBody"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+[node name="Bell" type="CollisionShape3D" parent="WreckBody"]
+transform = Transform3D(0.0979, 0.52204, -0.84728, 0.96178, -0.2684, -0.05424, -0.25573, -0.80959, -0.52836, 1.12497, 1.11895, 0.63097)
 shape = SubResource("Cyl_wreck")
+disabled = true
+
+[node name="Wheel" type="CollisionShape3D" parent="WreckBody"]
+transform = Transform3D(-0.70703, 0.06474, -0.70421, -0.10703, -0.99413, 0.01607, -0.69903, 0.08673, 0.70981, -2.87842, 0.21906, -2.86524)
+shape = SubResource("Cyl_wheel")
+disabled = true
+
+[node name="Headstock" type="CollisionShape3D" parent="WreckBody"]
+transform = Transform3D(0.96284, 0.27006, -0.0011, -0.00873, 0.02707, -0.9996, -0.26992, 0.96246, 0.02842, 1.13485, 0.31168, -2.71708)
+shape = SubResource("Box_headstock")
 disabled = true
 
 [node name="CreakSfx" type="AudioStreamPlayer3D" parent="."]
@@ -557,6 +595,15 @@ max_distance = 90
 bus = &"SFX"
 attenuation_filter_cutoff_hz = 20500.0
 max_polyphony = 3
+
+[node name="HumSfx" type="AudioStreamPlayer3D" parent="Swing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+stream = ExtResource("BellHum")
+volume_db = 3
+unit_size = 18
+max_distance = 90
+bus = &"SFX"
+attenuation_filter_cutoff_hz = 20500.0
 
 [node name="FallSfx" type="AudioStreamPlayer3D" parent="Swing"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)

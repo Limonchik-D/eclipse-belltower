@@ -91,6 +91,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if player != null:
 		player.camera.far = _previous_far
+		player.floor_block_on_wall = true
 	# Ушёл, не досмотрев двор: молния не должна остаться выключенной в следующем акте
 	if is_instance_valid(lightning):
 		lightning.is_held = false
@@ -99,6 +100,8 @@ func _exit_tree() -> void:
 func start() -> void:
 	_previous_far = player.camera.far
 	player.camera.far = camera_far
+	# Вдоль перил и стен марша игрок скользит плавно, а не прыгает по уклону
+	player.floor_block_on_wall = false
 	_gate.close()
 	_bellringer.set_player(player)
 	_emerge_left = emerge_max_wait

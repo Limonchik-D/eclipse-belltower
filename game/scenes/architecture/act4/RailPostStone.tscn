@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/act4_rail_post.glb" id="act4_rail_post"]
+
+[sub_resource type="BoxShape3D" id="Box_0p42_1p24_0p42"]
+size = Vector3(0.42, 1.24, 0.42)
+
+[node name="RailPostStone" type="Node3D"]
+editor_description = "Каменный столб на углу ограды: в него упираются торцы двух балюстрад. Слой 5 «мебель»: взгляду не мешает."
+
+[node name="Model" parent="." instance=ExtResource("act4_rail_post")]
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Col" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("Box_0p42_1p24_0p42")

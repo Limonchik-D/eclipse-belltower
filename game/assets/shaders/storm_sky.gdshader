@@ -2,20 +2,44 @@ shader_type sky;
 render_mode use_half_res_pass;
 // Storm over the cathedral, strictly black and white: torn ink clouds and the ring of the eclipse behind them.
 
-uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
+group_uniforms clouds;
 uniform float cloud_scale = 2.6;
 uniform float cloud_speed = 0.012;
 uniform float cloud_tone : hint_range(0.0, 1.0) = 0.10;
-uniform float flash_tone : hint_range(0.0, 1.5) = 0.85;
-// Where the eclipse hangs. The spire stands to the east, -Z.
-uniform vec3 eclipse_direction = vec3(0.16, 0.62, -0.77);
-uniform float eclipse_radius = 0.055;
+
+// Everything about the bolt is driven by storm_sky.gd from the flash of LightningController.
+group_uniforms lightning;
+uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
+// How bright the channel itself is, and how far down it has grown: the leader creeps, the main stroke stands whole.
+uniform float bolt : hint_range(0.0, 1.0) = 0.0;
+uniform float bolt_reach : hint_range(0.0, 1.0) = 1.0;
+uniform float bolt_seed = 0.0;
+// Unit vector on the horizon.
+uniform vec2 bolt_heading = vec2(0.0, -1.0);
+uniform float bolt_width = 0.0042;
+// Light on the torn edges next to the channel, light inside the clouds, and what is left far away from it.
+uniform float rim_tone : hint_range(0.0, 3.0) = 0.95;
+uniform float body_tone : hint_range(0.0, 2.0) = 0.27;
+uniform float far_tone : hint_range(0.0, 1.0) = 0.14;
+uniform float glow_falloff = 2.3;
+
+// Where the disc hangs is set by storm_sky.gd: elevation and azimuth.
+group_uniforms eclipse;
+uniform vec3 eclipse_direction = vec3(0.43, 0.68, -0.59);
+uniform float eclipse_radius = 0.06;
 uniform float corona_tone : hint_range(0.0, 2.0) = 0.9;
-// The false miracle: a narrow torn rent in the clouds. rent_direction points from the camera to the top of the light shaft.
+// Above zero the dark thickens, below zero the seal gives way: the moon slips off the sun and the clouds pale.
+uniform float dread : hint_range(-1.0, 1.0) = 0.0;
+uniform float slip : hint_range(0.0, 1.0) = 0.34;
+uniform float pale_tone : hint_range(0.0, 1.0) = 0.42;
+
+// The false miracle: a torn breach in the clouds. rent_direction points from the camera to the top of the light shaft.
+group_uniforms rent;
 uniform float rent : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 rent_direction = vec3(0.26, 0.6, -0.75);
-uniform float rent_width = 0.13;
-uniform float rent_tone : hint_range(0.0, 2.0) = 0.95;
+uniform vec3 rent_direction = vec3(-0.25, 0.6, -0.75);
+// Half-width and half-height of the breach, radians.
+uniform vec2 rent_size = vec2(0.22, 0.13);
+uniform float rent_tone : hint_range(0.0, 2.0) = 1.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -41,16 +65,70 @@ float clouds(vec2 p) {
 	return sum;
 }
 
-// 1 in the clear gap, fading over ragged cloud edges.
-float rent_light(vec3 eye, float torn) {
-	vec2 ahead = normalize(rent_direction.xz);
-	if (dot(eye.xz, ahead) <= 0.0) {
-		return 0.0;
+// Broken line, -0.5..0.5: straight between the knots, never a smooth wave.
+float zigzag(float x, float seed) {
+	float knot = floor(x);
+	return mix(hash21(vec2(knot, seed)), hash21(vec2(knot + 1.0, seed)), x - knot) - 0.5;
+}
+
+float trunk(float height) {
+	return 0.34 * zigzag(height * 5.0, bolt_seed) + 0.11 * zigzag(height * 14.0, bolt_seed + 3.7) + 0.04 * zigzag(height * 37.0, bolt_seed + 8.1);
+}
+
+// x — light of the channel, y — how close the clouds are to it, z — ink around the channel: it stays white on black even over a lit cloud.
+vec3 bolt_light(vec3 eye) {
+	float ahead = dot(eye.xz, bolt_heading);
+	float height = asin(clamp(eye.y, -1.0, 1.0));
+	float side = atan(eye.x * bolt_heading.y - eye.z * bolt_heading.x, ahead) * cos(height);
+	float path = trunk(height);
+	float away = abs(side - path);
+	vec3 light = vec3(0.0, exp(-away * glow_falloff), 0.0);
+	if (bolt <= 0.0 || away > 0.9) {
+		return light;
 	}
-	float side = eye.x * ahead.y - eye.z * ahead.x + 0.035 * sin(eye.y * 11.0) + 0.015 * sin(eye.y * 31.0 + 2.0);
-	float width = rent_width * rent * smoothstep(0.10, 0.55, eye.y) * (1.0 - 0.8 * smoothstep(0.7, 0.98, eye.y));
-	// Thick cloud eats into the gap
-	return rent * (1.0 - smoothstep(width * 0.55, width + 0.015, abs(side) + 0.05 * torn)) + 0.22 * rent * exp(-abs(side) * 9.0) * torn;
+	float slope = (trunk(height + 0.004) - path) / 0.004;
+	// It comes out of the clouds high above and grows down to the valley
+	float grown = step(mix(1.05, -0.05, bolt_reach), height) * (1.0 - smoothstep(0.95, 1.15, height));
+	float line = away / sqrt(1.0 + slope * slope);
+	float width = bolt_width * (0.65 + 0.7 * bolt);
+	light.x = (1.0 - smoothstep(width * 0.6, width, line)) * grown;
+	light.z = (1.0 - smoothstep(width * 3.0, width * 9.0, line)) * grown;
+	if (bolt_reach >= 1.0) {
+		for (int i = 0; i < 3; i++) {
+			float n = float(i);
+			float root = 0.80 - 0.19 * n + 0.10 * hash21(vec2(bolt_seed, n));
+			float reach = 0.17 + 0.17 * hash21(vec2(n, bolt_seed + 5.0));
+			float down = root - height;
+			if (down > 0.0 && down < reach) {
+				float turn = (mod(n + floor(bolt_seed), 2.0) < 1.0 ? 1.0 : -1.0) * (0.75 + 0.6 * hash21(vec2(bolt_seed + 9.0, n)));
+				float bend = trunk(root) + turn * down + 0.11 * zigzag(height * 19.0, bolt_seed + n * 2.3 + 20.0) * min(down * 14.0, 1.0);
+				float twig = abs(side - bend) / sqrt(1.0 + turn * turn);
+				float thin = width * 0.8 * (1.0 - 0.65 * down / reach);
+				light.x = max(light.x, 1.0 - smoothstep(thin * 0.6, thin, twig));
+				light.z = max(light.z, 1.0 - smoothstep(thin * 3.0, thin * 8.0, twig));
+			}
+		}
+	}
+	light.xz *= bolt;
+	return light;
+}
+
+// x — clear gap, y — clouds around it that catch its light.
+vec2 rent_light(vec3 eye, float torn) {
+	vec3 right = normalize(cross(rent_direction, vec3(0.0, 1.0, 0.0)));
+	vec3 up = cross(right, rent_direction);
+	vec2 at = vec2(dot(eye, right), dot(eye, up)) / rent_size;
+	if (dot(eye, rent_direction) <= 0.0) {
+		return vec2(0.0);
+	}
+	// The gap runs askew and its edges are bitten by the clouds themselves
+	at.y += 0.35 * at.x;
+	float turn = atan(at.y, at.x);
+	float ragged = 0.16 * sin(turn * 3.0 + 0.7) + 0.10 * sin(turn * 7.0 + TIME * 0.05) + 0.55 * (torn - 0.45);
+	float away = length(at) + ragged;
+	// It closes from the edges inwards
+	float open = 1.05 * rent;
+	return vec2(1.0 - smoothstep(open - 0.12, open + 0.02, away), exp(-max(away - open, 0.0) * 1.5)) * smoothstep(0.0, 0.25, rent);
 }
 
 void sky() {
@@ -65,17 +143,35 @@ void sky() {
 		ALPHA = 1.0;
 	} else {
 		float torn = HALF_RES_COLOR.r;
-		float tone = torn * mix(cloud_tone, flash_tone, lightning_flash);
-		float away = acos(clamp(dot(EYEDIR, normalize(eclipse_direction)), -1.0, 1.0));
-		float ring = away - eclipse_radius;
-		float corona = exp(-max(ring, 0.0) * 34.0) + 0.35 * exp(-max(ring, 0.0) * 7.0);
+		float edge = 4.0 * torn * (1.0 - torn);
+		float loose = max(-dread, 0.0);
+		float tone = torn * mix(cloud_tone, pale_tone, loose) * (1.0 - max(dread, 0.0));
+
+		vec3 to_sun = normalize(eclipse_direction);
+		float away = acos(clamp(dot(EYEDIR, to_sun), -1.0, 1.0));
+		float ring = max(away - eclipse_radius, 0.0);
+		float corona = exp(-ring * 34.0) + 0.35 * exp(-ring * mix(7.0, 4.0, loose));
+		// Thin threads of the corona: the ring is drawn with a pen, not with a blur
+		vec3 across = normalize(cross(to_sun, vec3(0.0, 1.0, 0.0)));
+		float spin = atan(dot(EYEDIR, cross(across, to_sun)), dot(EYEDIR, across));
+		corona *= 0.82 + 0.18 * sin(spin * 23.0 + 3.0 * sin(spin * 5.0));
 		// The eclipse steps back while the clouds are open: the light must not seem to come from it
-		tone += corona * corona_tone * (1.0 - 0.75 * torn) * (1.0 - 0.75 * rent);
+		tone += corona * corona_tone * (1.0 + loose) * (1.0 - 0.75 * max(dread, 0.0)) * (1.0 - 0.55 * torn) * (1.0 - 0.75 * rent);
+
 		if (rent > 0.0) {
-			tone = max(tone, rent_tone * rent_light(EYEDIR, torn));
+			vec2 gap = rent_light(EYEDIR, torn);
+			tone = max(tone + gap.y * (0.55 * edge + 0.12 * torn), rent_tone * gap.x);
 		}
-		// The moon is solid ink
-		tone *= smoothstep(-0.003, 0.003, ring);
+		// The moon is solid ink. When the seal gives way, it slips and leaves a crescent
+		float moon = acos(clamp(dot(EYEDIR, normalize(to_sun + across * eclipse_radius * slip * loose)), -1.0, 1.0));
+		tone *= smoothstep(-0.003, 0.003, moon - eclipse_radius);
+
+		if (lightning_flash > 0.0) {
+			vec3 strike = bolt_light(EYEDIR);
+			float near = max(strike.y, far_tone);
+			tone += lightning_flash * near * (rim_tone * edge * edge * edge + body_tone * torn) * smoothstep(-0.08, 0.06, EYEDIR.y);
+			tone = tone * (1.0 - 0.9 * strike.z) + 2.0 * strike.x;
+		}
 		COLOR = vec3(tone);
 	}
 }

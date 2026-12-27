@@ -33,6 +33,7 @@ GATE_MOULD = [(0.50, 0.0), (0.46, 0.06), (0.37, 0.06), (0.33, 0.0), (0.33, -0.14
 # ---------------------------------------------------------------- стены ярусов 1–3
 # Глухие простенки под главными балками (u = ±2.18): ни окон, ни аркатуры, в них упираются раскосы
 PIER_IN, PIER_OUT = 1.85, 2.55
+RAIL_TOP = FLIGHT + 1.05     # поручень на угловой площадке
 
 
 def upper_arcade(trim, place, spans):
@@ -40,10 +41,14 @@ def upper_arcade(trim, place, spans):
     string_course(trim, -INNER, INNER, 3.42, place)
     string_course(trim, -INNER, INNER, CLEAR - 0.40, place)
     for u0, u1 in spans:
-        count = max(1, round((u1 - u0) / 1.15))
-        step = (u1 - u0) / count
-        for i in range(count):
-            blind_lancet(trim, u0 + step * (i + 0.5), step / 2 - 0.12, 3.95, 5.15, 0.80, place, 0.13, 0.10, trefoil=True)
+        arcade(trim, place, u0, u1, 3.95, 0.80)
+
+
+def arcade(trim, place, u0, u1, sill, rise):
+    count = max(1, round((u1 - u0) / 1.15))
+    step = (u1 - u0) / count
+    for i in range(count):
+        blind_lancet(trim, u0 + step * (i + 0.5), step / 2 - 0.12, sill, 5.95 - rise, rise, place, 0.13, 0.10, trefoil=True)
 
 
 def niche_opening(deep, trim, place, u, left=NICHE_POCKET, right=NICHE_POCKET):
@@ -69,11 +74,26 @@ def niche_opening(deep, trim, place, u, left=NICHE_POCKET, right=NICHE_POCKET):
 
 
 def wall_plain(stone, trim, tracery, glass, lead):
-    """Стена с узким окном: маршевые стороны A и B."""
+    """Стена с узким окном: сторона нижнего марша A и глухая сторона C яруса 3."""
     place = along_wall()
     window = lancet_window(trim, tracery, glass, lead, place, -3.4, 0.34, 4.55, 5.45, 0.62, 6)
     pierced_panel(stone, -INNER, INNER, 0, CLEAR, [window], place)
-    upper_arcade(trim, place, [(-PIER_IN, PIER_IN), (PIER_OUT, 5.0)])
+    upper_arcade(trim, place, [(-PIER_IN, PIER_IN)])
+    # У верха марша поручень доходит до 4.55 м: аркатура там стоит выше него
+    arcade(trim, place, PIER_OUT, 5.0, RAIL_TOP + 0.25, 0.62)
+
+
+def wall_flight(stone, trim, tracery, glass, lead):
+    """Сторона B, вдоль неё марш поднимается сквозь верхнюю половину стены. Кладка глухая: свет даёт одна бойница, выше поручня. Над ступенями идёт наклонная тяга."""
+    place = along_wall()
+    slit = lancet_window(trim, tracery, glass, lead, place, -3.4, 0.24, RAIL_TOP + 0.50, 5.60, 0.44, 6)
+    pierced_panel(stone, -INNER, INNER, 0, CLEAR, [slit], place)
+    string_course(trim, -INNER, INNER, 3.42, place)
+    # Карниз упирается в наклонную тягу и продолжается за верхом марша
+    skirt = 0.24
+    string_course(trim, -INNER, (CLEAR - 0.40 - skirt - FLIGHT) / SLOPE - CORNER, CLEAR - 0.40, place)
+    string_course(trim, CORNER + 0.2, INNER, CLEAR - 0.40, place)
+    string_course(trim, -CORNER, (CLEAR - skirt - FLIGHT) / SLOPE - CORNER, skirt, sloped(place, SLOPE, FLIGHT + FLIGHT / 2))
 
 
 def wall_niche(stone, trim, tracery, glass, lead, deep):
@@ -254,6 +274,23 @@ def stair_stone(stone, trim, rail):
             blind_lancet(trim, u, 0.52, 0.30, height - 0.85, 0.62, side, 0.13, 0.09)
     for name, base in (("A", 0.0), ("B", FLIGHT)):
         balustrade(rail, -CORNER, CORNER, sloped(side_place(name, width - 0.12), SLOPE, base + FLIGHT / 2))
+    # Столбы: в них упираются торцы перил у начала марша, на углу площадки и наверху, где марш встречает ограду
+    newel(rail, CORNER + 0.10, -3.82, 0.0, 0.19)
+    newel(rail, -3.72, -3.72, FLIGHT, 0.28, 0.42)
+    newel(rail, -3.70, CORNER + 0.10, TIER, 0.30, half_y=0.19)
+
+
+def newel(stone, x, y, base, half, corbel=0.0, half_y=None):
+    """Каменный столб балюстрады: база, стержень, навершие. corbel — на сколько он спускается ниже пола и там сходит на нет."""
+    half_y = half_y or half
+    foot = [(-half * 0.6, -corbel), (0.0, -corbel * 0.45)] if corbel else [(0.02, 0.0)]
+    levels = foot + [(0.02, 0.20), (-0.02, 0.26), (-0.02, 0.88), (0.03, 0.95), (0.03, 1.08), (-half * 0.55, 1.24)]
+    slab(stone, [(x - half, y - half_y), (x + half, y - half_y), (x + half, y + half_y), (x - half, y + half_y)], [(grow, base + w) for grow, w in levels], 0)
+
+
+def rail_post(stone):
+    """Угловой столб ограды колодца: закрывает стык двух балюстрад."""
+    newel(stone, 0.0, 0.0, 0.0, 0.21)
 
 
 def oak_steps(oak, iron, place, base, seed):
@@ -302,6 +339,9 @@ def stair_oak_b(oak, iron):
     """Марш B с площадкой AB: на ярусе 2 он начинается в воздухе, пока трап поднят."""
     landing(oak, iron)
     oak_steps(oak, iron, side_place("B"), FLIGHT, 11)
+    # Столб на внутреннем углу площадки: между перилами двух маршей не остаётся щели
+    timber(oak, (-3.70, -3.70, FLIGHT), (-3.70, -3.70, FLIGHT + 1.16), 0.26, 0.26, up=(1, 0, 0))
+    slab(iron, [(-3.835, -3.835), (-3.565, -3.835), (-3.565, -3.565), (-3.835, -3.565)], [(0, FLIGHT + 0.86), (0, FLIGHT + 0.95)], 0)
 
 
 def stair_oak_a(oak, iron):
@@ -325,6 +365,14 @@ def edge_beam(oak, iron):
         timber(oak, place(u, 0.0, 0.17), place(u + lean, h, 0.17), 0.11, 0.11, up=(1, 0, 0))
     for u in (-1.35, 0.05, 1.4):
         box_at(iron, place, u, 0.20, 0.0, (0.07, 0.42, 0.285))
+
+
+def deck_threshold(oak, iron):
+    """Порог проёма, которым звонарь выходит на настил: брус вдоль края колодца высотой 0.4 м в двух хомутах. Перешагнуть его может только высокий."""
+    place = along_wall()
+    timber(oak, place(-0.98, 0.20, 0), place(0.98, 0.20, 0), 0.24, 0.40)
+    for u in (-0.72, 0.72):
+        box_at(iron, place, u, 0.20, 0.0, (0.07, 0.42, 0.265))
 
 
 def lumber(oak, dark, iron):
@@ -679,11 +727,16 @@ def door_leaf(oak, iron, half, spring, rise, low=0.45, high=1.75):
     top_at = lambda a: next((w0 + (w1 - w0) * (a - half - u0) / (u1 - u0) for (u0, w0), (u1, w1) in zip(curve[1:], curve[2:]) if u0 <= a - half <= u1 and u1 > u0), spring)
     place = lambda a, w, t: Vector((t, a, w))
     for i in range(5):
-        a0, a1 = 0.02 + width * i / 5, 0.02 + width * (i + 1) / 5 - 0.012
-        edge = [a0, (a0 + a1) / 2, a1]
-        tops = [top_at(a) for a in edge]
-        for t, out in ((0.04, 1), (-0.04, -1)):
-            add_face(oak, [place(a0, 0.02, t), place(a1, 0.02, t)] + [place(a, w, t) for a, w in zip(edge[::-1], tops[::-1])], Vector((out, 0, 0)), 0)
+        a0, a1 = 0.02 + width * i / 5, 0.02 + width * (i + 1) / 5 + (0.002 if i < 4 else 0.0)
+        # Доска — замкнутый брусок. Соседние заходят друг в друга на 2 мм: щели нет, шов рисуют снятые фаски
+        edge = [(a0, 0.030), (a0 + 0.012, 0.04), ((a0 + a1) / 2, 0.04), (a1 - 0.012, 0.04), (a1, 0.030)]
+        ring = [(a, t) for a, t in edge] + [(a, -t) for a, t in edge[::-1]]
+        center = place((a0 + a1) / 2, 0.0, 0.0)
+        rows = [[place(a, 0.02, t) for a, t in ring], [place(a, top_at(a), t) for a, t in ring]]
+        grid(oak, rows, 0, lambda c, m=center: Vector((c.x * 8.0, c.y - m.y, 0.0)), closed=True, smooth=False)
+        for (a, t), (b, r) in zip(edge, edge[1:]):
+            for heights, out in (((top_at(a), top_at(b)), UP), ((0.02, 0.02), DOWN)):
+                add_face(oak, [place(a, heights[0], t), place(b, heights[1], r), place(b, heights[1], -r), place(a, heights[0], -t)], out, 0)
     for t in (0.075, -0.075):
         for w in (low, high):
             timber(oak, place(0.06, w, t), place(width - 0.02, w, t), 0.07, 0.17)
@@ -747,6 +800,7 @@ STONES = {"Stone": [M["STONE"]], "Trim": [M["TRIM"], M["SHADE"]]}
 BELFRY = {"Stone": [M["STONE"], M["SHADE"]], "Trim": [M["TRIM"], M["SHADE"]], "Tracery": [M["TRACERY"]], "Louvres": [M["OAK"]]}
 MODULES = {
     "act4_wall_plain": (wall_plain, WALLS),
+    "act4_wall_flight": (wall_flight, WALLS),
     "act4_wall_niche": (wall_niche, HIDING),
     "act4_wall_niche_side": (wall_niche_side, HIDING),
     "act4_wall_gate": (wall_gate, HIDING),
@@ -760,10 +814,12 @@ MODULES = {
     "act4_rail_stone_4": (rail_stone(4.0), {"Rail": [M["TRIM"]]}),
     "act4_rail_stone_7": (rail_stone(7.0), {"Rail": [M["TRIM"]]}),
     "act4_rail_stone_2": (rail_stone(1.8), {"Rail": [M["TRIM"]]}),
+    "act4_rail_post": (rail_post, {"Rail": [M["TRIM"]]}),
     "act4_rail_oak_4": (rail_oak(4.0), OAK),
     "act4_rail_oak_7": (rail_oak(7.0), OAK),
     "act4_rail_oak_2": (rail_oak(1.8), OAK),
     "act4_edge_beam": (edge_beam, OAK),
+    "act4_deck_threshold": (deck_threshold, OAK),
     "act4_lumber": (lumber, OAKS),
     "act4_gate_leaf_l": (gate_leaf(1), OAK),
     "act4_gate_leaf_r": (gate_leaf(-1), OAK),

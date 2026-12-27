@@ -17,8 +17,8 @@
 [sub_resource type="BoxShape3D" id="Box_7p42_0p3_1p8"]
 size = Vector3(7.42, 0.3, 1.8)
 
-[sub_resource type="BoxShape3D" id="Box_6p65_1p05_0p16"]
-size = Vector3(6.65, 1.05, 0.16)
+[sub_resource type="ConvexPolygonShape3D" id="Convex_TrapRail"]
+points = PackedVector3Array(0, -0.2, -0.9, 6.727, -0.2, -0.9, 0, 1.05, -0.9, 6.057, 1.05, -0.9, 0, -0.2, -0.74, 6.727, -0.2, -0.74, 0, 1.05, -0.74, 6.057, 1.05, -0.74)
 
 [sub_resource type="Curve3D" id="Curve_TrapChain"]
 resource_local_to_scene = true
@@ -111,8 +111,8 @@ collision_layer = 16
 collision_mask = 0
 
 [node name="Col" type="CollisionShape3D" parent="Trap/Rail"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.325, 0.525, -0.82)
-shape = SubResource("Box_6p65_1p05_0p16")
+editor_description = "Нижний торец отвесный, когда трап лежит: игрок соскальзывает с перил, а не взбирается на них."
+shape = SubResource("Convex_TrapRail")
 
 [node name="TrapSheave" parent="." instance=ExtResource("act4_sheave")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 6.08, 3.6)

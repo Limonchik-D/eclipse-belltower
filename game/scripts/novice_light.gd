@@ -1,7 +1,8 @@
 class_name NoviceLight
 extends Node3D
 ## Такт 2 на крыше, живой Послушник. Спасённый выходит с фонарём из-за склепа, хромая, идёт вдоль ограды к дренажной арке, оглядывается на башню,
-## сгибается под сводом и уходит. Кого не спасли, того во дворе нет: темнота та же, только никто не идёт. Герой молчит в обоих случаях.
+## сгибается под сводом и уходит. Кого не спасли, того во дворе нет: одна холодная вспышка показывает пустое кладбище и решётку на замке, и снова темно. Взгляд при этом не наезжает.
+## Герой молчит в обоих случаях.
 
 enum Phase { WAITING, WALKING, PAUSED, LEAVING, EMPTY, OVER }
 
@@ -16,8 +17,13 @@ enum Phase { WAITING, WALKING, PAUSED, LEAVING, EMPTY, OVER }
 @export_range(0.0, 1.0) var start_zoom: float = 0.8
 ## Мысль о горгулье должна уйти с экрана раньше, чем появится огонёк.
 @export var silence_sec: float = 1.0
-## Столько во дворе темно, если идти некому. Молния ждёт.
-@export var empty_sec: float = 18.0
+@export_group("Пустой двор")
+## Решётка на замке в дренажной арке: стоит, если Послушника не спасли. Та же, что в Акте V.
+@export var grille: Node3D
+## Столько он вглядывается в темноту, прежде чем ударит вспышка.
+@export var empty_look_sec: float = 0.6
+## Столько после вспышки во дворе темно, и молния ждёт.
+@export var empty_sec: float = 7.0
 @export_group("Походка")
 @export var walk_speed: float = 0.8
 ## Под сводом он идёт согнувшись и медленнее.
@@ -52,6 +58,8 @@ var _phase_time: float = 0.0
 var _silence: float = 0.0
 var _has_breathed: bool = false
 var _is_here: bool = false
+var _is_saved: bool = false
+var _look_time: float = 0.0
 
 @onready var _novice: NoviceVisual = $Novice
 @onready var _lantern: Node3D = $Lantern
@@ -70,6 +78,7 @@ func setup(player: PlayerController, hud: GameHud, lightning: LightningControlle
 	_hud = hud
 	_lightning = lightning
 	lookout.setup(player)
+	_prepare_yard()
 	for i: int in route.size():
 		if i == route.size() - 1:
 			_arch_way = _path.get_baked_length()
@@ -111,6 +120,13 @@ func _set_phase(new_phase: Phase) -> void:
 	_phase_time = 0.0
 
 
+## Судьба Послушника решена ещё в Акте II: от неё зависит и решётка, и наезд взгляда.
+func _prepare_yard() -> void:
+	_is_saved = ChapterManager.novice_fate == ChapterManager.NoviceFate.SAVED
+	lookout.can_zoom = _is_saved
+	grille.visible = not _is_saved
+
+
 ## Пока игрок у пролома, молния молчит: во дворе должно быть темно, есть там кто-то или нет.
 func _wait_for_look(delta: float) -> void:
 	var is_here := _is_at_lookout()
@@ -118,16 +134,20 @@ func _wait_for_look(delta: float) -> void:
 		_is_here = is_here
 		_lightning.is_held = is_here
 	_silence = 0.0 if _hud.is_line_shown() else _silence + delta
-	if not is_here or lookout.amount < start_zoom or _silence < silence_sec:
+	if not is_here or _silence < silence_sec:
+		_look_time = 0.0
 		return
-	if ChapterManager.novice_fate == ChapterManager.NoviceFate.SAVED:
+	if not _is_saved:
+		_look_time = _look_time + delta if lookout.is_gazing() else 0.0
+		if _look_time >= empty_look_sec - lookout.dwell_sec:
+			_set_phase(Phase.EMPTY)
+			_lightning.strike()
+	elif lookout.amount >= start_zoom:
 		_set_phase(Phase.WALKING)
 		_yaw = _get_heading()
 		_novice.pose(&"limp_walk")
 		_walk(walk_speed, 0.0)
 		show()
-	else:
-		_set_phase(Phase.EMPTY)
 
 
 func _is_at_lookout() -> bool:

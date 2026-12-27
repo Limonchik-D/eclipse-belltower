@@ -12,7 +12,7 @@ size = Vector3(0.6, 7, 11)
 size = Vector3(0.1, 7, 11)
 
 [node name="WallPlain" type="Node3D" node_paths=PackedStringArray("panes", "tracery") groups=["lightning_receiver"]]
-editor_description = "Стена башни с узким окном над маршем. +X — в зал, начало координат — середина стены на полу."
+editor_description = "Стена башни с узким окном: сторона нижнего марша A и сторона C яруса 3. +X — в зал, начало координат — середина стены на полу."
 script = ExtResource("gothic_window")
 flash_material = ExtResource("mat_emissive_white")
 panes = [NodePath("Model/Glass")]

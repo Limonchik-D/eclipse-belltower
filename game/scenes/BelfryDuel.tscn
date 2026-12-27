@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/eclipse_seal.gd" id="eclipse_seal"]
 [ext_resource type="Script" path="res://scripts/belfry_duel.gd" id="belfry_duel"]
 [ext_resource type="PackedScene" path="res://scenes/WedgeAxe.tscn" id="WedgeAxe"]
 [ext_resource type="Script" path="res://scripts/slow_motion.gd" id="slow_motion"]
@@ -22,6 +23,10 @@ editor_description = "Схватка на звоннице. Начало коо�
 script = ExtResource("belfry_duel")
 wound_flash = ExtResource("flash_04")
 blood_scene = ExtResource("BloodSplash")
+
+[node name="EclipseSeal" type="Node" parent="."]
+editor_description = "Тьма слабеет, когда выбит клин, и сгущается от каждого удара колокола."
+script = ExtResource("eclipse_seal")
 
 [node name="WedgeAxe" parent="." instance=ExtResource("WedgeAxe")]
 editor_description = "Топор вбит в юго-восточный столб рамы: виден от входа на звонницу."
@@ -59,8 +64,8 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, -2.14, -1.55)
 gizmo_extents = 0.4
 
 [node name="DeckStand" type="Marker3D" parent="."]
-editor_description = "Центр настила, ровно под осью колокола: здесь он звонит, подняв руки к верёвке."
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -2.14, 0)
+editor_description = "Центр настила под колоколом: здесь он звонит. Стоит на 0.22 м позади оси, верёвка проходит перед ним на расстоянии 0.42 м."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -2.14, -0.22)
 gizmo_extents = 0.4
 
 [node name="CollapseLook" type="Marker3D" parent="."]

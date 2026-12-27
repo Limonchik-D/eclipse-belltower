@@ -76,6 +76,7 @@ signal hold_progress_changed(ratio: float)
 @onready var _base_fov: float = camera.fov
 @onready var audio_listener: AudioListener3D = $Head/Camera3D/AudioListener3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
+@onready var manga_post: MangaPostProcess = $Head/Camera3D/MangaPostProcess
 @onready var lantern_rig: Node3D = $Head/Camera3D/LanternRig
 ## Короткий толстый луч от глаз к фонарю размером с сам фонарь. Видит стены и двери, но не низкую мебель и не невидимые барьеры.
 @onready var _lantern_wall_cast: ShapeCast3D = $Head/Camera3D/LanternWallCast

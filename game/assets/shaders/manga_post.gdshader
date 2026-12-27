@@ -35,6 +35,8 @@ uniform vec3 dawn_color : source_color = vec3(1.0, 0.95, 0.86);
 
 group_uniforms runtime;
 uniform float lightning_flash : hint_range(0.0, 1.0) = 0.0;
+// Act IV, the funeral bell. Above zero the dark closes in from the edges of the frame, below zero it lets go.
+uniform float dread : hint_range(-1.0, 1.0) = 0.0;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -110,6 +112,10 @@ void fragment() {
 
 	vec3 scene_linear = textureLod(screen_tex, uv, 0.0).rgb;
 	float mc = ink_response(scene_linear);
+	if (dread != 0.0) {
+		vec2 off_centre = uv * 2.0 - 1.0;
+		mc *= 1.0 - dread * mix(0.35, 1.0, smoothstep(0.05, 0.9, dot(off_centre, off_centre)));
+	}
 
 	// --- Geometry contours: silhouettes from depth, creases from normals ---
 	vec2 g = px * contour_width * max(1.0, VIEWPORT_SIZE.y / 720.0);
