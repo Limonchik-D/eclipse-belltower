@@ -1,12 +1,15 @@
 """Выцарапанные надписи: дверь лестницы, улика «Стража» на Северной эмпоре, плита у фонаря, эпитафии колумбария и статуи, табличка у портала Башни, клеймо каменщика на крыше. Белые царапины на чёрном, маска для manga_scratches.gdshader.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и Pillow. Запуск: python game/tools/draw_door_scratches.py
+Русская надпись — «name.png», остальные языки рядом: «name_en.png», «name_zh_CN.png», «name_ja.png». Клеймо каменщика не переводится.
 У двери левая половина картинки ложится на левую створку, правая — на правую.
 """
 import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
+
+from letter_strokes import LANGUAGES, line_of
 
 TEXTURES = Path(__file__).resolve().parents[1] / "assets" / "textures"
 SUPERSAMPLE = 2
@@ -111,9 +114,58 @@ def engrave(name, seed, panel, panels, tops, letter, step, narrow, nail, light, 
                         scratch(draw, [(x + ox, y + oy) for x, y in points], light * SUPERSAMPLE)
     for stroke in picture:
         scratch(draw, [(x * SUPERSAMPLE, y * SUPERSAMPLE) for x, y in stroke], nail * SUPERSAMPLE)
-    image = image.filter(ImageFilter.GaussianBlur(1.0)).resize((panel[0] * len(panels), panel[1]), Image.LANCZOS)
+    save(image, name)
+
+
+def save(image, name):
+    image = image.filter(ImageFilter.GaussianBlur(1.0)).resize((image.width // SUPERSAMPLE, image.height // SUPERSAMPLE), Image.LANCZOS)
     image.save(TEXTURES / f"{name}.png", optimize=True)
     print(name, image.size)
+
+
+def engrave_translated(name, language, seed, panel, panels, height, nail, light):
+    """То же самое на другом языке. Штрихи берутся из шрифта, строки стоят по центру и ровно делят высоту панели."""
+    random.seed(seed)
+    image = Image.new("L", (panel[0] * len(panels) * SUPERSAMPLE, panel[1] * SUPERSAMPLE), 0)
+    draw = ImageDraw.Draw(image)
+    gap = 0.10 if language == "en" else 0.05
+    for number, texts in enumerate(panels):
+        lines = [line_of(text, language, gap) for text in texts]
+        size = min([height, panel[1] * 0.80 / len(texts)] + [panel[0] * 0.92 / width for _, width in lines])
+        pitch = panel[1] / len(texts)
+        for row, (letters, width) in enumerate(lines):
+            left = number * panel[0] + (panel[0] - width * size) / 2
+            top = pitch * (row + 0.5) - size / 2
+            wobble = size / 168
+            for strokes in letters:
+                dx, dy = random.uniform(-6, 6) * wobble, random.uniform(-8, 8) * wobble
+                slant = random.uniform(-0.05, 0.05)
+                for stroke in strokes:
+                    points = [((left + dx + (x + slant * (1 - y)) * size) * SUPERSAMPLE, (top + dy + y * size) * SUPERSAMPLE) for x, y in stroke]
+                    scratch(draw, points, nail * SUPERSAMPLE)
+                    ox, oy = random.uniform(-5, 5) * wobble * SUPERSAMPLE, random.uniform(-4, 4) * wobble * SUPERSAMPLE
+                    scratch(draw, [(x + ox, y + oy) for x, y in points], light * SUPERSAMPLE)
+    save(image, f"{name}_{language}")
+
+
+# Надписи на остальных языках: панель, высота буквы, толщина борозд и строки. Слова — те же, что в translations.csv
+TRANSLATED = {
+    "stair_door_scratches": ((704, 512), 176, (17, 4), {
+        "en": [["HIDE", "THE FIRE."], ["HE COMES", "TO LIGHT"]], "zh_CN": [["掩住", "火光。"], ["他循光", "而来"]], "ja": [["火を", "隠せ。"], ["奴は光に", "寄る"]]}),
+    "clue_guard_scratches": ((1024, 560), 108, (9, 3), {
+        "en": [["THE GUARD LOOKS", "WHERE THE LAST", "UNBROKEN ONE", "WAS REACHING."]], "zh_CN": [["守卫所望之处，", "正是最后一个", "不屈之人", "伸手的方向。"]],
+        "ja": [["番人が見つめるのは、", "最後まで折れなかった者が", "手を伸ばした先。"]]}),
+    "crypt_plinth_scratches": ((1024, 704), 160, (13, 4), {
+        "en": [["DON'T WAIT", "TO BE CALLED.", "WALK OUT", "YOURSELF."]], "zh_CN": [["别等人来唤。", "自己走出去。"]], "ja": [["呼ばれるのを", "待つな。", "自分で出ていけ。"]]}),
+    "crypt_epitaph_scratches": ((768, 1152), 116, (10, 3), {
+        "en": [["HE WALKS ABOVE", "AGAIN. THE GRATE", "SHOOK - WE BLEW", "OUT THE FLAME.", "BROTHER MATHIS", "WAS TOO SLOW."]],
+        "zh_CN": [["他又在上面", "走动。铁栅", "一颤，我们", "吹灭了火。", "马蒂斯兄弟", "没来得及。"]],
+        "ja": [["上をまた", "歩いている。", "格子が震え、", "火を吹き", "消した。", "修道士", "マティスは", "間に合わ", "なかった。"]]}),
+    "statue_epitaph_scratches": ((1024, 640), 150, (12, 4), {
+        "en": [["SHE WAS THE LAST", "TO CLOSE", "HER EYES"]], "zh_CN": [["她最后一个", "闭上双眼"]], "ja": [["最後に", "目を閉じた"]]}),
+    "tower_plaque_scratches": ((1024, 736), 156, (13, 4), {
+        "en": [["THREE LEVERS", "EARLIEST", "TO LATEST"]], "zh_CN": [["三根拉杆", "从最早", "到最晚"]], "ja": [["三つのレバー", "早い年から", "遅い年へ"]]}),
+}
 
 
 if __name__ == "__main__":
@@ -125,3 +177,6 @@ if __name__ == "__main__":
     engrave("statue_epitaph_scratches", 48, (1024, 640), [["ОНА ЗАКРЫЛА", "ГЛАЗА", "ПОСЛЕдНЕЙ"]], (44, 244, 444), (52, 142), 82, 44, 13, 4)
     engrave("tower_plaque_scratches", 57, (1024, 736), [["ТРИ РЫЧАГА", "ОТ РАННЕГО", "К ПОЗдНЕМУ"]], (56, 288, 520), (62, 152), 92, 46, 14, 4)
     engrave("mason_mark_scratches", 26, (768, 768), [["D.M. · MMXXVI"]], (610,), (46, 104), 66, 32, 11, 3, MASON_MARK)
+    for title, (size, tall, (deep, faint), texts) in TRANSLATED.items():
+        for tongue in LANGUAGES:
+            engrave_translated(title, tongue, 70, size, texts[tongue], tall, deep, faint)

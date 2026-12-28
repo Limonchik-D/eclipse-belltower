@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/inscription.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/act3_epitaph.glb" id="2"]
 [ext_resource type="Material" path="res://assets/shaders/mat_statue_epitaph_scratches.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/statue_epitaph_scratches.png" id="mask_ru"]
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(0.52, 0.325)
@@ -13,8 +15,8 @@ size = Vector3(0.3, 0.7, 0.75)
 [node name="StatueEpitaph" type="Node3D"]
 editor_description = "Доска с эпитафией на западной грани постамента. Лицо в +X. На камне — начало строки, целиком её даёт E."
 script = ExtResource("1")
-line = "Она закрыла глаза последней — и фонарь в её руках так и не погас."
-journal_title = "НА ПОСТАМЕНТЕ СТАТУИ"
+line = "STATUE"
+journal_title = "STATUE_TITLE"
 
 [node name="Model" parent="." instance=ExtResource("2")]
 
@@ -35,3 +37,8 @@ monitoring = false
 [node name="Col" type="CollisionShape3D" parent="InteractZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 shape = SubResource("zone")
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("3")
+texture = ExtResource("mask_ru")

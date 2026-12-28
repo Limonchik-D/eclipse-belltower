@@ -17,7 +17,7 @@ signal clue_read(title: String, text: String)
 @export_group("Записи паломника")
 ## Книжка, которую можно взять в этом акте. Если записи паломника уже у игрока, она исчезает.
 @export var journal_pickup: PickupItem
-@export var journal_thought: String = "Записи паломника и обломок угля. В темноте память подводит быстрее ног."
+@export var journal_thought: String = "JOURNAL_THOUGHT"
 @export_group("Звук")
 ## Фоновая петля акта: имя узла в AudioManager.tscn.
 @export var ambience: StringName = &"CryptAmbience"

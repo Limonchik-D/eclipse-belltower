@@ -236,7 +236,7 @@ func _on_player_caught(killer: FacelessBellringer) -> void:
 func _on_kill_struck() -> void:
 	AudioManager.play(&"BellringerCatch")
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	hud.show_caught_overlay()
+	hud.show_caught_overlay(act_level.act)
 
 
 func _on_retry_requested() -> void:

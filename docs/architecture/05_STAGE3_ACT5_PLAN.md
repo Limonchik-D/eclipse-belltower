@@ -45,7 +45,7 @@
 
 Под сводом 1,71 м. `LowPassage` плавно опускает голову игрока на подходе и поднимает после. Приседания в игре нет.
 
-Метки финала: `DawnPanoramaSpot`, `RoadsideSpot`, `DawnDebugSpot`, `DawnFinale/CathedralSpot`.
+Метки финала: `DawnPanoramaSpot`, `DawnWakeSpot`, `RoadsideSpot`, `DawnDebugSpot`, `DawnDebugSpotArch`, `DawnFinale/CathedralSpot`.
 
 ## Переход и сохранение
 

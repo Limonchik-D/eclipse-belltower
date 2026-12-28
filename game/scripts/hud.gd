@@ -5,6 +5,9 @@ extends CanvasLayer
 
 signal retry_requested
 
+## С этого кода начинаются знаки китайского и японского письма, до него — буквы.
+const FIRST_GLYPH: int = 0x2E80
+
 @export_group("Счётчик печатей и противовесов")
 ## Сколько секунд счётчик виден, прежде чем погаснуть.
 @export var seal_counter_duration: float = 3.5
@@ -21,6 +24,8 @@ signal retry_requested
 @export var line_duration: float = 4.5
 ## Длинной строке — время на чтение: секунд на знак.
 @export var line_seconds_per_char: float = 0.055
+## Иероглиф и кана несут больше буквы, читать их дольше.
+@export var line_seconds_per_glyph: float = 0.14
 @export var line_fade_in: float = 0.35
 @export var line_fade_out: float = 0.6
 ## На сколько пикселей строка всплывает, пока появляется.
@@ -34,6 +39,13 @@ signal retry_requested
 
 var _prompt_text: String = ""
 var _hint_text: String = ""
+## Что сейчас на экране — ключами перевода: язык могут сменить, пока строка ещё видна.
+var _item_text: String = ""
+var _line_text: String = ""
+var _line_format: String = "%s"
+var _counter_text: String = ""
+var _counter_values: Array[int] = [0, 0]
+var _caught_act: Acts.Id = Acts.Id.NONE
 var _is_caught_input_ready: bool = false
 var _are_lines_held: bool = false
 var _stamina_tween: Tween
@@ -52,7 +64,7 @@ var _caught_tween: Tween
 @onready var item_label: Label = $HudRoot/ItemNotice/Row/Label
 @onready var new_clue_indicator: HBoxContainer = $HudRoot/NewClueIndicator
 @onready var new_clue_label: Label = $HudRoot/NewClueIndicator/Label
-## Текст с местом для клавиши, как он записан в сцене.
+## Ключ текста с местом для клавиши, как он записан в сцене.
 @onready var _new_clue_text: String = new_clue_label.text
 @onready var reticle_dot: ColorRect = $HudRoot/ReticleDot
 @onready var hold_ring: HoldRing = $HudRoot/HoldRing
@@ -71,12 +83,15 @@ var _caught_tween: Tween
 @onready var caught_dim: ColorRect = $CaughtOverlay/DimRect
 @onready var caught_content: Control = $CaughtOverlay/CenterBox/CaughtVBox
 @onready var retry_button: Button = %RetryButton
+@onready var _retry_text: String = retry_button.text
+@onready var _shortcut_label: Label = %ShortcutHint
+@onready var _shortcut_text: String = _shortcut_label.text
 
 
 func _ready() -> void:
 	retry_button.pressed.connect(retry_requested.emit)
-	GameSettings.keys_changed.connect(_update_key_names)
-	_update_key_names()
+	GameSettings.keys_changed.connect(_update_texts)
+	_update_texts()
 	hud_root.hide()
 	new_clue_indicator.hide()
 	clear()
@@ -159,12 +174,12 @@ func set_stamina(ratio: float) -> void:
 
 ## Счётчик плавно появляется, держится seal_counter_duration секунд и гаснет.
 func show_seal_counter(broken: int, total: int) -> void:
-	_show_counter("Печати: %d / %d" % [broken, total])
+	_show_counter("HUD_SEALS", [broken, total])
 
 
 ## Опущенные рычаги капелл, на том же месте.
 func show_lever_counter(pulled: int, total: int) -> void:
-	_show_counter("Противовесы: %d / %d" % [pulled, total])
+	_show_counter("HUD_LEVERS", [pulled, total])
 
 
 func hide_counter() -> void:
@@ -175,6 +190,7 @@ func hide_counter() -> void:
 
 ## Взятый предмет: иконка и название под счётчиком печатей. Инвентаря в игре нет, это только весть.
 func show_item(text: String, icon: Texture2D) -> void:
+	_item_text = text
 	item_label.text = GameSettings.fill_keys(text)
 	item_icon.texture = icon
 	_item_tween = _show_for(item_notice, _item_tween, seal_counter_fade, item_notice_duration)
@@ -204,13 +220,13 @@ func set_new_clue_shown(is_shown: bool) -> void:
 
 ## Мысль героя.
 func show_thought(text: String) -> void:
-	_show_line(thought_format % text, get_line_time(text))
+	_show_line(text, thought_format)
 	AudioManager.play(thought_accent)
 
 
 ## Слышная речь другого персонажа.
 func show_speech(text: String) -> void:
-	_show_line(text, get_line_time(text))
+	_show_line(text, "%s")
 
 
 func is_line_shown() -> bool:
@@ -229,15 +245,20 @@ func hold_lines(is_held: bool) -> void:
 			tween.play()
 
 
-## Сколько секунд строка стоит на экране, не считая появления и угасания.
+## Сколько секунд строка стоит на экране, не считая появления и угасания. Время зависит от языка: читают перевод, а не ключ.
 func get_line_time(text: String) -> float:
-	return maxf(line_duration, text.length() * line_seconds_per_char)
+	var seconds := 0.0
+	for character: String in tr(text):
+		seconds += line_seconds_per_glyph if character.unicode_at(0) >= FIRST_GLYPH else line_seconds_per_char
+	return maxf(line_duration, seconds)
 
 
-func _show_line(text: String, duration: float) -> void:
+func _show_line(text: String, line_format: String) -> void:
 	if _line_tween != null:
 		_line_tween.kill()
-	line_label.text = text
+	_line_text = text
+	_line_format = line_format
+	line_label.text = line_format % tr(text)
 	line_panel.modulate.a = 0.0
 	_line_content.position.y = line_rise
 	line_panel.show()
@@ -245,7 +266,7 @@ func _show_line(text: String, duration: float) -> void:
 	_line_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	_line_tween.tween_property(line_panel, "modulate:a", 1.0, line_fade_in)
 	_line_tween.parallel().tween_property(_line_content, "position:y", 0.0, line_fade_in).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_line_tween.tween_interval(duration)
+	_line_tween.tween_interval(get_line_time(text))
 	_line_tween.tween_property(line_panel, "modulate:a", 0.0, line_fade_out)
 	_line_tween.tween_callback(line_panel.hide)
 	if _are_lines_held:
@@ -259,8 +280,11 @@ func show_act_title(text: String) -> void:
 		_act_title_tween.pause()
 
 
-func show_caught_overlay() -> void:
+## act — акт, который игрок повторит.
+func show_caught_overlay(act: Acts.Id) -> void:
 	_hide_caught_overlay()
+	_caught_act = act
+	_update_caught_texts()
 	caught_overlay.visible = true
 
 	# Удар: белый кадр, чёрный кадр, белая вспышка, затем чёрная вуаль с текстом
@@ -297,14 +321,26 @@ func _update_prompt_panel() -> void:
 	prompt_panel.visible = not prompt_label.text.is_empty()
 
 
-## Игрок сменил клавиши в настройках.
-func _update_key_names() -> void:
+## Игрок сменил в настройках клавиши или язык. Подсказку под прицелом обновит PlayerController.
+func _update_texts() -> void:
 	new_clue_label.text = GameSettings.fill_keys(_new_clue_text)
+	item_label.text = GameSettings.fill_keys(_item_text)
+	line_label.text = _line_format % tr(_line_text)
+	if not _counter_text.is_empty():
+		seal_counter_label.text = tr(_counter_text) % _counter_values
+	_update_caught_texts()
 	_update_prompt_panel()
 
 
-func _show_counter(text: String) -> void:
-	seal_counter_label.text = text
+func _update_caught_texts() -> void:
+	retry_button.text = tr(_retry_text) % Acts.NUMERALS[_caught_act]
+	_shortcut_label.text = tr(_shortcut_text) % Acts.NUMERALS[_caught_act]
+
+
+func _show_counter(text: String, values: Array[int]) -> void:
+	_counter_text = text
+	_counter_values = values
+	seal_counter_label.text = tr(text) % values
 	_counter_tween = _show_for(seal_counter, _counter_tween, seal_counter_fade, seal_counter_duration)
 
 

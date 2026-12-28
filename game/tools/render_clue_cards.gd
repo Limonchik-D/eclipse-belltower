@@ -2,6 +2,7 @@ extends SceneTree
 ## Картинки карточек: крупные планы самих предметов из сцен Актов II–IV. Нужно окно, headless не рисует:
 ## godot --path game -s res://tools/render_clue_cards.gd -- chronicle_last_service
 ## После «--» — имена картинок, без них перерисуются все.
+## Надпись на камне у табличек на разных языках своя: «-- tower_plaque_card --language=ja» снимет tower_plaque_card_ja.png.
 ## Серые PNG 3:4 в assets/textures/. Перерисовать, если изменилась модель улики.
 
 const OUT: String = "res://assets/textures/%s.png"
@@ -44,6 +45,11 @@ func _run() -> void:
 	camera.add_child(light)
 	light.position = Vector3(-0.5, 0.6, 0.0)
 	var names := OS.get_cmdline_user_args()
+	var suffix := ""
+	for argument: String in names:
+		if argument.begins_with("--language="):
+			suffix = "_" + argument.trim_prefix("--language=")
+			root.get_node("GameSettings").language = suffix.trim_prefix("_")
 	var act: Node
 	for shot: Array in SHOTS:
 		if not names.is_empty() and not shot[0] in names:
@@ -62,6 +68,6 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var image := root.get_texture().get_image()
 		image.convert(Image.FORMAT_L8)
-		image.save_png(OUT % shot[0])
-		print("Готово: %s %s" % [shot[0], root.size])
+		image.save_png(OUT % (shot[0] + suffix))
+		print("Готово: %s %s" % [shot[0] + suffix, root.size])
 	quit()

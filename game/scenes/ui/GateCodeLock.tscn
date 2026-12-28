@@ -59,7 +59,7 @@ offset_right = 540.0
 offset_bottom = 72.0
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 26
-text = "Засов Врат"
+text = "GATES_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -108,7 +108,7 @@ offset_top = 396.0
 offset_right = 540.0
 offset_bottom = 424.0
 theme_override_font_sizes/font_size = 18
-text = "Три диска. Три знака."
+text = "GATES_IDLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -119,7 +119,7 @@ offset_left = 130.0
 offset_top = 430.0
 offset_right = 450.0
 offset_bottom = 478.0
-text = "Повернуть засов"
+text = "GATES_TURN"
 
 [node name="Keys" type="Label" parent="Root/Panel"]
 modulate = Color(1, 1, 1, 0.7)
@@ -129,6 +129,6 @@ offset_top = 490.0
 offset_right = 550.0
 offset_bottom = 528.0
 theme_override_font_sizes/font_size = 15
-text = "{move_left} / {move_right} — диск    {move_forward} / {move_back} — знак    {interact} — повернуть    Esc — отойти"
+text = "GATES_KEYS"
 horizontal_alignment = 1
 vertical_alignment = 1

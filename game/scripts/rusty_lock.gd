@@ -11,8 +11,8 @@ signal strained
 ## Игрок взялся за замок без прута.
 signal tool_missing
 
-@export var prompt: String = "{interact} — сбить замок"
-@export var prompt_no_tool: String = "{interact} — осмотреть замок"
+@export var prompt: String = "NOVICE_LOCK_BREAK"
+@export var prompt_no_tool: String = "LOOK_LOCK"
 @export var hold_duration: float = 2.4
 ## Дальше этого по горизонтали рука до замка не дотянется: смотреть можно, сбивать нельзя.
 @export var reach_distance: float = 1.6

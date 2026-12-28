@@ -8,7 +8,7 @@ signal seal_broken(seal_index: int)
 signal noise_made(world_position: Vector3, radius: float)
 
 @export var seal_index: int = 0
-@export var prompt_intact: String = "{interact} — сорвать печать"
+@export var prompt_intact: String = "SEAL_BREAK"
 ## Сколько секунд держать E.
 @export var hold_duration: float = 2.2
 ## За сколько секунд смолкают цепи, если E отпустили.

@@ -9,9 +9,9 @@ signal dial_turned(dial: int, direction: int)
 ## Игрок повернул засов. Знаки слева направо, от 1 до 6.
 signal code_tried(code: Array[int])
 
-@export var text_idle: String = "Три диска. Три знака."
-@export var text_jammed: String = "Засов заклинило."
-@export var text_accepted: String = "Засов отошёл."
+@export var text_idle: String = "GATES_IDLE"
+@export var text_jammed: String = "GATES_JAMMED"
+@export var text_accepted: String = "GATES_ACCEPTED"
 @export var open_duration: float = 0.18
 ## Сколько секунд окно держится после верного кода.
 @export var accepted_duration: float = 0.7
@@ -32,7 +32,7 @@ var _shake_tween: Tween
 @onready var _status: Label = %Status
 @onready var _turn_button: Button = %TurnButton
 @onready var _keys: Label = $Root/Panel/Keys
-## Текст с местами для клавиш, как он записан в сцене.
+## Ключ текста с местами для клавиш, как он записан в сцене.
 @onready var _keys_text: String = _keys.text
 @onready var _dials: Array[GateDial] = [%Dial1, %Dial2, %Dial3]
 

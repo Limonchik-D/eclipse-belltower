@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="rule"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
 [ext_resource type="PackedScene" path="res://scenes/ui/KeyBindButton.tscn" id="key"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LanguageButton.tscn" id="language"]
 
 [node name="SettingsPanel" type="Control"]
 process_mode = 3
@@ -49,7 +50,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 36
-text = "Настройки"
+text = "MENU_SETTINGS"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
@@ -72,7 +73,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "Обзор, звук и рисунок"
+text = "SETTINGS_LOOK"
 
 [node name="Sliders" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
 layout_mode = 2
@@ -82,7 +83,7 @@ columns = 3
 
 [node name="MouseLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 layout_mode = 2
-text = "Обзор мышью"
+text = "SETTINGS_MOUSE"
 
 [node name="MouseSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 unique_name_in_owner = true
@@ -104,7 +105,7 @@ horizontal_alignment = 2
 
 [node name="StickLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 layout_mode = 2
-text = "Обзор стиком"
+text = "SETTINGS_STICK"
 
 [node name="StickSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 unique_name_in_owner = true
@@ -126,7 +127,7 @@ horizontal_alignment = 2
 
 [node name="VolumeLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 layout_mode = 2
-text = "Общая громкость"
+text = "SETTINGS_VOLUME"
 
 [node name="VolumeSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 unique_name_in_owner = true
@@ -147,7 +148,7 @@ horizontal_alignment = 2
 
 [node name="RenderLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 layout_mode = 2
-text = "Масштаб рендера 3D"
+text = "SETTINGS_RENDER"
 
 [node name="RenderSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 unique_name_in_owner = true
@@ -169,7 +170,7 @@ horizontal_alignment = 2
 
 [node name="InkLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 layout_mode = 2
-text = "Плотность штриховки и зерна"
+text = "SETTINGS_INK"
 
 [node name="InkSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
 unique_name_in_owner = true
@@ -188,6 +189,43 @@ custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100 %"
 horizontal_alignment = 2
+
+[node name="HeadLanguage" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_LANGUAGE"
+
+[node name="Languages" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Russian" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "Русский"
+language = "ru"
+code = "ru"
+
+[node name="English" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "English"
+language = "en"
+code = "en"
+
+[node name="Chinese" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "简体中文"
+language = "zh_CN"
+code = "zh_CN"
+
+[node name="Japanese" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "日本語"
+language = "ja"
+code = "ja"
 
 [node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Columns"]
 custom_minimum_size = Vector2(1, 0)
@@ -210,25 +248,25 @@ columns = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "Управление"
+text = "SETTINGS_CONTROLS"
 
 [node name="HeadKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "Клавиатура"
+text = "SETTINGS_KEYBOARD"
 
 [node name="HeadPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "Геймпад"
+text = "SETTINGS_GAMEPAD"
 
 [node name="ForwardAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Вперёд"
+text = "ACTION_FORWARD"
 
 [node name="ForwardKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -238,13 +276,13 @@ action = &"move_forward"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Левый стик"
+text = "PAD_LEFT_STICK"
 
 [node name="BackAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Назад"
+text = "ACTION_BACK"
 
 [node name="BackKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -254,13 +292,13 @@ action = &"move_back"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Левый стик"
+text = "PAD_LEFT_STICK"
 
 [node name="LeftAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Влево"
+text = "ACTION_LEFT"
 
 [node name="LeftKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -270,13 +308,13 @@ action = &"move_left"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Левый стик"
+text = "PAD_LEFT_STICK"
 
 [node name="RightAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Вправо"
+text = "ACTION_RIGHT"
 
 [node name="RightKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -286,13 +324,13 @@ action = &"move_right"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Левый стик"
+text = "PAD_LEFT_STICK"
 
 [node name="SprintAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Спринт (шумно)"
+text = "ACTION_SPRINT"
 
 [node name="SprintKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -302,13 +340,13 @@ action = &"sprint"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Нажать левый стик"
+text = "PAD_LEFT_STICK_PRESS"
 
 [node name="LanternAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Фонарь"
+text = "LANTERN"
 
 [node name="LanternKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -324,7 +362,7 @@ text = "X"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Взаимодействие"
+text = "ACTION_INTERACT"
 
 [node name="ActKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -340,7 +378,7 @@ text = "A"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Записи паломника"
+text = "JOURNAL"
 
 [node name="JournalKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
@@ -356,26 +394,26 @@ text = "Back"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Смотреть"
+text = "ACTION_LOOK"
 
 [node name="LookKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
-text = "Мышь"
+text = "MOUSE"
 
 [node name="LookPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
-text = "Правый стик"
+text = "PAD_RIGHT_STICK"
 
 [node name="PauseAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "Пауза"
+text = "PAUSE_TITLE"
 
 [node name="PauseKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
 layout_mode = 2
@@ -396,7 +434,7 @@ custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 15
-text = "Стрелки тоже ведут героя, ЛКМ — фонарь"
+text = "SETTINGS_KEYS_NOTE"
 horizontal_alignment = 1
 
 [node name="ResetButton" parent="CenterBox/Panel/Margin/VBox/Columns/Right" instance=ExtResource("item")]
@@ -405,7 +443,7 @@ custom_minimum_size = Vector2(300, 38)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 19
-text = "Сбросить по умолчанию"
+text = "SETTINGS_RESET"
 
 [node name="Rule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
@@ -419,4 +457,4 @@ expand_mode = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Назад"
+text = "MENU_BACK"

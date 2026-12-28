@@ -5,8 +5,8 @@ extends Control
 signal closed
 
 ## Строка под клавишами, пока сказать нечего.
-@export var keys_note: String = "Стрелки тоже ведут героя, ЛКМ — фонарь"
-@export var keys_waiting: String = "%s: новая клавиша. Esc — отмена"
+@export var keys_note: String = "SETTINGS_KEYS_NOTE"
+@export var keys_waiting: String = "SETTINGS_KEYS_WAITING"
 
 ## Кнопка, которая ждёт клавишу.
 var _waiting: KeyBindButton
@@ -34,6 +34,8 @@ func _ready() -> void:
 	_ink_slider.value_changed.connect(_on_ink_changed)
 	for button: KeyBindButton in %Controls.find_children("*", "KeyBindButton"):
 		button.pressed.connect(_wait_for_key.bind(button))
+	for button: LanguageButton in %Languages.get_children():
+		button.pressed.connect(_on_language_pressed)
 	_reset_button.pressed.connect(_on_reset_pressed)
 	_back_button.pressed.connect(close)
 
@@ -76,7 +78,7 @@ func close() -> void:
 func _wait_for_key(button: KeyBindButton) -> void:
 	_waiting = button
 	button.is_waiting = true
-	_keys_message.text = keys_waiting % GameSettings.REBINDABLE[button.action]
+	_keys_message.text = tr(keys_waiting) % tr(GameSettings.REBINDABLE[button.action])
 
 
 ## Пока кнопка ждёт, до меню не доходит ничего, кроме движения мыши. Занятая клавиша не принимается, и ожидание продолжается.
@@ -106,6 +108,11 @@ func _stop_waiting(message: String) -> void:
 func _on_reset_pressed() -> void:
 	GameSettings.reset_keys()
 	_keys_message.text = keys_note
+
+
+## Язык ставит сама кнопка. Сообщение о занятой клавише собрано на прежнем языке, его убираем.
+func _on_language_pressed() -> void:
+	_stop_waiting(keys_note)
 
 
 func _on_mouse_changed(value: float) -> void:

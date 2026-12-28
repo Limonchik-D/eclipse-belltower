@@ -1,0 +1,229 @@
+keys,ru,en,zh_CN,ja
+GAME_TITLE,Колокольня Затмения,Eclipse Belltower,日蚀钟楼,蝕の鐘楼
+MENU_TITLE,Колокольня\nЗатмения,Eclipse\nBelltower,日蚀钟楼,蝕の鐘楼
+MENU_CONTINUE,Продолжить (Акт %s),Continue (Act %s),继续（第 %s 幕）,続ける（第 %s 幕）
+MENU_START,Начать путь,Begin the Path,踏上路途,道を始める
+MENU_SETTINGS,Настройки,Settings,设置,設定
+MENU_QUIT,Покинуть собор,Leave the Cathedral,离开大教堂,大聖堂を去る
+MENU_BACK,Назад,Back,返回,戻る
+PAUSE_TITLE,Пауза,Pause,暂停,一時停止
+PAUSE_RESUME,Продолжить,Resume,继续,再開
+PAUSE_MAIN_MENU,В главное меню,Main Menu,返回主菜单,メインメニューへ
+PAUSE_LEAVE,Уйти?,Leave?,要离开吗？,立ち去るのか？
+PAUSE_WARNING,"Всё, что сделано в этом акте, пропадёт. Его придётся пройти сначала.",Everything done in this act will be lost. You will have to walk it again from the start.,这一幕中所做的一切都将失去。你必须从头再走一遍。,この幕で成したことは失われる。\n初めから歩き直すことになる。
+PAUSE_STAY,Остаться,Stay,留下,とどまる
+SETTINGS_LANGUAGE,Язык · Language,Language,语言 · Language,言語 · Language
+SETTINGS_LOOK,"Обзор, звук и рисунок","View, sound and ink",视角、声音与画面,視点・音・描線
+SETTINGS_MOUSE,Обзор мышью,Mouse look,鼠标灵敏度,マウス感度
+SETTINGS_STICK,Обзор стиком,Stick look,摇杆灵敏度,スティック感度
+SETTINGS_VOLUME,Общая громкость,Master volume,主音量,全体の音量
+SETTINGS_RENDER,Масштаб рендера 3D,3D render scale,3D 渲染比例,3D描画スケール
+SETTINGS_INK,Плотность штриховки и зерна,Hatching and grain density,排线与颗粒浓度,ハッチングと粒子の濃さ
+SETTINGS_CONTROLS,Управление,Controls,操作,操作
+SETTINGS_KEYBOARD,Клавиатура,Keyboard,键盘,キーボード
+SETTINGS_GAMEPAD,Геймпад,Gamepad,手柄,ゲームパッド
+SETTINGS_RESET,Сбросить по умолчанию,Reset to Defaults,恢复默认,初期設定に戻す
+SETTINGS_KEYS_NOTE,"Стрелки тоже ведут героя, ЛКМ — фонарь","Arrow keys also walk, LMB — lantern",方向键也可移动，鼠标左键 — 提灯,矢印キーでも移動、左クリック — 角灯
+SETTINGS_KEYS_WAITING,%s: новая клавиша. Esc — отмена,%s: press a new key. Esc — cancel,%s：请按新按键。Esc — 取消,%s：新しいキーを押す。Esc — 取消
+SETTINGS_KEY_PRESS,Нажмите…,Press a key…,请按键…,キー入力…
+SETTINGS_KEY_RESERVED,Клавиша «%s» занята системой,The “%s” key is reserved by the system,“%s”键被系统占用,「%s」キーはシステムが使用中
+SETTINGS_KEY_TAKEN,Клавиша «%s» уже занята: %s,The “%s” key is already taken: %s,“%s”键已被占用：%s,「%s」キーは使用中：%s
+ACTION_FORWARD,Вперёд,Forward,前进,前進
+ACTION_BACK,Назад,Back,后退,後退
+ACTION_LEFT,Влево,Left,向左,左へ
+ACTION_RIGHT,Вправо,Right,向右,右へ
+ACTION_SPRINT,Спринт (шумно),Sprint (loud),奔跑（有声响）,走る（音が立つ）
+ACTION_SPRINT_SHORT,Спринт,Sprint,奔跑,走る
+ACTION_INTERACT,Взаимодействие,Interact,互动,調べる
+ACTION_LOOK,Смотреть,Look,环视,見回す
+PAD_LEFT_STICK,Левый стик,Left stick,左摇杆,左スティック
+PAD_LEFT_STICK_PRESS,Нажать левый стик,Press left stick,按下左摇杆,左スティック押し込み
+PAD_RIGHT_STICK,Правый стик,Right stick,右摇杆,右スティック
+MOUSE,Мышь,Mouse,鼠标,マウス
+KEY_SPACE,Пробел,Space,空格,スペース
+KEY_UP,стрелка вверх,Up arrow,上方向键,上矢印
+KEY_DOWN,стрелка вниз,Down arrow,下方向键,下矢印
+KEY_LEFT,стрелка влево,Left arrow,左方向键,左矢印
+KEY_RIGHT,стрелка вправо,Right arrow,右方向键,右矢印
+ACT1_TITLE,АКТ I — ПОДЗЕМНАЯ КРИПТА,ACT I — THE CRYPT BELOW,第 I 幕 — 地下墓窟,第 I 幕 — 地下墓所
+ACT2_TITLE,АКТ II — НЕФ СОБОРА,ACT II — THE CATHEDRAL NAVE,第 II 幕 — 大教堂中殿,第 II 幕 — 大聖堂の身廊
+ACT3_TITLE,АКТ III — ЦЕНА ПОСЛУШАНИЯ,ACT III — THE PRICE OF OBEDIENCE,第 III 幕 — 顺从的代价,第 III 幕 — 服従の代償
+ACT4_TITLE,"АКТ IV — СВЕТ, КОТОРОГО НЕ ЖДАЛИ",ACT IV — A LIGHT NO ONE AWAITED,第 IV 幕 — 无人等待的光,第 IV 幕 — 誰も待たなかった光
+ACT5_TITLE,АКТ V — ВЫЙТИ ЖИВЫМ,ACT V — TO LEAVE ALIVE,第 V 幕 — 活着离开,第 V 幕 — 生きて出る
+HUD_SEALS,Печати: %d / %d,Seals: %d / %d,封印：%d / %d,封印：%d / %d
+HUD_LEVERS,Противовесы: %d / %d,Counterweights: %d / %d,配重：%d / %d,錘：%d / %d
+HUD_NEW_NOTE,[{journal}] Новая запись,[{journal}] New entry,[{journal}] 新的记录,[{journal}] 新しい記録
+CAUGHT_TITLE,ЗВОНАРЬ НАСТИГ ВАС,THE BELLRINGER FOUND YOU,敲钟人追上了你,鐘撞きに捕まった
+CAUGHT_ADVICE,"Гасите фонарь и укрывайтесь за колоннами, когда слышите звон.",Close the lantern and hide behind the columns when you hear the toll.,听见钟声时，合上提灯，躲到柱子后面。,鐘の音が聞こえたら、角灯を閉じ、柱の陰に身を隠せ。
+CAUGHT_RETRY,ПОВТОРИТЬ АКТ %s,RETRY ACT %s,重试第 %s 幕,第 %s 幕をやり直す
+CAUGHT_SHORTCUT,R / Пробел — повторить Акт %s,R / Space — retry Act %s,R / 空格 — 重试第 %s 幕,R / スペース — 第 %s 幕をやり直す
+JOURNAL,Записи паломника,Pilgrim's Notes,朝圣者手记,巡礼者の手記
+JOURNAL_NOTES,Заметки углём,Charcoal Notes,炭笔随记,木炭の覚え書き
+JOURNAL_EMPTY,Листы пусты.,The pages are empty.,纸页空白。,頁は白いまま。
+JOURNAL_WRITE,Записать углём…,Write in charcoal…,用炭笔写下…,木炭で書き留める…
+JOURNAL_CLOSE,Закрыть,Close,合上,閉じる
+JOURNAL_ITEM,Записи паломника [{journal}],Pilgrim's Notes [{journal}],朝圣者手记 [{journal}],巡礼者の手記 [{journal}]
+JOURNAL_TAKE,{interact} — взять записи паломника,{interact} — take the pilgrim's notes,{interact} — 拿起朝圣者手记,{interact} — 巡礼者の手記を取る
+JOURNAL_THOUGHT,Записи паломника и обломок угля. В темноте память подводит быстрее ног.,"A pilgrim's notes and a stub of charcoal. In the dark, memory fails sooner than the legs.",朝圣者的手记和一截炭笔。黑暗里，记忆比双腿更先背叛人。,巡礼者の手記と、木炭のかけら。闇の中では、脚より先に記憶が裏切る。
+LANTERN,Фонарь,Lantern,提灯,角灯
+LANTERN_TAKE,{interact} — поднять фонарь,{interact} — pick up the lantern,{interact} — 拾起提灯,{interact} — 角灯を拾う
+LANTERN_NEEDED,"Открой фонарь, чтобы прочесть",Open the lantern to read,打开提灯才能阅读,読むには角灯を開け
+HINT_MOVE,{move} — идти,{move} — walk,{move} — 行走,{move} — 歩く
+HINT_LANTERN,{toggle_lantern} — закрыть фонарь,{toggle_lantern} — close the lantern,{toggle_lantern} — 合上提灯,{toggle_lantern} — 角灯を閉じる
+HINT_SPRINT,{sprint} — бежать (шумно),{sprint} — run (loud),{sprint} — 奔跑（有声响）,{sprint} — 走る（音が立つ）
+READ_INSCRIPTION,{interact} — прочесть надпись,{interact} — read the inscription,{interact} — 阅读刻字,{interact} — 刻まれた文字を読む
+READ_NOTE,{interact} — прочесть записку,{interact} — read the note,{interact} — 阅读字条,{interact} — 書き置きを読む
+READ_RECORD,{interact} — прочесть запись,{interact} — read the entry,{interact} — 阅读记录,{interact} — 記録を読む
+READ_CHRONICLE,{interact} — прочесть хронику,{interact} — read the chronicle,{interact} — 阅读编年史,{interact} — 年代記を読む
+READ_EPITAPH,{interact} — прочесть эпитафию,{interact} — read the epitaph,{interact} — 阅读墓志铭,{interact} — 墓碑銘を読む
+LOOK_ENGRAVING,{interact} — осмотреть гравюру,{interact} — examine the engraving,{interact} — 查看版画,{interact} — 版画を見る
+LOOK_RELIEF,{interact} — осмотреть барельеф,{interact} — examine the relief,{interact} — 查看浮雕,{interact} — 浮彫を見る
+LOOK_TABLET,{interact} — осмотреть табличку,{interact} — examine the tablet,{interact} — 查看石牌,{interact} — 石板を見る
+LOOK_BOLT,{interact} — осмотреть засов,{interact} — examine the bolt,{interact} — 查看门闩,{interact} — 閂を見る
+LOOK_LOCK,{interact} — осмотреть замок,{interact} — examine the lock,{interact} — 查看挂锁,{interact} — 錠を見る
+OPEN_DOOR,{interact} — открыть дверь,{interact} — open the door,{interact} — 开门,{interact} — 扉を開ける
+CRYPT_THOUGHT_LANDING,Если здесь кто-то и отвечает на молитвы — он давно оглох.,"If anyone here answers prayers, they went deaf long ago.",就算这里有谁回应祈祷，也早就聋了。,ここに祈りを聞く者がいたとしても、とうに耳は聞こえまい。
+CRYPT_THOUGHT_NO_LANTERN,"На ощупь не разобрать. Там, у костей, ещё тлеет.","Can't make it out by touch. Over there, by the bones, something still smoulders.",摸不出来。那边，骨头旁边，还有余火。,手探りでは読めない。あそこ、骨のそばで、まだ火が燻っている。
+CRYPT_THOUGHT_DARK,В темноте не прочесть.,Too dark to read.,太暗，看不清。,暗くて読めない。
+CRYPT_THOUGHT_NO_PIN,Храповик сорван — не хватает железного клина. Без него решётку не удержать.,The ratchet is stripped — its iron wedge is missing. Nothing else will hold the grate.,棘轮坏了，少了一枚铁楔。没有它，撑不住铁栅。,爪車が壊れている。鉄の楔がない。あれがなければ格子は支えられない。
+CRYPT_THOUGHT_SAW_LIGHT,Он смотрел на огонь. Не на меня.,He was looking at the flame. Not at me.,他看的是火光。不是我。,奴が見ていたのは火だ。こちらではない。
+CRYPT_THOUGHT_PASSED,Прошёл надо мной. Будто здесь никого нет.,He passed above me. As if no one were here.,他从我头顶走过。仿佛这里空无一人。,頭の上を通り過ぎた。まるで誰もいないかのように。
+CRYPT_ENGRAVING,"Блаженны закрывшие глаза: один звон ведёт их, и никому не нужно выбирать дорогу.","Blessed are they who closed their eyes: one toll leads them, and no one need choose a road.",闭上双眼的人有福了：同一声钟鸣引领他们，谁也不必选择道路。,目を閉じた者は幸いである。ただ一つの鐘が導き、誰も道を選ばずにすむ。
+CRYPT_PLINTH,"Не жди, пока позовут. Выходи сам.",Don't wait to be called. Walk out yourself.,别等人来唤。自己走出去。,呼ばれるのを待つな。自分で出ていけ。
+CRYPT_EPITAPH,Сверху снова ходит. Решётка задрожала — мы задули огонь. Брат Матис не успел.,He walks above again. The grate shook — we blew out the flame. Brother Mathis was too slow.,他又在上面走动。铁栅一颤，我们吹灭了火。马蒂斯兄弟没来得及。,上をまた歩いている。格子が震え、火を吹き消した。\n修道士マティスは間に合わなかった。
+NICHE_31,Тридцать первый. Пришёл сам.,The thirty-first. Came on his own.,第三十一个。自己来的。,三十一人目。自ら来た。
+NICHE_32,Тридцать второй. Пришёл сам.,The thirty-second. Came on his own.,第三十二个。自己来的。,三十二人目。自ら来た。
+NICHE_33,Тридцать третий. Привели.,The thirty-third. Was brought.,第三十三个。被带来的。,三十三人目。連れて来られた。
+NICHE_34,Тридцать четвёртый.,The thirty-fourth.,第三十四个。,三十四人目。
+WINCH_PULL,{interact} — потянуть рычаг,{interact} — pull the lever,{interact} — 拉动拉杆,{interact} — レバーを引く
+WINCH_NO_PIN,Нужен железный клин для лебёдки,The winch needs an iron wedge,绞盘需要一枚铁楔,巻き上げ機に鉄の楔が要る
+WINCH_WITH_PIN,{interact} — вставить клин и поднять решётку,{interact} — set the wedge and raise the grate,{interact} — 插入铁楔，升起铁栅,{interact} — 楔を差し、格子を上げる
+WINCH_PIN,Железный клин,Iron wedge,铁楔,鉄の楔
+WINCH_PIN_TAKE,{interact} — взять железный клин,{interact} — take the iron wedge,{interact} — 拿起铁楔,{interact} — 鉄の楔を取る
+NAVE_THOUGHT_SIGHTING,Он даже не дышит. Только слушает чужой шаг.,He doesn't even breathe. Only listens for another's step.,他甚至没有呼吸。只是听着别人的脚步。,息すらしていない。ただ、他人の足音を聴いている。
+NAVE_THOUGHT_PROJECTION,Три знака на плитах. Засов на вратах ждёт именно их.,Three signs on the slabs. The bolt on the gates is waiting for them.,石板上有三个标记。大门的门闩等的就是它们。,敷石に三つの印。大扉の閂が待っているのは、これだ。
+NAVE_THOUGHT_BOLT,Цепи упали. Засов ещё держит.,The chains are down. The bolt still holds.,锁链落了。门闩还没松。,鎖は落ちた。閂はまだ外れない。
+NAVE_THOUGHT_CHAINS,Засов отошёл. Остались цепи.,The bolt is drawn. The chains remain.,门闩开了。还剩锁链。,閂は外れた。残るは鎖だ。
+NAVE_THOUGHT_CLUES,Три имени на стойках. Ответы должны быть где-то на галереях.,Three names on the posts. The answers must be somewhere in the galleries.,立柱上有三个名字。答案应该在楼上的廊道里。,支柱に三つの名。答えは階上の回廊のどこかにあるはずだ。
+SIGN_ECLIPSE,Затмение,Eclipse,日蚀,蝕
+SIGN_BELL,Колокол,Bell,钟,鐘
+SIGN_SHACKLES,Оковы,Shackles,镣铐,枷
+SIGN_EYE,Глаз,Eye,眼,目
+SIGN_PALM,Ладонь,Palm,手掌,掌
+SIGN_STEP,Шаг,Step,足迹,足跡
+SIGN_NAMED_ECLIPSE,Знак «Затмение»,The sign of the Eclipse,“日蚀”标记,「蝕」の印
+SIGN_NAMED_STEP,Знак «Шаг»,The sign of the Step,“足迹”标记,「足跡」の印
+ROSE_TURN_GUARD,{interact} — повернуть «Стража» [%s],{interact} — turn the Guard [%s],{interact} — 转动“守卫” [%s],{interact} — 「番人」を回す [%s]
+ROSE_TURN_JUDGE,{interact} — повернуть «Судью» [%s],{interact} — turn the Judge [%s],{interact} — 转动“审判者” [%s],{interact} — 「裁き人」を回す [%s]
+ROSE_TURN_WITNESS,{interact} — повернуть «Свидетеля» [%s],{interact} — turn the Witness [%s],{interact} — 转动“见证者” [%s],{interact} — 「証人」を回す [%s]
+ROSE_LOCKED_GUARD,«Страж» заперт [%s],The Guard is locked [%s],“守卫”已锁定 [%s],「番人」は固定された [%s]
+ROSE_LOCKED_JUDGE,«Судья» заперт [%s],The Judge is locked [%s],“审判者”已锁定 [%s],「裁き人」は固定された [%s]
+ROSE_LOCKED_WITNESS,«Свидетель» заперт [%s],The Witness is locked [%s],“见证者”已锁定 [%s],「証人」は固定された [%s]
+CLUE_TABLET_TITLE,ТАБЛИЧКА У ОКНА-РОЗЫ,TABLET BY THE ROSE WINDOW,玫瑰窗旁的石牌,薔薇窓の石板
+CLUE_TABLET,"Три круга Розы: внешний — Страж, средний — Судья, внутренний — Свидетель. Ни один знак не повторяется. Совмести их — и молния укажет три плиты внизу.","Three circles of the Rose: outer — the Guard, middle — the Judge, inner — the Witness. No sign repeats. Align them: lightning will mark three slabs below.",玫瑰有三环：外环——守卫，中环——审判者，内环——见证者。标记无一重复。将三环对准，闪电便会照出下方的三块石板。,薔薇の三つの環。外は番人、中は裁き人、内は証人。同じ印は二つとない。環を合わせれば、稲妻が下の三枚の敷石を示す。
+CLUE_GUARD_TITLE,О СТРАЖЕ,ON THE GUARD,关于守卫,番人について
+CLUE_GUARD,"Страж смотрит туда же, куда тянулся последний несломленный.",The Guard looks where the last unbroken one was reaching.,守卫所望之处，\n正是最后一个不屈之人伸手的方向。,番人が見つめるのは、最後まで折れなかった者が手を伸ばした先。
+CLUE_JUDGE_TITLE,О СУДЬЕ,ON THE JUDGE,关于审判者,裁き人について
+CLUE_JUDGE,Покорные сгнили на коленях под своим знаком. Судья отвернулся от него — прямо напротив на круге.,The meek rotted on their knees beneath their sign. The Judge turned away from it — directly opposite on the circle.,顺从者跪在自己的标记下腐烂。审判者背弃了那标记——就在圆环的正对面。,従順な者たちは己の印の下で跪いたまま朽ちた。\n裁き人は印に背を向けた——環の真向かいに。
+CLUE_WITNESS_TITLE,О СВИДЕТЕЛЕ,ON THE WITNESS,关于见证者,証人について
+CLUE_WITNESS,"Свидетель не служит ни звону, ни оковам. И не стоит на одной оси с Судьёй.",The Witness serves neither the bell nor the shackles. Nor does he stand on one axis with the Judge.,见证者不侍奉钟，也不侍奉镣铐。他也不与审判者同在一条轴线上。,証人は鐘にも枷にも仕えない。裁き人と同じ軸の上にも立たない。
+CLUE_SHRINE_TITLE,КИОТ НА ГАЛЕРЕЕ,SHRINE IN THE GALLERY,廊道的神龛,回廊の聖龕
+GATES_TITLE,Засов Врат,Bolt of the Gates,大门之闩,大扉の閂
+GATES_IDLE,Три диска. Три знака.,Three dials. Three signs.,三个转盘。三个标记。,三つの円盤。三つの印。
+GATES_JAMMED,Засов заклинило.,The bolt is jammed.,门闩卡住了。,閂が噛んだ。
+GATES_ACCEPTED,Засов отошёл.,The bolt gives way.,门闩开了。,閂が外れた。
+GATES_TURN,Повернуть засов,Turn the Bolt,转动门闩,閂を回す
+GATES_KEYS,{move_left} / {move_right} — диск    {move_forward} / {move_back} — знак    {interact} — повернуть    Esc — отойти,{move_left} / {move_right} — dial    {move_forward} / {move_back} — sign    {interact} — turn    Esc — step away,{move_left} / {move_right} — 转盘    {move_forward} / {move_back} — 标记    {interact} — 转动    Esc — 离开,{move_left} / {move_right} — 円盤    {move_forward} / {move_back} — 印    {interact} — 回す    Esc — 離れる
+SEAL_BREAK,{interact} — сорвать печать,{interact} — tear off the seal,{interact} — 扯下封印,{interact} — 封印を剥がす
+PRYBAR,Железный прут,Iron bar,铁棍,鉄の棒
+PRYBAR_TAKE,{interact} — взять железный прут,{interact} — take the iron bar,{interact} — 拿起铁棍,{interact} — 鉄の棒を取る
+NOVICE_LOCK_BREAK,{interact} — сбить замок,{interact} — break the lock,{interact} — 砸开挂锁,{interact} — 錠を打ち壊す
+NOVICE_THOUGHT_COLD,Камень забирает тепло слишком быстро.,The stone takes the warmth too fast.,石头把体温吸走得太快了。,石が熱を奪うのが、早すぎる。
+NOVICE_THOUGHT_LOCK,Если собью замок — звон разнесётся по всему нефу. Он услышит.,"If I break the lock, the clang will carry through the whole nave. He will hear.",砸开这把锁，响声会传遍整个中殿。他会听见。,錠を壊せば、音は身廊じゅうに響く。奴に聞こえる。
+NOVICE_THOUGHT_NO_TOOL,Ржавый замок не поддастся голым рукам. Нужно что-то железное.,A rusted lock won't give to bare hands. I need something iron.,锈死的锁，徒手打不开。得找件铁器。,錆びた錠は素手では壊せない。何か鉄のものが要る。
+NOVICE_PLEA,"Помоги… нога под балкой… замок ржавый, я не дотянусь…","Help me… my leg's under the beam… the lock is rusted, I can't reach…",救救我…腿压在梁下…锁锈死了，我够不着…,助けて…脚が梁の下に…錠が錆びてる、手が届かない…
+NOVICE_WHISPER,Пожалуйста… хоть кто-нибудь…,Please… anyone…,求求你…谁都好…,お願い…誰か…
+NOVICE_PARTING,"Он поднимается! Беги через карниз — я лазом, к дренажной арке!","He's coming up! Run along the cornice — I'll crawl through, to the drainage arch!",他上来了！你走檐口——我钻暗道，去排水拱门！,奴が上がってくる！軒を伝って逃げて！僕は抜け穴で、排水口のアーチへ！
+NOVICE_PARTING_CLOSE,"Он уже наверху! Беги через карниз — я лазом, к дренажной арке!","He's already up here! Run along the cornice — I'll crawl through, to the drainage arch!",他已经在上面了！你走檐口——我钻暗道，去排水拱门！,奴はもう上にいる！軒を伝って逃げて！僕は抜け穴で、排水口のアーチへ！
+NOVICE_CALL_OUT,Я слышал врата! Не закрывай! Я ещё здесь!,I heard the gates! Don't close them! I'm still here!,我听见大门开了！别关上！我还在这里！,扉の音が聞こえた！閉めないで！まだここにいる！
+CHRONICLE_TITLE,ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ,CHRONICLE OF THE LAST SERVICE,最后一场礼拜的编年史,最後の礼拝の年代記
+CHRONICLE,"Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой.","We chained the sky ourselves in the hour of the Eclipse. Without the sun there is no tomorrow, no doubt — only the toll, and peace.",日蚀之时，是我们亲手锁住了天空。没有太阳，就没有明天，也没有疑虑——唯有钟声与安宁。,蝕の刻、我らは自ら空を鎖した。\n太陽がなければ、明日も迷いもない——\nあるのは鐘の音と安らぎのみ。
+CHRONICLE_THOUGHT,Они заперли небо своими руками. Ради покоя.,They locked the sky with their own hands. For the sake of peace.,他们亲手锁上了天空。只为安宁。,奴らは自らの手で空を閉ざした。安らぎのために。
+STATUE_TITLE,НА ПОСТАМЕНТЕ СТАТУИ,ON THE PEDESTAL OF THE STATUE,雕像基座上的刻字,像の台座に
+STATUE,Она закрыла глаза последней — и фонарь в её руках так и не погас.,She was the last to close her eyes — and the lantern in her hands never went out.,她最后一个闭上双眼——手中的提灯却从未熄灭。,最後に目を閉じたのは彼女だった——その手の灯は、ついに消えなかった。
+CHAPELS_THOUGHT_EARLY,Противовесы связаны с северным засовом. Сначала нужно понять порядок.,The counterweights are tied to the northern bolt. First I need to understand the order.,配重连着北面的门闩。得先弄清顺序。,錘は北の閂につながっている。まず順番を知らなければ。
+CHAPELS_THOUGHT_FAILED,Цепи сорвались обратно. Не те имена — или не тот порядок.,The chains slipped back. The wrong names — or the wrong order.,锁链滑了回去。名字不对——或者顺序不对。,鎖が戻ってしまった。名が違うか——順番が違う。
+CHAPELS_THOUGHT_SOLVED,Засов на севере отошёл. Путь в колокольню открыт.,The northern bolt is drawn. The way to the belltower is open.,北面的门闩开了。通往钟楼的路通了。,北の閂が外れた。鐘楼への道が開いた。
+CHAPEL_LEVER,{interact} — опустить рычаг (Капелла %s),{interact} — lower the lever (Chapel %s),{interact} — 拉下拉杆（礼拜堂 %s）,{interact} — レバーを下ろす（礼拝堂 %s）
+CHAPEL_LEVER_DOWN,Противовес опущен,The counterweight is down,配重已放下,錘は下りている
+EPITAPH1_TITLE,КАПЕЛЛА I · НАСТОЯТЕЛЬ КОНРАД,CHAPEL I · ABBOT CONRAD,礼拜堂 I · 院长康拉德,礼拝堂 I · 修道院長コンラート
+EPITAPH1,"Погребён в 1355 году. Тот, кто держит посох на крышке, первым скрепил обет Вечной Ночи. Ансельма похоронили на 23 года позже.",Buried in 1355. The one with the staff on the lid first sealed the vow of Eternal Night. Anselm was buried 23 years later.,1355 年下葬。棺盖上手持牧杖之人，最先缔结永夜之誓。安瑟伦在 23 年后下葬。,1355年埋葬。棺の蓋で杖を握る者が、最初に永夜の誓いを結んだ。アンセルムが葬られたのは、その23年後。
+EPITAPH2_TITLE,КАПЕЛЛА II · БРАТ АНСЕЛЬМ,CHAPEL II · BROTHER ANSELM,礼拜堂 II · 安瑟伦兄弟,礼拝堂 II · 修道士アンセルム
+EPITAPH2,Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на 13 лет раньше Ансельма.,His lid was moved by those seeking his letters. He argued with Conrad and sheltered doubters. Bartholomew was buried 13 years before Anselm.,有人为搜他的书信挪开了棺盖。\n他与康拉德争辩，庇护心存怀疑之人。\n巴托洛缪比安瑟伦早 13 年下葬。,手紙を探す者が蓋をずらした。彼はコンラートと論じ、疑う者たちを匿った。バルトロメウスはアンセルムの13年前に葬られた。
+EPITAPH3_TITLE,КАПЕЛЛА III · ДИАКОН ЛУКА,CHAPEL III · DEACON LUKE,礼拜堂 III · 执事卢卡,礼拝堂 III · 助祭ルカ
+EPITAPH3,"Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня.",Buried in 1374. He hid oil and wicks beneath the empty triptych. Only one burned others' lanterns — he whose name was struck from stone.,1374 年下葬。\n他把灯油和灯芯藏在空的三联画下。\n焚毁他人提灯的只有一人——名字被凿去的那个。,1374年埋葬。空の三連祭壇画の下に油と灯芯を隠した。他人の灯を焼いたのは、ただ一人——石から名を削られた者。
+EPITAPH4_TITLE,КАПЕЛЛА IV · ЕПИСКОП ВАРФОЛОМЕЙ,CHAPEL IV · BISHOP BARTHOLOMEW,礼拜堂 IV · 主教巴托洛缪,礼拝堂 IV · 司教バルトロメウス
+EPITAPH4,Оставил в камне лазы для беглецов. Он отверг обет и ушёл до ночи Затмения. Трое достойных не предали свет.,Left crawlways in the stone for runaways. He rejected the vow and departed before the night of the Eclipse. Three worthy never betrayed the light.,他在石中为逃亡者留下暗道。他拒绝了誓约，在日蚀之夜前离世。三位配得之人从未背叛光。,逃げる者のために、石の中に抜け道を残した。誓いを拒み、蝕の夜の前に世を去った。相応しき三人は光を裏切らなかった。
+EPITAPH5_TITLE,КАПЕЛЛА V · ИМЯ СБИТО,CHAPEL V · NAME STRUCK OFF,礼拜堂 V · 名字已被凿去,礼拝堂 V · 名は削られている
+EPITAPH5,"1369 год. Имя стёрто его же рукой, когда он выбрал колокол вместо лица. Гроб пуст. Он велел гасить каждый огонь.",Year 1369. He struck out his own name when he chose the bell over a face. The coffin is empty. He ordered every flame extinguished.,1369 年。他舍弃面孔、选择了钟，并亲手抹去自己的名字。棺中无人。他下令熄灭每一盏火。,1369年。顔を捨てて鐘を選んだとき、\n自らの手で名を消した。\n棺は空。すべての火を消せと命じた。
+PLAQUE_TITLE,ЗАСОВ КОЛОКОЛЬНИ,THE BELLTOWER BOLT,钟楼之闩,鐘楼の閂
+PLAQUE,"Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ скрепил обет Вечной Ночи и не сжёг чужой фонарь.","Lower three levers, earliest year to latest. Worthy are only those three who did NOT seal the vow of Eternal Night or burn another's lantern.",拉下三根拉杆——从最早的年份到最晚的年份。配得的只有三人：不曾缔结永夜之誓，也不曾焚毁他人的提灯。,三つのレバーを下ろせ——最も早い年から遅い年へ。相応しいのは、永夜の誓いを結ばず、他人の灯を焼かなかった三人のみ。
+TOWER_LOCKED,Путь к Колокольне заперт засовом капелл.,The way to the Belltower is shut by the bolt of the chapels.,通往钟楼的路被礼拜堂之闩锁住了。,鐘楼への道は、礼拝堂の閂で閉ざされている。
+TOWER_OPEN,{interact} — открыть врата колокольни,{interact} — open the belltower gates,{interact} — 打开钟楼大门,{interact} — 鐘楼の扉を開ける
+TOWER_THOUGHT_TRAP,Лестница наверху. Кто-то поднял её за собой.,The ladder is up there. Someone pulled it up behind them.,梯子在上面。有人上去后把它收走了。,梯子は上だ。誰かが登ったあとに引き上げた。
+TOWER_THOUGHT_FALLEN,Он слышал. Наверх.,He heard that. Up.,他听见了。往上走。,聞かれた。上へ。
+TOWER_WEDGE,{interact} — расшатать клин,{interact} — work the wedge loose,{interact} — 撬松楔子,{interact} — 楔を揺すって緩める
+TOWER_PAWL,{interact} — сорвать стопор,{interact} — tear out the pawl,{interact} — 扯掉制动爪,{interact} — 歯止めを外す
+TOWER_PAWL_BLOCKED,Сначала выйди из-под трапа,Step out from under the ladder first,先从梯子下面走开,先に梯子の下から出ろ
+TOWER_JAMMED,Стопор не идёт. Шестерню держит клин.,The pawl won't move. A wedge is holding the gear.,制动爪不动。齿轮被楔子卡住了。,歯止めが動かない。楔が歯車を噛んでいる。
+PREDECESSOR_TITLE,ЗАПИСКА НА ПОДМОСТЯХ,NOTE ON THE SCAFFOLD,脚手架上的字条,足場の書き置き
+PREDECESSOR,За окном серело. Я ударил в колокол. Снова черно. Рук не чую. Верёвку забрал. Колокол надо уронить.,It was greying outside. I struck the bell. Black again. Can't feel my hands. Took the rope. The bell must be brought down.,窗外泛白了。我敲了钟。又黑了。手没知觉了。绳子我拿走了。得让那口钟掉下来。,窓の外が白みかけた。鐘を打った。\nまた真っ黒だ。手の感覚がない。\n綱は外した。鐘を落とすしかない。
+AXE,Клиновой топор,Wedge axe,劈楔斧,楔斧
+AXE_TAKE,{interact} — вырвать топор,{interact} — wrench the axe free,{interact} — 拔出斧头,{interact} — 斧を引き抜く
+BELL_THOUGHT_WOUND,"Больно. Значит, я ещё здесь.",It hurts. So I'm still here.,疼。说明我还在。,痛い。なら、まだここにいる。
+BELL_WEDGE,{interact} — выбить клин,{interact} — knock out the wedge,{interact} — 砸掉楔子,{interact} — 楔を叩き出す
+BELL_WEDGE_NO_AXE,Забит намертво. Нужен топор.,Driven in tight. I need an axe.,钉死了。需要斧头。,びくともしない。斧が要る。
+BELL_PIN,{interact} — выбить главный штифт!,{interact} — knock out the main pin!,{interact} — 砸掉主销！,{interact} — 主軸の留め具を叩き出す！
+BELL_PIN_NO_AXE,Высоко. Рукой не достать.,Too high. Can't reach it by hand.,太高了。手够不着。,高い。手では届かない。
+BELL_PIN_WEDGED,Раму ещё держит клин.,The wedge still holds the frame.,楔子还撑着钟架。,まだ楔が枠を支えている。
+BELL_PIN_EARLY,Рано. Пусть возьмётся за верёвку.,Too soon. Let him take the rope.,还早。等他抓住钟绳。,まだだ。奴が綱を握るまで待て。
+BELL_WEDGE_OUT,Рама пошла. Остался главный штифт.,The frame shifted. Only the main pin is left.,钟架松动了。只剩主销。,枠が動いた。残るは主軸の留め具だ。
+ROOF_PUSH,{interact} — толкнуть дверь,{interact} — push the door,{interact} — 推门,{interact} — 扉を押す
+ROOF_LOCKED,Брус закован в скобы. За дверью воет крыша.,"The beam is shackled in its brackets. Beyond the door, the roof howls.",门杠铐死在铁箍里。门外，屋顶在呼啸。,横木は鉄の金具に固められている。扉の向こうで屋根が唸っている。
+ROOF_LOCKED_AXE,Топор отскакивает от скоб. Не взять.,The axe glances off the brackets. No use.,斧头从铁箍上弹开。砍不动。,斧が金具に弾かれる。歯が立たない。
+ROOF_OPEN,{interact} — выйти на крышу,{interact} — step out onto the roof,{interact} — 走上屋顶,{interact} — 屋根に出る
+ROOF_DESCEND,{interact} — выйти во двор собора,{interact} — step out into the cathedral yard,{interact} — 走进教堂庭院,{interact} — 大聖堂の庭へ出る
+ROOF_THOUGHT,Смотрит. Но рук не подаст.,It watches. But it won't lend a hand.,它在看。却不会伸出手。,見ている。だが、手は差し伸べない。
+YARD_THOUGHT_GATE,Ноги не держат. Но стоять на коленях больше нельзя.,My legs won't hold. But I can't stay on my knees any longer.,腿撑不住了。但不能再跪着了。,脚がもたない。だが、もう跪いてはいられない。
+YARD_THOUGHT_ROAD,Темнота осталась. Но огонь был во мне.,The dark is still here. But the fire was in me.,黑暗还在。但那火，一直在我心里。,闇は残った。だが、火はこの身の内にあった。
+YARD_RUBBLE_LOOK,{interact} — осмотреть завал,{interact} — examine the rubble,{interact} — 查看乱石,{interact} — 瓦礫を見る
+YARD_RUBBLE,Камни до верха. Придётся искать выход вдоль ограды.,Stone all the way up. I'll have to find a way out along the wall.,石头堆到了顶。只能沿着围墙找出路。,上まで石で埋まっている。塀沿いに出口を探すしかない。
+YARD_WELL_LOOK,{interact} — заглянуть в колодец,{interact} — look into the well,{interact} — 往井里看,{interact} — 井戸を覗く
+YARD_WELL,Глубоко и черно. До дна не дотянуться.,Deep and black. No reaching the bottom.,又深又黑。够不到底。,深くて黒い。底には手が届かない。
+YARD_BREACH,Высоко. Нужна опора под ноги.,Too high. I need something to stand on.,太高了。脚下得垫点东西。,高い。足場が要る。
+YARD_BREACH_LOOK,{interact} — осмотреть брешь,{interact} — examine the breach,{interact} — 查看缺口,{interact} — 裂け目を見る
+YARD_BREACH_CLIMB,{interact} — перелезть через ограду,{interact} — climb over the wall,{interact} — 翻过围墙,{interact} — 塀を乗り越える
+YARD_SLAB_GRIP,{interact} — взяться за плиту,{interact} — grip the slab,{interact} — 抓住石板,{interact} — 石板をつかむ
+YARD_SLAB_RELEASE,{interact} — отпустить плиту,{interact} — let go of the slab,{interact} — 放开石板,{interact} — 石板を放す
+YARD_SLAB_PLACE,{interact} — подставить плиту,{interact} — set the slab in place,{interact} — 垫好石板,{interact} — 石板を据える
+YARD_GRATE_LOOK,{interact} — проверить решётку,{interact} — try the grate,{interact} — 试试铁栅,{interact} — 格子を確かめる
+YARD_GRATE_LOCKED,Замок не поддаётся. Нужно искать другой выход.,The lock won't give. I need another way out.,锁打不开。得另找出路。,錠は開かない。別の出口を探さなければ。
+YARD_GRATE_PRY,{interact} — попробовать вырвать решётку,{interact} — try to wrench the grate out,{interact} — 试着撬开铁栅,{interact} — 格子をこじ開けてみる
+YARD_GRATE_FAIL,Плечо не держит… В одиночку не вырвать.,My shoulder won't take it… Not alone.,肩膀使不上力…一个人撬不开。,肩がもたない…一人では無理だ。
+FAREWELL_TITLE,ЗАПИСКА НА ХОЛСТЕ,NOTE ON CANVAS,帆布上的字条,布の書き置き
+FAREWELL,Дорога свободна. Береги свой свет.,The road is clear. Guard your light.,路已畅通。守好你的光。,道は開いた。その灯を守れ。
+FAREWELL_THOUGHT,Он всё-таки вырвал решётку… Оставил проход открытым. Спасибо тебе.,He wrenched the grate out after all… Left the way open. Thank you.,他到底把铁栅撬开了…还留着通路。谢谢你。,本当に格子を外したのか…道を開けておいてくれた。ありがとう。
+LODGE_BLINDFOLD_LOOK,{interact} — осмотреть повязку,{interact} — examine the blindfold,{interact} — 查看蒙眼布,{interact} — 目隠しを見る
+LODGE_BLINDFOLD,Повязка с его глаз. Больше он её не наденет.,The blindfold from his eyes. He won't wear it again.,他的蒙眼布。他不会再戴上了。,彼の目を覆っていた布だ。もう巻くことはない。
+LODGE_RECORD_TITLE,ЗАПИСЬ СТОРОЖА,THE WATCHMAN'S ENTRY,守夜人的记录,番小屋の記録
+LODGE_RECORD,Арку запер намертво. Ключ сбросил в колодец. Никто не выйдет.,Locked the arch for good. Threw the key down the well. No one gets out.,拱门锁死了。钥匙扔进了井里。谁也出不去。,アーチは固く閉ざした。鍵は井戸に捨てた。誰も出られない。
+CROWBAR,Железный лом,Iron crowbar,铁撬棍,鉄の梃子
+CROWBAR_TAKE,{interact} — взять железный лом,{interact} — take the iron crowbar,{interact} — 拿起铁撬棍,{interact} — 鉄の梃子を取る
+CREDITS_FINAL,"Темнота никуда не ушла.\nИ никто свыше не пришёл забрать мою боль.\n\nНо я всё ещё стою на ногах.\nИ огонь, который я сжимал в руке, с самого начала горел не в фонаре.\n\nНе жди знамений. Верь себе.\nИ если увидишь во тьме другого — не проходи мимо.","The darkness has not gone anywhere.\nAnd no one came from above to take away my pain.\n\nBut I am still on my feet.\nAnd the fire I held in my hand was never burning in the lantern.\n\nDo not wait for signs. Trust yourself.\nAnd if you see another in the dark, do not walk past.",黑暗并没有离去。\n也没有谁从天而降，带走我的痛。\n\n但我仍然站着。\n而我握在手中的火，从一开始就不是在灯里燃烧。\n\n不要等待征兆。相信自己。\n若在黑暗中看见另一个人，不要从他身边走过。,闇は、どこへも去っていない。\n天から誰かが来て、この痛みを引き取ることもなかった。\n\nそれでも、まだ立っている。\nこの手に握った火は、初めから灯の中にはなかった。\n\n徴を待つな。自分を信じろ。\nそして闇の中に誰かを見つけたら、通り過ぎるな。
+CREDITS_TITLE,КОЛОКОЛЬНЯ ЗАТМЕНИЯ,ECLIPSE BELLTOWER,日蚀钟楼,蝕の鐘楼
+CREDITS_AUTHOR,"Автор, режиссёр и продюсер","Created, directed and produced by",作者、导演与制作人,原作・監督・プロデューサー
+CREDITS_TOOLS,Инструменты и производство,Tools and production,工具与制作,制作ツール
+CREDITS_NOTE_TITLE,Заметка автора и благодарности,A Note from the Author,作者的话与致谢,作者より、感謝をこめて
+CREDITS_NOTE,"Эта игра выросла из одного вопроса: что остаётся у человека, когда гаснет последний свет.\n\nСпасибо вам, что прошли этот путь до рассвета и не выпустили фонарь из рук.\nЭта история собиралась шаг за шагом, без спешки и компромиссов — ради одной этой тишины в конце.\n\nЕсли темно сейчас у вас — не молчите об этом. Рядом есть те, кто не пройдёт мимо.","This game grew out of a single question: what is left of a person when the last light goes out.\n\nThank you for walking this road to the dawn without letting go of the lantern.\nThis story was put together step by step, without haste or compromise — for the sake of this one silence at the end.\n\nIf it is dark where you are now, do not keep silent about it. There are people near you who will not walk past.",这个游戏源于一个问题：当最后一盏灯熄灭时，人还剩下什么。\n\n感谢您走完这条通往黎明的路，始终没有放开手中的提灯。\n这个故事是一步一步拼起来的，不赶工，不妥协——只为结尾的这一片寂静。\n\n如果此刻您正身处黑暗，请不要沉默。身边总有人不会从您身旁走过。,このゲームは、一つの問いから生まれました。\n最後の灯が消えたとき、人には何が残るのか。\n\nこの道を夜明けまで、灯を手放さずに歩いてくださり、\nありがとうございます。\nこの物語は、急がず、妥協せず、一歩ずつ形にしてきました。\nすべては、終わりに訪れるこの静けさのために。\n\n今いる場所が暗いのなら、どうか黙っていないでください。\n通り過ぎない人が、そばにいます。
+CREDITS_HINT,Пробел — быстрее · Esc — пропустить,Space — faster · Esc — skip,空格 — 加速 · Esc — 跳过,スペース — 早送り · Esc — スキップ
+CREDITS_LAST_WORD,Живи.,Live.,活下去。,生きろ。

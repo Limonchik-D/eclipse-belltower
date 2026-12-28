@@ -1,17 +1,18 @@
 class_name DawnFinale
 extends Node3D
-## Конец пути. За оградой просвет в тучах зовёт на запад, на подходе к пригорку гроза смолкает. Зона Trigger лежит поперёк всей дороги: в ней герой уже сам доходит до пригорка,
-## оборачивается к собору, тучи расходятся, и у горизонта проступает единственная полоса рассвета.
+## Конец пути. За оградой просвет в тучах зовёт на запад. Зона Trigger лежит поперёк всей дороги: в ней гроза смолкает, а герой дальше идёт сам. Веки у него смыкаются на ходу,
+## и дорогу до пригорка он не помнит: глаза открываются уже у вершины. Он оборачивается к собору, тучи расходятся, и у горизонта проступает единственная полоса рассвета.
 ## Собор и земля остаются тушью: янтарь лежит только в небе.
 
 ## Герой вошёл в зону финала: управление забирает акт.
 signal began
+## Герой открыл глаза у пригорка: сцена перенесла его по дороге.
+signal carried
 ## Панорама показана, пора гасить кадр.
 signal finished
 
 @export_group("Подход")
-## За столько метров до пригорка молнии прекращаются и дождь начинает стихать.
-@export var hush_distance: float = 17.0
+## Молнии прекращаются сразу, дождь стихает за столько секунд.
 @export var rain_fade_sec: float = 4.5
 @export var wind_event: StringName = &"DawnWind"
 ## За столько секунд в тучах раскрывается просвет.
@@ -20,7 +21,13 @@ signal finished
 ## Взгляд уходит от того, куда смотрел игрок, к верху пригорка, с.
 @export var lead_look_sec: float = 1.6
 ## Дольше этого герой к пригорку не идёт: даже если он за что-то зацепился, разворот начнётся.
-@export var walk_limit_sec: float = 12.0
+@export var walk_limit_sec: float = 5.0
+## Веки: через сколько секунд после начала смыкаются, как быстро, сколько стоит темнота и как быстро открываются.
+@export var blink_delay: float = 1.6
+@export var blink_close_sec: float = 0.65
+@export var blink_hold_sec: float = 0.35
+@export var blink_open_sec: float = 0.9
+@export var blink_event: StringName = &"TiredGasp"
 @export_group("Разворот")
 ## За столько метров до пригорка герой начинает оборачиваться.
 @export var reach_distance: float = 2.6
@@ -41,7 +48,6 @@ signal finished
 ## Чистый кадр без текста после того, как рассвет раскрылся, с.
 @export var panorama_sec: float = 5.5
 
-var is_hushed: bool = false
 var is_begun: bool = false
 
 var _player: PlayerController
@@ -55,8 +61,14 @@ var _walk_time: float = 0.0
 @export var sky: StormSky
 @export var glow: DirectionalLight3D
 @export var spot: Marker3D
+## Здесь герой приходит в себя и делает последние шаги к spot.
+@export var wake_spot: Marker3D
 @onready var _look_spot: Marker3D = $CathedralSpot
 @onready var _trigger: Area3D = $Trigger
+@onready var _from_breach: CollisionShape3D = $Trigger/FromBreach
+@onready var _from_arch: CollisionShape3D = $Trigger/FromArch
+@onready var _blink: CanvasLayer = $Blink
+@onready var _eyelids: ShaderMaterial = ($Blink/Eyelids as ColorRect).material
 
 
 func _ready() -> void:
@@ -72,6 +84,12 @@ func setup(player: PlayerController, wounded: WoundedState, lightning: Lightning
 	set_physics_process(true)
 
 
+## От арки до пригорка вдвое дальше, чем от бреши, поэтому и зона финала там ближе. Границы обеих — узлы Trigger.
+func set_way(is_from_arch: bool) -> void:
+	_from_arch.disabled = not is_from_arch
+	_from_breach.disabled = is_from_arch
+
+
 func _physics_process(delta: float) -> void:
 	var way := spot.global_position - _player.global_position
 	way.y = 0.0
@@ -81,8 +99,6 @@ func _physics_process(delta: float) -> void:
 		if way.length() <= reach_distance or _walk_time >= walk_limit_sec:
 			_turn_back()
 		return
-	if not is_hushed and way.length() <= hush_distance:
-		_hush_storm()
 	# Опрос, а не сигнал входа: кто вошёл с открытой книжкой, начнёт финал, как только её закроет
 	if _player.controls_enabled and not _player.is_reading and _trigger.overlaps_body(_player):
 		_begin()
@@ -102,7 +118,6 @@ func open_beacon() -> void:
 
 
 func _hush_storm() -> void:
-	is_hushed = true
 	_lightning.hold(self)
 	AudioManager.play_ambience(wind_event)
 	var tween := create_tween().set_parallel()
@@ -113,10 +128,29 @@ func _hush_storm() -> void:
 ## Управление у сцены, герой хромает к пригорку сам.
 func _begin() -> void:
 	is_begun = true
-	if not is_hushed:
-		_hush_storm()
+	_hush_storm()
 	began.emit()
 	_player.steer_look(spot.global_position, lead_look_sec)
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_interval(blink_delay)
+	tween.tween_callback(AudioManager.play.bind(blink_event))
+	tween.tween_callback(_blink.show)
+	tween.tween_method(_set_eyes, 1.0, 0.0, blink_close_sec)
+	tween.tween_callback(_carry)
+	tween.tween_interval(blink_hold_sec)
+	tween.tween_method(_set_eyes, 0.0, 1.0, blink_open_sec)
+	tween.tween_callback(_blink.hide)
+
+
+## В темноте: последние метры дороги герой прошёл, не помня как.
+func _carry() -> void:
+	_player.stop_steering()
+	_player.place_at(wake_spot.global_transform)
+	carried.emit()
+
+
+func _set_eyes(openness: float) -> void:
+	_eyelids.set_shader_parameter(&"openness", openness)
 
 
 ## Последние шаги: разворот к собору и рассвет.

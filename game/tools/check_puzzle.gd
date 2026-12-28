@@ -110,10 +110,10 @@ func _check_clues() -> void:
 		_tap("interact")
 		await _wait(0.6)
 		var card: CanvasLayer = clue.card
-		var caption: String = card.caption
+		var caption: String = tr(card.caption)
 		_check("%s: карточка держит игрока на месте" % step[0], _player.is_reading)
 		_check("%s: карточка открыта, текст на месте" % step[0], card.visible and step[4].all(func(part: String) -> bool: return caption.contains(part)), caption)
-		_check("%s: заголовок «%s»" % [step[0], step[5]], card.title == step[5] and card.get_node("%TitlePlate").is_visible_in_tree() == (step[5] != "") and card.get_node("%Title").text == step[5])
+		_check("%s: заголовок «%s»" % [step[0], step[5]], tr(card.title) == step[5] and card.get_node("%TitlePlate").is_visible_in_tree() == (step[5] != "") and tr(card.get_node("%Title").text) == step[5])
 		var label: Label = card.get_node("%Caption")
 		var text_height := label.get_line_count() * label.get_line_height() + (label.get_line_count() - 1) * label.get_theme_constant("line_spacing")
 		_check("%s: подпись помещается в рамку" % step[0], text_height <= label.size.y, "строк %d, %.0f из %.0f px" % [label.get_line_count(), text_height, label.size.y])
@@ -127,7 +127,7 @@ func _check_clues() -> void:
 		var medallion: Node3D = null
 		var clue: Node = _act.get_node(points + step[0])
 		for node: Node in [clue] + clue.find_children("*", "", true, false):
-			if node.has_method("get_interact_prompt") and node.get_interact_prompt().contains(step[2]):
+			if node.has_method("get_interact_prompt") and tr(node.get_interact_prompt()).contains(step[2]):
 				medallion = node
 		_check("%s: медальон назван «%s»" % [step[0], step[2]], medallion != null)
 		if medallion != null:
@@ -136,7 +136,7 @@ func _check_clues() -> void:
 	_hud.clear()
 	_rose.wheels[0].interact()
 	await _wait(0.6)
-	_check("Улики прочитаны: у штурвала подсказки нет", not _hud.line_panel.visible, _hud.line_label.text)
+	_check("Улики прочитаны: у штурвала подсказки нет", not _hud.line_panel.visible, tr(_hud.line_label.text))
 	# Из соседней оконной ниши улики не видно: сквозь простенок её не осмотреть
 	for step: Array in [["Clue_Relief_S5", Vector3(12.0, 14.2, -57.6)], ["Clue_Crawling_N5", Vector3(-12.0, 14.2, -57.6)], ["Clue_Kneeling_N1", Vector3(-12.0, 14.2, -25.6)]]:
 		await _stand(step[1], (_act.get_node(points + step[0]) as Node3D).global_position + Vector3.UP * 1.4)
@@ -189,8 +189,8 @@ func _check_wheels() -> void:
 		await _wait(0.1)
 		_tap("interact")
 		await _wait(wheel.turn_duration)
-		var is_hinted: bool = _hud.line_panel.visible and _hud.line_label.text.contains("Три имени на стойках. Ответы должны быть где-то на галереях.")
-		_check("Штурвал %d: мысль об уликах — только на первом повороте" % (i + 1), is_hinted == (i == 0), _hud.line_label.text)
+		var is_hinted: bool = _hud.line_panel.visible and tr(_hud.line_label.text).contains("Три имени на стойках. Ответы должны быть где-то на галереях.")
+		_check("Штурвал %d: мысль об уликах — только на первом повороте" % (i + 1), is_hinted == (i == 0), tr(_hud.line_label.text))
 		var turned: float = angle_difference(wheel.get_node("Model/Wheel").rotation.z, wheel_from)
 		_check("Штурвал %d: один знак за раз, 60° по часовой, кольцо вместе с колесом" % (i + 1), wheel.current_sign == (start + 1) % 6 and absf(rad_to_deg(turned) - 60.0) < 0.5
 			and absf(angle_difference(wheel.ring.rotation.z, ring_from) - turned) < 0.01, "%.1f°" % rad_to_deg(turned))
@@ -237,7 +237,7 @@ func _check_projection() -> void:
 			if not glowing.has(number):
 				glowing[number] = flash.clock
 		most = maxi(most, _visible_beams())
-		if _rose.has_projected and _hud.line_label.text.contains(_act.thought_after_projection):
+		if _rose.has_projected and tr(_hud.line_label.text).contains(tr(_act.thought_after_projection)):
 			break
 	_check("Молния бьёт сама через 2–3 с", flash.time >= 1.9 and flash.time <= 3.2, "%.2f с" % flash.time)
 	_check("Лучи по порядку, шаг 0.45 с", lit.size() == 3 and absf(lit[1] - lit[0] - 0.45) < 0.05 and absf(lit[2] - lit[1] - 0.45) < 0.05 and most == 3, str(lit.values()))
@@ -247,7 +247,7 @@ func _check_projection() -> void:
 		var slab: Node3D = _rose.slabs[_rose.target_slabs[i] - 1]
 		var foot: Vector3 = _rose.beams[i].to_global(Vector3.DOWN * 0.5)
 		_check("Луч %d упирается в свою плиту" % (i + 1), foot.distance_to(slab.global_position) < 0.05, "%.3f м" % foot.distance_to(slab.global_position))
-	_check("Мысль после первой проекции", _hud.line_label.text.contains("Три знака на плитах"), _hud.line_label.text)
+	_check("Мысль после первой проекции", tr(_hud.line_label.text).contains("Три знака на плитах"), tr(_hud.line_label.text))
 	await _wait(6.0)
 	_check("Проекция погасла", _visible_beams() == 0 and _glowing_slabs().is_empty())
 	_hud.clear()
@@ -255,7 +255,7 @@ func _check_projection() -> void:
 	await _wait(1.9)
 	_check("Следующая вспышка повторяет проекцию", _visible_beams() == 3 and _glowing_slabs().size() == 3)
 	await _wait(5.0)
-	_check("Мысль второй раз не звучит", not _hud.line_panel.visible, _hud.line_label.text)
+	_check("Мысль второй раз не звучит", not _hud.line_panel.visible, tr(_hud.line_label.text))
 	for i: int in 6:
 		_check("Плита %d — знак номер %d" % [i + 1, i + 1], not _rose.slabs[i].find_children("*", "", true, false).is_empty() and _rose.slabs[i].scene_file_path.ends_with("nave_sigil_%d.glb" % (i + 1)), _rose.slabs[i].scene_file_path)
 	# Плиты заподлицо и не мешают ходьбе
@@ -275,7 +275,7 @@ func _check_respawn() -> void:
 	_player.set_controls_enabled(true)
 	_shell.lightning.strike()
 	await _wait(4.5)
-	_check("Поимка во время проекции мысль не съедает", is_silent and _hud.line_panel.visible and _hud.line_label.text.contains(_act.thought_after_projection), _hud.line_label.text)
+	_check("Поимка во время проекции мысль не съедает", is_silent and _hud.line_panel.visible and tr(_hud.line_label.text).contains(tr(_act.thought_after_projection)), tr(_hud.line_label.text))
 	_check("Возрождение: Роза решена, штурвалы заперты", _rose.is_solved and _rose.wheels.all(func(wheel: Node3D) -> bool: return wheel.is_locked))
 
 
@@ -331,7 +331,7 @@ func _check_lock_window() -> void:
 	_check("Дрожь рамки не сдвигает её с середины", absf(middle - (panel.get_parent() as Control).size.x * 0.5) < 1.0, "%.0f из %.0f" % [middle, (panel.get_parent() as Control).size.x])
 	root.size = old_size
 	await _frames(3)
-	_check("Неверный код: окно говорит об этом", _lock.get_node("%Status").text == _lock.text_jammed, _lock.get_node("%Status").text)
+	_check("Неверный код: окно говорит об этом", tr(_lock.get_node("%Status").text) == tr(_lock.text_jammed), tr(_lock.get_node("%Status").text))
 	_bellringer.global_position = FAR_SPOT
 	_bellringer.reset_patrol()
 	await _key(KEY_ESCAPE)
@@ -397,18 +397,18 @@ func _check_code_then_seals() -> void:
 	await _enter_code()
 	_check("Верный код: знаки на дисках — Рассечённый круг, Звезда, Трилистник", _dial_signs() == ["sigil_split_circle", "sigil_star", "sigil_trefoil"], str(_dial_signs()))
 	await _key(KEY_W)
-	_check("Верный код: диски заперты", _lock.get_code() == _rose.target_slabs and _lock.get_node("%Status").text == _lock.text_accepted, str(_lock.get_code()))
+	_check("Верный код: диски заперты", _lock.get_code() == _rose.target_slabs and tr(_lock.get_node("%Status").text) == tr(_lock.text_accepted), str(_lock.get_code()))
 	_check("Верный код: щелчок, брус отошёл", _gates.is_bolt_drawn and _gates.get_node("LockOpenSfx").playing)
 	await _wait(1.2)
 	_check("Брус ушёл из скобы", absf(bolt.position.x - bolt_rest) > 0.3, "%.2f м" % (bolt.position.x - bolt_rest))
-	_check("Верный код без печатей: окно закрылось, Врата держат цепи", not _lock.visible and not _gates.is_open and _hud.line_label.text.contains(_act.thought_chains_hold) and _hud.seal_counter_label.text == "Печати: 0 / 3", _hud.line_label.text)
+	_check("Верный код без печатей: окно закрылось, Врата держат цепи", not _lock.visible and not _gates.is_open and tr(_hud.line_label.text).contains(tr(_act.thought_chains_hold)) and tr(_hud.seal_counter_label.text) == "Печати: 0 / 3", tr(_hud.line_label.text))
 	await _stand(FAR_SPOT, FAR_SPOT + Vector3.BACK * 5.0)
 	_hud.clear()
 	await _stand_at_lock()
 	_check("Отодвинутый засов: подсказка осталась", _prompt() == "E — осмотреть засов", _prompt())
 	_tap("interact")
 	await _wait(0.3)
-	_check("Отодвинутый засов: мысль о цепях, окна нет", not _lock.visible and _hud.line_label.text.contains(_act.thought_chains_hold) and _hud.seal_counter.visible)
+	_check("Отодвинутый засов: мысль о цепях, окна нет", not _lock.visible and tr(_hud.line_label.text).contains(tr(_act.thought_chains_hold)) and _hud.seal_counter.visible)
 	_act.reset_to_checkpoint()
 	_check("Возрождение: засов остался отодвинут", _gates.is_bolt_drawn)
 	_bellringer.set_physics_process(false)
@@ -422,7 +422,7 @@ func _check_code_then_seals() -> void:
 func _check_seals_then_code() -> void:
 	_bellringer.global_position = FAR_SPOT
 	await _break_seals(3)
-	_check("Печати без кода: Врата держит засов", not _gates.is_open and _hud.line_label.text.contains(_act.thought_bolt_holds), _hud.line_label.text)
+	_check("Печати без кода: Врата держит засов", not _gates.is_open and tr(_hud.line_label.text).contains(tr(_act.thought_bolt_holds)), tr(_hud.line_label.text))
 	var branch: Node3D = _act.get_node("NoviceNiche").abandonment
 	_check("Врата закрыты: ветка Б не взведена", not branch._are_gates_open)
 	_hud.clear()
@@ -430,7 +430,7 @@ func _check_seals_then_code() -> void:
 	await _key(KEY_ESCAPE)
 	_tap("interact")
 	await _frames(3)
-	_check("Печати и код есть: о цепях уже не говорит", not _hud.line_label.text.contains(_act.thought_chains_hold) or not _hud.line_panel.visible, _hud.line_label.text)
+	_check("Печати и код есть: о цепях уже не говорит", not tr(_hud.line_label.text).contains(tr(_act.thought_chains_hold)) or not _hud.line_panel.visible, tr(_hud.line_label.text))
 	await _wait(_act.gates_open_delay + 0.3)
 	_check("Печати → код: Врата открылись", _gates.is_open and not _lock.visible)
 	_check("Врата открыты: ветка Б взведена", branch._are_gates_open)
@@ -561,9 +561,9 @@ func _check_journal() -> void:
 	_hud.clear()
 	_tap("interact")
 	await _wait(0.6)
-	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and _hud.item_label.text == "Записи паломника [J]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), _hud.item_label.text)
+	_check("Подбор: плашка с иконкой", _hud.item_notice.visible and tr(_hud.item_label.text) == "Записи паломника [J]" and _hud.item_icon.texture.resource_path.ends_with("journal.svg") and is_equal_approx(_hud.item_notice_duration, 3.5), tr(_hud.item_label.text))
 	_check("Подбор: улики, прочитанные раньше, зажигают индикатор", _hud.new_clue_indicator.is_visible_in_tree())
-	_check("Подбор: мысль", _hud.line_panel.visible and _hud.line_label.text.contains("Записи паломника и обломок угля. В темноте память подводит быстрее ног."), _hud.line_label.text)
+	_check("Подбор: мысль", _hud.line_panel.visible and tr(_hud.line_label.text).contains("Записи паломника и обломок угля. В темноте память подводит быстрее ног."), tr(_hud.line_label.text))
 	_check("Подбор: книжки на скамье больше нет, флаг стоит", chapters.has_journal and not pickup.get_node("Model").visible and pickup.get_interact_prompt() == "")
 	var expected: Array[Array] = [["КИОТ НА ГАЛЕРЕЕ", "Знак «Затмение»"]]
 	expected.append(_clue_text("Clue_Lectern_N3", "О СУДЬЕ"))
@@ -600,14 +600,14 @@ func _read_clue(clue: String, point: Vector3, target: Vector3) -> void:
 
 
 func _clue_text(clue: String, title: String) -> Array:
-	return [title, _act.get_node("SecondFloorPoints/" + clue).card.caption]
+	return [title, tr(_act.get_node("SecondFloorPoints/" + clue).card.caption)]
 
 
 ## Что написано на левой странице: заголовок и текст каждой записи сверху вниз.
 func _journal_entries(journal: CanvasLayer) -> Array[Array]:
 	var entries: Array[Array] = []
 	for entry: Node in journal.get_node("%Entries").get_children():
-		entries.append([entry.get_node("Title").text, entry.get_node("Text").text])
+		entries.append([tr(entry.get_node("Title").text), tr(entry.get_node("Text").text)])
 	return entries
 
 
@@ -703,7 +703,7 @@ func _is_drawn(image: Image) -> bool:
 
 
 func _prompt() -> String:
-	return _hud.prompt_label.text if _hud.prompt_panel.is_visible_in_tree() else ""
+	return tr(_hud.prompt_label.text) if _hud.prompt_panel.is_visible_in_tree() else ""
 
 
 func _stand(point: Vector3, target: Vector3) -> void:

@@ -102,9 +102,9 @@ func _check_settings() -> void:
 	for i: int in names.size():
 		panel.get_node("%" + ["MouseSlider", "StickSlider", "VolumeSlider", "RenderSlider", "InkSlider"][i]).value = values[i]
 	_check("Настройки: громкость слышна сразу", is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.4))
-	_check("Настройки: масштаб рендера 3D действует сразу", is_equal_approx(root.scaling_3d_scale, 0.8) and panel.get_node("%RenderValue").text == "80 %", panel.get_node("%RenderValue").text)
+	_check("Настройки: масштаб рендера 3D действует сразу", is_equal_approx(root.scaling_3d_scale, 0.8) and tr(panel.get_node("%RenderValue").text) == "80 %", tr(panel.get_node("%RenderValue").text))
 	var ink: HSlider = panel.get_node("%InkSlider")
-	_check("Штриховка: ползунок 50–125 %, подпись меняется", ink.min_value == 0.5 and ink.max_value == 1.25 and panel.get_node("%InkValue").text == "125 %", panel.get_node("%InkValue").text)
+	_check("Штриховка: ползунок 50–125 %, подпись меняется", ink.min_value == 0.5 and ink.max_value == 1.25 and tr(panel.get_node("%InkValue").text) == "125 %", tr(panel.get_node("%InkValue").text))
 	panel.close()
 	for value_name: String in names:
 		_settings.set(value_name, 1.0)
@@ -131,29 +131,29 @@ func _check_keys() -> void:
 	var buttons: Dictionary[StringName, Button] = {}
 	for button: Button in panel.get_node("%Controls").find_children("*", "KeyBindButton", true, false):
 		buttons[button.action] = button
-	_check("Клавиши: восемь действий, исходные W S A D Shift F E J", buttons.size() == 8 and ["move_forward", "move_back", "move_left", "move_right", "sprint", "toggle_lantern", "interact", "journal"].map(func(action: String) -> String: return buttons[action].text) == ["W", "S", "A", "D", "Shift", "F", "E", "J"], str(buttons.values().map(func(button: Button) -> String: return button.text)))
+	_check("Клавиши: восемь действий, исходные W S A D Shift F E J", buttons.size() == 8 and ["move_forward", "move_back", "move_left", "move_right", "sprint", "toggle_lantern", "interact", "journal"].map(func(action: String) -> String: return tr(buttons[action].text)) == ["W", "S", "A", "D", "Shift", "F", "E", "J"], str(buttons.values().map(func(button: Button) -> String: return tr(button.text))))
 	_check("Панель настроек целиком на экране 1280×720", panel.get_node("CenterBox/Panel").size.y <= 716.0 and panel.get_node("CenterBox/Panel").size.x <= 1276.0, str(panel.get_node("CenterBox/Panel").size))
 	var message: Label = panel.get_node("%KeysMessage")
 	var use := buttons[&"interact"]
 	use.pressed.emit()
-	_check("Клавиши: кнопка ждёт", use.text == use.text_waiting and message.text.contains("Esc"), message.text)
+	_check("Клавиши: кнопка ждёт", tr(use.text) == tr(use.text_waiting) and tr(message.text).contains("Esc"), tr(message.text))
 	await _key(KEY_ESCAPE)
-	_check("Клавиши: Esc отменяет ввод, панель открыта", panel.visible and use.text == "E" and _settings.get_key(&"interact") == KEY_E)
+	_check("Клавиши: Esc отменяет ввод, панель открыта", panel.visible and tr(use.text) == "E" and _settings.get_key(&"interact") == KEY_E)
 	use.pressed.emit()
 	await _key(KEY_F)
-	_check("Клавиши: занятая отклонена и названа", use.is_waiting and _settings.get_key(&"interact") == KEY_E and message.text.contains("Фонарь"), message.text)
+	_check("Клавиши: занятая отклонена и названа", use.is_waiting and _settings.get_key(&"interact") == KEY_E and tr(message.text).contains("Фонарь"), tr(message.text))
 	for key: Key in [KEY_TAB, KEY_F12]:
 		await _key(key)
-		_check("Клавиши: %s не принимается" % OS.get_keycode_string(key), use.is_waiting and _settings.get_key(&"interact") == KEY_E and message.text.contains("систем"), message.text)
+		_check("Клавиши: %s не принимается" % OS.get_keycode_string(key), use.is_waiting and _settings.get_key(&"interact") == KEY_E and tr(message.text).contains("систем"), tr(message.text))
 	_check("Клавиши: Esc и F9 не отдаются", not _settings.get_key_refusal(&"interact", KEY_ESCAPE).is_empty() and not _settings.get_key_refusal(&"interact", KEY_F9).is_empty())
 	await _key(KEY_UP)
-	_check("Клавиши: стрелка занята шагом", use.is_waiting and message.text.contains("Вперёд"), message.text)
+	_check("Клавиши: стрелка занята шагом", use.is_waiting and tr(message.text).contains("Вперёд"), tr(message.text))
 	await _key(KEY_G)
-	_check("Клавиши: G принята", not use.is_waiting and use.text == "G" and _settings.get_key(&"interact") == KEY_G)
+	_check("Клавиши: G принята", not use.is_waiting and tr(use.text) == "G" and _settings.get_key(&"interact") == KEY_G)
 	for pair: Array in [[&"journal", KEY_K], [&"toggle_lantern", KEY_SPACE], [&"move_forward", KEY_I]]:
 		buttons[pair[0]].pressed.emit()
 		await _key(pair[1])
-	_check("Клавиши: пробел подписан по-русски", buttons[&"toggle_lantern"].text == "Пробел", buttons[&"toggle_lantern"].text)
+	_check("Клавиши: пробел подписан по-русски", tr(buttons[&"toggle_lantern"].text) == "Пробел", tr(buttons[&"toggle_lantern"].text))
 	var press := InputEventKey.new()
 	press.pressed = true
 	press.physical_keycode = KEY_G
@@ -161,14 +161,14 @@ func _check_keys() -> void:
 	old_press.physical_keycode = KEY_E
 	_check("Клавиши: действие слушается G, а не E", press.is_action_pressed(&"interact") and not old_press.is_action_pressed(&"interact"))
 	_check("Клавиши: геймпад и стрелки на месте", InputMap.action_get_events(&"move_forward").size() == 3 and InputMap.action_get_events(&"interact").size() == 2)
-	_check("Подсказки: новые клавиши", _settings.fill_keys("{interact} — открыть, {journal}, {toggle_lantern}, {move}") == "G — открыть, K, Пробел, IASD" and _hud.new_clue_label.text == "[K] Новая запись", _settings.fill_keys("{interact} {journal} {toggle_lantern} {move}"))
+	_check("Подсказки: новые клавиши", _settings.fill_keys("{interact} — открыть, {journal}, {toggle_lantern}, {move}") == "G — открыть, K, Пробел, IASD" and tr(_hud.new_clue_label.text) == "[K] Новая запись", _settings.fill_keys("{interact} {journal} {toggle_lantern} {move}"))
 	_hud.show_item("Записи паломника [{journal}]", null)
-	_check("Подсказки: плашка предмета", _hud.item_label.text == "Записи паломника [K]", _hud.item_label.text)
+	_check("Подсказки: плашка предмета", tr(_hud.item_label.text) == "Записи паломника [K]", tr(_hud.item_label.text))
 	_hud.show_hint("{toggle_lantern} — закрыть фонарь")
-	_check("Подсказки: обучающая", _hud.prompt_label.text == "Пробел — закрыть фонарь", _hud.prompt_label.text)
+	_check("Подсказки: обучающая", tr(_hud.prompt_label.text) == "Пробел — закрыть фонарь", tr(_hud.prompt_label.text))
 	panel.close()
 	_settings.reset_keys()
-	_check("Подсказка на экране меняется вместе с клавишей", _hud.prompt_label.text == "F — закрыть фонарь", _hud.prompt_label.text)
+	_check("Подсказка на экране меняется вместе с клавишей", tr(_hud.prompt_label.text) == "F — закрыть фонарь", tr(_hud.prompt_label.text))
 	_hud.clear()
 	_settings.load_settings()
 	_check("Клавиши: после перезапуска те же", _settings.get_key(&"interact") == KEY_G and _settings.get_key(&"journal") == KEY_K and _settings.get_key(&"toggle_lantern") == KEY_SPACE and _settings.get_key(&"move_forward") == KEY_I)
@@ -182,7 +182,7 @@ func _check_keys() -> void:
 		_settings.set_key(&"interact", KEY_G)
 	panel.open()
 	panel.get_node("%ResetButton").pressed.emit()
-	_check("«Сбросить по умолчанию»: все восемь", panel.get_node("%ResetButton").text == "Сбросить по умолчанию" and use.text == "E" and _settings.REBINDABLE.keys().all(func(action: StringName) -> bool: return _settings.get_key(action) == _settings._default_keys[action]))
+	_check("«Сбросить по умолчанию»: все восемь", tr(panel.get_node("%ResetButton").text) == "Сбросить по умолчанию" and tr(use.text) == "E" and _settings.REBINDABLE.keys().all(func(action: StringName) -> bool: return _settings.get_key(action) == _settings._default_keys[action]))
 	panel.close()
 	var journal_keys := InputMap.action_get_events(&"journal").filter(func(event: InputEvent) -> bool: return event is InputEventKey)
 	_check("Журнал: единственная клавиша — J", journal_keys.size() == 1 and journal_keys[0].physical_keycode == KEY_J)
@@ -241,7 +241,7 @@ func _check_engraving() -> void:
 	var card: CanvasLayer = engraving.card
 	var image: Image = card.texture.get_image()
 	_check("Гравюра: честный серый PNG", image.get_format() == Image.FORMAT_L8, "%d × %d" % [image.get_width(), image.get_height()])
-	_check("Гравюра: подпись не длиннее 20 слов", card.caption.split(" ").size() <= 20, "%d" % card.caption.split(" ").size())
+	_check("Гравюра: подпись не длиннее 20 слов", tr(card.caption).split(" ").size() <= 20, "%d" % tr(card.caption).split(" ").size())
 	var spot := engraving.global_position * Vector3(1.0, 0.0, 1.0) + Vector3(1.7, 0.05, 0.0)
 	await _stand(spot, engraving.global_position)
 	_check("Гравюра: подсказка", _prompt() == "E — осмотреть гравюру", _prompt())
@@ -280,7 +280,7 @@ func _check_lines() -> void:
 	_hud.show_thought("Проверка")
 	await _frames(2)
 	var rise := content.position.y
-	_check("Мысль: ромбы и выдох", _hud.line_label.text == "◇  Проверка  ◇" and accent.playing, _hud.line_label.text)
+	_check("Мысль: ромбы и выдох", tr(_hud.line_label.text) == "◇  Проверка  ◇" and accent.playing, tr(_hud.line_label.text))
 	await _wait(_hud.line_fade_in + 0.1)
 	_check("Мысль: всплыла и проявилась", rise > 5.0 and is_zero_approx(content.position.y) and is_equal_approx(_hud.line_panel.modulate.a, 1.0), "с %.1f px" % rise)
 	await _wait(_hud.line_duration + _hud.line_fade_out + 0.1)
@@ -291,7 +291,7 @@ func _check_lines() -> void:
 	await _frames(2)
 	_check("Чужая речь: без выдоха", not accent.playing)
 	await _wait(_hud.line_duration + _hud.line_fade_in + 0.5)
-	_check("Чужая речь: без ромбов, длинная держится дольше", _hud.line_label.text == long_line and is_equal_approx(_hud.line_panel.modulate.a, 1.0), "%.1f с" % _hud.get_line_time(long_line))
+	_check("Чужая речь: без ромбов, длинная держится дольше", tr(_hud.line_label.text) == long_line and is_equal_approx(_hud.line_panel.modulate.a, 1.0), "%.1f с" % _hud.get_line_time(long_line))
 	paused = true
 	await create_timer(_hud.get_line_time(long_line), true).timeout
 	paused = false
@@ -386,7 +386,7 @@ func _check_pause_exits() -> void:
 	await _key(KEY_ESCAPE)
 	var names: Array[String] = []
 	for item: Button in pause.get_node("CenterBox/Panel/Margin/VBox").find_children("*", "GothicMenuButton", true, false):
-		names.append(item.text)
+		names.append(tr(item.text))
 	_check("Пауза: четыре пункта, «Начать заново» нет", names == ["Продолжить", "Настройки", "В главное меню", "Покинуть собор"], str(names))
 	var confirm: Control = pause.get_node("CenterBox/Panel/Margin/Confirm")
 	# Настоящий выход закрыл бы проверку: вместо него считаем запросы
@@ -399,8 +399,8 @@ func _check_pause_exits() -> void:
 		for way: String in ["кнопка", "Esc"]:
 			exit_button.pressed.emit()
 			await _frames(2)
-			_check("%s: сначала «Уйти?», активно «Остаться»" % exit_button.text, confirm.visible and confirm.get_node("Title").text == "Уйти?" and confirm.get_node("Warning").text.contains("пропадёт")
-				and pause.get_node("%LeaveButton").text == exit_button.text and pause.get_node("%StayButton").has_focus() and current_scene == old_shell and paused and exits.quit == 0)
+			_check("%s: сначала «Уйти?», активно «Остаться»" % tr(exit_button.text), confirm.visible and tr(confirm.get_node("Title").text) == "Уйти?" and tr(confirm.get_node("Warning").text).contains("пропадёт")
+				and tr(pause.get_node("%LeaveButton").text) == tr(exit_button.text) and pause.get_node("%StayButton").has_focus() and current_scene == old_shell and paused and exits.quit == 0)
 			if way == "Esc":
 				await _key(KEY_ESCAPE)
 			else:
@@ -435,7 +435,7 @@ func _check_door(lantern_open: bool, load_delay: float) -> void:
 	var door: Node3D = act.get_node("NaveThreshold/StairDoor")
 	_check(title + "ветер слышен ещё до двери", door.get_node("WindSfx").playing)
 	await _stand(Vector3(0.0, 2.6, -20.6), door.global_position + Vector3.UP * 1.5)
-	_check(title + "реплика на площадке", _hud.line_panel.visible and _hud.line_label.text.contains("оглох"), _hud.line_label.text)
+	_check(title + "реплика на площадке", _hud.line_panel.visible and tr(_hud.line_label.text).contains("оглох"), tr(_hud.line_label.text))
 	_check(title + "подсказка", _prompt() == "E — открыть дверь", _prompt())
 
 	if not lantern_open:
@@ -536,7 +536,7 @@ func _check_seals() -> void:
 	_tap("interact", false)
 	_check("Удержание до конца: печать сорвана", seal.is_broken and absf(time - seal.hold_duration) < 0.1, "%.2f с" % time)
 	await _wait(1.0)
-	_check("Счётчик появился", _hud.seal_counter.visible and _hud.seal_counter_label.text == "Печати: 1 / 3", _hud.seal_counter_label.text)
+	_check("Счётчик появился", _hud.seal_counter.visible and tr(_hud.seal_counter_label.text) == "Печати: 1 / 3", tr(_hud.seal_counter_label.text))
 	await _wait(_hud.seal_counter_duration - 0.7)
 	_check("Счётчик держится 3.5 с", _hud.seal_counter.visible and is_equal_approx(_hud.seal_counter.modulate.a, 1.0))
 	await _wait(1.2)
@@ -551,7 +551,7 @@ func _check_seals() -> void:
 	for index: int in 3:
 		act.get_node("Interactables/" + ["IronSealLeft", "IronSealRight", "IronSealAltar"][index]).interact()
 	await _wait(1.6)
-	_check("Три печати без кода: Врата держит засов", not gates.is_open and _hud.line_label.text.contains(act.thought_bolt_holds), _hud.line_label.text)
+	_check("Три печати без кода: Врата держит засов", not gates.is_open and tr(_hud.line_label.text).contains(tr(act.thought_bolt_holds)), tr(_hud.line_label.text))
 
 
 ## Записи паломника: клавиши печатают в заметках и не управляют игрой, книжка закрывается с одного нажатия, Звонарь захлопывает её без потери текста.
@@ -581,12 +581,12 @@ func _check_journal() -> void:
 	_check("Tab книжку не открывает", not journal.is_open)
 	await _key(KEY_J)
 	_check("J открывает, мир идёт дальше", journal.is_open and _player.is_reading and not paused and _shell.state == 1 and not notes.has_focus())
-	_check("Пустые страницы: «Листы пусты.» и «Записать углём…»", journal.get_node("%EmptyLabel").is_visible_in_tree() and journal.get_node("%EmptyLabel").text == "Листы пусты." and notes.placeholder_text == "Записать углём…")
+	_check("Пустые страницы: «Листы пусты.» и «Записать углём…»", journal.get_node("%EmptyLabel").is_visible_in_tree() and tr(journal.get_node("%EmptyLabel").text) == "Листы пусты." and tr(notes.placeholder_text) == "Записать углём…")
 	# Книжка на скамье ещё лежит: под прицелом у игрока есть что взять, но E не должна до неё дойти
 	await _key(KEY_J)
 	var pickup: Node3D = act.journal_pickup
 	await _stand(pickup.global_position + Vector3(0.4, -0.45, 1.1), pickup.global_position + Vector3.UP * 0.05)
-	var had_target: bool = _prompt() == _settings.fill_keys(pickup.prompt)
+	var had_target: bool = _prompt() == _settings.fill_keys(tr(pickup.prompt))
 	_hud.show_thought("Проверка")
 	await _frames(5)
 	await _key(KEY_J)
@@ -629,7 +629,7 @@ func _check_journal() -> void:
 	await _key(KEY_J)
 	journal.get_node("%CloseButton").pressed.emit()
 	await _frames(2)
-	_check("«Закрыть»: закрыто", not journal.is_open and not _player.is_reading and journal.get_node("%CloseButton").text == "Закрыть")
+	_check("«Закрыть»: закрыто", not journal.is_open and not _player.is_reading and tr(journal.get_node("%CloseButton").text) == "Закрыть")
 	await _check_new_clue(act, journal)
 	# Предел длины и знаки, которых нет в шрифте
 	await _key(KEY_J)
@@ -641,10 +641,10 @@ func _check_journal() -> void:
 	notes.text = "Лука 1374"
 	journal._on_notes_changed()
 	notes.set_caret_column(4)
-	for letter: String in ["漢", String.chr(0x1F600), String.chr(0x2764)]:
+	for letter: String in ["한", String.chr(0x1F600), String.chr(0x2764)]:
 		notes.insert_text_at_caret(letter)
 		await _frames(2)
-	_check("Заметки: иероглиф и эмодзи не ложатся, курсор на месте, Ctrl+Z их не возвращает", notes.text == "Лука 1374" and notes.get_caret_column() == 4 and not notes.has_undo(), "%s, %d" % [notes.text, notes.get_caret_column()])
+	_check("Заметки: знак не из шрифтов игры и эмодзи не ложатся, курсор на месте, Ctrl+Z их не возвращает", notes.text == "Лука 1374" and notes.get_caret_column() == 4 and not notes.has_undo(), "%s, %d" % [notes.text, notes.get_caret_column()])
 	await _key(KEY_ESCAPE)
 	# Угроза. Звонарь смотрит на игрока: 6 м на виду, 3 м в любом случае, погоня откуда угодно
 	for case: Array in [["ближе 6 м на виду", 5.5, 0.0, "PATROL", true], ["6,5 м на виду", 6.5, 0.0, "PATROL", false], ["5,5 м за стеной", 5.5, 1.0, "PATROL", false], ["2,5 м за стеной", 2.5, 1.0, "PATROL", true], ["погоня с 40 м", 40.0, 0.0, "CHASE", true]]:
@@ -698,7 +698,7 @@ func _check_new_clue(act: Node3D, journal: CanvasLayer) -> void:
 	_check("Индикатор: книжка ещё не взята — его нет", not mark.visible)
 	_chapters.has_journal = true
 	await _frames(3)
-	_check("Индикатор: книжку взяли, прочитанное раньше ждёт в ней", mark.is_visible_in_tree() and mark.get_node("Label").text == "[J] Новая запись" and mark.get_node("Icon").texture.resource_path.ends_with("journal.svg"))
+	_check("Индикатор: книжку взяли, прочитанное раньше ждёт в ней", mark.is_visible_in_tree() and tr(mark.get_node("Label").text) == "[J] Новая запись" and mark.get_node("Icon").texture.resource_path.ends_with("journal.svg"))
 	var font := (mark.get_node("Label") as Label).get_theme_font(&"font") as FontVariation
 	_check("Индикатор: шрифт Spectral", font.base_font.get_font_name().begins_with("Spectral"), font.base_font.get_font_name())
 	var low := 1.0
@@ -867,7 +867,7 @@ func _hud_items() -> Array[String]:
 
 
 func _prompt() -> String:
-	return _hud.prompt_label.text if _hud.prompt_panel.is_visible_in_tree() else ""
+	return tr(_hud.prompt_label.text) if _hud.prompt_panel.is_visible_in_tree() else ""
 
 
 func _stand(point: Vector3, target: Vector3) -> void:

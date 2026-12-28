@@ -9,7 +9,7 @@ enum ViewSide { STAIRS, NAVE }
 
 ## Дверь можно открыть: есть подсказка, а за створками слышен ветер.
 @export var is_openable: bool = true
-@export var prompt: String = "{interact} — открыть дверь"
+@export var prompt: String = "OPEN_DOOR"
 ## С какой стороны на дверь смотрит игрок. Накладки другой стороны не рисуются: из акта их не видно.
 @export var seen_from: ViewSide = ViewSide.STAIRS
 @export_group("Створки")

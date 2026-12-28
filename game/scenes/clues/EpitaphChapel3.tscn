@@ -7,5 +7,5 @@
 
 [node name="Card" parent="." index="3"]
 texture = ExtResource("2")
-title = "КАПЕЛЛА III · ДИАКОН ЛУКА"
-caption = "Погребён в 1374 году. Прятал масло и фитили под пустым триптихом. Лишь один сжигал чужие фонари — тот, чьё имя сбито с камня."
+title = "EPITAPH3_TITLE"
+caption = "EPITAPH3"

@@ -3,7 +3,7 @@ extends Button
 ## Клавиша одного действия в настройках. Нажали — ждёт новую, её ловит SettingsPanel.
 
 @export var action: StringName
-@export var text_waiting: String = "Нажмите…"
+@export var text_waiting: String = "SETTINGS_KEY_PRESS"
 
 var is_waiting: bool = false:
 	set(value):

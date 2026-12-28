@@ -12,8 +12,8 @@ size = Vector3(0.6, 0.95, 0.55)
 [node name="WedgeAxe" type="Node3D"]
 editor_description = "Клиновой топор плотника, вбитый в столб: удержание E выдирает его с треском и звоном на всю башню. Рукоять вдоль Y, лезвие на +Z."
 script = ExtResource("1")
-prompt = "{interact} — вырвать топор"
-item_name = "Клиновой топор"
+prompt = "AXE_TAKE"
+item_name = "AXE"
 icon = ExtResource("icon")
 
 [node name="Model" parent="." instance=ExtResource("model")]

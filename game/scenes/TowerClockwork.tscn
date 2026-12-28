@@ -186,7 +186,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle")
-prompt = "{interact} — расшатать клин"
+prompt = "TOWER_WEDGE"
 hold_duration = 1.4
 
 [node name="Col" type="CollisionShape3D" parent="WedgeHandle"]
@@ -199,8 +199,8 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle")
-prompt = "{interact} — сорвать стопор"
-prompt_blocked = "Сначала выйди из-под трапа"
+prompt = "TOWER_PAWL"
+prompt_blocked = "TOWER_PAWL_BLOCKED"
 hold_duration = 1.2
 
 [node name="Col" type="CollisionShape3D" parent="PawlHandle"]

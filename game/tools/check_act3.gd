@@ -142,7 +142,7 @@ func _check_leave() -> void:
 		var states: Dictionary = niche.get_script().get_script_constant_map()["State"]
 		var door: Node3D = _act.get_node("CathedralNave/BelltowerPassage/TranseptDoor")
 		if case == "не встретил":
-			_check("Дверь стоит в проходе за Вратами, подсказка есть", door.get_interact_prompt() == "{interact} — открыть дверь")
+			_check("Дверь стоит в проходе за Вратами, подсказка есть", tr(door.get_interact_prompt()) == "{interact} — открыть дверь")
 		_player.global_position = Vector3(0.0, 2.6, -72.0)
 		match case:
 			"ушёл":
@@ -223,7 +223,7 @@ func _check_entrance() -> void:
 	await _frames(3)
 	_check("Вход: первая вспышка не выдаёт игрока", flash.count == 1 and not _perception.is_player_detected)
 	await _wait(_act.act_title_delay + 0.3)
-	_check("Вход: титр «%s»" % _act.act_title, _hud.act_title.visible and _act.act_title.begins_with("АКТ III — "))
+	_check("Вход: титр «%s»" % tr(_act.act_title), _hud.act_title.visible and tr(_act.act_title).begins_with("АКТ III — "))
 	_shell.lightning.strike()
 	await _until(func() -> bool: return flash.count > 1, 2.0)
 	await _frames(2)
@@ -243,7 +243,7 @@ func _check_save() -> void:
 	_shell = current_scene
 	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
 	var button: Button = menu.get_node("%ContinueButton")
-	_check("Меню: «Продолжить (Акт III)»", button.visible and button.text == "Продолжить (Акт III)" and button.has_focus(), button.text)
+	_check("Меню: «Продолжить (Акт III)»", button.visible and tr(button.text) == "Продолжить (Акт III)" and button.has_focus(), tr(button.text))
 	_check("Меню: судьба до «Продолжить» не решена", _chapters.novice_fate == 0)
 	button.pressed.emit()
 	# Акт грузится в фоне по настоящим часам, а не по игровым
@@ -390,7 +390,7 @@ func _check_chronicle() -> void:
 	var look: Vector3 = chronicle.to_global(Vector3(0.0, 1.1, 0.0))
 	await _stand(chronicle.to_global(READER), look)
 	_check("Хроника: подсказка", _prompt() == "E — прочесть хронику", _prompt())
-	_check("Хроника: заголовок и текст, не больше 25 слов", card.title == "ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ" and card.caption == CHRONICLE and _words(CHRONICLE) <= 25, "%d слов" % _words(CHRONICLE))
+	_check("Хроника: заголовок и текст, не больше 25 слов", tr(card.title) == "ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ" and tr(card.caption) == CHRONICLE and _words(CHRONICLE) <= 25, "%d слов" % _words(CHRONICLE))
 	# Звонарь подошёл: книга закрывается, откровения нет
 	_tap("interact")
 	await _wait(0.3)
@@ -430,7 +430,7 @@ func _check_chronicle() -> void:
 	var shown := await _until(func() -> bool: return not flash.is_flashing, 2.0)
 	_check("После возрождения всё повторяется: вспышка 0.35 с", absf(shown - 0.35) < 0.06, "%.2f с" % shown)
 	var pause := await _until(func() -> bool: return _hud.line_panel.visible, 3.0)
-	_check("Мысль №4 через 0.6 с после вспышки", absf(pause - 0.6) < 0.08 and _hud.line_label.text.contains(CHRONICLE_THOUGHT), "%.2f с, %s" % [pause, _hud.line_label.text])
+	_check("Мысль №4 через 0.6 с после вспышки", absf(pause - 0.6) < 0.08 and tr(_hud.line_label.text).contains(CHRONICLE_THOUGHT), "%.2f с, %s" % [pause, tr(_hud.line_label.text)])
 	_hud.clear()
 	await _stand(chronicle.to_global(READER), look)
 	_tap("interact")
@@ -443,7 +443,7 @@ func _check_chronicle() -> void:
 	_check("Эпитафия: подсказка", _prompt() == "E — прочесть надпись", _prompt())
 	_tap("interact")
 	await _wait(0.4)
-	_check("Эпитафия: строка, не больше 20 слов", _hud.line_label.text.contains(EPITAPH) and _words(EPITAPH) <= 20, _hud.line_label.text)
+	_check("Эпитафия: строка, не больше 20 слов", tr(_hud.line_label.text).contains(EPITAPH) and _words(EPITAPH) <= 20, tr(_hud.line_label.text))
 
 
 func _words(text: String) -> int:
@@ -604,7 +604,7 @@ func _check_dev_panel() -> void:
 	_chapters.is_player_ghost = true
 	_chapters.return_to_title()
 	await _wait(0.5)
-	_check("Главное меню снимает отладочную пометку и невидимость", not _chapters.is_debug_launch and not _chapters.is_player_ghost and current_scene.get_node("MenuLayer/InteractiveMenu/%ContinueButton").text == "Продолжить (Акт II)")
+	_check("Главное меню снимает отладочную пометку и невидимость", not _chapters.is_debug_launch and not _chapters.is_player_ghost and tr(current_scene.get_node("MenuLayer/InteractiveMenu/%ContinueButton").text) == "Продолжить (Акт II)")
 
 
 func _press_f9() -> void:
@@ -692,7 +692,7 @@ func _check_portal() -> void:
 	_check("Портал: подсказка есть", _prompt() != "", _prompt())
 	_tap("interact")
 	await _wait(0.4)
-	_check("Портал: «%s»" % PORTAL_LINE, _hud.line_label.text.contains(PORTAL_LINE), _hud.line_label.text)
+	_check("Портал: «%s»" % PORTAL_LINE, tr(_hud.line_label.text).contains(PORTAL_LINE), tr(_hud.line_label.text))
 	# Взгляд Звонаря сквозь створки не проходит
 	var ray := PhysicsRayQueryParameters3D.create(Vector3(-12.0, 1.5, 0.0), Vector3(-18.0, 1.5, 0.0), 1)
 	_check("Портал закрыт камнем для взгляда", not root.world_3d.direct_space_state.intersect_ray(ray).is_empty())
@@ -1030,7 +1030,7 @@ func _check_reading() -> void:
 		_tap("interact")
 		await _wait(0.5)
 		_check("%s: с открытым — карточка, мир идёт дальше" % panel[0], lit == panel[4] and card.is_open and _player.is_reading and not paused, lit)
-		_check("%s: заголовок и текст, не больше 25 слов" % panel[0], card.title == panel[5][0] and card.caption == panel[5][1] and _words(card.caption) <= 25, "%d слов" % _words(card.caption))
+		_check("%s: заголовок и текст, не больше 25 слов" % panel[0], tr(card.title) == panel[5][0] and tr(card.caption) == panel[5][1] and _words(tr(card.caption)) <= 25, "%d слов" % _words(tr(card.caption)))
 		var plate: Control = card.get_node("%TitlePlate/Panel")
 		_check("%s: плашка заголовка внутри рамки" % panel[0], plate.size.x <= 415.0, "%.0f px, кегль %d" % [plate.size.x, card._title_label.get_theme_font_size(&"font_size")])
 		var picture: Image = card.texture.get_image()
@@ -1084,7 +1084,7 @@ func _check_levers() -> void:
 		await _wait(0.4)
 		_check("Рычаг %d: подсказка, кольцо, отпустил — вернулся" % i, prompt == "E — опустить рычаг (Капелла %s)" % ["I", "II", "III", "IV", "V"][i - 1] and ring_shown and not lever.is_pulled and is_equal_approx(lever._weight.position.y, weight_low), prompt)
 		if first:
-			_check("Рычаг до чтения: мысль о порядке", _hud.line_label.text.contains("Сначала нужно понять порядок.") and _hud.line_panel.visible, _hud.line_label.text)
+			_check("Рычаг до чтения: мысль о порядке", tr(_hud.line_label.text).contains("Сначала нужно понять порядок.") and _hud.line_panel.visible, tr(_hud.line_label.text))
 		else:
 			_check("Рычаг %d: мысль не повторяется" % i, not _hud.line_panel.visible)
 		_hud.clear()
@@ -1097,7 +1097,7 @@ func _check_levers() -> void:
 		await _frames(3)
 		_check("Рычаг %d: 1.2 с, скрежет 7 м, лязг 23,5 м" % i, absf(time - 1.2) < 0.1 and noises.size() >= 3 and noises.slice(0, -1).all(func(radius: float) -> bool: return radius == 7.0) and noises[-1] == 23.5, "%.2f с, %s" % [time, noises])
 		_check("Рычаг %d: груз и цепь поднялись, подсказка сменилась" % i, lever._weight.position.y > weight_low + 0.15 and is_equal_approx(lever._chain.position.y, lever._weight.position.y) and _prompt() == "Противовес опущен", _prompt())
-		_check("Счётчик «Противовесы: 1 / 3»", _hud.seal_counter.visible and _hud.seal_counter_label.text == "Противовесы: 1 / 3", _hud.seal_counter_label.text)
+		_check("Счётчик «Противовесы: 1 / 3»", _hud.seal_counter.visible and tr(_hud.seal_counter_label.text) == "Противовесы: 1 / 3", tr(_hud.seal_counter_label.text))
 		await _wait(3.0)
 		var is_held: bool = _hud.seal_counter.visible and _hud.seal_counter.modulate.a > 0.99
 		await _wait(1.8)
@@ -1173,7 +1173,7 @@ func _check_series() -> void:
 		_check("Тройка %s: счётчик 2 / 3, на третьем молчит, 0.8 с тишины" % [series], text == "Противовесы: 2 / 3" and is_silent and noises.is_empty() and step > 0.4 and _lever(series[2]).is_pulled, "%s, засов %.2f м" % [text, step])
 		await _wait(0.2)
 		_check("Тройка %s: срыв слышно на 45 м" % [series], noises == [45.0] and (_audio.find_child("ChapelLeversReset", true, false) as AudioStreamPlayer).playing, str(noises))
-		_check("Тройка %s: мысль %s" % [series, "звучит" if is_first else "не повторяется"], (_hud.line_panel.visible and _hud.line_label.text.contains("Цепи сорвались обратно. Не те имена — или не тот порядок.")) == is_first)
+		_check("Тройка %s: мысль %s" % [series, "звучит" if is_first else "не повторяется"], (_hud.line_panel.visible and tr(_hud.line_label.text).contains("Цепи сорвались обратно. Не те имена — или не тот порядок.")) == is_first)
 		await _wait(0.8)
 		var raised: bool = [1, 2, 3, 4, 5].all(func(i: int) -> bool: return not _lever(i).is_pulled and is_zero_approx(_lever(i)._pull))
 		_check("Тройка %s: рычаги вверху, засов на месте, цепи ещё ходят" % [series], raised and is_zero_approx(door._lift) and not _lever(1).can_hold() and not door.is_unlocked)
@@ -1214,7 +1214,7 @@ func _check_series() -> void:
 	await _wait(6.0)
 	_hud.retry_requested.emit()
 	await _wait(0.3)
-	_check("Пойман сразу после верной тройки: мысль о засове после возрождения", door.is_unlocked and _hud.line_panel.is_visible_in_tree() and _hud.line_label.text.contains("Засов на севере отошёл."))
+	_check("Пойман сразу после верной тройки: мысль о засове после возрождения", door.is_unlocked and _hud.line_panel.is_visible_in_tree() and tr(_hud.line_label.text).contains("Засов на севере отошёл."))
 	await _rest_after_respawn()
 	_chapters.respawn()
 	await _wait(0.3)
@@ -1229,7 +1229,7 @@ func _check_series() -> void:
 		_lever(i).interact()
 		await _wait(0.6)
 	await _wait(0.4)
-	_check("Верная тройка: засов снят, мысль", puzzle.chapels_solved and door.is_unlocked and _hud.line_label.text.contains("Засов на севере отошёл. Путь в колокольню открыт."), _hud.line_label.text)
+	_check("Верная тройка: засов снят, мысль", puzzle.chapels_solved and door.is_unlocked and tr(_hud.line_label.text).contains("Засов на севере отошёл. Путь в колокольню открыт."), tr(_hud.line_label.text))
 	await _wait(3.0)
 	var bolt := door.get_node("Model/Bolt") as MeshInstance3D
 	var weight := door.get_node("Model/Counterweight") as MeshInstance3D
@@ -1339,7 +1339,7 @@ func _check_finale() -> void:
 	await _wait(0.5)
 	_chapters._read_save()
 	var resume: Button = current_scene.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
-	_check("Главное меню: «Продолжить (Акт IV)»", _chapters.saved_act == 4 and resume.text == "Продолжить (Акт IV)", resume.text)
+	_check("Главное меню: «Продолжить (Акт IV)»", _chapters.saved_act == 4 and tr(resume.text) == "Продолжить (Акт IV)", tr(resume.text))
 
 
 ## Записи паломника в Акте III: запасная книжка у входа, автозапись восьми улик, чистые листы в новом акте, флаг в сохранении.
@@ -1392,7 +1392,7 @@ func _check_journal() -> void:
 	_check("Книжка в Акте III: «E — взять записи паломника»", _prompt() == "E — взять записи паломника", _prompt())
 	_tap("interact")
 	await _frames(3)
-	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and _hud.item_label.text == "Записи паломника [J]" and _hud.item_notice.visible)
+	_check("Книжка в Акте III: взята, плашка на экране", _chapters.has_journal and tr(_hud.item_label.text) == "Записи паломника [J]" and _hud.item_notice.visible)
 	await _check_new_clue(journal)
 	var expected: Array[Array] = []
 	var chronicle: Node3D = _act.get_node("Interactables/Chronicle")
@@ -1411,7 +1411,7 @@ func _check_journal() -> void:
 	expected.append(["НА ПОСТАМЕНТЕ СТАТУИ", EPITAPH])
 	var entries: Array[Array] = []
 	for entry: Node in journal.get_node("%Entries").get_children():
-		entries.append([entry.get_node("Title").text, entry.get_node("Text").text])
+		entries.append([tr(entry.get_node("Title").text), tr(entry.get_node("Text").text)])
 	_check("Записи Акта III: восемь улик в порядке нахождения, дословно, без дублей", entries == expected, "%d" % entries.size())
 	_place_bellringer(FAR_POST, 0.0)
 	_tap("journal")
@@ -1436,7 +1436,7 @@ func _check_new_clue(journal: CanvasLayer) -> void:
 	await _stand(epitaph.to_global(READER), epitaph.to_global(Vector3(0.0, 1.1, 0.0)))
 	_tap("interact")
 	await _wait(0.5)
-	_check("Табличка Конрада открыта: улика вписана, индикатора под карточкой нет", epitaph.card.is_open and epitaph.card.title.contains("КОНРАД") and journal.has_new_entry() and not mark.visible, epitaph.card.title)
+	_check("Табличка Конрада открыта: улика вписана, индикатора под карточкой нет", epitaph.card.is_open and tr(epitaph.card.title).contains("КОНРАД") and journal.has_new_entry() and not mark.visible, tr(epitaph.card.title))
 	_tap("interact")
 	await _wait(0.4)
 	_check("Табличка Конрада прочитана: индикатор горит", not epitaph.card.is_open and mark.is_visible_in_tree())
@@ -1593,7 +1593,7 @@ func _find() -> void:
 
 
 func _prompt() -> String:
-	return _hud.prompt_label.text if _hud.prompt_panel.is_visible_in_tree() else ""
+	return tr(_hud.prompt_label.text) if _hud.prompt_panel.is_visible_in_tree() else ""
 
 
 func _stand(point: Vector3, target: Vector3) -> void:
@@ -1647,7 +1647,7 @@ func _check_numbers() -> void:
 	var found: Array[Array] = []
 	for i: int in range(1, 6):
 		var epitaph: Node = (load("res://scenes/clues/EpitaphChapel%d.tscn" % i) as PackedScene).instantiate()
-		var caption: String = epitaph.get_node("Card").caption
+		var caption: String = tr(epitaph.get_node("Card").caption)
 		epitaph.free()
 		_check("Эпитафия %d: числа цифрами" % i, NUMBER_WORDS.all(func(word: String) -> bool: return not caption.to_lower().contains(word)), caption)
 		found.append(numbers.search_all(caption).map(func(number: RegExMatch) -> int: return number.get_string().to_int()))

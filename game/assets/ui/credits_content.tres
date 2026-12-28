@@ -5,14 +5,14 @@
 
 [sub_resource type="Resource" id="author"]
 script = ExtResource("2")
-heading = "Автор, режиссёр и продюсер"
+heading = "CREDITS_AUTHOR"
 body = "Limonchik
 D.M. · MMXXVI"
 body_size = 42
 
 [sub_resource type="Resource" id="tools"]
 script = ExtResource("2")
-heading = "Инструменты и производство"
+heading = "CREDITS_TOOLS"
 body = "Godot Engine 4 · Blender · Mixamo"
 
 [sub_resource type="Resource" id="models"]
@@ -26,34 +26,23 @@ script = ExtResource("2")
 heading = "Thunder Audio"
 body = "«Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic
 (https://freesound.org/s/97757/), CC BY 4.0
-creativecommons.org/licenses/by/4.0 · запись нарезана и выровнена по громкости"
+creativecommons.org/licenses/by/4.0 · trimmed and levelled in volume"
 body_size = 22
 
 [sub_resource type="Resource" id="fonts"]
 script = ExtResource("2")
 heading = "Fonts"
-body = "Spectral (SIL OFL 1.1) · Noto Sans (SIL OFL 1.1)"
+body = "Spectral (SIL OFL 1.1) · Noto Sans (SIL OFL 1.1)
+Noto Serif SC (SIL OFL 1.1) · Noto Serif JP (SIL OFL 1.1)"
 body_size = 24
 
 [resource]
 script = ExtResource("1")
-final_text = "Темнота никуда не ушла.
-И никто свыше не пришёл забрать мою боль.
-
-Но я всё ещё стою на ногах.
-И огонь, который я сжимал в руке, с самого начала горел не в фонаре.
-
-Не жди знамений. Верь себе.
-И если увидишь во тьме другого — не проходи мимо."
-title = "КОЛОКОЛЬНЯ ЗАТМЕНИЯ"
+final_text = "CREDITS_FINAL"
+title = "CREDITS_TITLE"
 subtitle = "ECLIPSE BELLTOWER"
 sections = Array[ExtResource("2")]([SubResource("author"), SubResource("tools"), SubResource("models"), SubResource("thunder"), SubResource("fonts")])
-note_heading = "Заметка автора и благодарности"
-note = "Эта игра выросла из одного вопроса: что остаётся у человека, когда гаснет последний свет.
-
-Спасибо вам, что прошли этот путь до рассвета и не выпустили фонарь из рук.
-Эта история собиралась шаг за шагом, без спешки и компромиссов — ради одной этой тишины в конце.
-
-Если темно сейчас у вас — не молчите об этом. Рядом есть те, кто не пройдёт мимо."
+note_heading = "CREDITS_NOTE_TITLE"
+note = "CREDITS_NOTE"
 signature = "D.M. · MMXXVI"
-last_word = "Живи."
+last_word = "CREDITS_LAST_WORD"

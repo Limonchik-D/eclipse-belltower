@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/PilgrimCrawling.tscn" id="pilgrim"]
 [ext_resource type="Material" path="res://assets/shaders/mat_clue_guard_scratches.tres" id="scratches"]
 [ext_resource type="Texture2D" path="res://assets/textures/clue_step.png" id="picture"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/clue_guard_scratches.png" id="mask_ru"]
 
 [sub_resource type="BoxShape3D" id="zone"]
 size = Vector3(1.9, 1.1, 0.2)
@@ -20,7 +22,7 @@ size = Vector2(1.9, 1.04)
 [node name="ClueCrawling" type="Node3D"]
 editor_description = "Улика «Стража»: рука «Боровшегося» тянется к медальону «Шаг», над ним на стене выцарапана строка. Начало координат на полу у стены, лицо в +Z."
 script = ExtResource("1")
-prompt = "{interact} — прочесть надпись"
+prompt = "READ_INSCRIPTION"
 
 [node name="Scratches" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.012)
@@ -41,7 +43,7 @@ shape = SubResource("zone")
 [node name="StepMedallion" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, 0.85)
 script = ExtResource("sign")
-prompt = "Знак «Шаг»"
+prompt = "SIGN_NAMED_STEP"
 
 [node name="Model" parent="StepMedallion" instance=ExtResource("model")]
 
@@ -59,5 +61,10 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 0.85)
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-title = "О СТРАЖЕ"
-caption = "Страж смотрит туда же, куда тянулся последний несломленный."
+title = "CLUE_GUARD_TITLE"
+caption = "CLUE_GUARD"
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("scratches")
+texture = ExtResource("mask_ru")

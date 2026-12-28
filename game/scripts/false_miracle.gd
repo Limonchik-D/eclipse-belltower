@@ -41,7 +41,7 @@ enum Phase { WAITING, SHINING, FADING, DARK, OVER }
 ## Через сколько после вспышки приходит мысль. Дальше thought_distance от камня она ждёт.
 @export var thought_delay_sec: float = 0.3
 @export var thought_distance: float = 10.0
-@export var thought: String = "Смотрит. Но рук не подаст."
+@export var thought: String = "ROOF_THOUGHT"
 @export_group("Затишье")
 ## Во сколько раз быстрее света стихает и возвращается ветер.
 @export var hush_haste: float = 2.0

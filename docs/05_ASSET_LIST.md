@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 27.12.2026, фаза 6В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7Б. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -410,7 +410,7 @@
 
 ## Шрифты
 
-Лежат в `assets/fonts/`. Текст лицензии — `assets/fonts/OFL.txt`, он должен войти в релиз. Перед релизом добавить в него строки авторов: сейчас там только общий текст.
+Лежат в `assets/fonts/`. Текст лицензии — `assets/fonts/OFL.txt`, он должен войти в релиз. Строки авторов всех шрифтов стоят в его начале. Те же шрифты названы в титрах.
 
 | Файл | Где виден | Источник | Steam |
 |---|---|---|---|
@@ -419,6 +419,16 @@
 | `NotoSans-Bold.ttf` | Запасной шрифт | © 2012 Google | ✅ SIL OFL 1.1 |
 | `NotoSansSymbols2-Regular.ttf` | Запасной, символы | © 2017 Google | ✅ SIL OFL 1.1 |
 | `NotoEmoji-Regular.ttf` | Запасной, символы | © 2013, 2022 Google | ✅ SIL OFL 1.1 |
+| `NotoSerifSC-Regular.otf` | Упрощённый китайский, 11,6 МБ | © 2017–2024 Adobe, официальный репозиторий `notofonts/noto-cjk`, `Serif/SubsetOTF/SC`, v2.003 | ✅ SIL OFL 1.1 |
+| `NotoSerifJP-Regular.otf` | Японский, 6,2 МБ | © 2017–2024 Adobe, официальный репозиторий `notofonts/noto-cjk`, `Serif/SubsetOTF/JP`, v2.003 | ✅ SIL OFL 1.1 |
+
+Кириллица и латиница всегда из Spectral. Китайский и японский — запасные шрифты в `default_font.tres`, `gothic_regular.tres` и `gothic_bold.tres`; какой из двух первый, решает язык игры (`GameSettings._order_fonts()`). Жирных файлов CJK нет: в `gothic_bold.tres` обычное начертание утолщает движок (`variation_embolden`).
+
+## Перевод
+
+| Файл | Что это | Источник | Steam |
+|---|---|---|---|
+| `assets/localization/translations.csv` | Все тексты игры: ru, en, zh_CN, ja. Файлы `.translation` рядом собирает импорт | Русский — тексты Этапов 1–3, перевод — Claude Code | ✅ Своя работа. Перед релизом желательна вычитка носителями zh-CN и ja |
 
 ## Шейдеры
 
@@ -451,6 +461,7 @@
 | `blood_decal.gdshader` | Кровь на полу: рваный контур, зерно, перекрёстная штриховка. Без алого канала она чёрная | Claude Code | ✅ Своя работа |
 | `blood_smear.gdshader` | Кровь на цоколе и пиках: сплошной алый с той же штриховкой, что у пятен на полу | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
+| `menu_rain.gdshader` | Живой дождь за аркой в главном меню: штрихи с порывами и редкий отсвет молнии, под текстом | Claude Code | ✅ Своя работа |
 | `ui_ink_paper.gdshader` | Чёрный лист титров с зерном и волокном бумаги | Claude Code | ✅ Своя работа |
 
 Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_bark_fallen` (кора поваленных стволов), `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
@@ -460,7 +471,8 @@
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
 | `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска: 8 файлов | Claude Code | ✅ Своя работа |
-| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8 | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟡 Сверить условия Google для коммерческого использования на тарифе, где снят ролик. Указать в Steam AI Disclosure |
+| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8, нарисованный дождь вычищен | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟡 Сверить условия Google для коммерческого использования на тарифе, где снят ролик. Указать в Steam AI Disclosure |
+| `assets/ui/menu/menu_sky_matte.png` | Маска неба за аркой по кадрам меню: где идёт живой дождь | `tools/build_menu_veo.py` по тому же ролику | 🟡 Как у кадров меню |
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/ui/items/iron_prybar.svg` | Иконка прута в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/winch_pin.svg` | Иконка клина в плашке взятого предмета | Claude Code | ✅ Своя работа |
@@ -484,6 +496,9 @@
 | `assets/textures/mason_mark_scratches.png` | Метка каменщика `D.M. · MMXXVI` на крыше | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/novice_note.png` | Картинка карточки «Записка на холсте», 960 × 1280, серая `L8` | `tools/draw_novice_note.py` | ✅ Своя работа |
 | `assets/textures/lodge_record.png` | Картинка карточки «Запись сторожа», 960 × 1280, серая `L8` | `tools/draw_lodge_record.py` | ✅ Своя работа |
+| `stair_door_scratches`, `clue_guard_scratches`, `crypt_plinth_scratches`, `crypt_epitaph_scratches`, `statue_epitaph_scratches`, `tower_plaque_scratches` с суффиксами `_en`, `_zh_CN`, `_ja` в `assets/textures/` | Те же надписи на трёх языках: 18 файлов, размер исходных, честный серый `L8` без потерь | `tools/draw_door_scratches.py`, штрихи букв из Spectral и Noto Serif: `tools/letter_strokes.py` | ✅ Своя работа, шрифты SIL OFL 1.1 |
+| `novice_note`, `lodge_record` с теми же суффиксами | Записки на трёх языках: 6 файлов, `L8` | `tools/draw_novice_note.py`, `tools/draw_lodge_record.py` | ✅ Своя работа, шрифты SIL OFL 1.1 |
+| `tower_plaque_card` с теми же суффиксами | Карточка «Засов колокольни» на трёх языках: 3 файла, `L8` | Кадры самой игры, `tools/render_clue_cards.gd` с `--language=` | ✅ Кадры игры |
 | `assets/textures/bellringer_normal.png` | Карта нормалей Звонаря, 2048² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/bellringer_handbell_normal.png` | Карта нормалей колокола, 1024² | Запечена с модели Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/pilgrim_kneeling_normal.png`, `pilgrim_crawling_normal.png`, `crypt_skeleton_normal.png` | Карты нормалей паломников и скелета в Крипте, 1024² | Запечены с моделей Hi3D Pro, `tools/bake_normals.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |

@@ -1,3 +1,9 @@
+Copyright 2017 The Spectral Project Authors (Spectral-Regular.ttf, Spectral-Bold.ttf)
+Copyright 2017-2024 Adobe (http://www.adobe.com/) (NotoSerifSC-Regular.otf, NotoSerifJP-Regular.otf)
+Copyright 2012 Google Inc. (NotoSans-Bold.ttf)
+Copyright 2017 Google Inc. (NotoSansSymbols2-Regular.ttf)
+Copyright 2013, 2022 Google Inc. (NotoEmoji-Regular.ttf)
+
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
 

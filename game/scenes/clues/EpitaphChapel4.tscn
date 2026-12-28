@@ -7,5 +7,5 @@
 
 [node name="Card" parent="." index="3"]
 texture = ExtResource("2")
-title = "КАПЕЛЛА IV · ЕПИСКОП ВАРФОЛОМЕЙ"
-caption = "Оставил в камне лазы для беглецов. Он отверг обет и ушёл до ночи Затмения. Трое достойных не предали свет."
+title = "EPITAPH4_TITLE"
+caption = "EPITAPH4"

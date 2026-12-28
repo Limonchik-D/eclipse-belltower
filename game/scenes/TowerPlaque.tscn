@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/act3_tower_plaque.glb" id="model"]
 [ext_resource type="Material" path="res://assets/shaders/mat_tower_plaque_scratches.tres" id="scratches"]
 [ext_resource type="Texture2D" path="res://assets/textures/tower_plaque_card.png" id="picture"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/tower_plaque_scratches.png" id="mask_ru"]
 
 [sub_resource type="QuadMesh" id="quad"]
 size = Vector2(0.56, 0.4025)
@@ -15,7 +17,7 @@ size = Vector3(0.3, 1.4, 0.95)
 [node name="TowerPlaque" type="Node3D"]
 editor_description = "Каменная табличка у портала «В БАШНЮ». +X — от стены в рукав. На камне — начало правила, целиком его даёт E при открытом фонаре."
 script = ExtResource("1")
-prompt = "{interact} — прочесть надпись"
+prompt = "READ_INSCRIPTION"
 needs_light = true
 
 [node name="Model" parent="." instance=ExtResource("model")]
@@ -39,5 +41,10 @@ shape = SubResource("zone")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-title = "ЗАСОВ КОЛОКОЛЬНИ"
-caption = "Опусти три рычага — от самого раннего года к позднему. Достойны лишь те трое, кто НЕ скрепил обет Вечной Ночи и не сжёг чужой фонарь."
+title = "PLAQUE_TITLE"
+caption = "PLAQUE"
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("scratches")
+texture = ExtResource("mask_ru")

@@ -5,13 +5,13 @@ extends ActLevel
 @export var title_distance: float = 4.0
 @export_group("Мысли героя")
 ## Попытка взяться за лебёдку в темноте или прочесть надпись при закрытом фонаре.
-@export var thought_no_lantern: String = "На ощупь не разобрать. Там, у костей, ещё тлеет."
-@export var thought_lantern_closed: String = "В темноте не прочесть."
-@export var thought_no_pin: String = "Храповик сорван — не хватает железного клина. Без него решётку не удержать."
+@export var thought_no_lantern: String = "CRYPT_THOUGHT_NO_LANTERN"
+@export var thought_lantern_closed: String = "CRYPT_THOUGHT_DARK"
+@export var thought_no_pin: String = "CRYPT_THOUGHT_NO_PIN"
 ## Пауза между срывом барабана и мыслью: лязг должен отзвучать.
 @export var slip_thought_delay: float = 1.0
-@export var thought_he_saw_light: String = "Он смотрел на огонь. Не на меня."
-@export var thought_he_passed: String = "Прошёл надо мной. Будто здесь никого нет."
+@export var thought_he_saw_light: String = "CRYPT_THOUGHT_SAW_LIGHT"
+@export var thought_he_passed: String = "CRYPT_THOUGHT_PASSED"
 ## Реплика героя на площадке перед дверью.
 @export_multiline var landing_line: String = ""
 @export_group("Предзнаменование")

@@ -1,9 +1,10 @@
 class_name CreditsContent
 extends Resource
-## Все тексты после финала Акта V. Правятся в инспекторе: assets/ui/credits_content.tres.
+## Все тексты после финала Акта V: ключи из translations.csv, а лицензии и подпись — как есть, на всех языках одни.
+## Правятся в инспекторе: assets/ui/credits_content.tres.
 
 @export_group("Финальный текст")
-## Абзацы разделяет пустая строка.
+## Ключ. В переводе абзацы разделяет пустая строка.
 @export_multiline var final_text: String = ""
 @export_group("Титры")
 @export var title: String = ""

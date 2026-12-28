@@ -274,7 +274,7 @@ func _check_lantern() -> void:
 	await _stand(Vector3(1.9, 0.05, -6.6), lever.global_position + Vector3.UP)
 	_tap("interact")
 	await _wait(0.5)
-	_check("Лебёдка в темноте: мысль о фонаре, срыва нет", _line().contains(_act.thought_no_lantern) and not lever.has_slipped, _line())
+	_check("Лебёдка в темноте: мысль о фонаре, срыва нет", _line().contains(tr(_act.thought_no_lantern)) and not lever.has_slipped, _line())
 	await _stand(Vector3(0.0, 0.05, 6.1), lantern.global_position + Vector3.UP * 0.15)
 	_check("Фонарь: подсказка", _prompt() == "E — поднять фонарь", _prompt())
 	_tap("interact")
@@ -301,7 +301,7 @@ func _check_inscription() -> void:
 	_check("Надпись: подсказка", _prompt() == "E — прочесть надпись", _prompt())
 	_tap("interact")
 	await _wait(0.5)
-	_check("Надпись прочитана", _line() == stone.line and stone.line.contains("Не жди, пока позовут") and stone.line.contains("Выходи сам"), _line())
+	_check("Надпись прочитана", _line() == tr(stone.line) and tr(stone.line).contains("Не жди, пока позовут") and tr(stone.line).contains("Выходи сам"), _line())
 	_hud.clear()
 	await _stand(Vector3(0.0, 0.05, -1.0), Vector3(0.0, 1.5, -8.0))
 	await _wait(0.5)
@@ -324,7 +324,7 @@ func _check_slip() -> void:
 	await _wait(0.5)
 	_check("Рывок: всё сорвалось обратно, решётка закрыта", is_equal_approx(gate.position.y, gate_rest) and is_equal_approx(drum.rotation.x, drum_rest) and not gate.is_open)
 	await _wait(1.0)
-	_check("Рывок: мысль о клине", _line().contains(_act.thought_no_pin), _line())
+	_check("Рывок: мысль о клине", _line().contains(tr(_act.thought_no_pin)), _line())
 	_check("Без клина: другая подсказка", _prompt() == "Нужен железный клин для лебёдки", _prompt())
 	_hud.clear()
 	_tap("interact")
@@ -347,19 +347,19 @@ func _check_columbarium() -> void:
 	Input.action_release("move_forward")
 	await _stand(Vector3(6.6, 0.05, 0.0), Vector3(12.0, 1.5, 0.0))
 	var epitaph: Node3D = _act.get_node(COLUMBARIUM + "/Epitaph")
-	_check("Эпитафия: не длиннее 20 слов", epitaph.line.split(" ", false).size() <= 20, "%d" % epitaph.line.split(" ", false).size())
+	_check("Эпитафия: не длиннее 20 слов", tr(epitaph.line).split(" ", false).size() <= 20, "%d" % tr(epitaph.line).split(" ", false).size())
 	await _key(KEY_F)
 	_check("Закрыл фонарь: подсказка ушла", not _player.lantern_open and _prompt() == "", _prompt())
 	await _stand(Vector3(8.2, 0.05, -0.1), epitaph.global_position)
 	_check("Эпитафия: подсказка", _prompt() == "E — прочесть надпись", _prompt())
 	_tap("interact")
 	await _wait(0.5)
-	_check("Надпись при закрытом фонаре: не прочесть", _line().contains(_act.thought_lantern_closed), _line())
+	_check("Надпись при закрытом фонаре: не прочесть", _line().contains(tr(_act.thought_lantern_closed)), _line())
 	await _key(KEY_F)
 	_hud.clear()
 	_tap("interact")
 	await _wait(0.5)
-	_check("Эпитафия прочитана", _line() == epitaph.line, _line())
+	_check("Эпитафия прочитана", _line() == tr(epitaph.line), _line())
 	_check("Далёкий колокол молчит, пока на экране строка", not _act._far_bell.is_processing())
 	_hud.clear()
 	await _frames(3)
@@ -373,7 +373,7 @@ func _take_pin() -> void:
 	_check("Клин: подсказка", _prompt() == "E — взять железный клин", _prompt())
 	_tap("interact")
 	await _wait(0.4)
-	_check("Клин взят: звук, плашка с иконкой", pin.get_node("TakeSfx").playing and _hud.item_notice.visible and _hud.item_label.text == "Железный клин" and _hud.item_icon.texture != null
+	_check("Клин взят: звук, плашка с иконкой", pin.get_node("TakeSfx").playing and _hud.item_notice.visible and tr(_hud.item_label.text) == "Железный клин" and _hud.item_icon.texture != null
 		and not pin.get_node("Model").visible and _act._winch_lever.has_pin, _hud.item_label.text)
 	_check("Клин взят: шаги наверху, гроза стихла", _act._omen.is_running() and not _shell.lightning.is_processing())
 
@@ -399,7 +399,7 @@ func _check_omen_open() -> void:
 	await _until(func() -> bool: return omen.step == steps["DONE"], 15.0)
 	await _frames(3)
 	_check("Ушёл и освобождён, игрок цел", not is_instance_valid(walker) and _shell.state == 1)
-	_check("Мысль: смотрел на огонь", _line().contains(_act.thought_he_saw_light), _line())
+	_check("Мысль: смотрел на огонь", _line().contains(tr(_act.thought_he_saw_light)), _line())
 	await _wait(_act.storm_return_delay + 0.2)
 	_check("Гроза вернулась", _shell.lightning.is_processing())
 
@@ -452,7 +452,7 @@ func _check_omen_closed() -> void:
 		return false, 25.0)
 	_check("Фонарь закрыт: прошёл, не заметив", omen.step == steps["DONE"] and not seen.stared and not seen.tolled)
 	await _frames(3)
-	_check("Мысль: прошёл мимо", _line().contains(_act.thought_he_passed), _line())
+	_check("Мысль: прошёл мимо", _line().contains(tr(_act.thought_he_passed)), _line())
 	_act._on_pin_taken()
 	_check("Второй раз он не приходит", not omen.is_running())
 
@@ -579,8 +579,8 @@ func _check_save() -> void:
 	_chapters._read_save()
 	menu = _shell.get_node("MenuLayer/InteractiveMenu")
 	var button: Button = menu.get_node("%ContinueButton")
-	_check("Главное меню: первым стоит «Продолжить (Акт II)»", button.visible and button.text == "Продолжить (Акт II)" and button.has_focus()
-		and menu.get_node("Menu").get_children().filter(func(item: Node) -> bool: return item is Button)[0] == button, button.text)
+	_check("Главное меню: первым стоит «Продолжить (Акт II)»", button.visible and tr(button.text) == "Продолжить (Акт II)" and button.has_focus()
+		and menu.get_node("Menu").get_children().filter(func(item: Node) -> bool: return item is Button)[0] == button, tr(button.text))
 	button.pressed.emit()
 	# Акт грузится в фоне по настоящим часам, а не по игровым
 	var deadline := Time.get_ticks_msec() + 60000
@@ -737,11 +737,11 @@ func _playing(event: String) -> bool:
 
 
 func _prompt() -> String:
-	return _hud.prompt_label.text if _hud.prompt_panel.is_visible_in_tree() else ""
+	return tr(_hud.prompt_label.text) if _hud.prompt_panel.is_visible_in_tree() else ""
 
 
 func _line() -> String:
-	return _hud.line_label.text if _hud.line_panel.is_visible_in_tree() else ""
+	return tr(_hud.line_label.text) if _hud.line_panel.is_visible_in_tree() else ""
 
 
 func _stand(point: Vector3, target: Vector3) -> void:

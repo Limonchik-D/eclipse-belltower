@@ -8,5 +8,5 @@ editor_description = "«Хроника Последней службы» на к
 
 [node name="Card" parent="." index="3"]
 texture = ExtResource("2")
-title = "ХРОНИКА ПОСЛЕДНЕЙ СЛУЖБЫ"
-caption = "Мы сами сковали небо в час Затмения. Без солнца нет ни завтра, ни сомнений — один лишь звон и покой."
+title = "CHRONICLE_TITLE"
+caption = "CHRONICLE"

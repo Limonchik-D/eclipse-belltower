@@ -1,7 +1,7 @@
 """Картинка карточки «Записка Послушника» (Акт V): лоскут холста на мокром камне, строки углём.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и Pillow. Запуск: python game/tools/draw_novice_note.py
-Буквы — те же штрихи, что у царапин в draw_door_scratches.py.
+Буквы — те же штрихи, что у царапин в draw_door_scratches.py. Для остальных языков их даёт letter_strokes.py.
 """
 import random
 
@@ -9,10 +9,16 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from draw_door_scratches import GLYPHS, TEXTURES
+from letter_strokes import line_of
 
 SIZE = (960, 1280)
 SCALE = 2
 LINES = ["ДОРОГА", "СВОБОДНА.", "БЕРЕГИ", "СВОЙ СВЕТ."]
+TRANSLATED = {
+    "en": ["THE ROAD", "IS CLEAR.", "GUARD", "YOUR LIGHT."],
+    "zh_CN": ["路已畅通。", "守好", "你的光。"],
+    "ja": ["道は開いた。", "その灯を", "守れ。"],
+}
 
 
 def field(rng, cells):
@@ -32,7 +38,21 @@ def torn_edge(pen):
     return points
 
 
-def main():
+def written(lines, language, pen, box, height, gap):
+    """Строки на другом языке: ломаные букв в пикселях листа, по центру box = (слева, сверху, справа, снизу)."""
+    rows = [line_of(line, language, gap) for line in lines]
+    height = min([height] + [(box[2] - box[0]) / width for _, width in rows])
+    pitch = (box[3] - box[1]) / len(rows)
+    for row, (letters, width) in enumerate(rows):
+        x = (box[0] + box[2] - width * height) / 2 + pen.uniform(-10, 10)
+        y = box[1] + pitch * (row + 0.5) - height / 2
+        for strokes in letters:
+            y += pen.uniform(-3, 2)
+            for stroke in strokes:
+                yield [(x + u * height, y + v * height) for u, v in stroke]
+
+
+def main(language=""):
     pen, rng = random.Random(12), np.random.default_rng(12)
     ys, xs = np.mgrid[0:SIZE[1], 0:SIZE[0]].astype(np.float32)
     # Мокрый камень: почти чёрный, со штриховкой
@@ -50,7 +70,11 @@ def main():
     # Уголь: каждый штрих проведён трижды и осыпается по нитям
     ink = Image.new("L", (SIZE[0] * SCALE, SIZE[1] * SCALE), 0)
     draw = ImageDraw.Draw(ink)
-    for row, line in enumerate(LINES):
+    for stroke in written(TRANSLATED[language], language, pen, (180, 230, 796, 1060), 138, 0.10) if language else []:
+        for _ in range(3):
+            spots = [((x + pen.uniform(-3, 3)) * SCALE, (y + pen.uniform(-3, 3)) * SCALE) for x, y in stroke]
+            draw.line(spots, fill=255, width=pen.randint(6, 9) * SCALE, joint="curve")
+    for row, line in enumerate([] if language else LINES):
         width, gap = 52, 70
         x = 486 - gap * len(line) / 2 + pen.uniform(-12, 12)
         for n, letter in enumerate(line):
@@ -69,9 +93,11 @@ def main():
     # Нити по краю
     for x, y in outline[::3]:
         edge.line([(x, y), (x + pen.uniform(-30, 30), y + pen.uniform(-24, 34))], fill=200, width=2)
-    picture.save(TEXTURES / "novice_note.png")
-    print("NOTE", picture.size, picture.mode)
+    name = f"novice_note_{language}" if language else "novice_note"
+    picture.save(TEXTURES / f"{name}.png")
+    print(name, picture.size, picture.mode)
 
 
 if __name__ == "__main__":
-    main()
+    for tongue in ["", *TRANSLATED]:
+        main(tongue)

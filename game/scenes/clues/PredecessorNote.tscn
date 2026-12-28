@@ -16,7 +16,7 @@ size = Vector3(0.84, 1.05, 0.9)
 [node name="PredecessorNote" type="Node3D"]
 editor_description = "Предшественник: поднял трап, забил клин, забрал верёвку колокола. Сидит спиной к стене, +Z — куда он смотрит. Записка приколота рядом."
 script = ExtResource("engraving")
-prompt = "{interact} — прочесть записку"
+prompt = "READ_NOTE"
 needs_light = true
 
 [node name="Model" parent="." instance=ExtResource("tower_predecessor")]
@@ -47,5 +47,5 @@ shape = SubResource("Box_0p84_1p05_0p9")
 
 [node name="Card" parent="." instance=ExtResource("EngravingCard")]
 texture = ExtResource("predecessor_note")
-title = "ЗАПИСКА НА ПОДМОСТЯХ"
-caption = "За окном серело. Я ударил в колокол. Снова черно. Рук не чую. Верёвку забрал. Колокол надо уронить."
+title = "PREDECESSOR_TITLE"
+caption = "PREDECESSOR"

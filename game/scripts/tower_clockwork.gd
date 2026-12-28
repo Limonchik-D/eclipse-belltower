@@ -15,7 +15,7 @@ signal trap_landed
 
 enum State { WEDGED, LATCHED, FALLING, LOWERED }
 
-@export var jammed_line: String = "Стопор не идёт. Шестерню держит клин."
+@export var jammed_line: String = "TOWER_JAMMED"
 @export_group("Трап")
 ## Насколько трап проседает, когда клин выбит: храповик ловит его на следующем зубе.
 @export var jerk_angle_deg: float = 5.0

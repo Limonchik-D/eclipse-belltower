@@ -4,7 +4,7 @@ extends Node3D
 
 signal touched(line: String)
 
-@export var prompt: String = "{interact} — прочесть надпись"
+@export var prompt: String = "READ_INSCRIPTION"
 @export_multiline var line: String = ""
 ## Заголовок улики в «Записях паломника».
 @export var journal_title: String = ""

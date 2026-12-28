@@ -13,11 +13,11 @@ signal crowbar_lost
 signal bled(point: Vector3)
 
 @export_group("Замок")
-@export var prompt_lock: String = "{interact} — проверить решётку"
-@export var lock_line: String = "Замок не поддаётся. Нужно искать другой выход."
+@export var prompt_lock: String = "YARD_GRATE_LOOK"
+@export var lock_line: String = "YARD_GRATE_LOCKED"
 @export var lock_shake: float = 0.22
 @export_group("Лом")
-@export_multiline var fail_line: String = "Плечо не держит… В одиночку не вырвать."
+@export_multiline var fail_line: String = "YARD_GRATE_FAIL"
 ## Насколько поддаётся лом под весом героя, град.
 @export var strain_deg: float = 9.0
 @export var strain_tremble_deg: float = 0.8

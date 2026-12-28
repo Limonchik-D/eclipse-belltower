@@ -7,14 +7,14 @@ signal turned
 ## Скрежет, который могут услышать враги. Радиус в метрах.
 signal noise_made(world_position: Vector3, radius: float)
 
-## Знаки по кругу от 12 часов по часовой стрелке. Тот же порядок вырезан на циферблате: ROSE_SIGNS в tools/sigils.py.
-const SIGN_NAMES: Array[String] = ["Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг"]
+## Ключи названий знаков по кругу от 12 часов по часовой стрелке. Тот же порядок вырезан на циферблате: ROSE_SIGNS в tools/sigils.py.
+const SIGN_NAMES: Array[String] = ["SIGN_ECLIPSE", "SIGN_BELL", "SIGN_SHACKLES", "SIGN_EYE", "SIGN_PALM", "SIGN_STEP"]
 const STEP: float = TAU / 6.0
 
 ## Номер кольца: столько засечек на стойке.
 @export_range(1, 3) var number: int = 1
-@export var prompt_turn: String = "{interact} — повернуть «Стража» [%s]"
-@export var prompt_locked: String = "«Страж» заперт [%s]"
+@export var prompt_turn: String = "ROSE_TURN_GUARD"
+@export var prompt_locked: String = "ROSE_LOCKED_GUARD"
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var start_sign: int = 0
 @export_enum("Затмение", "Колокол", "Оковы", "Глаз", "Ладонь", "Шаг") var target_sign: int = 0
 @export var turn_duration: float = 0.35
@@ -47,7 +47,7 @@ func _ready() -> void:
 
 
 func get_interact_prompt() -> String:
-	return (prompt_locked if is_locked else prompt_turn) % SIGN_NAMES[current_sign]
+	return tr(prompt_locked if is_locked else prompt_turn) % tr(SIGN_NAMES[current_sign])
 
 
 func interact() -> void:

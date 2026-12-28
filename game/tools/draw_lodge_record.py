@@ -1,7 +1,7 @@
 """Картинка карточки «Запись сторожа» (Акт V): пыльный лист из тетради сторожки, строки пером.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и Pillow. Запуск: python game/tools/draw_lodge_record.py
-Буквы — те же штрихи, что у царапин в draw_door_scratches.py, но тоньше и с наклоном.
+Буквы — те же штрихи, что у царапин в draw_door_scratches.py, но тоньше и с наклоном. Для остальных языков их даёт letter_strokes.py.
 """
 import random
 
@@ -10,8 +10,14 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from draw_door_scratches import GLYPHS, TEXTURES
 from draw_novice_note import SCALE, SIZE, field
+from letter_strokes import line_of
 
 LINES = ["АРКУ ЗАПЕР", "НАМЕРТВО.", "КЛЮЧ СБРОСИЛ", "В КОЛОДЕЦ.", "", "НИКТО", "НЕ ВЫЙДЕТ."]
+TRANSLATED = {
+    "en": ["LOCKED THE ARCH", "FOR GOOD.", "THREW THE KEY", "DOWN THE WELL.", "", "NO ONE", "GETS OUT."],
+    "zh_CN": ["拱门锁死了。", "钥匙扔进了", "井里。", "", "谁也出不去。"],
+    "ja": ["アーチは固く", "閉ざした。", "鍵は井戸に", "捨てた。", "", "誰も", "出られない。"],
+}
 # Букв, которых не было на двери
 LETTERS = GLYPHS | {
     "Ю": [[(0.02, 0), (0.02, 1)], [(0.02, 0.5), (0.36, 0.5)], [(0.68, 0.02), (0.38, 0.28), (0.38, 0.74), (0.68, 0.99), (0.99, 0.72), (0.99, 0.26), (0.68, 0.02)]],
@@ -31,7 +37,8 @@ def sheet_outline(pen):
     return points
 
 
-def main():
+def main(language=""):
+    lines = TRANSLATED.get(language, LINES)
     pen, rng = random.Random(31), np.random.default_rng(31)
     ys, xs = np.mgrid[0:SIZE[1], 0:SIZE[0]].astype(np.float32)
     # Столешница: тёмный дуб с длинными волокнами
@@ -56,7 +63,13 @@ def main():
     # Перо: тонкие нажимистые штрихи, чернила местами выцвели
     ink = Image.new("L", (SIZE[0] * SCALE, SIZE[1] * SCALE), 0)
     draw = ImageDraw.Draw(ink)
-    for row, line in enumerate(LINES):
+    height = min([96] + [600 / line_of(line, language, 0.10)[1] for line in lines if line]) if language else 0
+    for row, line in enumerate(lines if language else []):
+        for strokes in line_of(line, language, 0.10)[0]:
+            for stroke in strokes:
+                spots = [((204 + u * height + (1.0 - v) * height * 0.14 + pen.uniform(-1.5, 1.5)) * SCALE, (306 - height + row * 138 + v * height + pen.uniform(-1.5, 1.5)) * SCALE) for u, v in stroke]
+                draw.line(spots, fill=255, width=pen.randint(4, 6) * SCALE, joint="curve")
+    for row, line in enumerate([] if language else LINES):
         width, gap = 36, 52
         x = 200 + pen.uniform(-4, 6)
         for n, letter in enumerate(line):
@@ -71,9 +84,11 @@ def main():
     page = np.where(inside & (pressed * (0.70 + 0.5 * field(rng, 50)) > 0.40), 18.0, page)
     picture = Image.fromarray(np.clip(page, 0, 255).astype(np.uint8))
     ImageDraw.Draw(picture).line(outline + outline[:1], fill=0, width=6)
-    picture.save(TEXTURES / "lodge_record.png")
-    print("RECORD", picture.size, picture.mode)
+    name = f"lodge_record_{language}" if language else "lodge_record"
+    picture.save(TEXTURES / f"{name}.png")
+    print(name, picture.size, picture.mode)
 
 
 if __name__ == "__main__":
-    main()
+    for tongue in ["", *TRANSLATED]:
+        main(tongue)

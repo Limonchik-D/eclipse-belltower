@@ -822,17 +822,17 @@ func _check_novice_abandoned() -> void:
 	var near := niche.global_position + Vector3(-1.6, 0.0, 0.0)
 	_player.global_position = near
 	await _frames(20)
-	_check("Послушник: мысль о холоде", hud.line_label.text.contains(niche.cold_thought) and hud.line_panel.visible, hud.line_label.text)
-	await _run_until(func() -> bool: return hud.line_label.text == niche.plea_line, 15.0)
+	_check("Послушник: мысль о холоде", tr(hud.line_label.text).contains(tr(niche.cold_thought)) and hud.line_panel.visible, tr(hud.line_label.text))
+	await _run_until(func() -> bool: return tr(hud.line_label.text) == tr(niche.plea_line), 15.0)
 	_check("Послушник: под мольбой слышен всхлип от ниши", niche.get_node("SpeechSfx").playing)
-	_check("Послушник: мольба услышана", hud.line_label.text == niche.plea_line and niche.state == states["MET"], hud.line_label.text)
+	_check("Послушник: мольба услышана", tr(hud.line_label.text) == tr(niche.plea_line) and niche.state == states["MET"], tr(hud.line_label.text))
 	_player.global_position = Vector3(6.0, GALLERY_Y, -26.0)
 	await _run_until(func() -> bool: return niche._line_left < 0.5, 12.0)
 	hud.show_thought("Чужая строка")
 	await _frames(roundi(1.5 / FRAME))
-	_check("Послушник: шёпот не обрывает чужую строку", hud.line_label.text.contains("Чужая строка"), hud.line_label.text)
+	_check("Послушник: шёпот не обрывает чужую строку", tr(hud.line_label.text).contains("Чужая строка"), tr(hud.line_label.text))
 	await _run_until(func() -> bool: return niche.state == states["LEFT"], 12.0)
-	_check("Послушник: шёпот вслед, слышно, откуда он", hud.line_label.text == niche.whisper_line and niche.get_node("SpeechSfx").playing and niche.get_node("SpeechSfx").max_distance > 24.0, hud.line_label.text)
+	_check("Послушник: шёпот вслед, слышно, откуда он", tr(hud.line_label.text) == tr(niche.whisper_line) and niche.get_node("SpeechSfx").playing and niche.get_node("SpeechSfx").max_distance > 24.0, tr(hud.line_label.text))
 
 	# Наверху ничего не случится, сколько ни жди
 	await _frames(roundi(15.0 / FRAME))
@@ -856,7 +856,7 @@ func _check_novice_abandoned() -> void:
 	var call_out := await _run_until(func() -> bool: return calls.count > 0, 6.0)
 	await _frames(3)
 	_check("Ветка Б: зов сверху через 3.5–4 с, Звонарь ещё не добежал", call_out >= 3.5 and call_out <= 4.0 and branch.step == 1 and branch.get_node("CallOutSfx").playing
-		and hud.line_label.text == niche.call_out_line and hud.line_panel.visible and not branch.get_node("RattleSfx").playing, "через %.1f с: %s" % [call_out, hud.line_label.text])
+		and tr(hud.line_label.text) == tr(niche.call_out_line) and hud.line_panel.visible and not branch.get_node("RattleSfx").playing, "через %.1f с: %s" % [call_out, tr(hud.line_label.text)])
 	var plea := await _run_until(func() -> bool: return branch.step == 2, 60.0)
 	_check("Ветка Б: крик, когда Звонарь уже рядом", branch.step == 2 and branch.get_node("PleaSfx").playing and _bellringer.global_position.y > 13.0, "через %.1f с" % plea)
 	# Игрок отвлёк Звонаря после крика: удара не будет, пока тот не вернётся
@@ -921,7 +921,7 @@ func _check_novice_passed_by() -> void:
 		_player.global_position.z -= 2.7 * FRAME
 		return _player.global_position.z < -60.0, 20.0)
 	await _run_until(func() -> bool: return niche.state == states["LEFT"], 10.0)
-	_check("Прошёл мимо шагом: шёпот вслед, ветка Б взведена", niche.state == states["LEFT"] and hud.line_label.text == niche.whisper_line, hud.line_label.text)
+	_check("Прошёл мимо шагом: шёпот вслед, ветка Б взведена", niche.state == states["LEFT"] and tr(hud.line_label.text) == tr(niche.whisper_line), tr(hud.line_label.text))
 
 	await _reload_act()
 	niche = _shell.act_level.get_node("NoviceNiche")
@@ -931,7 +931,7 @@ func _check_novice_passed_by() -> void:
 	_player.set_controls_enabled(false)
 	hud.clear()
 	await _frames(roundi(8.0 / FRAME))
-	_check("Умер у ниши: Послушник молчит", not hud.line_panel.visible and hud.line_label.text != niche.plea_line)
+	_check("Умер у ниши: Послушник молчит", not hud.line_panel.visible and tr(hud.line_label.text) != tr(niche.plea_line))
 	niche.reset_to_checkpoint()
 	_player.global_position = SAFE_SPOT
 	_player.set_controls_enabled(true)
@@ -960,13 +960,13 @@ func _check_novice_saved() -> void:
 	_player.global_position = niche.to_global(Vector3(-0.9, 0.05, 1.35))
 	_look_at_point(lock.global_position)
 	await _frames(20)
-	_check("Замок: с двух метров подсказки нет", hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
+	_check("Замок: с двух метров подсказки нет", tr(hud.prompt_label.text) != tr(lock.prompt) and not lock.can_hold(), tr(hud.prompt_label.text))
 	# Сбоку от арки до замка меньше полутора метров, но между ними каменный откос
 	var opening: Vector3 = lock.get_node("InteractZone/Col").global_position
 	_player.global_position = niche.to_global(Vector3(-2.2, 0.05, 0.58))
 	_look_at_point(opening)
 	await _frames(20)
-	_check("Замок: сквозь откос не сбить", hud.prompt_label.text != lock.prompt and not lock.can_hold(), hud.prompt_label.text)
+	_check("Замок: сквозь откос не сбить", tr(hud.prompt_label.text) != tr(lock.prompt) and not lock.can_hold(), tr(hud.prompt_label.text))
 	# Начал у самого предела и отступил: удержание срывается
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.85))
 	_look_at_point(lock.global_position)
@@ -983,8 +983,8 @@ func _check_novice_saved() -> void:
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
 	_look_at_point(lock.global_position)
 	await _frames(20)
-	_check("Замок: подсказка", hud.prompt_label.text == root.get_node("GameSettings").fill_keys(lock.prompt), hud.prompt_label.text)
-	_check("Замок: мысль о звоне сразу, до срыва", hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
+	_check("Замок: подсказка", tr(hud.prompt_label.text) == root.get_node("GameSettings").fill_keys(tr(lock.prompt)), tr(hud.prompt_label.text))
+	_check("Замок: мысль о звоне сразу, до срыва", tr(hud.line_label.text).contains(tr(niche.lock_thought)), tr(hud.line_label.text))
 
 	var heard: Array[float] = []
 	_perception.noise_heard.connect(func(_position: Vector3, radius: float) -> void: heard.append(radius))
@@ -1039,28 +1039,28 @@ func _check_prybar(niche: Node3D) -> void:
 	_player.global_position = niche.to_global(Vector3(-0.95, 0.05, 0.5))
 	_look_at_point(lock.global_position)
 	await _frames(20)
-	_check("Замок без прута: подсказка осмотра", hud.prompt_label.text == root.get_node("GameSettings").fill_keys(lock.prompt_no_tool) and not lock.can_hold(), hud.prompt_label.text)
+	_check("Замок без прута: подсказка осмотра", tr(hud.prompt_label.text) == root.get_node("GameSettings").fill_keys(tr(lock.prompt_no_tool)) and not lock.can_hold(), tr(hud.prompt_label.text))
 	_player._try_interact()
 	Input.action_press("interact")
 	await _frames(roundi(3.0 / FRAME))
 	Input.action_release("interact")
 	_check("Замок без прута: удержанием не сбить", not lock.is_broken and not hud.hold_ring.visible and not lock.get_node("StrainSfx").playing)
-	await _run_until(func() -> bool: return hud.line_label.text.contains(niche.no_tool_thought), 20.0)
-	_check("Замок без прута: мысль", hud.line_label.text.contains(niche.no_tool_thought) and not hud.line_label.text.contains(niche.lock_thought), hud.line_label.text)
+	await _run_until(func() -> bool: return tr(hud.line_label.text).contains(tr(niche.no_tool_thought)), 20.0)
+	_check("Замок без прута: мысль", tr(hud.line_label.text).contains(tr(niche.no_tool_thought)) and not tr(hud.line_label.text).contains(tr(niche.lock_thought)), tr(hud.line_label.text))
 	_player._try_interact()
 	await _run_until(func() -> bool: return not hud.is_line_shown(), 10.0)
-	await _run_until(func() -> bool: return hud.is_line_shown() and hud.line_label.text.contains(niche.no_tool_thought), 4.0)
-	_check("Замок без прута: второе E при той же мысли её не повторяет", not (hud.is_line_shown() and hud.line_label.text.contains(niche.no_tool_thought)), hud.line_label.text)
+	await _run_until(func() -> bool: return hud.is_line_shown() and tr(hud.line_label.text).contains(tr(niche.no_tool_thought)), 4.0)
+	_check("Замок без прута: второе E при той же мысли её не повторяет", not (hud.is_line_shown() and tr(hud.line_label.text).contains(tr(niche.no_tool_thought))), tr(hud.line_label.text))
 
 	_player.global_position = prybar.global_position + Vector3(-1.1, 0.05, 0.3)
 	_look_at_point(prybar.global_position)
 	await _frames(20)
-	_check("Прут: подсказка", hud.prompt_label.text == "E — взять железный прут", hud.prompt_label.text)
+	_check("Прут: подсказка", tr(hud.prompt_label.text) == "E — взять железный прут", tr(hud.prompt_label.text))
 	_player._try_interact()
 	await _frames(30)
-	_check("Прут взят: лязг, плашка с иконкой, под рукой пусто", prybar.get_node("TakeSfx").playing and hud.item_notice.visible and hud.item_label.text == "Железный прут" and hud.item_icon.texture != null
+	_check("Прут взят: лязг, плашка с иконкой, под рукой пусто", prybar.get_node("TakeSfx").playing and hud.item_notice.visible and tr(hud.item_label.text) == "Железный прут" and hud.item_icon.texture != null
 		and not prybar.get_node("Model").visible and lock.has_prybar, hud.item_label.text)
-	_check("Прут взят: подсказки больше нет", not hud.prompt_panel.visible, hud.prompt_label.text)
+	_check("Прут взят: подсказки больше нет", not hud.prompt_panel.visible, tr(hud.prompt_label.text))
 	await _frames(roundi((hud.item_notice_duration + hud.seal_counter_fade * 3.0) / FRAME))
 	_check("Плашка погасла сама через 3.5 с", not hud.item_notice.visible and is_equal_approx(hud.item_notice_duration, 3.5))
 	act.reset_to_checkpoint()
@@ -1102,7 +1102,7 @@ func _check_seal_checkpoint() -> void:
 	_check("Смерть в побеге: закреплённая сорвана, свежая снова цела", seals[0].is_broken and not seals[1].is_broken and not seals[2].is_broken and act._seals_broken == 1)
 	_check("Смерть в побеге: на Вратах две цепи", _visible_chains(gates) == 2, "%d" % _visible_chains(gates))
 	act._on_look_target_changed(gates)
-	_check("Смерть в побеге: счётчик 1 / 3", hud.seal_counter_label.text == "Печати: 1 / 3", hud.seal_counter_label.text)
+	_check("Смерть в побеге: счётчик 1 / 3", tr(hud.seal_counter_label.text) == "Печати: 1 / 3", tr(hud.seal_counter_label.text))
 	_check("Смерть в побеге: целая печать снова срывается, сорванная — нет", seals[1].can_hold() and not seals[0].can_hold())
 
 	seals[1].interact()
@@ -1178,7 +1178,7 @@ func _check_sighting() -> void:
 		await _stay("SEARCH", sighting.calm_sec + 1.0)
 		_check("Встреча %s: %s, в погоне и поиске мысль молчит" % [step[0], "замечен" if step[3] else "не замечен"], not is_met_early and sighting.is_met == step[3] and not hud.line_panel.visible)
 		await _stay("PATROL", sighting.calm_sec + 0.3)
-		_check("Встреча %s: мысль %s" % [step[0], "звучит" if step[3] else "не звучит"], (hud.line_panel.visible and hud.line_label.text.contains("Он даже не дышит. Только слушает чужой шаг.")) == step[3], hud.line_label.text)
+		_check("Встреча %s: мысль %s" % [step[0], "звучит" if step[3] else "не звучит"], (hud.line_panel.visible and tr(hud.line_label.text).contains("Он даже не дышит. Только слушает чужой шаг.")) == step[3], tr(hud.line_label.text))
 		if step[3]:
 			hud.clear()
 			_shell.act_level.reset_to_checkpoint()

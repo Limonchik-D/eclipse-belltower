@@ -9,7 +9,7 @@ signal closed
 	set(value):
 		texture = value
 		if is_node_ready():
-			_picture.texture = value
+			_show_picture()
 ## Одна-две строки, не больше 20–25 слов.
 @export_multiline var caption: String = "":
 	set(value):
@@ -44,7 +44,8 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	_picture.texture = texture
+	GameSettings.language_changed.connect(_on_language_changed)
+	_show_picture()
 	_caption_label.text = caption
 	_show_title()
 	hide()
@@ -79,12 +80,22 @@ func close() -> void:
 	closed.emit()
 
 
+## Подпись движок переводит сам, а картинку с надписью и кегль заголовка подбираем заново.
+func _on_language_changed() -> void:
+	_show_picture()
+	_show_title()
+
+
+func _show_picture() -> void:
+	_picture.texture = GameSettings.get_localized_texture(texture)
+
+
 func _show_title() -> void:
 	_title_label.text = title
 	_title_plate.visible = not title.is_empty()
 	var font := _title_label.get_theme_font(&"font")
 	var font_size := title_font_size
-	while font_size > title_font_size_min and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > title_max_width:
+	while font_size > title_font_size_min and font.get_string_size(tr(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > title_max_width:
 		font_size -= 1
 	_title_label.add_theme_font_size_override(&"font_size", font_size)
 

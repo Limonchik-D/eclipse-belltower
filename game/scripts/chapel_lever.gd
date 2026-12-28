@@ -11,8 +11,8 @@ signal noise_made(world_position: Vector3, radius: float)
 
 ## Номер капеллы, от 1 до 5.
 @export_range(1, 5) var chapel: int = 1
-@export var prompt_raised: String = "{interact} — опустить рычаг (Капелла %s)"
-@export var prompt_pulled: String = "Противовес опущен"
+@export var prompt_raised: String = "CHAPEL_LEVER"
+@export var prompt_pulled: String = "CHAPEL_LEVER_DOWN"
 ## Сколько секунд держать E. Сначала натягивается цепь, последние pull_duration секунд идёт рукоять.
 @export var hold_duration: float = 1.2
 @export var pull_duration: float = 0.8
@@ -65,7 +65,7 @@ func _physics_process(delta: float) -> void:
 func get_interact_prompt() -> String:
 	if is_pulled:
 		return prompt_pulled
-	return "" if is_blocked else prompt_raised % Acts.NUMERALS[chapel]
+	return "" if is_blocked else tr(prompt_raised) % Acts.NUMERALS[chapel]
 
 
 func can_hold() -> bool:

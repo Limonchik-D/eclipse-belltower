@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/stair_door.glb" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorClose.tres" id="3"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/StairDoorWind.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/stair_door_scratches.png" id="mask_ru"]
+[ext_resource type="Material" path="res://assets/shaders/mat_door_scratches.tres" id="door_scratches"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_door"]
 size = Vector3(4.4, 5.2, 0.6)
@@ -35,3 +38,8 @@ unit_size = 3.0
 max_distance = 14.0
 bus = &"Ambience"
 attenuation_filter_cutoff_hz = 20500.0
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("door_scratches")
+texture = ExtResource("mask_ru")

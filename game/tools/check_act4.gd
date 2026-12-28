@@ -166,7 +166,7 @@ func _continue_from_title(title: String) -> void:
 	_shell = current_scene
 	var button: Button = _shell.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
 	_shell._main_menu.open(_chapters.saved_act)
-	_check(title + ": кнопка меню", button.visible and button.text == "Продолжить (Акт IV)", button.text)
+	_check(title + ": кнопка меню", button.visible and tr(button.text) == "Продолжить (Акт IV)", tr(button.text))
 	var old := _shell.get_instance_id()
 	button.pressed.emit()
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
@@ -188,7 +188,7 @@ func _check_dev_panel() -> void:
 	await _frames(2)
 	var panel: CanvasLayer = current_scene.get_node("DevPanel")
 	var button: Button = panel._act_buttons[3]
-	_check("Панель F9: кнопка «Акт IV (Колокольня)»", panel.visible and button.text == "Акт IV (Колокольня)" and button.is_visible_in_tree(), button.text)
+	_check("Панель F9: кнопка «Акт IV (Колокольня)»", panel.visible and tr(button.text) == "Акт IV (Колокольня)" and button.is_visible_in_tree(), tr(button.text))
 	(panel._fate_buttons[2] as Button).button_pressed = true
 	var old := current_scene.get_instance_id()
 	button.pressed.emit()
@@ -202,7 +202,7 @@ func _check_dev_panel() -> void:
 	await _frames(2)
 	_check("F9 в Акте IV: выбрана его кнопка", root.gui_get_focus_owner() == current_scene.get_node("DevPanel")._act_buttons[3])
 	var belfry: Button = current_scene.get_node("DevPanel")._belfry_button
-	_check("F9: кнопка «На звонницу (Ярус 4)»", belfry.text == "На звонницу (Ярус 4)" and belfry.is_visible_in_tree())
+	_check("F9: кнопка «На звонницу (Ярус 4)»", tr(belfry.text) == "На звонницу (Ярус 4)" and belfry.is_visible_in_tree())
 	old = current_scene.get_instance_id()
 	belfry.pressed.emit()
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
@@ -221,7 +221,7 @@ func _check_roof_button(save: PackedByteArray) -> void:
 	await _frames(2)
 	var panel: CanvasLayer = current_scene.get_node("DevPanel")
 	(panel._fate_buttons[1] as Button).button_pressed = true
-	_check("F9: кнопка «На крышу (5В)»", panel._roof_button.text == "На крышу (5В)" and panel._roof_button.is_visible_in_tree())
+	_check("F9: кнопка «На крышу (5В)»", tr(panel._roof_button.text) == "На крышу (5В)" and panel._roof_button.is_visible_in_tree())
 	var old := current_scene.get_instance_id()
 	panel._roof_button.pressed.emit()
 	await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
@@ -248,7 +248,7 @@ func _check_arrival() -> void:
 		return flash.count > 0, 4.0)
 	_check("Вход: вспышка раньше титра", flash.count == 1 and not flash.title_before)
 	await _wait(_act.act_title_delay + 0.3)
-	_check("Вход: титр", _hud.act_title.visible and _act.act_title == TITLE, _act.act_title)
+	_check("Вход: титр", _hud.act_title.visible and tr(_act.act_title) == TITLE, tr(_act.act_title))
 	_check("Врата за спиной закрыты", absf(angle_difference(_gate.get_node("LeafLeft").rotation.y, _gate._left_yaw)) < 0.001 and _gate.collision_layer == _gate.closed_layer)
 	_check("Звонаря в башне ещё нет", not _bellringer.visible and _bellringer.ai_state == _ai_states["INACTIVE"])
 	_shell.lightning.set_process(false)
@@ -285,7 +285,7 @@ func _check_arrival() -> void:
 	_player.global_position = Vector3(-4.6, 7.05, -4.4)
 	time = await _until(func() -> bool: return _bellringer.visible, 6.0)
 	_check("Игрок поднялся: Звонарь приходит следом", absf(time - _act.emerge_chimes_sec.x) < 0.3, "%.1f с" % time)
-	_check("Мысль о поднятой лестнице", _hud.thought_label.text == _act.trap_thought if "thought_label" in _hud else _act._is_trap_seen)
+	_check("Мысль о поднятой лестнице", tr(_hud.thought_label.text) == tr(_act.trap_thought) if "thought_label" in _hud else _act._is_trap_seen)
 	# Возрождение
 	_act.reset_to_checkpoint()
 	await _frames(2)
@@ -349,13 +349,13 @@ func _check_trap() -> void:
 	_player.set_lantern_open(false)
 	await _wait(0.3)
 	await _stand(note.to_global(Vector3(0.2, 0.05, 1.7)), note.to_global(Vector3(0.3, 0.4, 0.1)))
-	_check("Записка: без света не читается", _prompt() == note.prompt_dark, _prompt())
+	_check("Записка: без света не читается", _prompt() == tr(note.prompt_dark), _prompt())
 	_player.set_lantern_open(true)
 	await _wait(0.4)
 	_tap("interact")
 	await _wait(0.4)
 	var entries: Node = _shell.get_node("JournalOverlay").get_node("%Entries")
-	_check("Записка: карточка, не длиннее 20 слов, сразу в записях", note.card.is_open and note.card.caption == NOTE and NOTE.split(" ", false).size() <= 20 and entries.get_child_count() == 1 and entries.get_child(0).get_node("Text").text == NOTE, "%d слов" % NOTE.split(" ", false).size())
+	_check("Записка: карточка, не длиннее 20 слов, сразу в записях", note.card.is_open and tr(note.card.caption) == NOTE and NOTE.split(" ", false).size() <= 20 and entries.get_child_count() == 1 and tr(entries.get_child(0).get_node("Text").text) == NOTE, "%d слов" % NOTE.split(" ", false).size())
 	_place_bellringer(_player.global_position + Vector3(-2.0, 0.0, 0.0), 0.0)
 	_bellringer.ai_state = _ai_states["PATROL"]
 	await _frames(4)
@@ -388,7 +388,7 @@ func _check_walk() -> void:
 	_check("Пешком: к двери на крышу", await _walk(TO_ROOF_DOOR, 12.0), str(_player.global_position))
 	var door: Node3D = _act.get_node("Interactables/RoofDoor")
 	await _stand(_player.global_position, door.global_position + Vector3.UP * 1.5)
-	_check("Дверь на крышу заперта", _prompt() == root.get_node("GameSettings").fill_keys(door.prompt_locked), _prompt())
+	_check("Дверь на крышу заперта", _prompt() == root.get_node("GameSettings").fill_keys(tr(door.prompt_locked)), _prompt())
 	_tap("interact")
 	await _frames(4)
 	_check("Звонница: контрольная точка у входа", _chapters._checkpoint_marker == _act.get_path_to(_act.get_node("SpawnPoints/CheckpointBelfry")))
@@ -458,7 +458,7 @@ func _check_miracle() -> void:
 	var ambience := AudioServer.get_bus_index(&"Ambience")
 	var loud := AudioServer.get_bus_volume_db(ambience)
 	var thoughts: Array[int] = [0]
-	_hud.line_panel.visibility_changed.connect(func() -> void: thoughts[0] += int(_hud.line_panel.visible and _hud.line_label.text.contains(ROOF_THOUGHT)))
+	_hud.line_panel.visibility_changed.connect(func() -> void: thoughts[0] += int(_hud.line_panel.visible and tr(_hud.line_label.text).contains(ROOF_THOUGHT)))
 	_check("Такт 1: в дверях чуда ещё нет", miracle.phase == phases["WAITING"] and not miracle._shaft.visible and miracle.amount == 0.0)
 	await _stand(_player.global_position, Vector3(4.3, 22.6, 5.0))
 	await _stand(Vector3(4.55, 21.05, -9.6), Vector3(4.55, 22.6, 0.0))
@@ -505,7 +505,7 @@ func _check_miracle() -> void:
 	await _stand(_player.global_position, miracle.gargoyle.global_position + Vector3.UP * 1.5)
 	await _until(func() -> bool: return flashes[0] > 0, 0.5)
 	time = await _until(func() -> bool: return thoughts[0] > 0, 2.0)
-	_check("Такт 1: мысль №6 сразу за вспышкой", thoughts[0] == 1 and miracle.thought == ROOF_THOUGHT and time < miracle.thought_delay_sec + 0.1, "%.2f с" % time)
+	_check("Такт 1: мысль №6 сразу за вспышкой", thoughts[0] == 1 and tr(miracle.thought) == ROOF_THOUGHT and time < miracle.thought_delay_sec + 0.1, "%.2f с" % time)
 	_check("Такт 1: вспышка показала камень, молния снова идёт сама", flashes[0] == 1 and not _shell.lightning.is_held)
 	await _wait(6.0)
 	await _stand(Vector3(4.55, 21.05, -9.6), miracle.gargoyle.global_position)
@@ -1231,11 +1231,11 @@ func _check_duel() -> void:
 	var door: Node3D = _act.get_node("Interactables/RoofDoor")
 	_check("До ранения: алого нет, герой цел", _chapters.red_accent_intensity == 0.0 and not _chapters.player_wounded and not _chapters.bellringer_defeated)
 	await _stand(WEDGE_SPOT, bell.wedge_handle.global_position)
-	_check("Клин без топора не взять", _prompt() == duel.prompt_wedge_no_axe, _prompt())
+	_check("Клин без топора не взять", _prompt() == tr(duel.prompt_wedge_no_axe), _prompt())
 	await _hold(1.5)
 	_check("Клин без топора на месте", not bell.is_wedge_out)
 	await _stand(PIN_SPOT, bell.pin_handle.global_position)
-	_check("Штифт без топора не достать", _prompt() == duel.prompt_pin_no_axe, _prompt())
+	_check("Штифт без топора не достать", _prompt() == tr(duel.prompt_pin_no_axe), _prompt())
 	_tap("interact")
 	await _wait(0.6)
 	_check("Штифт без топора на месте", not bell.is_fallen)
@@ -1270,7 +1270,7 @@ func _check_duel() -> void:
 	await _wait(duel.accent_rise_sec * 0.5 + 0.1)
 	_check("red_accent_intensity == 1.0", _chapters.red_accent_intensity == 1.0)
 	await _wait(0.6)
-	_check("Мысль №5", _hud.line_label.text.contains(WOUND_THOUGHT) and duel.wound_thought == WOUND_THOUGHT, _hud.line_label.text)
+	_check("Мысль №5", tr(_hud.line_label.text).contains(WOUND_THOUGHT) and tr(duel.wound_thought) == WOUND_THOUGHT, tr(_hud.line_label.text))
 	# Хромота и скорость: замер на свободном полу у восточной стены
 	_player.stamina_duration = 3.5
 	await _until(func() -> bool: return duel.phase == phases["TO_ROPE"], 5.0)
@@ -1299,7 +1299,7 @@ func _check_duel() -> void:
 	await _stand(PIN_SPOT, bell.pin_handle.global_position)
 	await _until(func() -> bool: return duel.is_window_open(), 15.0)
 	await _wait(0.2)
-	_check("Окно открыто, но раму держит клин", _prompt() == duel.prompt_pin_wedged, _prompt())
+	_check("Окно открыто, но раму держит клин", _prompt() == tr(duel.prompt_pin_wedged), _prompt())
 	_tap("interact")
 	await _wait(0.5)
 	_check("Штифт с клином не выбить", not bell.is_fallen and duel.phase == phases["RINGING"])
@@ -1344,7 +1344,7 @@ func _check_duel() -> void:
 		var prompt: String = bell.pin_handle.prompt
 		bell.pin_handle.interact()
 		await _frames(2)
-		_check("Вне окна (%s): штифт не поддаётся" % name, is_reached and not bell.is_fallen and duel.phase == phases[name] and prompt == duel.prompt_pin_early, prompt)
+		_check("Вне окна (%s): штифт не поддаётся" % name, is_reached and not bell.is_fallen and duel.phase == phases[name] and tr(prompt) == tr(duel.prompt_pin_early), prompt)
 	await _until(func() -> bool: return duel.is_window_open(), 30.0)
 	_player.set_physics_process(true)
 	await _stand(PIN_SPOT, bell.pin_handle.global_position)
@@ -2309,7 +2309,7 @@ func _open_act(act: int) -> void:
 
 
 func _prompt() -> String:
-	return _hud.prompt_label.text if _hud.prompt_panel.is_visible_in_tree() else ""
+	return tr(_hud.prompt_label.text) if _hud.prompt_panel.is_visible_in_tree() else ""
 
 
 func _stand(point: Vector3, target: Vector3) -> void:

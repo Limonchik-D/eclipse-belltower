@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/acts/act5_courtyard_dawn.gd" id="act5_courtyard_dawn_gd"]
 [ext_resource type="Shader" path="res://assets/shaders/storm_sky.gdshader" id="storm_sky"]
 [ext_resource type="Script" path="res://scripts/storm_sky.gd" id="storm_sky_gd"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_eyelids.gdshader" id="ui_eyelids"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_roof_bay.glb" id="act4_roof_bay"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_cresting.glb" id="act4_cresting"]
 [ext_resource type="PackedScene" path="res://assets/models/act4_flyer.glb" id="act4_flyer"]
@@ -400,7 +401,14 @@ height = 2.4
 radius = 0.85
 
 [sub_resource type="BoxShape3D" id="Box_dawn_trigger"]
-size = Vector3(34, 14, 44)
+size = Vector3(34, 14, 68)
+
+[sub_resource type="BoxShape3D" id="Box_dawn_trigger_arch"]
+size = Vector3(22, 14, 88)
+
+[sub_resource type="ShaderMaterial" id="Mat_dawn_eyelids"]
+shader = ExtResource("ui_eyelids")
+shader_parameter/openness = 1.0
 
 [sub_resource type="BoxShape3D" id="Box_breach_block"]
 size = Vector3(13.2, 8, 1.6)
@@ -549,7 +557,7 @@ shader_parameter/edge_start = 1.2
 [node name="Act5_Courtyard_Dawn" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point")]
 script = ExtResource("act5_courtyard_dawn_gd")
 act = 5
-act_title = "АКТ V — ВЫЙТИ ЖИВЫМ"
+act_title = "ACT5_TITLE"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/CheckpointEntrance")
 ambience = &"NaveWind"
@@ -1070,7 +1078,7 @@ script = ExtResource("novice_farewell_gd")
 [node name="Note" type="Node3D" parent="Yard/DrainageArch/StateSaved/Farewell"]
 transform = Transform3D(0.174, 0.15409, 0.97287, 0, 0.98769, -0.15643, -0.985, 0.02722, 0.17186, -0.82964, 1.35203, -0.92704)
 script = ExtResource("engraving_gd")
-prompt = "{interact} — прочесть записку"
+prompt = "READ_NOTE"
 
 [node name="Model" parent="Yard/DrainageArch/StateSaved/Farewell/Note" instance=ExtResource("act5_novice_note")]
 
@@ -1085,8 +1093,8 @@ shape = SubResource("Box_0p3_0p75_0p75")
 
 [node name="Card" parent="Yard/DrainageArch/StateSaved/Farewell/Note" instance=ExtResource("EngravingCard")]
 texture = ExtResource("novice_note")
-title = "ЗАПИСКА НА ХОЛСТЕ"
-caption = "Дорога свободна. Береги свой свет."
+title = "FAREWELL_TITLE"
+caption = "FAREWELL"
 
 [node name="PassSpot" type="Marker3D" parent="Yard/DrainageArch/StateSaved/Farewell"]
 editor_description = "Записку пропустили: здесь герой говорит о Послушнике на ходу."
@@ -1132,7 +1140,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle_gd")
-prompt = "{interact} — попробовать вырвать решётку"
+prompt = "YARD_GRATE_PRY"
 hold_duration = 1.2
 
 [node name="Col" type="CollisionShape3D" parent="Yard/DrainageArch/StateLocked/PryHandle"]
@@ -1329,7 +1337,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle_gd")
-prompt = "{interact} — перелезть через ограду"
+prompt = "YARD_BREACH_CLIMB"
 hold_duration = 1.4
 
 [node name="Col" type="CollisionShape3D" parent="Yard/Breach/ClimbHandle"]
@@ -1640,7 +1648,7 @@ editor_description = "Сюда давно никто не входил: запи
 [node name="Record" type="Node3D" parent="Yard/Lodge/StateUntouched"]
 transform = Transform3D(0.98163, 0, 0.19081, 0, 1, 0, -0.19081, 0, 0.98163, 0.3, 0.862, 1.62)
 script = ExtResource("engraving_gd")
-prompt = "{interact} — прочесть запись"
+prompt = "READ_RECORD"
 
 [node name="Model" parent="Yard/Lodge/StateUntouched/Record" instance=ExtResource("act5_lodge_record")]
 
@@ -1664,8 +1672,8 @@ shape = SubResource("Box_0p62_0p35_0p5")
 
 [node name="Card" parent="Yard/Lodge/StateUntouched/Record" instance=ExtResource("EngravingCard")]
 texture = ExtResource("lodge_record_card")
-title = "ЗАПИСЬ СТОРОЖА"
-caption = "Арку запер намертво. Ключ сбросил в колодец. Никто не выйдет."
+title = "LODGE_RECORD_TITLE"
+caption = "LODGE_RECORD"
 
 [node name="Crowbar" parent="Yard/Lodge/StateUntouched" instance=ExtResource("LodgeCrowbar")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.37, 0.1, -2.052)
@@ -2780,9 +2788,19 @@ editor_description = "Южнее этой точки (по X) герой уже 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.8, 0.5, -20)
 gizmo_extents = 0.5
 
+[node name="DawnWakeSpot" type="Marker3D" parent="Road"]
+editor_description = "Здесь герой открывает глаза и делает последние шаги к DawnPanoramaSpot. Стрелка смотрит туда же."
+transform = Transform3D(-0.9724, 0, 0.2334, 0, 1, 0, -0.2334, 0, -0.9724, 67.04, 1.2, 33.82)
+gizmo_extents = 0.5
+
 [node name="DawnDebugSpot" type="Marker3D" parent="Road"]
-editor_description = "F9 «К рассвету»: дорога в 10 м перед зоной DawnFinale/Trigger. Обычная игра эту точку не читает."
-transform = Transform3D(-0.99, 0, -0.14, 0, 1, 0, 0.14, 0, -0.99, 66.9, 0.2, 20)
+editor_description = "F9 «К рассвету», когда арка заперта: дорога в 8 м перед зоной DawnFinale/Trigger/FromBreach. Обычная игра эту точку не читает."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 63.4, 0.2, -1.5)
+gizmo_extents = 0.5
+
+[node name="DawnDebugSpotArch" type="Marker3D" parent="Road"]
+editor_description = "F9 «К рассвету», когда Послушник спасён: дорога в 9 м перед зоной DawnFinale/Trigger/FromArch."
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 62.7, 0.2, -22)
 gizmo_extents = 0.5
 
 [node name="Horizon" type="Node3D" parent="."]
@@ -2837,12 +2855,13 @@ script = ExtResource("blood_trail_gd")
 splash_scene = ExtResource("BloodSplash_scene")
 cobbles = NodePath("../Yard/Plants/Cobbles")
 
-[node name="DawnFinale" type="Node3D" parent="." node_paths=PackedStringArray("sky", "glow", "spot")]
-editor_description = "Конец пути: просвет в тучах зовёт на запад, в зоне Trigger герой сам доходит до пригорка, оборачивается к собору, и тучи расходятся."
+[node name="DawnFinale" type="Node3D" parent="." node_paths=PackedStringArray("sky", "glow", "spot", "wake_spot")]
+editor_description = "Конец пути: просвет в тучах зовёт на запад. В зоне Trigger герой идёт сам, веки смыкаются и открываются уже у пригорка. Он оборачивается к собору, и тучи расходятся."
 script = ExtResource("dawn_finale_gd")
 sky = NodePath("../StormSky")
 glow = NodePath("../Glow")
 spot = NodePath("../Road/DawnPanoramaSpot")
+wake_spot = NodePath("../Road/DawnWakeSpot")
 
 [node name="Trigger" type="Area3D" parent="DawnFinale"]
 editor_description = "Вся ширина дороги от ограды до вала и всё, что за ней: сюда нельзя не войти. Внутри герой дальше идёт сам."
@@ -2850,9 +2869,31 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="Col" type="CollisionShape3D" parent="DawnFinale/Trigger"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 4, 53)
+[node name="FromBreach" type="CollisionShape3D" parent="DawnFinale/Trigger"]
+editor_description = "Арка заперта, герой перелез у бреши: до края зоны 6–8 секунд раненым шагом."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 4, 41)
 shape = SubResource("Box_dawn_trigger")
+
+[node name="FromArch" type="CollisionShape3D" parent="DawnFinale/Trigger"]
+editor_description = "Послушник спасён, герой идёт от дренажной арки: обе последние мысли успевают прозвучать до края зоны."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.2, 4, 31)
+shape = SubResource("Box_dawn_trigger_arch")
+disabled = true
+
+[node name="Blink" type="CanvasLayer" parent="DawnFinale"]
+editor_description = "Веки героя по дороге к пригорку. Чтобы посмотреть, включите слой и двигайте openness."
+layer = 5
+visible = false
+
+[node name="Eyelids" type="ColorRect" parent="DawnFinale/Blink"]
+material = SubResource("Mat_dawn_eyelids")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="CathedralSpot" type="Marker3D" parent="DawnFinale"]
 editor_description = "Сюда ложится взгляд: середина силуэта собора."

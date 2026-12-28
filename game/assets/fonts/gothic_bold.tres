@@ -3,7 +3,17 @@
 [ext_resource type="FontFile" uid="uid://gccgp82lc1ux" path="res://assets/fonts/Spectral-Bold.ttf" id="1"]
 [ext_resource type="FontFile" uid="uid://oiswnie0tqa7" path="res://assets/fonts/NotoSansSymbols2-Regular.ttf" id="2"]
 [ext_resource type="FontFile" uid="uid://d16pux82hpmfs" path="res://assets/fonts/NotoEmoji-Regular.ttf" id="3"]
+[ext_resource type="FontFile" uid="uid://bq0tarbm0dca3" path="res://assets/fonts/NotoSerifSC-Regular.otf" id="sc"]
+[ext_resource type="FontFile" uid="uid://bih754mp3xmdv" path="res://assets/fonts/NotoSerifJP-Regular.otf" id="jp"]
+
+[sub_resource type="FontVariation" id="sc_bold"]
+base_font = ExtResource("sc")
+variation_embolden = 0.6
+
+[sub_resource type="FontVariation" id="jp_bold"]
+base_font = ExtResource("jp")
+variation_embolden = 0.6
 
 [resource]
-fallbacks = Array[Font]([ExtResource("2"), ExtResource("3")])
+fallbacks = Array[Font]([ExtResource("2"), ExtResource("3"), SubResource("sc_bold"), SubResource("jp_bold")])
 base_font = ExtResource("1")

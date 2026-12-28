@@ -11,8 +11,8 @@ extends ActLevel
 @export_group("Трап")
 ## Выше этого игрок уже на ярусе 2 и видит поднятый трап.
 @export var trap_thought_height: float = 6.8
-@export var trap_thought: String = "Лестница наверху. Кто-то поднял её за собой."
-@export var trap_fallen_thought: String = "Он слышал. Наверх."
+@export var trap_thought: String = "TOWER_THOUGHT_TRAP"
+@export var trap_fallen_thought: String = "TOWER_THOUGHT_FALLEN"
 ## Навигация, когда трап лежит. До того в регионе стоит карта с поднятым трапом.
 @export var lowered_navmesh: NavigationMesh
 @export_group("Чтение")

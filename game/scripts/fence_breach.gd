@@ -12,7 +12,7 @@ signal inspected
 signal climbed
 
 @export_group("Подсказки")
-@export var prompt_inspect: String = "{interact} — осмотреть брешь"
+@export var prompt_inspect: String = "YARD_BREACH_LOOK"
 @export_group("Плита")
 ## Шаг в сторону с плитой, подъём её края и удар о цоколь, с.
 @export var place_lift_sec: float = 1.05

@@ -7,5 +7,5 @@
 
 [node name="Card" parent="." index="3"]
 texture = ExtResource("2")
-title = "КАПЕЛЛА V · ИМЯ СБИТО"
-caption = "1369 год. Имя стёрто его же рукой, когда он выбрал колокол вместо лица. Гроб пуст. Он велел гасить каждый огонь."
+title = "EPITAPH5_TITLE"
+caption = "EPITAPH5"

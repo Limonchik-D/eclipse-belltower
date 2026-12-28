@@ -14,8 +14,8 @@ size = Vector3(0.8, 1.5, 0.6)
 [node name="RoseTablet" type="Node3D"]
 editor_description = "Каменная стела с наклонной плитой: круг из шести знаков, оси и три круга Розы. Лицо в +Z."
 script = ExtResource("1")
-prompt = "{interact} — осмотреть табличку"
-journal_title = "ТАБЛИЧКА У ОКНА-РОЗЫ"
+prompt = "LOOK_TABLET"
+journal_title = "CLUE_TABLET_TITLE"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -39,4 +39,4 @@ shape = SubResource("stele")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-caption = "Три круга Розы: внешний — Страж, средний — Судья, внутренний — Свидетель. Ни один знак не повторяется. Совмести их — и молния укажет три плиты внизу."
+caption = "CLUE_TABLET"

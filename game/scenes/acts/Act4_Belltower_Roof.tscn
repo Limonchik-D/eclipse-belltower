@@ -294,7 +294,7 @@ editor_description = "Акт IV. Ноль — ось башни на полу я
 script = ExtResource("act4_belltower_roof")
 lowered_navmesh = ExtResource("act4_belltower_navmesh")
 act = 4
-act_title = "АКТ IV — СВЕТ, КОТОРОГО НЕ ЖДАЛИ"
+act_title = "ACT4_TITLE"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/CheckpointEntrance")
 ambience = &"NaveWind"
@@ -1047,7 +1047,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("hold_handle")
-prompt = "{interact} — выйти во двор собора"
+prompt = "ROOF_DESCEND"
 hold_duration = 0.6
 
 [node name="Col" type="CollisionShape3D" parent="Interactables/Descent"]

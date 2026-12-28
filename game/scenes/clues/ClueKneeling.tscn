@@ -13,8 +13,8 @@ size = Vector3(1.76, 0.4, 0.33)
 [node name="ClueKneeling" type="Node3D"]
 editor_description = "Улика «Судьи»: «Покорный» сгнил на коленях лицом к медальону «Затмение». Начало координат на полу у стены, киот смотрит в +Z."
 script = ExtResource("sign")
-prompt = "Знак «Затмение»"
-journal_title = "КИОТ НА ГАЛЕРЕЕ"
+prompt = "SIGN_NAMED_ECLIPSE"
+journal_title = "CLUE_SHRINE_TITLE"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 

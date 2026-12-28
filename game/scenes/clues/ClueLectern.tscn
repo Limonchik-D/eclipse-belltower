@@ -14,7 +14,7 @@ size = Vector3(0.8, 1.4, 0.7)
 [node name="ClueLectern" type="Node3D"]
 editor_description = "Улика «Судьи»: каменный пюпитр с хроникой на цепи. Читатель стоит со стороны +Z."
 script = ExtResource("1")
-prompt = "{interact} — прочесть хронику"
+prompt = "READ_CHRONICLE"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -38,5 +38,5 @@ shape = SubResource("desk")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-title = "О СУДЬЕ"
-caption = "Покорные сгнили на коленях под своим знаком. Судья отвернулся от него — прямо напротив на круге."
+title = "CLUE_JUDGE_TITLE"
+caption = "CLUE_JUDGE"

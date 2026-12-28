@@ -1,20 +1,27 @@
 extends Node
 ## Настройки игрока. Хранятся в user://settings.cfg и переживают перезапуск игры.
 
-## Клавиши сменились: подсказки на экране пишут новые.
+## Клавиши или язык сменились: подсказки на экране пишут новые названия.
 signal keys_changed
+## Язык сменился. Обычные подписи движок переводит сам, сигнал нужен текстурам с надписями и собранным строкам.
+signal language_changed
 
 const PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
 const KEYS_SECTION: String = "keys"
-## Действия, клавишу которых игрок выбирает сам, и как они называются. Геймпад, стрелки и левая кнопка мыши остаются как есть.
+## Языки игры: колонки assets/localization/translations.csv. Русский — язык исходных текстур, остальные лежат рядом с суффиксом.
+const LANGUAGES: Array[String] = ["ru", "en", "zh_CN", "ja"]
+const SOURCE_LANGUAGE: String = "ru"
+## Шрифты игры. Два последних запасных у каждого — китайский и японский: у общих иероглифов в них разный рисунок.
+const FONTS: Array[FontVariation] = [preload("res://assets/fonts/default_font.tres"), preload("res://assets/fonts/gothic_regular.tres"), preload("res://assets/fonts/gothic_bold.tres")]
+## Действия, клавишу которых игрок выбирает сам, и ключи их названий. Геймпад, стрелки и левая кнопка мыши остаются как есть.
 const REBINDABLE: Dictionary[StringName, String] = {
-	&"move_forward": "Вперёд", &"move_back": "Назад", &"move_left": "Влево", &"move_right": "Вправо",
-	&"sprint": "Спринт", &"toggle_lantern": "Фонарь", &"interact": "Взаимодействие", &"journal": "Записи паломника",
+	&"move_forward": "ACTION_FORWARD", &"move_back": "ACTION_BACK", &"move_left": "ACTION_LEFT", &"move_right": "ACTION_RIGHT",
+	&"sprint": "ACTION_SPRINT_SHORT", &"toggle_lantern": "LANTERN", &"interact": "ACTION_INTERACT", &"journal": "JOURNAL",
 }
 ## Пауза, панель отладки и клавиши системы и Steam: Shift+Tab открывает его оверлей, F12 снимает экран.
 const RESERVED_KEYS: Array[Key] = [KEY_ESCAPE, KEY_TAB, KEY_F9, KEY_F12, KEY_PRINT, KEY_META, KEY_MENU]
-const KEY_NAMES: Dictionary[Key, String] = {KEY_SPACE: "Пробел", KEY_ENTER: "Enter", KEY_KP_ENTER: "Num Enter", KEY_BACKSPACE: "Backspace", KEY_CAPSLOCK: "Caps Lock", KEY_UP: "стрелка вверх", KEY_DOWN: "стрелка вниз", KEY_LEFT: "стрелка влево", KEY_RIGHT: "стрелка вправо"}
+const KEY_NAMES: Dictionary[Key, String] = {KEY_SPACE: "KEY_SPACE", KEY_ENTER: "Enter", KEY_KP_ENTER: "Num Enter", KEY_BACKSPACE: "Backspace", KEY_CAPSLOCK: "Caps Lock", KEY_UP: "KEY_UP", KEY_DOWN: "KEY_DOWN", KEY_LEFT: "KEY_LEFT", KEY_RIGHT: "KEY_RIGHT"}
 
 ## Множители к чувствительности, заданной в Player.tscn.
 var mouse_look: float = 1.0
@@ -34,6 +41,14 @@ var ink_density: float = 1.0:
 	set(value):
 		ink_density = clampf(value, 0.5, 1.25)
 		RenderingServer.global_shader_parameter_set(&"ink_density", ink_density)
+## Язык всей игры, действует сразу.
+var language: String = SOURCE_LANGUAGE:
+	set(value):
+		language = value if value in LANGUAGES else "en"
+		TranslationServer.set_locale(language)
+		_order_fonts()
+		_update_key_labels()
+		language_changed.emit()
 
 var _path: String = PATH
 var _is_test_run: bool = false
@@ -47,9 +62,11 @@ func _ready() -> void:
 	_is_test_run = get_tree().get_script() != null
 	if _is_test_run:
 		_path = "user://settings_test_%d.cfg" % OS.get_process_id()
+	get_tree().root.title = "GAME_TITLE"
 	for action: StringName in REBINDABLE:
 		_default_keys[action] = get_key(action)
-	_update_key_labels()
+	# Автотесты сверяют русские тексты, на каком бы языке ни работала система
+	language = SOURCE_LANGUAGE if _is_test_run else pick_language(OS.get_locale())
 	load_settings()
 
 
@@ -68,6 +85,7 @@ func load_settings() -> void:
 	master_volume = _read_number(file, "master_volume", master_volume)
 	render_scale = _read_number(file, "render_scale", render_scale)
 	ink_density = _read_number(file, "ink_density", ink_density)
+	language = str(file.get_value(SECTION, "language", language))
 	_load_keys(file)
 
 
@@ -78,11 +96,38 @@ func save_settings() -> void:
 	file.set_value(SECTION, "master_volume", master_volume)
 	file.set_value(SECTION, "render_scale", render_scale)
 	file.set_value(SECTION, "ink_density", ink_density)
+	file.set_value(SECTION, "language", language)
 	for action: StringName in REBINDABLE:
 		file.set_value(KEYS_SECTION, action, int(get_key(action)))
 	var error := file.save(_path)
 	if error != OK:
 		push_error("GameSettings: не удалось сохранить %s: %s" % [_path, error_string(error)])
+
+
+## Язык первого запуска по языку системы: «zh_TW» и «zh_Hans_CN» — китайский, незнакомый — английский.
+func pick_language(os_locale: String) -> String:
+	for code: String in LANGUAGES:
+		if os_locale.begins_with(code.left(2)):
+			return code
+	return "en"
+
+
+## Знак берётся из первого шрифта, где он есть, поэтому для японского вперёд встаёт японский, для остальных — китайский.
+func _order_fonts() -> void:
+	for font: FontVariation in FONTS:
+		var fallbacks := font.fallbacks
+		if (fallbacks[-1].get_font_name() == "Noto Serif JP") == (language == "ja"):
+			fallbacks.append(fallbacks.pop_at(-2))
+			font.fallbacks = fallbacks
+
+
+## Та же текстура с надписью на языке игры: рядом с «name.png» лежат «name_en.png», «name_zh_CN.png» и «name_ja.png».
+## У картинки без слов таких файлов нет, она одна на всех.
+func get_localized_texture(source: Texture2D) -> Texture2D:
+	if source == null or language == SOURCE_LANGUAGE:
+		return source
+	var path := "%s_%s.%s" % [source.resource_path.get_basename(), language, source.resource_path.get_extension()]
+	return load(path) as Texture2D if ResourceLoader.exists(path) else source
 
 
 ## Главная клавиша действия: первая в карте ввода. Место на клавиатуре, а не буква раскладки.
@@ -93,7 +138,7 @@ func get_key(action: StringName) -> Key:
 ## Подпись клавиши для экрана: буква той раскладки, что стоит у игрока.
 func get_key_name(key: Key) -> String:
 	if KEY_NAMES.has(key):
-		return KEY_NAMES[key]
+		return tr(KEY_NAMES[key])
 	var label := key
 	# Без окна раскладки нет, остаётся американская
 	if DisplayServer.get_name() != "headless":
@@ -105,12 +150,12 @@ func get_key_name(key: Key) -> String:
 ## Почему клавишу нельзя дать этому действию. Пусто — можно.
 func get_key_refusal(action: StringName, key: Key) -> String:
 	if key in RESERVED_KEYS or OS.get_keycode_string(key).is_empty():
-		return "Клавиша «%s» занята системой" % get_key_name(key)
+		return tr("SETTINGS_KEY_RESERVED") % get_key_name(key)
 	for other: StringName in REBINDABLE:
 		for event: InputEvent in InputMap.action_get_events(other):
 			var key_event := event as InputEventKey
 			if key_event != null and key_event.physical_keycode == key and (other != action or key != get_key(action)):
-				return "Клавиша «%s» уже занята: %s" % [get_key_name(key), REBINDABLE[other]]
+				return tr("SETTINGS_KEY_TAKEN") % [get_key_name(key), tr(REBINDABLE[other])]
 	return ""
 
 
@@ -126,9 +171,10 @@ func reset_keys() -> void:
 	_update_key_labels()
 
 
-## Подставляет в текст клавиши игрока: «{interact} — открыть дверь» → «E — открыть дверь». {move} — все четыре клавиши шага.
+## Переводит строку и подставляет клавиши игрока: OPEN_DOOR → «{interact} — открыть дверь» → «E — открыть дверь».
+## {move} — все четыре клавиши шага. Уже переведённый текст проходит без изменений.
 func fill_keys(text: String) -> String:
-	return text.format(_key_labels)
+	return tr(text).format(_key_labels)
 
 
 func _put_key(action: StringName, key: Key) -> void:

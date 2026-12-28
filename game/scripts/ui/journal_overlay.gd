@@ -15,6 +15,8 @@ const LINE_BREAK: int = 10
 @export var scroll_speed: float = 480.0
 ## Звонарь захлопнул книжку посреди слова: столько секунд недопечатанные «а» и «у» не откроют фонарь и ничего не нажмут.
 @export var typing_guard_sec: float = 0.5
+## Из чьих знаков складываются заметки: кириллица и латиница, китайский, японский. Вместо остального система подставила бы цветные эмодзи.
+@export var notes_fonts: Array[FontFile] = []
 @export var rustle_sound: StringName = &"JournalRustle"
 
 var is_open: bool = false
@@ -150,13 +152,12 @@ func _scroll_to_new_entry() -> void:
 		_scroll.scroll_vertical = int(entry.position.y)
 
 
-## Лишнее просто не ложится на страницу. Знаки берём только из самого Spectral: вместо эмодзи система подставила бы цветные картинки.
+## Лишнее просто не ложится на страницу.
 func _on_notes_changed() -> void:
-	var font := (_notes.get_theme_font(&"font") as FontVariation).base_font
 	var is_clean := _notes.text.length() <= notes_max_length
 	for i: int in mini(_notes.text.length(), notes_max_length):
 		var code := _notes.text.unicode_at(i)
-		is_clean = is_clean and (code == LINE_BREAK or font.has_char(code))
+		is_clean = is_clean and (code == LINE_BREAK or notes_fonts.any(func(font: FontFile) -> bool: return font.has_char(code)))
 	if is_clean:
 		_notes_text = _notes.text
 		return

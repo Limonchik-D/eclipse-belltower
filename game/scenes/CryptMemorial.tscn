@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/crypt_memorial.glb" id="crypt_memorial"]
 [ext_resource type="PackedScene" path="res://assets/models/crypt_skeleton.glb" id="crypt_skeleton"]
 [ext_resource type="Material" path="res://assets/shaders/mat_crypt_plinth_scratches.tres" id="scratches"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/crypt_plinth_scratches.png" id="mask_ru"]
 
 [sub_resource type="BoxShape3D" id="plinth"]
 size = Vector3(2.04, 0.15, 0.6)
@@ -67,7 +69,7 @@ shape = SubResource("legs")
 [node name="Inscription" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.585, 0.435, 0)
 script = ExtResource("1")
-line = "Не жди, пока позовут. Выходи сам."
+line = "CRYPT_PLINTH"
 
 [node name="Scratches" type="MeshInstance3D" parent="Inscription"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
@@ -84,3 +86,8 @@ monitoring = false
 [node name="Col" type="CollisionShape3D" parent="Inscription/InteractZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.03)
 shape = SubResource("zone")
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("scratches")
+texture = ExtResource("mask_ru")

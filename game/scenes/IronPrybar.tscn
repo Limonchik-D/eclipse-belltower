@@ -11,8 +11,8 @@ size = Vector3(0.75, 0.5, 0.55)
 [node name="IronPrybar" type="Node3D"]
 editor_description = "Железный прут: E берёт его. Прут лежит вдоль X, рычаг на +X отогнут вверх."
 script = ExtResource("1")
-prompt = "{interact} — взять железный прут"
-item_name = "Железный прут"
+prompt = "PRYBAR_TAKE"
+item_name = "PRYBAR"
 icon = ExtResource("icon")
 
 [node name="Model" parent="." instance=ExtResource("model")]

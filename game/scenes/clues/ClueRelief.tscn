@@ -14,7 +14,7 @@ size = Vector3(1.72, 0.2, 0.22)
 [node name="ClueRelief" type="Node3D"]
 editor_description = "Улика «Свидетеля»: настенная плита, на которой сбиты «Колокол» и «Оковы», а медальон Свидетеля пуст. Начало координат на полу у стены, лицо в +Z."
 script = ExtResource("1")
-prompt = "{interact} — осмотреть барельеф"
+prompt = "LOOK_RELIEF"
 
 [node name="Model" parent="." instance=ExtResource("model")]
 
@@ -38,5 +38,5 @@ shape = SubResource("shelf")
 
 [node name="Card" parent="." instance=ExtResource("card")]
 texture = ExtResource("picture")
-title = "О СВИДЕТЕЛЕ"
-caption = "Свидетель не служит ни звону, ни оковам. И не стоит на одной оси с Судьёй."
+title = "CLUE_WITNESS_TITLE"
+caption = "CLUE_WITNESS"

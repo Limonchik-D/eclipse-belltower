@@ -164,7 +164,7 @@ func _talk_to_player(delta: float) -> void:
 
 ## Повторное E, пока ответ ещё на экране, второго ответа не просит.
 func _on_tool_missing() -> void:
-	_is_lock_tried = not (_hud.is_line_shown() and _hud.line_label.text.contains(no_tool_thought))
+	_is_lock_tried = not (_hud.is_line_shown() and _hud.line_label.text.contains(tr(no_tool_thought)))
 
 
 ## Сама приходит один раз, после мольбы. На E отвечает всегда.

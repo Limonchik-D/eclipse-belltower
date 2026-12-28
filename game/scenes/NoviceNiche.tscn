@@ -79,14 +79,14 @@ cell_height = 0.1
 [node name="NoviceNiche" type="Node3D"]
 editor_description = "Камера Искалеченного Послушника, травея 4 Южной эмпоры. X — вправо, если стоять к решётке лицом, Z — из камеры к игроку, ноль — внутренняя грань стены у пола, прутья на Z = -0.32. Замок игрок сбивает сквозь разогнутые прутья слева. Цепь идёт от замка к балке и окове на правой ноге: сбит замок — цепь слабеет, балка соскальзывает. Реплики и время — в свойствах этого узла, ветка Б — в Abandonment."
 script = ExtResource("1")
-cold_thought = "Камень забирает тепло слишком быстро."
-plea_line = "Помоги… нога под балкой… замок ржавый, я не дотянусь…"
-lock_thought = "Если собью замок — звон разнесётся по всему нефу. Он услышит."
-no_tool_thought = "Ржавый замок не поддастся голым рукам. Нужно что-то железное."
-whisper_line = "Пожалуйста… хоть кто-нибудь…"
-parting_line = "Он поднимается! Беги через карниз — я лазом, к дренажной арке!"
-parting_line_close = "Он уже наверху! Беги через карниз — я лазом, к дренажной арке!"
-call_out_line = "Я слышал врата! Не закрывай! Я ещё здесь!"
+cold_thought = "NOVICE_THOUGHT_COLD"
+plea_line = "NOVICE_PLEA"
+lock_thought = "NOVICE_THOUGHT_LOCK"
+no_tool_thought = "NOVICE_THOUGHT_NO_TOOL"
+whisper_line = "NOVICE_WHISPER"
+parting_line = "NOVICE_PARTING"
+parting_line_close = "NOVICE_PARTING_CLOSE"
+call_out_line = "NOVICE_CALL_OUT"
 
 [node name="Grille" parent="." instance=ExtResource("grille")]
 editor_description = "Решётка камеры. Видны либо GrilleLeaf и Wedge, либо GrilleLeafTorn и WedgePushed: их переключает novice_niche.gd."

@@ -7,5 +7,5 @@
 
 [node name="Card" parent="." index="3"]
 texture = ExtResource("2")
-title = "КАПЕЛЛА II · БРАТ АНСЕЛЬМ"
-caption = "Крышку сдвинули в поисках его писем. Он спорил с Конрадом и укрывал сомневающихся. Варфоломея похоронили на 13 лет раньше Ансельма."
+title = "EPITAPH2_TITLE"
+caption = "EPITAPH2"

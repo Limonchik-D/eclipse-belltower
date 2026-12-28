@@ -182,9 +182,9 @@ size = Vector3(1.6, 3, 3.6)
 
 [node name="Act1_Crypt" type="Node3D" unique_id=1285413554 node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
 script = ExtResource("act")
-landing_line = "Если здесь кто-то и отвечает на молитвы — он давно оглох."
+landing_line = "CRYPT_THOUGHT_LANDING"
 act = 1
-act_title = "АКТ I — ПОДЗЕМНАЯ КРИПТА"
+act_title = "ACT1_TITLE"
 entry_point = NodePath("SpawnPoints/EntryPoint")
 checkpoint_point = NodePath("SpawnPoints/EntryPoint")
 
@@ -691,17 +691,17 @@ shape = SubResource("BoxShape_landing_area")
 
 [node name="MoveHint" type="Node" parent="Hints" unique_id=1709425836]
 script = ExtResource("hint")
-text = "{move} — идти"
+text = "HINT_MOVE"
 delay = 2.0
 
 [node name="LanternHint" type="Node" parent="Hints" unique_id=1526521959]
 script = ExtResource("hint")
-text = "{toggle_lantern} — закрыть фонарь"
+text = "HINT_LANTERN"
 duration = 8.0
 
 [node name="SprintHint" type="Node" parent="Hints" unique_id=757377202]
 script = ExtResource("hint")
-text = "{sprint} — бежать (шумно)"
+text = "HINT_SPRINT"
 duration = 6.0
 
 [node name="LanternHintArea" type="Area3D" parent="Hints"]

@@ -55,7 +55,7 @@ mouse_filter = 2
 [node name="Label" type="Label" parent="HudRoot/SealCounter"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Печати: 0 / 3"
+text = "HUD_SEALS"
 horizontal_alignment = 1
 
 [node name="ItemNotice" type="PanelContainer" parent="HudRoot"]
@@ -83,7 +83,7 @@ stretch_mode = 5
 [node name="Label" type="Label" parent="HudRoot/ItemNotice/Row"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Железный прут"
+text = "PRYBAR"
 
 [node name="NewClueIndicator" type="HBoxContainer" parent="HudRoot"]
 editor_description = "В «Записях паломника» есть улика, которую игрок ещё не видел. Пульсирует, пока книжку не откроют. Когда показывать, решает GameShell."
@@ -127,7 +127,7 @@ theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 17
-text = "[{journal}] Новая запись"
+text = "HUD_NEW_NOTE"
 
 [node name="ReticleDot" type="ColorRect" parent="HudRoot"]
 layout_mode = 1
@@ -179,7 +179,7 @@ mouse_filter = 2
 [node name="Label" type="Label" parent="HudRoot/PromptPanel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "{interact} — потянуть рычаг"
+text = "WINCH_PULL"
 horizontal_alignment = 1
 
 [node name="StaminaLine" type="ColorRect" parent="HudRoot"]
@@ -258,7 +258,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 21
-text = "◇  Мысль героя  ◇"
+text = "NAVE_THOUGHT_SIGHTING"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -293,7 +293,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 36
-text = "АКТ II — НЕФ СОБОРА"
+text = "ACT2_TITLE"
 horizontal_alignment = 1
 
 [node name="CaughtOverlay" type="Control" parent="."]
@@ -343,7 +343,7 @@ theme_override_constants/separation = 18
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 46
-text = "ЗВОНАРЬ НАСТИГ ВАС"
+text = "CAUGHT_TITLE"
 horizontal_alignment = 1
 
 [node name="Rule" type="ColorRect" parent="CaughtOverlay/CenterBox/CaughtVBox"]
@@ -357,7 +357,7 @@ color = Color(1, 1, 1, 0.58)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.84, 0.84, 0.92)
 theme_override_font_sizes/font_size = 16
-text = "Гасите фонарь и укрывайтесь за колоннами, когда слышите звон."
+text = "CAUGHT_ADVICE"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -370,11 +370,12 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-text = "ПОВТОРИТЬ АКТ II"
+text = "CAUGHT_RETRY"
 
 [node name="ShortcutHint" type="Label" parent="CaughtOverlay/CenterBox/CaughtVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.74, 0.74, 0.74, 0.84)
 theme_override_font_sizes/font_size = 14
-text = "R / Пробел — повторить Акт II"
+text = "CAUGHT_SHORTCUT"
 horizontal_alignment = 1

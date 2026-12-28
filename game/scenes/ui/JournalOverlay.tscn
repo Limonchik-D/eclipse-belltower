@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicFrame.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/JournalEntry.tscn" id="5"]
+[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Regular.ttf" id="spectral"]
+[ext_resource type="FontFile" uid="uid://bq0tarbm0dca3" path="res://assets/fonts/NotoSerifSC-Regular.otf" id="sc"]
+[ext_resource type="FontFile" uid="uid://bih754mp3xmdv" path="res://assets/fonts/NotoSerifJP-Regular.otf" id="jp"]
 
 [sub_resource type="StyleBoxFlat" id="page"]
 content_margin_left = 14.0
@@ -35,6 +38,7 @@ editor_description = "Записи паломника. Слева улики, в
 layer = 22
 script = ExtResource("1")
 entry_scene = ExtResource("5")
+notes_fonts = Array[FontFile]([ExtResource("spectral"), ExtResource("sc"), ExtResource("jp")])
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -92,7 +96,7 @@ offset_right = 480.0
 offset_bottom = 68.0
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 24
-text = "Записи паломника"
+text = "JOURNAL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -114,7 +118,7 @@ offset_right = 960.0
 offset_bottom = 68.0
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 24
-text = "Заметки углём"
+text = "JOURNAL_NOTES"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -146,7 +150,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-text = "Листы пусты."
+text = "JOURNAL_EMPTY"
 horizontal_alignment = 1
 
 [node name="Entries" type="VBoxContainer" parent="Root/Panel/Scroll/Page"]
@@ -172,7 +176,7 @@ theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("page")
 theme_override_styles/focus = SubResource("page_focus")
-placeholder_text = "Записать углём…"
+placeholder_text = "JOURNAL_WRITE"
 context_menu_enabled = false
 emoji_menu_enabled = false
 drag_and_drop_selection_enabled = false
@@ -189,4 +193,4 @@ offset_bottom = 544.0
 focus_mode = 0
 theme_type_variation = &"MenuItem"
 theme_override_font_sizes/font_size = 22
-text = "Закрыть"
+text = "JOURNAL_CLOSE"

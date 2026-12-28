@@ -45,6 +45,6 @@ shape = SubResource("zone")
 
 [node name="Card" parent="." instance=ExtResource("5")]
 texture = ExtResource("4")
-caption = "Блаженны закрывшие глаза: один звон ведёт их, и никому не нужно выбирать дорогу."
+caption = "CRYPT_ENGRAVING"
 
 [editable path="Frame"]

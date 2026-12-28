@@ -4,7 +4,7 @@
 
 [node name="EpitaphLectern" instance=ExtResource("1")]
 editor_description = "Пюпитр с эпитафией капеллы, книга на цепи. Читатель стоит со стороны +Z. Без света не читается. Тексты — в EpitaphChapel1–5.tscn."
-prompt = "{interact} — прочесть эпитафию"
+prompt = "READ_EPITAPH"
 needs_light = true
 
 [node name="BookCover" parent="Model" index="0"]

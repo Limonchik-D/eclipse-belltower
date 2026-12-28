@@ -59,7 +59,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 36
-text = "Пауза"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
@@ -73,7 +73,7 @@ expand_mode = 1
 [node name="ResumeButton" parent="CenterBox/Panel/Margin/VBox" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Продолжить"
+text = "PAUSE_RESUME"
 
 [node name="SettingsRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
@@ -86,7 +86,7 @@ expand_mode = 1
 [node name="SettingsButton" parent="CenterBox/Panel/Margin/VBox" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Настройки"
+text = "MENU_SETTINGS"
 
 [node name="MainMenuRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
@@ -99,7 +99,7 @@ expand_mode = 1
 [node name="MainMenuButton" parent="CenterBox/Panel/Margin/VBox" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "В главное меню"
+text = "PAUSE_MAIN_MENU"
 
 [node name="QuitRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)
@@ -112,7 +112,7 @@ expand_mode = 1
 [node name="QuitButton" parent="CenterBox/Panel/Margin/VBox" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Покинуть собор"
+text = "MENU_QUIT"
 
 [node name="Confirm" type="VBoxContainer" parent="CenterBox/Panel/Margin"]
 visible = false
@@ -123,7 +123,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 36
-text = "Уйти?"
+text = "PAUSE_LEAVE"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="CenterBox/Panel/Margin/Confirm"]
@@ -138,7 +138,7 @@ expand_mode = 1
 custom_minimum_size = Vector2(330, 84)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Всё, что сделано в этом акте, пропадёт. Его придётся пройти сначала."
+text = "PAUSE_WARNING"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -146,7 +146,7 @@ autowrap_mode = 3
 [node name="StayButton" parent="CenterBox/Panel/Margin/Confirm" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Остаться"
+text = "PAUSE_STAY"
 
 [node name="LeaveRule" type="TextureRect" parent="CenterBox/Panel/Margin/Confirm"]
 modulate = Color(1, 1, 1, 0.38)
@@ -159,7 +159,7 @@ expand_mode = 1
 [node name="LeaveButton" parent="CenterBox/Panel/Margin/Confirm" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "В главное меню"
+text = "PAUSE_MAIN_MENU"
 
 [node name="SettingsPanel" parent="." instance=ExtResource("3")]
 visible = false

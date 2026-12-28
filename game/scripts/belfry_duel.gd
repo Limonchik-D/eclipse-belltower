@@ -34,7 +34,7 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 @export var wound_flash: Texture2D
 @export var accent_rise_sec: float = 0.8
 @export var breath_delay_sec: float = 0.45
-@export var wound_thought: String = "Больно. Значит, я ещё здесь."
+@export var wound_thought: String = "BELL_THOUGHT_WOUND"
 ## Сколько секунд от конца кадра-вспышки до мысли.
 @export var wound_thought_delay_sec: float = 0.8
 ## После удара он стоит: игрок успевает отбежать.
@@ -76,13 +76,13 @@ enum Phase { WAITING, SUMMONED, HUNT, LUNGE, STAGGER, TO_ROPE, MOUNTING, RINGING
 ## Взгляд сам доворачивается к колоколу, пока игрок не двинул мышью.
 @export var look_steer_sec: float = 0.6
 @export_group("Подсказки")
-@export var prompt_wedge: String = "{interact} — выбить клин"
-@export var prompt_wedge_no_axe: String = "Забит намертво. Нужен топор."
-@export var prompt_pin: String = "{interact} — выбить главный штифт!"
-@export var prompt_pin_no_axe: String = "Высоко. Рукой не достать."
-@export var prompt_pin_wedged: String = "Раму ещё держит клин."
-@export var prompt_pin_early: String = "Рано. Пусть возьмётся за верёвку."
-@export var line_wedge_out: String = "Рама пошла. Остался главный штифт."
+@export var prompt_wedge: String = "BELL_WEDGE"
+@export var prompt_wedge_no_axe: String = "BELL_WEDGE_NO_AXE"
+@export var prompt_pin: String = "BELL_PIN"
+@export var prompt_pin_no_axe: String = "BELL_PIN_NO_AXE"
+@export var prompt_pin_wedged: String = "BELL_PIN_WEDGED"
+@export var prompt_pin_early: String = "BELL_PIN_EARLY"
+@export var line_wedge_out: String = "BELL_WEDGE_OUT"
 
 var phase: Phase = Phase.WAITING
 

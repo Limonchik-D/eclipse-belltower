@@ -1,7 +1,7 @@
 class_name InteractiveMenu
 extends Control
 ## Главное меню. Фон — ролик Veo с Звонарём, разобранный на кадры: положение курсора или стика по X поворачивает его
-## голову. Кадры готовит tools/build_menu_veo.py.
+## голову. Кадры и маски неба готовит tools/build_menu_veo.py, живой дождь льёт menu_rain.gdshader.
 
 signal continue_requested
 signal start_requested
@@ -15,13 +15,14 @@ signal quit_requested
 @export_range(0.0, 1.0) var stick_deadzone: float = 0.15
 
 ## Первый пункт, когда есть сохранение. %s — номер акта.
-@export var continue_text: String = "Продолжить (Акт %s)"
+@export var continue_text: String = "MENU_CONTINUE"
 
 ## Куда смотрит герой: 0 — левый край, 1 — правый.
 var look_position: float = 0.5
 var frame_index: int = -1
 
 var _look_target: float = 0.5
+var _saved_act: Acts.Id = Acts.Id.NONE
 
 @onready var _picture: TextureRect = $Picture
 @onready var _menu: Control = $Menu
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_open_settings)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 	_settings.closed.connect(_on_settings_closed)
+	GameSettings.language_changed.connect(_update_continue_text)
 	set_process(false)
 	_show_frame()
 
@@ -64,7 +66,8 @@ func open(saved_act: Acts.Id) -> void:
 	set_process(true)
 	_menu.show()
 	_continue_button.visible = saved_act != Acts.Id.NONE
-	_continue_button.text = continue_text % Acts.NUMERALS[saved_act]
+	_saved_act = saved_act
+	_update_continue_text()
 	(_continue_button if _continue_button.visible else _start_button).grab_focus()
 
 
@@ -73,12 +76,17 @@ func close() -> void:
 	set_process(false)
 
 
+func _update_continue_text() -> void:
+	_continue_button.text = tr(continue_text) % Acts.NUMERALS[_saved_act]
+
+
 func _show_frame() -> void:
 	var index := roundi(look_position * (frames.get_frame_count(animation) - 1))
 	if index == frame_index:
 		return
 	frame_index = index
 	_picture.texture = frames.get_frame_texture(animation, index)
+	(_picture.material as ShaderMaterial).set_shader_parameter(&"frame", index)
 
 
 func _open_settings() -> void:

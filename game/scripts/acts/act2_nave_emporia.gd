@@ -14,14 +14,14 @@ const TOTAL_SEALS: int = 3
 @export_group("Врата Средокрестия")
 ## Пауза между последним препятствием и движением створок.
 @export var gates_open_delay: float = 1.15
-@export var thought_after_projection: String = "Три знака на плитах. Засов на вратах ждёт именно их."
+@export var thought_after_projection: String = "NAVE_THOUGHT_PROJECTION"
 ## Печати сорваны, код ещё не набран.
-@export var thought_bolt_holds: String = "Цепи упали. Засов ещё держит."
+@export var thought_bolt_holds: String = "NAVE_THOUGHT_BOLT"
 ## Код набран, печати ещё целы.
-@export var thought_chains_hold: String = "Засов отошёл. Остались цепи."
+@export var thought_chains_hold: String = "NAVE_THOUGHT_CHAINS"
 @export_group("Свет Окна-Розы")
 ## Игрок крутит штурвалы наугад, не прочитав ни одной улики.
-@export var thought_clues_unread: String = "Три имени на стойках. Ответы должны быть где-то на галереях."
+@export var thought_clues_unread: String = "NAVE_THOUGHT_CLUES"
 @export_group("Осмотр")
 ## Ближе этого Звонарь обрывает осмотр записки или засова. Погоня обрывает его на любом расстоянии.
 @export var panel_threat_distance: float = 6.0

@@ -50,9 +50,8 @@ var _note_left: float = 0.0
 func _ready() -> void:
 	hide()
 	set_process(false)
-	var texts := content.final_text.strip_edges().split("\n\n")
-	for i: int in _paragraphs.size():
-		(_paragraphs[i] as Label).text = texts[i] if i < texts.size() else ""
+	GameSettings.language_changed.connect(_split_final_text)
+	_split_final_text()
 	%Title.text = content.title
 	%Subtitle.text = content.subtitle
 	for section: CreditsSection in content.sections:
@@ -81,6 +80,14 @@ func _process(delta: float) -> void:
 	_note_left -= step
 	if _note_left <= 0.0:
 		_end_roll(roll_out_sec)
+
+
+## Остальные подписи движок переводит сам, а этот текст поделён на три. Английское название не повторяется под английским же.
+func _split_final_text() -> void:
+	var texts := tr(content.final_text).split("\n\n")
+	for i: int in _paragraphs.size():
+		(_paragraphs[i] as Label).text = texts[i] if i < texts.size() else ""
+	%Subtitle.visible = tr(content.title) != content.subtitle
 
 
 func play() -> void:

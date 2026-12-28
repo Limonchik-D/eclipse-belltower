@@ -18,7 +18,11 @@ const TO_BREACH: Array[Vector3] = [Vector3(33.6, 0, -6.8), Vector3(39.4, 0, -2.6
 ## Та же тропа дальше вдоль ограды: от бреши мимо плиты к арке.
 const BREACH_TO_ARCH: Array[Vector3] = [Vector3(54.9, 0, -9.4), Vector3(55.0, 0, -13.0), Vector3(54.9, 0, -17.0), Vector3(54.6, 0, -20.6), Vector3(52.8, 0, -23.4), Vector3(51.4, 0, -26.0), Vector3(50.8, 0, -29.0), Vector3(51.8, 0, -34.5), Vector3(53.4, 0, -39.0), Vector3(55.0, 0, -41.0)]
 ## Сквозь арку на дорогу и по ней почти до зоны финала. Дальше — _walk_into_dawn: в зоне управление забирает сцена.
-const TO_PANORAMA: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0), Vector3(62.9, 0, -10.0), Vector3(64.1, 0, 2.0), Vector3(66.0, 0, 14.0), Vector3(66.6, 0, 28.5)]
+const TO_PANORAMA: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0)]
+## Вся дорога от арки до пригорка, пока финал выключен.
+const WHOLE_ROAD: Array[Vector3] = [Vector3(58.3, 0, -41.0), Vector3(62.3, 0, -37.6), Vector3(62.7, 0, -22.0), Vector3(62.9, 0, -10.0), Vector3(64.1, 0, 2.0), Vector3(66.0, 0, 14.0), Vector3(66.6, 0, 28.5)]
+## Начало зоны финала по Z: от арки и от бреши.
+const DAWN_EDGE: Dictionary[int, float] = {1: -13.0, 2: 7.0}
 ## Где герой оказывается за оградой: после перелаза и за аркой.
 const OUTSIDE: Dictionary[int, Vector3] = {1: Vector3(58.6, 0.1, -41.0), 2: Vector3(58.2, 0.1, -5.4)}
 const GATE_THOUGHT: String = "Ноги не держат. Но стоять на коленях больше нельзя."
@@ -49,6 +53,9 @@ var _act: Node3D
 var _player: CharacterBody3D
 var _hud: Node
 var _chapters: Node
+## Последний _walk_into_dawn: сколько секунд шёл игрок до зоны финала и сколько вела сцена до разворота.
+var _way_time: float = 0.0
+var _lead_time: float = 0.0
 
 
 func _initialize() -> void:
@@ -110,8 +117,8 @@ func _check_save() -> void:
 	var titles: Array[String] = []
 	var time := await _until(func() -> bool:
 		for label: Label in _hud.find_children("*", "Label", true, false):
-			if label.is_visible_in_tree() and label.text == TITLE:
-				titles.append(label.text)
+			if label.is_visible_in_tree() and tr(label.text) == TITLE:
+				titles.append(tr(label.text))
 		return not titles.is_empty(), 8.0)
 	_check("Титр акта — уже во дворе", not titles.is_empty(), "через %.1f с" % time)
 	await _wait(3.0)
@@ -128,7 +135,7 @@ func _check_save() -> void:
 		_shell = current_scene
 		var button: Button = _shell.get_node("MenuLayer/InteractiveMenu/%ContinueButton")
 		_shell._main_menu.open(_chapters.saved_act)
-		_check("Меню, %s: «%s»" % [source, CONTINUE], button.visible and button.text == CONTINUE, button.text)
+		_check("Меню, %s: «%s»" % [source, CONTINUE], button.visible and tr(button.text) == CONTINUE, tr(button.text))
 		var old := _shell.get_instance_id()
 		button.pressed.emit()
 		await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 1)
@@ -153,8 +160,8 @@ func _check_dev_panel() -> void:
 		var panel: CanvasLayer = current_scene.get_node("DevPanel")
 		var button: Button = panel._act_buttons[4]
 		if fate == 1:
-			_check("Панель F9: кнопка «К рассвету (6В)»", panel._dawn_button.is_visible_in_tree() and panel._dawn_button.text == "К рассвету (6В)")
-			_check("Панель F9: кнопка «Акт V (Двор)»", panel.visible and button.text == "Акт V (Двор)" and button.is_visible_in_tree(), button.text)
+			_check("Панель F9: кнопка «К рассвету (6В)»", panel._dawn_button.is_visible_in_tree() and tr(panel._dawn_button.text) == "К рассвету (6В)")
+			_check("Панель F9: кнопка «Акт V (Двор)»", panel.visible and tr(button.text) == "Акт V (Двор)" and button.is_visible_in_tree(), tr(button.text))
 			_check("Панель помещается в экран", panel.get_node("Center/Panel").get_global_rect().end.y <= root.get_visible_rect().size.y, str(panel.get_node("Center/Panel").get_global_rect()))
 		else:
 			_check("F9 в Акте V: выбрана его кнопка", root.gui_get_focus_owner() == button)
@@ -182,7 +189,8 @@ func _check_walk() -> void:
 		if absf(eyes.x - 56.55) < 0.6:
 			lowest.eyes = minf(lowest.eyes, eyes.y)
 	physics_frame.connect(watch)
-	time = await _walk(TO_PANORAMA, 90.0)
+	_act._dawn.set_physics_process(false)
+	time = await _walk(WHOLE_ROAD, 90.0)
 	physics_frame.disconnect(watch)
 	_check("Сквозь арку на дорогу и к пригорку", time >= 0.0, "%.0f с, %s" % [time, _player.global_position.snappedf(0.1)])
 	_check("Под сводом голова опущена: он на высоте 1.71 м", lowest.eyes < 1.45, "глаза на %.2f м" % lowest.eyes)
@@ -291,12 +299,12 @@ func _check_drops(trail: Node3D, place: String) -> void:
 func _check_saved() -> void:
 	await _open_act(5, 1)
 	var said: Array[String] = []
-	_act._farewell.thought_ready.connect(func(text: String) -> void: said.append(text))
+	_act._farewell.thought_ready.connect(func(text: String) -> void: said.append(tr(text)))
 	await _walk(TO_GATE, 90.0)
 	_check("Мысль №7 у завала", _shown().contains(GATE_THOUGHT), _shown())
 	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
 	await _press_at(Vector3(36.4, 0, -2.4), Vector3(37.2, 0.8, 3.0), "E — осмотреть завал")
-	_check("E у завала: короткий осмотр, мысль не повторяется", _shown() == _act.rubble_line, _shown())
+	_check("E у завала: короткий осмотр, мысль не повторяется", _shown() == tr(_act.rubble_line), _shown())
 	_player.place_at(_act.entry_point.global_transform)
 	var slab: Node = _act.get_node("Yard/Breach/GraveSlab")
 	_check("Спасён: плита и брешь ничего не просят", slab.get_interact_prompt().is_empty() and _act.get_node("Yard/Breach/InspectHandle").get_interact_prompt().is_empty())
@@ -314,18 +322,20 @@ func _check_saved() -> void:
 	await _press_at(Vector3(54.4, 0, -39.8), note.global_position, "E — прочесть записку")
 	await _wait(0.6)
 	var card: Node = note.card
-	_check("Записка открыта на карточке, шаг остановлен", card.is_open and card.caption == "Дорога свободна. Береги свой свет." and _player.is_reading, card.caption)
+	_check("Записка открыта на карточке, шаг остановлен", card.is_open and tr(card.caption) == "Дорога свободна. Береги свой свет." and _player.is_reading, tr(card.caption))
 	_check("Пока читает, реплики нет", said.is_empty())
 	await _tap_interact()
 	await _wait(1.6)
 	_check("После записки — реплика о Послушнике", said == [FAREWELL] and _shown().contains(FAREWELL), _shown())
-	time = await _walk(([Vector3(55.0, 0, -41.0)] as Array[Vector3]) + TO_PANORAMA, 140.0)
+	time = await _walk([Vector3(55.0, 0, -41.0), TO_PANORAMA[0]], 20.0)
+	time = await _walk(TO_PANORAMA.slice(1), 40.0)
 	_check("SAVED: арка, дорога, DawnPanoramaSpot", time >= 0.0 and await _walk_into_dawn(), "%.0f с" % time)
+	_check("SAVED: от арки до зоны финала не дольше 18 с", time + _way_time < 18.0, "%.1f с" % (time + _way_time))
 	_check("Реплика звучала один раз", said.size() == 1, str(said))
 
 	await _open_act(5, 1)
 	var skipped: Array[String] = []
-	_act._farewell.thought_ready.connect(func(text: String) -> void: skipped.append(text))
+	_act._farewell.thought_ready.connect(func(text: String) -> void: skipped.append(tr(text)))
 	_player.global_position = Vector3(53.4, 0.1, -39.6)
 	await _walk([Vector3(55.0, 0, -41.0), Vector3(58.3, 0, -41.0), Vector3(55.0, 0, -41.0), Vector3(58.3, 0, -41.0)], 40.0)
 	_check("Записку пропустил: реплика всё равно одна", skipped == [FAREWELL], str(skipped))
@@ -337,10 +347,10 @@ func _check_abandoned() -> void:
 	var breach: Node3D = _act.get_node("Yard/Breach")
 	var slab: Node3D = breach.slab
 	await _press_at(Vector3(54.6, 0, -41.0), Vector3(56.2, 0.9, -41.0), "E — проверить решётку")
-	_check("Арка заперта: лязг и слова", _shown() == _act._arch_pry.lock_line and _act._arch_pry._rattle.playing, _shown())
+	_check("Арка заперта: лязг и слова", _shown() == tr(_act._arch_pry.lock_line) and _act._arch_pry._rattle.playing, _shown())
 	_player.global_position = Vector3(53.6, 0.1, -5.6)
 	await _press_at(Vector3(53.9, 0, -5.6), Vector3(56.5, 0.7, -5.6), "E — осмотреть брешь")
-	_check("Брешь без плиты: нужна опора", _shown() == _act.breach_line, _shown())
+	_check("Брешь без плиты: нужна опора", _shown() == tr(_act.breach_line), _shown())
 	var way_to_slab := _flat(slab.global_position, breach._place_spot.global_position)
 	_check("Плита в 5–6.5 м от бреши", way_to_slab > 5.0 and way_to_slab <= 6.5, "%.1f м" % way_to_slab)
 	var flash := {"beam": 0.0, "angle": INF}
@@ -398,7 +408,7 @@ func _check_abandoned() -> void:
 	_check("Дотащил плиту до бреши", slab.can_place(), "%.0f с, в среднем %.2f м/с" % [time, speed])
 	_check("Скорость волочения около 0.95 м/с", speed > 0.72 and speed < 1.05, "%.2f вместе со срывом и остановкой" % speed)
 	_check("Скрежет слышен, плита не висит над землёй", seen.scrape > -14.0 and seen.gap < 0.09, "%.0f дБ, зазор %.3f" % [seen.scrape, seen.gap])
-	_check("Подсказка у бреши", slab.get_interact_prompt() == slab.prompt_place)
+	_check("Подсказка у бреши", tr(slab.get_interact_prompt()) == tr(slab.prompt_place))
 	await _tap_interact()
 	await _wait(2.2)
 	_check("Плита стоит у цоколя, управление вернулось", slab.is_placed and slab.global_position.distance_to(breach._place_spot.global_position) < 0.05 and _player.controls_enabled and not _act.is_intro_playing)
@@ -451,10 +461,11 @@ func _check_abandoned() -> void:
 		if heard.at < 0.0 and _shown().contains(ROAD_THOUGHT):
 			heard.at = heard.clock
 	physics_frame.connect(listen)
-	time = await _walk(([Vector3(60.4, 0, -5.0)] as Array[Vector3]) + TO_PANORAMA.slice(4), 90.0)
-	_check("ABANDONED: Мысль №8 через 3.5–4 с после подъёма", heard.at >= 3.5 and heard.at <= 4.0, "через %.2f с" % heard.at)
+	_check("ABANDONED: дорога, DawnPanoramaSpot", await _walk_into_dawn())
+	_check("ABANDONED: от бреши до зоны финала 6–8 с", _way_time >= 6.0 and _way_time <= 8.0, "%.1f с" % _way_time)
+	_check("Автоход до разворота 3.5–5 с", _lead_time >= 3.5 and _lead_time <= 5.0, "%.1f с" % _lead_time)
+	_check("ABANDONED: Мысль №8 через 2.3–2.6 с после подъёма", heard.at >= 2.3 and heard.at <= 2.6, "через %.2f с" % heard.at)
 	_check("ABANDONED: просвет над дорогой раскрылся", _act.get_node("StormSky").beacon == 1.0)
-	_check("ABANDONED: дорога, DawnPanoramaSpot", time >= 0.0 and await _walk_into_dawn(), "%.0f с" % time)
 	physics_frame.disconnect(listen)
 
 
@@ -539,7 +550,7 @@ func _check_lodge() -> void:
 		var lodge: Node3D = _act._lodge
 		await _wait(5.0)
 		var said: Array[String] = []
-		lodge.line_ready.connect(func(text: String) -> void: said.append(text))
+		lodge.line_ready.connect(func(text: String) -> void: said.append(tr(text)))
 		_player.global_position = Vector3(48.4, 0.15, -49.6)
 		if fate == 1:
 			_check("SAVED: дверь распахнута", lodge.is_door_open and lodge._door_handle.get_interact_prompt().is_empty())
@@ -566,12 +577,12 @@ func _check_lodge() -> void:
 			_check("Судьба %d: запись сторожа и лом, повязки нет" % fate, lodge.record.is_visible_in_tree() and lodge.crowbar.is_visible_in_tree() and not lodge.get_node("StateSaved/Blindfold").is_visible_in_tree())
 			await _press_at(Vector3(51.7, 0.1, -49.3), lodge.record.global_position, "E — прочесть запись")
 			await _wait(0.6)
-			_check("Судьба %d: карточка записи, до 20 слов" % fate, card.is_open and card.caption == "Арку запер намертво. Ключ сбросил в колодец. Никто не выйдет." and card.caption.split(" ").size() <= 20 and _player.is_reading, card.caption)
+			_check("Судьба %d: карточка записи, до 20 слов" % fate, card.is_open and tr(card.caption) == "Арку запер намертво. Ключ сбросил в колодец. Никто не выйдет." and tr(card.caption).split(" ").size() <= 20 and _player.is_reading, tr(card.caption))
 			await _tap_interact()
 			await _wait(0.8)
 			await _press_at(Vector3(52.5, 0.1, -50.2), Vector3(53.77, 0.8, -51.6), "E — взять железный лом")
 			await _wait(0.4)
-			_check("Судьба %d: лом взят, плашка предмета" % fate, lodge.crowbar.is_taken and not lodge.crowbar.get_node("Model").visible and _hud.item_notice.visible and _hud.item_label.text == "Железный лом", _hud.item_label.text)
+			_check("Судьба %d: лом взят, плашка предмета" % fate, lodge.crowbar.is_taken and not lodge.crowbar.get_node("Model").visible and _hud.item_notice.visible and tr(_hud.item_label.text) == "Железный лом", tr(_hud.item_label.text))
 		time = await _walk([Vector3(51.8, 0, -49.7), Vector3(49.4, 0, -49.6), Vector3(48.4, 0, -50.2)], 14.0)
 		_check("Судьба %d: вышел, дождь снова в полную силу" % fate, time >= 0.0 and _act._rain_filter.cutoff_hz > 9000.0, "%.1f с, %.0f Гц" % [time, _act._rain_filter.cutoff_hz])
 
@@ -613,66 +624,70 @@ func _check_pry() -> void:
 	_check("Плашка «Железный лом» исчезла в миг срыва", not _hud.item_notice.is_visible_in_tree())
 	_check("На камнях у ног свежая кровь", trail.laid_count - drops >= 1 and trail.laid_count - drops <= 2, "%d" % (trail.laid_count - drops))
 	_check("Миг боли: управление у сцены", not _player.controls_enabled)
-	time = await _until(func() -> bool: return _shown() == pry.fail_line, 4.0)
+	time = await _until(func() -> bool: return _shown() == tr(pry.fail_line), 4.0)
 	_check("Слова на выдохе, вся сцена около 2.5 с", time > 0.7 and time < 1.5, "%.2f с после срыва" % time)
 	physics_frame.disconnect(watch)
 	await _wait(0.6)
 	_check("Управление и голова вернулись", _player.controls_enabled and _player.head.position.is_equal_approx(Vector3(0, _player.head.position.y, 0)) and absf(_player.head.rotation.z) < 0.001 and not _act.is_intro_playing, str(_player.head.position))
 	_check("Навалился, рывок назад с креном, алые края 0.70–0.75", seen.pain > 0.9 and seen.edge > 0.70 and seen.edge <= 0.76 and seen.shake > 0.03 and seen.lean > 0.12 and seen.back > 0.3 and seen.roll > 0.2, str(seen))
-	_check("Слова: «%s»" % pry.fail_line, _shown() == "Плечо не держит… В одиночку не вырвать.", _shown())
+	_check("Слова: «%s»" % tr(pry.fail_line), _shown() == "Плечо не держит… В одиночку не вырвать.", _shown())
 	var ground: float = _act._ground.get_height(bar.global_position)
 	_check("Лом остался лежать у решётки", bar.visible and bar.global_position.y - ground < 0.14 and bar.global_position.y > ground - 0.02, "над землёй %.3f м" % (bar.global_position.y - ground))
 	await _until(func() -> bool: return not _hud.is_line_shown(), 12.0)
 	await _press_at(Vector3(54.6, 0, -41.0), Vector3(56.2, 0.9, -41.0), "E — проверить решётку")
-	_check("Дальше снова только замок", _shown() == pry.lock_line, _shown())
+	_check("Дальше снова только замок", _shown() == tr(pry.lock_line), _shown())
 	_player.global_position = Vector3(54.1, 0.1, -41.0)
 	await _push(Vector3.RIGHT, 3.0)
 	_check("Решётка непроходима", _player.global_position.x < 55.9, str(_player.global_position.snappedf(0.1)))
-	_check("Плита и брешь по-прежнему ждут", _act._breach.slab.get_interact_prompt() == "{interact} — взяться за плиту" and not _act._breach.is_over)
+	_check("Плита и брешь по-прежнему ждут", tr(_act._breach.slab.get_interact_prompt()) == "{interact} — взяться за плиту" and not _act._breach.is_over)
 
 
 ## Мимо финала не пройти: зона накрывает всю ширину дороги, взгляд и направление шага не важны, назад на восток хода нет.
 func _check_trigger() -> void:
-	await _open_act(5, 2)
-	var dawn: Node3D = _act._dawn
-	var trigger: Area3D = dawn._trigger
-	_check("Второй завал за брешью стоит", _act._breach_block.visible and not _act._breach_block_shape.disabled)
-	dawn.set_physics_process(false)
-	var speed: float = _player.weak_walk_speed
-	_player.weak_walk_speed = 6.0
-	var missed: Array[String] = []
-	var crossed := 0
-	for x: float in [57.6, 59.0, 61.0, 63.0, 65.0, 67.0, 69.0, 71.0, 73.0, 75.0, 76.4]:
-		for turn: float in [-0.9, 0.0, 0.9]:
-			_player.global_position = Vector3(x, 1.2, 27.5)
-			_player.velocity = Vector3.ZERO
-			await _frames(4)
-			var way := Vector3.BACK.rotated(Vector3.UP, turn)
-			_player.rotation.y = atan2(-way.x, -way.z)
-			Input.action_press("move_forward")
-			for i: int in 150:
-				await physics_frame
-				# Полметра за чертой: физика отдаёт перекрытие кадром позже
-				if _player.global_position.z > 31.6:
-					crossed += 1
-					if not trigger.overlaps_body(_player):
-						missed.append("%s" % _player.global_position.snappedf(0.1))
-					break
-			Input.action_release("move_forward")
-	_player.weak_walk_speed = speed
-	_check("Зона финала поймала героя по всей ширине дороги", missed.is_empty() and crossed >= 22, "пересечений %d из 33, мимо: %s" % [crossed, missed])
-	for start: Array in [["левый край, спиной к пригорку", Vector3(57.8, 0.6, 28.0), "move_back", 0.0], ["правый край, лицом к ограде", Vector3(74.0, 1.5, 28.0), "move_left", PI * 0.5], ["середина", Vector3(66.0, 0.6, 28.0), "move_forward", PI]]:
-		await _open_act(5, 2)
-		_player.global_position = start[1]
-		_player.rotation.y = start[3]
-		await _frames(4)
-		Input.action_press(start[2])
-		var time := await _until(func() -> bool: return _act._dawn.is_begun, 8.0)
-		Input.action_release(start[2])
-		await _until(func() -> bool: return not _act._dawn.is_physics_processing(), 14.0)
-		await _wait(2.4)
-		var spot: Marker3D = _act._dawn.spot
-		_check("Финал берёт сам: %s" % start[0], time < 8.0 and _player.camera.global_position.distance_to(spot.global_position) < 0.06 and (-_player.camera.global_basis.z).angle_to(-spot.global_basis.z) < 0.03, "%s" % _player.global_position.snappedf(0.1))
+	for fate: int in DAWN_EDGE:
+		var edge := DAWN_EDGE[fate]
+		var from := "от арки" if fate == 1 else "от бреши"
+		await _open_act(5, fate)
+		var dawn: Node3D = _act._dawn
+		var trigger: Area3D = dawn._trigger
+		if fate == 2:
+			_check("Второй завал за брешью стоит", _act._breach_block.visible and not _act._breach_block_shape.disabled)
+		dawn.set_physics_process(false)
+		var speed: float = _player.weak_walk_speed
+		_player.weak_walk_speed = 6.0
+		var missed: Array[String] = []
+		var crossed := 0
+		for x: float in [57.6, 59.0, 61.0, 63.0, 65.0, 67.0, 69.0, 71.0, 73.0, 75.0, 76.4]:
+			for turn: float in [-0.9, 0.0, 0.9]:
+				_player.global_position = Vector3(x, 1.2, edge - 3.5)
+				_player.velocity = Vector3.ZERO
+				await _frames(4)
+				var way := Vector3.BACK.rotated(Vector3.UP, turn)
+				_player.rotation.y = atan2(-way.x, -way.z)
+				Input.action_press("move_forward")
+				for i: int in 150:
+					await physics_frame
+					# Полметра за чертой: физика отдаёт перекрытие кадром позже
+					if _player.global_position.z > edge + 0.6:
+						crossed += 1
+						if not trigger.overlaps_body(_player):
+							missed.append("%s" % _player.global_position.snappedf(0.1))
+						break
+				Input.action_release("move_forward")
+		_player.weak_walk_speed = speed
+		_check("Зона финала %s поймала героя по всей ширине дороги" % from, missed.is_empty() and crossed >= 22, "пересечений %d из 33, мимо: %s" % [crossed, missed])
+		for start: Array in [["левый край, спиной к пригорку", 58.0, "move_back", 0.0], ["правый край, лицом к ограде", 72.0, "move_left", PI * 0.5], ["середина", 64.0, "move_forward", PI]]:
+			await _open_act(5, fate)
+			_player.global_position = Vector3(start[1], 1.2, edge - 2.5)
+			_player.rotation.y = start[3]
+			await _wait(0.5)
+			Input.action_press(start[2])
+			var time := await _until(func() -> bool: return _act._dawn.is_begun, 8.0)
+			Input.action_release(start[2])
+			await _until(func() -> bool: return not _act._dawn.is_physics_processing(), 14.0)
+			await _wait(2.4)
+			var spot: Marker3D = _act._dawn.spot
+			_check("Финал %s берёт сам: %s" % [from, start[0]], time < 8.0 and _player.camera.global_position.distance_to(spot.global_position) < 0.06 and (-_player.camera.global_basis.z).angle_to(-spot.global_basis.z) < 0.03 and not _act._dawn._blink.visible, "%s" % _player.global_position.snappedf(0.1))
 
 
 ## Обе судьбы и F9 «К рассвету»: от выхода за ограду до «Живи.» и главного меню, управление — только «вперёд».
@@ -686,11 +701,12 @@ func _check_ending() -> void:
 				await _until_loaded(func() -> bool: return current_scene != null and current_scene.get("state") == 1)
 				_find()
 				await _until(func() -> bool: return _player.controls_enabled, 10.0)
-				_check("%s: стоит до зоны финала" % title, not _act._dawn.is_begun and _player.global_position.z < 30.0)
+				_check("%s: стоит до зоны финала" % title, not _act._dawn.is_begun and _player.global_position.z < DAWN_EDGE[fate])
 			else:
 				await _open_act(5, fate)
 				_player.global_position = OUTSIDE[fate]
-				await _walk(TO_PANORAMA.slice(1, 3) if fate == 1 else TO_PANORAMA.slice(4, 5), 40.0)
+				if fate == 1:
+					await _walk(TO_PANORAMA.slice(1), 40.0)
 			var way: Vector3 = _act._dawn.spot.global_position - _player.global_position
 			if not is_debug:
 				_player.rotation.y = atan2(-way.x, -way.z)
@@ -704,7 +720,7 @@ func _check_ending() -> void:
 			await _until(func() -> bool: return credits.phase == 2, 40.0)
 			_tap_key(KEY_ESCAPE)
 			await _until(func() -> bool: return credits._last_word.modulate.a >= 1.0, 12.0)
-			_check("%s: «Живи.»" % title, credits._last_word.text == "Живи." and credits._last_word.is_visible_in_tree())
+			_check("%s: «Живи.»" % title, tr(credits._last_word.text) == "Живи." and credits._last_word.is_visible_in_tree())
 			var old := _shell.get_instance_id()
 			await _until_loaded(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old and current_scene.get("state") == 0)
 			_check("%s: главное меню" % title, current_scene.get_node("MenuLayer/InteractiveMenu").visible and _chapters.dawn_amber_intensity == 0.0)
@@ -724,14 +740,13 @@ func _check_finale() -> void:
 	var time := await _walk(TO_PANORAMA.slice(0, 2), 20.0)
 	# Сначала договаривает благодарность Послушнику, мысль её не перебивает
 	await _until(func() -> bool: return _shown().contains(ROAD_THOUGHT), 14.0)
-	_check("Мысль №8 за аркой", _shown().contains(ROAD_THOUGHT) and _act.road_thought == ROAD_THOUGHT, _shown())
-	_player.global_position = Vector3(65.4, 0.2, 10.0)
-	time = await _walk([Vector3(66.2, 0, 17.0)], 20.0)
+	_check("Мысль №8 за аркой", _shown().contains(ROAD_THOUGHT) and tr(_act.road_thought) == ROAD_THOUGHT, _shown())
+	time = await _walk(TO_PANORAMA.slice(2), 20.0)
 	var dawn: Node3D = _act._dawn
 	var sky: WorldEnvironment = _act.get_node("StormSky")
 	var rain: Node3D = _act._rain
-	_check("Вдали от пригорка гроза ещё идёт", time >= 0.0 and not dawn.is_hushed and rain.thinning == 0.0 and _chapters.dawn_amber_intensity == 0.0)
-	_check("Пригорок: герой оборачивается сам", await _walk_into_dawn() and dawn.is_hushed and _act.is_intro_playing)
+	_check("До зоны финала гроза ещё идёт", time >= 0.0 and not dawn.is_begun and rain.thinning == 0.0 and _chapters.dawn_amber_intensity == 0.0)
+	_check("Пригорок: герой оборачивается сам", await _walk_into_dawn() and rain.thinning > 0.5 and _act.is_intro_playing)
 	var strikes := {"count": 0}
 	_shell.lightning.flashed.connect(func() -> void: strikes.count += 1)
 	await _wait(2.4)
@@ -754,7 +769,7 @@ func _check_finale() -> void:
 	_check("Мысль №8 прозвучала один раз", heard.count == 1, str(heard.count))
 	await _until_loaded(func() -> bool: return credits.visible)
 	_check("Финальный текст на чёрном, мир выгружен", credits.phase == 1 and root.disable_3d and _shell.act_level == null)
-	var paragraphs: Array = credits._paragraphs.map(func(label: Label) -> String: return label.text)
+	var paragraphs: Array = credits._paragraphs.map(func(label: Label) -> String: return tr(label.text))
 	_check("Финальный текст дословно", "\n\n".join(paragraphs) == FINAL_TEXT)
 	await _wait(2.8)
 	_check("Абзацы проявляются по одному", credits._paragraphs[0].modulate.a > 0.9 and credits._paragraphs[2].modulate.a == 0.0)
@@ -766,11 +781,11 @@ func _check_finale() -> void:
 	await _until(func() -> bool: return credits.phase == 2, 25.0)
 	var lines := ""
 	for label: Label in credits.get_node("Roll").find_children("*", "Label", true, false):
-		lines += label.text + "\n"
+		lines += tr(label.text) + "\n"
 	var missing := ATTRIBUTIONS.filter(func(line: String) -> bool: return not lines.contains(line))
 	_check("Титры: имена, инструменты и все атрибуции", missing.is_empty() and lines.contains("КОЛОКОЛЬНЯ ЗАТМЕНИЯ") and lines.contains("ECLIPSE BELLTOWER"), "нет: %s" % [missing])
 	_check("Титры: ни прежнего имени, ни сырых версий", not lines.contains("Давид") and not lines.contains("сырые версии") and not lines.contains("демо"))
-	_check("Титры: заметка автора в готической рамке", lines.contains(credits.content.note) and lines.contains("Заметка автора и благодарности") and credits._note.has_node("GothicFrame"))
+	_check("Титры: заметка автора в готической рамке", lines.contains(tr(credits.content.note)) and lines.contains("Заметка автора и благодарности") and credits._note.has_node("GothicFrame"))
 	_check("Пометка про Esc сначала скрыта", credits._hint.modulate.a == 0.0)
 	var speeds: Array[float] = []
 	for is_held: bool in [false, true]:
@@ -782,7 +797,7 @@ func _check_finale() -> void:
 	_check("Пробел ускоряет титры в 3 раза", absf(speeds[1] / speeds[0] - 3.0) < 0.15, str(speeds))
 	_press_key(KEY_SPACE, false)
 	await _wait(2.4)
-	_check("Через 3 с в углу пометка", credits._hint.modulate.a > 0.9 and credits._hint.text.contains("Esc"), credits._hint.text)
+	_check("Через 3 с в углу пометка", credits._hint.modulate.a > 0.9 and tr(credits._hint.text).contains("Esc"), tr(credits._hint.text))
 	_press_key(KEY_SPACE, true)
 	await _until(func() -> bool: return credits._note_left < credits.note_hold_sec, 60.0)
 	_press_key(KEY_SPACE, false)
@@ -796,7 +811,7 @@ func _check_finale() -> void:
 	time = await _until(func() -> bool: return credits._last_word.modulate.a > 0.0, 5.0)
 	_check("Тишина на чёрном 1.8 с", time > 1.3 and time < 1.7 and not credits._hint.visible and credits._roll.modulate.a == 0.0, "ещё %.1f с после угасания" % time)
 	await _until(func() -> bool: return credits._last_word.modulate.a >= 1.0, 3.0)
-	_check("«Живи.»", credits._last_word.text == "Живи." and credits._last_word.is_visible_in_tree())
+	_check("«Живи.»", tr(credits._last_word.text) == "Живи." and credits._last_word.is_visible_in_tree())
 	time = await _until(func() -> bool: return credits._last_word.modulate.a < 1.0, 6.0)
 	_check("«Живи.» держится 3.5 с", absf(time - 3.5) < 0.2, "%.1f с" % time)
 	var old := _shell.get_instance_id()
@@ -806,7 +821,7 @@ func _check_finale() -> void:
 	var menu: Node = _shell.get_node("MenuLayer/InteractiveMenu")
 	var button: Button = menu.get_node("%ContinueButton")
 	_check("Главное меню, рассвет сброшен", menu.visible and _chapters.dawn_amber_intensity == 0.0 and not _chapters.is_changing_act)
-	_check("«Продолжить» после финала ведёт в Акт V", button.visible and button.text == CONTINUE, button.text)
+	_check("«Продолжить» после финала ведёт в Акт V", button.visible and tr(button.text) == CONTINUE, tr(button.text))
 	old = _shell.get_instance_id()
 	button.pressed.emit()
 	await _until_loaded(func() -> bool: return _chapters.current_act == 5 and current_scene.get("state") == 1)
@@ -836,7 +851,8 @@ func _walk_into_dawn() -> bool:
 		await physics_frame
 		time += FRAME
 	Input.action_release("move_forward")
-	await _until(func() -> bool: return not _act._dawn.is_physics_processing(), 14.0)
+	_way_time = time
+	_lead_time = await _until(func() -> bool: return not _act._dawn.is_physics_processing(), 14.0)
 	return _act._dawn.is_begun and not _player.controls_enabled and _flat(_player.global_position, spot.global_position) < _act._dawn.reach_distance + 0.1
 
 
@@ -866,7 +882,7 @@ func _slab_gap(slab: Node3D) -> float:
 
 
 func _shown() -> String:
-	return _hud.line_label.text if _hud.is_line_shown() else ""
+	return tr(_hud.line_label.text) if _hud.is_line_shown() else ""
 
 
 ## Встать, посмотреть, убедиться в подсказке и нажать E.
@@ -1032,7 +1048,7 @@ func _check_build() -> void:
 			wrong.append(String(lamp.name))
 	_check("Лампы белые и без теней", wrong.is_empty(), str(wrong))
 	var missing: Array[String] = []
-	for path: String in ["Yard/MainGates/GateThoughtSpot", "Yard/Breach/SlabPlaceSpot", "Yard/Breach/AsideSpot", "Yard/Breach/ClimbFromSpot", "Yard/Breach/ClimbOverSpot", "Yard/DrainageArch/NoviceNoteSpot", "Road/DawnPanoramaSpot", "Road/DawnDebugSpot", "Road/RoadsideSpot", "DawnFinale/CathedralSpot"]:
+	for path: String in ["Yard/MainGates/GateThoughtSpot", "Road/DawnWakeSpot", "Yard/Breach/SlabPlaceSpot", "Yard/Breach/AsideSpot", "Yard/Breach/ClimbFromSpot", "Yard/Breach/ClimbOverSpot", "Yard/DrainageArch/NoviceNoteSpot", "Road/DawnPanoramaSpot", "Road/DawnDebugSpot", "Road/RoadsideSpot", "DawnFinale/CathedralSpot"]:
 		if not _act.get_node_or_null(path) is Marker3D:
 			missing.append(path)
 	_check("Маркеры для 6Б и 6В на месте", missing.is_empty(), str(missing))

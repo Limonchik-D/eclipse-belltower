@@ -9,7 +9,7 @@ extends ActLevel
 @export var chronicle_flash: Texture2D
 ## Пауза между кадром-вспышкой и мыслью.
 @export var chronicle_thought_delay: float = 0.6
-@export var chronicle_thought: String = "Они заперли небо своими руками. Ради покоя."
+@export var chronicle_thought: String = "CHRONICLE_THOUGHT"
 @export_group("Чтение")
 ## Ближе этого Звонарь обрывает чтение, если видит игрока. Погоня обрывает его на любом расстоянии.
 @export var panel_threat_distance: float = 6.0
@@ -19,9 +19,9 @@ extends ActLevel
 ## Пюпитры с эпитафиями пяти капелл.
 @export var epitaphs: Array[Engraving] = []
 ## Игрок взялся за рычаг, не прочитав табличку у портала или ни одной эпитафии.
-@export var early_lever_thought: String = "Противовесы связаны с северным засовом. Сначала нужно понять порядок."
-@export var series_failed_thought: String = "Цепи сорвались обратно. Не те имена — или не тот порядок."
-@export var solved_thought: String = "Засов на севере отошёл. Путь в колокольню открыт."
+@export var early_lever_thought: String = "CHAPELS_THOUGHT_EARLY"
+@export var series_failed_thought: String = "CHAPELS_THOUGHT_FAILED"
+@export var solved_thought: String = "CHAPELS_THOUGHT_SOLVED"
 @export_group("Звонарь после развязки ветки Б")
 ## Послушник погиб в темноте перехода: Звонарь ещё идёт из нефа, столько секунд его нет.
 @export var act3_post_abandon_delay_sec: float = 20.0

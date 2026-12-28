@@ -20,6 +20,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerChime.tres" id="BellringerChime"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerAlert.tres" id="BellringerAlert"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GrateStep.tres" id="GrateStep"]
+[ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
+[ext_resource type="Texture2D" path="res://assets/textures/crypt_epitaph_scratches.png" id="mask_ru"]
 
 [sub_resource type="BoxMesh" id="floor_mesh"]
 size = Vector3(12.9, 0.4, 5)
@@ -217,7 +219,7 @@ transform = Transform3D(0.049886, 0.15101, -0.6096, -0.13489, 0.59982, 0.13755, 
 editor_description = "Плита выпала из ниши и стоит у пилястры перед решёткой: улика о Звонаре. Повторяет поворот EpitaphSlab в модели."
 transform = Transform3D(0.97808, 0.15491, 0.13917, -0.15643, 0.98769, 0, -0.13746, -0.02177, 0.99027, 4.3, 0.98, -1.22)
 script = ExtResource("inscription")
-line = "Сверху снова ходит. Решётка задрожала — мы задули огонь. Брат Матис не успел."
+line = "CRYPT_EPITAPH"
 
 [node name="Scratches" type="MeshInstance3D" parent="Epitaph"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, -0.19, 0)
@@ -249,7 +251,7 @@ editor_description = "Ниши с номерами на южной стене: �
 [node name="Niche31" type="Node3D" parent="Niches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.02, 1.43, 1.96)
 script = ExtResource("sign")
-prompt = "Тридцать первый. Пришёл сам."
+prompt = "NICHE_31"
 
 [node name="InteractZone" type="Area3D" parent="Niches/Niche31"]
 collision_layer = 4
@@ -262,7 +264,7 @@ shape = SubResource("niche_zone")
 [node name="Niche32" type="Node3D" parent="Niches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.43, 1.96)
 script = ExtResource("sign")
-prompt = "Тридцать второй. Пришёл сам."
+prompt = "NICHE_32"
 
 [node name="InteractZone" type="Area3D" parent="Niches/Niche32"]
 collision_layer = 4
@@ -275,7 +277,7 @@ shape = SubResource("niche_zone")
 [node name="Niche33" type="Node3D" parent="Niches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.43, 1.96)
 script = ExtResource("sign")
-prompt = "Тридцать третий. Привели."
+prompt = "NICHE_33"
 
 [node name="InteractZone" type="Area3D" parent="Niches/Niche33"]
 collision_layer = 4
@@ -288,7 +290,7 @@ shape = SubResource("niche_zone")
 [node name="Niche34" type="Node3D" parent="Niches"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, 1.43, 1.96)
 script = ExtResource("sign")
-prompt = "Тридцать четвёртый."
+prompt = "NICHE_34"
 
 [node name="InteractZone" type="Area3D" parent="Niches/Niche34"]
 collision_layer = 4
@@ -505,3 +507,8 @@ attenuation_filter_cutoff_hz = 20500.0
 [editable path="NaveBackdrop/WallSouth"]
 [editable path="NaveBackdrop/VaultNorth"]
 [editable path="NaveBackdrop/VaultSouth"]
+
+[node name="LocalizedMask" type="Node" parent="."]
+script = ExtResource("localized_mask")
+material = ExtResource("scratches")
+texture = ExtResource("mask_ru")

@@ -5,7 +5,7 @@ extends Node3D
 
 signal thought_ready(text: String)
 
-@export_multiline var thought: String = "Он всё-таки вырвал решётку… Оставил проход открытым. Спасибо тебе."
+@export_multiline var thought: String = "FAREWELL_THOUGHT"
 ## Тишина между закрытой запиской и репликой, с.
 @export var pause_sec: float = 0.9
 ## Записку пропустили: реплика звучит, когда герой поравнялся с PassSpot, м.

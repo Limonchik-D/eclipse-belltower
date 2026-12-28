@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/credits_entry.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ui/ornaments/fading_rule.tres" id="rule"]
-[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Regular.ttf" id="font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_regular.tres" id="font"]
 
 [sub_resource type="FontVariation" id="wide"]
 base_font = ExtResource("font")
@@ -17,7 +17,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 1)
 theme_override_fonts/font = SubResource("wide")
 theme_override_font_sizes/font_size = 19
-text = "Заголовок"
+text = "CREDITS_AUTHOR"
 horizontal_alignment = 1
 uppercase = true
 
@@ -33,6 +33,6 @@ expand_mode = 1
 layout_mode = 2
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 34
-text = "Строки"
+text = "Limonchik"
 horizontal_alignment = 1
 autowrap_mode = 2

@@ -66,7 +66,7 @@ func _run() -> void:
 		(act.get_node("Road/BreachBlock") as Node3D).visible = state == "locked"
 		(act.get_node("Road/BreachBlock/Body/Col") as CollisionShape3D).disabled = state == "saved"
 		# Сторожка: содержимое ветки и дверь нараспашку, чтобы смотреть и изнутри
-		var lodge: WatchLodge = act.get_node("Yard/Lodge")
+		var lodge: Node3D = act.get_node("Yard/Lodge")
 		(lodge.get_node("StateSaved") as Node3D).visible = state == "saved"
 		(lodge.get_node("StateUntouched") as Node3D).visible = state == "locked"
 		(lodge.get_node("Door") as Node3D).rotation_degrees.y = lodge.door_open_deg

@@ -5,7 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsPanel.tscn" id="3"]
 [ext_resource type="SpriteFrames" path="res://assets/ui/menu/menu_veo.tres" id="4"]
 [ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_16.png" id="5"]
-
+[ext_resource type="Shader" path="res://assets/shaders/menu_rain.gdshader" id="rain"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_sky_matte.png" id="mattes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
@@ -16,6 +17,21 @@ colors = PackedColorArray(0, 0, 0, 0.92, 0, 0, 0, 0.72, 0, 0, 0, 0, 0, 0, 0, 0.0
 gradient = SubResource("Gradient_scrim")
 width = 256
 height = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rain"]
+shader = ExtResource("rain")
+shader_parameter/sky_mattes = ExtResource("mattes")
+shader_parameter/matte_grid = Vector2(6, 6)
+shader_parameter/frame = 15
+shader_parameter/fall_speed = 1.5
+shader_parameter/slant = 0.13
+shader_parameter/gust = 0.07
+shader_parameter/gust_pace = Vector2(0.43, 1.13)
+shader_parameter/density = 0.5
+shader_parameter/ink = 0.8
+shader_parameter/flash_period = 17.0
+shader_parameter/flash_chance = 0.6
+shader_parameter/flash_ink = 0.15
 
 [node name="InteractiveMenu" type="Control"]
 process_mode = 3
@@ -30,6 +46,8 @@ script = ExtResource("1")
 frames = ExtResource("4")
 
 [node name="Picture" type="TextureRect" parent="."]
+editor_description = "Кадр Veo и живой дождь за спиной Звонаря: menu_rain.gdshader рисует его поверх кадра, только по маске неба."
+material = SubResource("ShaderMaterial_rain")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,8 +88,7 @@ layout_mode = 2
 theme_type_variation = &"Heading"
 theme_override_constants/line_spacing = -8
 theme_override_font_sizes/font_size = 54
-text = "Колокольня
-Затмения"
+text = "MENU_TITLE"
 
 [node name="Spacer" type="Control" parent="Menu"]
 custom_minimum_size = Vector2(0, 22)
@@ -82,22 +99,22 @@ mouse_filter = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "Продолжить (Акт II)"
+text = "MENU_CONTINUE"
 
 [node name="StartButton" parent="Menu" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Начать путь"
+text = "MENU_START"
 
 [node name="SettingsButton" parent="Menu" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Настройки"
+text = "MENU_SETTINGS"
 
 [node name="QuitButton" parent="Menu" instance=ExtResource("item")]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Покинуть собор"
+text = "MENU_QUIT"
 
 [node name="SettingsPanel" parent="." instance=ExtResource("3")]
 visible = false

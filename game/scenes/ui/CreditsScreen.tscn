@@ -9,8 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/sigils/sigil_trefoil.svg" id="trefoil"]
 [ext_resource type="Texture2D" path="res://assets/ui/ornaments/title_rule.svg" id="title_rule"]
 [ext_resource type="Texture2D" path="res://assets/ui/ornaments/slider_diamond.svg" id="diamond"]
-[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Regular.ttf" id="font"]
-[ext_resource type="FontFile" path="res://assets/fonts/Spectral-Bold.ttf" id="font_bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_regular.tres" id="font"]
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_bold.tres" id="font_bold"]
 
 [sub_resource type="ShaderMaterial" id="paper"]
 shader = ExtResource("paper")
@@ -137,7 +137,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_fonts/font = SubResource("title")
 theme_override_font_sizes/font_size = 66
-text = "КОЛОКОЛЬНЯ ЗАТМЕНИЯ"
+text = "CREDITS_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Roll/Content"]
@@ -268,7 +268,7 @@ grow_horizontal = 0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
 theme_override_font_sizes/font_size = 16
-text = "Пробел — быстрее · Esc — пропустить"
+text = "CREDITS_HINT"
 horizontal_alignment = 2
 
 [node name="LastWord" type="Label" parent="."]
@@ -280,6 +280,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_font_sizes/font_size = 58
-text = "Живи."
+text = "CREDITS_LAST_WORD"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -23,23 +23,23 @@ extends ActLevel
 @export var mud_steps: StringName = &"MudSteps"
 @export var stone_steps: StringName = &"PlayerFootsteps"
 @export_group("Завал главных ворот")
-@export_multiline var gate_thought: String = "Ноги не держат. Но стоять на коленях больше нельзя."
+@export_multiline var gate_thought: String = "YARD_THOUGHT_GATE"
 ## Мысль приходит, когда до GateThoughtSpot остаётся столько метров.
 @export var gate_thought_distance: float = 3.0
-@export var prompt_rubble: String = "{interact} — осмотреть завал"
-@export var rubble_line: String = "Камни до верха. Придётся искать выход вдоль ограды."
+@export var prompt_rubble: String = "YARD_RUBBLE_LOOK"
+@export var rubble_line: String = "YARD_RUBBLE"
 @export_group("Брешь")
-@export var breach_line: String = "Высоко. Нужна опора под ноги."
+@export var breach_line: String = "YARD_BREACH"
 ## После этих слов взгляд сам ведёт к плите у ограды: пауза и время поворота, с. Игрок может перебить его мышью.
 @export var breach_look_delay: float = 0.6
 @export var breach_look_sec: float = 0.9
 @export_group("Колодец")
-@export var prompt_well: String = "{interact} — заглянуть в колодец"
-@export var well_line: String = "Глубоко и черно. До дна не дотянуться."
+@export var prompt_well: String = "YARD_WELL_LOOK"
+@export var well_line: String = "YARD_WELL"
 @export_group("За оградой")
-@export_multiline var road_thought: String = "Темнота осталась. Но огонь был во мне."
+@export_multiline var road_thought: String = "YARD_THOUGHT_ROAD"
 ## Мысль приходит через столько секунд после перелаза или выхода из арки: герой уже встал и спокойно идёт.
-@export var road_thought_delay: float = 3.7
+@export var road_thought_delay: float = 2.4
 
 var _previous_far: float = 0.0
 var _is_gate_thought_said: bool = false
@@ -73,6 +73,7 @@ var _ground: VisibleGround
 @onready var _roadside: Marker3D = $Road/RoadsideSpot
 @onready var _dawn: DawnFinale = $DawnFinale
 @onready var _dawn_start: Marker3D = $Road/DawnDebugSpot
+@onready var _dawn_start_arch: Marker3D = $Road/DawnDebugSpotArch
 
 
 func _ready() -> void:
@@ -122,9 +123,10 @@ func start() -> void:
 		_farewell.note.reading_changed.connect(_on_reading_changed.bind(_farewell.note))
 	_dawn.setup(player, _wounded, lightning, _rain, _rain_sound)
 	_dawn.began.connect(_set_scene_playing.bind(true))
+	_dawn.carried.connect(_blood_trail.restart)
 	_dawn.finished.connect(ChapterManager.complete_act)
 	if ChapterManager.debug_spot == ChapterManager.DebugSpot.DAWN:
-		player.place_at(_dawn_start.global_transform)
+		player.place_at((_dawn_start_arch if _arch_open.visible else _dawn_start).global_transform)
 		_is_road_thought_said = true
 	ChapterManager.debug_spot = ChapterManager.DebugSpot.START
 	set_physics_process(true)
@@ -160,6 +162,7 @@ func _set_arch_open(is_open: bool) -> void:
 	_arch_pried_shape.disabled = not is_open
 	_breach_block.visible = not is_open
 	_breach_block_shape.disabled = is_open
+	_dawn.set_way(is_open)
 
 
 ## Дождь стучит по кровле сторожки, а не вокруг головы.

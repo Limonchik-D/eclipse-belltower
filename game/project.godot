@@ -11,6 +11,11 @@ config_version=5
 [application]
 
 config/name="Колокольня Затмения"
+config/name_localized={
+"en": "Eclipse Belltower",
+"ja": "蝕の鐘楼",
+"zh_CN": "日蚀钟楼"
+}
 run/main_scene="res://scenes/Game.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
@@ -368,6 +373,12 @@ pause_game={
 "script": null
 )]
 }
+
+[internationalization]
+
+locale/include_text_server_data=true
+locale/translations=PackedStringArray("res://assets/localization/translations.ru.translation", "res://assets/localization/translations.en.translation", "res://assets/localization/translations.zh_CN.translation", "res://assets/localization/translations.ja.translation")
+locale/fallback="en"
 
 [navigation]
 
