@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка интерфейса: меню, настройки, пауза, чистый HUD, подсказки, гравюра, мысли, дверь между актами и удержание E.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_interface.gd
-## Настройки игрока в user://settings.cfg автотест не трогает: у него свой файл. Части можно гонять порознь и одновременно: -- menu, -- play, -- exits, -- journal, -- ink в конце команды. Часть ink нужна ещё раз с окном, без --headless; часть window — только с окном, она меняет режим экрана. Код выхода 1, если есть провал.
+## Настройки игрока в user://settings.cfg автотест не трогает: у него свой файл. Части можно гонять порознь и одновременно: -- menu, -- play, -- exits, -- journal, -- demo, -- ink в конце команды. Часть ink нужна ещё раз с окном, без --headless; часть window — только с окном, она меняет режим экрана. Код выхода 1, если есть провал.
 
 const HOLD_PART: float = 1.0
 
@@ -13,6 +13,7 @@ var _player: CharacterBody3D
 var _chapters: Node
 var _audio: Node
 var _settings: Node
+var _mouse_point: Vector2
 
 
 func _initialize() -> void:
@@ -46,6 +47,9 @@ func _run() -> void:
 	if parts.is_empty() or "journal" in parts:
 		await _check_journal()
 		_check_old_name()
+	if parts.is_empty() or "demo" in parts:
+		await _open_game()
+		await _check_demo()
 	if "window" in parts:
 		await _check_window()
 	if parts.is_empty() or "ink" in parts:
@@ -69,76 +73,235 @@ func _open_game() -> void:
 
 
 func _check_menu() -> void:
+	# Без окна кадр квадратный, а композиция меню рассчитана на 16:9
+	root.size = Vector2i(1280, 720)
+	await _frames(2)
 	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
-	_check("Меню: видно, 3D под ним не рисуется, HUD скрыт", menu.visible and root.disable_3d and not _hud.hud_root.visible)
-	_check("Меню: 31 кадр Veo, заглушки крипты, старых TitleOverlay и TitleCamera нет", menu.frames.get_frame_count(menu.animation) == 31
-		and not ResourceLoader.exists("res://assets/ui/menu/crypt_placeholder.tres")
-		and root.find_child("TitleOverlay", true, false) == null and root.find_child("TitleCamera", true, false) == null)
-	for i: int in menu.frames.get_frame_count(menu.animation):
-		var image: Image = menu.frames.get_frame_texture(menu.animation, i).get_image()
-		if image.get_format() != Image.FORMAT_L8 or image.get_size() != Vector2i(1280, 720):
-			_check("Меню: кадр %d серый, 1280×720" % (i + 1), false)
-	for step: Array in [[0.0, 0], [1.0, 30], [0.5, 15]]:
+	var backdrop: Node3D = menu.backdrop
+	var lantern: Node3D = backdrop.lantern
+	_check("Меню: видно, за ним живая 3D-сцена, HUD скрыт", menu.visible and backdrop.visible and not root.disable_3d and root.get_camera_3d() == backdrop.camera and not _hud.hud_root.visible)
+	var autoloads := ProjectSettings.get_property_list().map(func(item: Dictionary) -> String: return item.name).filter(func(name: String) -> bool: return name.begins_with("autoload/"))
+	_check("Автозагрузка: только три своих узла, Pillowfort нет", autoloads.size() == 3 and not autoloads.any(func(name: String) -> bool: return name.containsn("pillowfort")) and not DirAccess.dir_exists_absolute("res://pillowfort"), str(autoloads))
+	_check("Меню: кадров Veo нет", not DirAccess.dir_exists_absolute("res://assets/ui/menu") and not ResourceLoader.exists("res://assets/shaders/menu_rain.gdshader"))
+	var lights := backdrop.find_children("*", "Light3D", true, false)
+	var shadows := lantern.find_children("*", "GeometryInstance3D", true, false).filter(func(mesh: GeometryInstance3D) -> bool: return mesh.visible and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_check("Меню: две лампы, фонарь и цепь тени не бросают", lights.size() == 2 and shadows.is_empty(), "%d ламп, теней %s" % [lights.size(), shadows])
+	for step: Array in [[0.0, -1.0], [1.0, 1.0], [0.5, 0.0]]:
 		_move_mouse(step[0])
-		var start: float = menu.look_position
-		await _wait(menu.gaze_delay_sec - 0.05)
-		var waited: float = menu.look_position
+		var start: Vector2 = backdrop.gaze
+		await _wait(backdrop.gaze_delay_sec - 0.05)
+		var waited: Vector2 = backdrop.gaze
 		await _wait(0.25)
-		var moved: float = menu.look_position
-		await _wait(2.2)
-		_check("Меню: курсор X=%.0f%%, взгляд ждёт %.2f с, потом идёт до кадра %d" % [step[0] * 100.0, menu.gaze_delay_sec, step[1] + 1], waited == start and moved != start and _get_menu_frame(menu) == step[1])
-	await _check_gaze(menu)
-	for step: Array in [[-1.0, 0], [0.0, 15], [1.0, 30]]:
+		var moved: Vector2 = backdrop.gaze
+		await _wait(2.4)
+		var turned := rad_to_deg(backdrop.gaze.x)
+		_check("Меню: курсор X=%.0f%%, взгляд ждёт %.2f с и плавно приходит" % [step[0] * 100.0, backdrop.gaze_delay_sec], waited.is_equal_approx(start) and not moved.is_equal_approx(start) and absf(turned - step[1] * backdrop.max_gaze_deg.x) < 0.6, "%.1f°" % turned)
+	_check("Меню: пределы взгляда 22–28° и 6–8°", backdrop.max_gaze_deg.x >= 22.0 and backdrop.max_gaze_deg.x <= 28.0 and backdrop.max_gaze_deg.y >= 6.0 and backdrop.max_gaze_deg.y <= 8.0)
+	await _check_gaze(backdrop)
+	for value: float in [-1.0, 0.0, 1.0]:
 		var stick := InputEventJoypadMotion.new()
 		stick.axis = JOY_AXIS_LEFT_X
-		stick.axis_value = step[0]
+		stick.axis_value = value
 		root.push_input(stick)
 		await _wait(2.6)
-		_check("Меню: стик %.0f" % step[0], _get_menu_frame(menu) == step[1], "кадр %d" % (_get_menu_frame(menu) + 1))
+		_check("Меню: стик %.0f" % value, absf(rad_to_deg(backdrop.gaze.x) - value * backdrop.max_gaze_deg.x) < 0.6)
+	await _check_lantern(menu)
 	menu.get_node("%SettingsButton").pressed.emit()
 	var panel: Control = menu.get_node("SettingsPanel")
 	_check("Меню: настройки открываются поверх", panel.visible and not menu.get_node("Menu").visible)
 
 
-## Кадр, на котором голова стоит. Между кадрами — минус один.
-func _get_menu_frame(menu: Control) -> int:
-	var place: float = menu.look_position * (menu.frames.get_frame_count(menu.animation) - 1)
-	var blend: float = (menu.get_node("Picture").material as ShaderMaterial).get_shader_parameter(&"blend")
-	return roundi(place) if is_equal_approx(place, roundf(place)) and (is_zero_approx(blend) or is_equal_approx(blend, 1.0)) else -1
-
-
-## Мышь дёргают от края к краю каждые три кадра — голова идёт не быстрее предела и без рывков. Затем полный проход от края до края.
-func _check_gaze(menu: Control) -> void:
+## Мышь дёргают от края к краю каждые три кадра — голова идёт не быстрее предела, без рывков и не за пределы.
+func _check_gaze(backdrop: Node3D) -> void:
 	var fastest := 0.0
 	var sharpest := 0.0
-	var mixed := 0
+	var farthest := 0.0
 	var last_speed := 0.0
-	var place: float = menu.look_position
-	var rain := menu.get_node("Picture").material as ShaderMaterial
+	var place := rad_to_deg(backdrop.gaze.x)
 	for i: int in 240:
 		if i % 3 == 0:
 			_move_mouse(1.0 if i % 60 < 40 else 0.0)
 		await process_frame
-		var speed: float = (menu.look_position - place) * 60.0
-		place = menu.look_position
+		var now := rad_to_deg(backdrop.gaze.x)
+		var speed := (now - place) * 60.0
+		place = now
 		fastest = maxf(fastest, absf(speed))
-		sharpest = maxf(sharpest, absf(speed - last_speed) * 60.0)
+		sharpest = maxf(sharpest, absf(speed - last_speed))
+		farthest = maxf(farthest, absf(now))
 		last_speed = speed
-		var blend: float = rain.get_shader_parameter(&"blend")
-		mixed += int(blend > 0.05 and blend < 0.95)
-	_check("Меню: рывки мыши не ускоряют голову", fastest > 0.4 and fastest <= menu.max_turn_speed + 0.01, "%.2f полного поворота в секунду" % fastest)
-	# У самой цели голова встаёт за один кадр с хода в несколько сотых поворота в секунду: глазу это не видно
-	_check("Меню: разгон и торможение плавные", sharpest <= menu.turn_acceleration * 3.0, "%.1f" % sharpest)
-	_check("Меню: между кадрами видна их смесь", mixed > 60, "%d кадров игры из 240" % mixed)
-	_move_mouse(0.0)
-	await _wait(3.0)
-	_move_mouse(1.0)
-	var time := 0.0
-	while menu.look_position < 1.0 and time < 4.0:
+	_check("Меню: рывки мыши не ускоряют голову", fastest > 5.0 and fastest <= backdrop.max_turn_speed_deg + 0.5, "%.0f°/с" % fastest)
+	_check("Меню: скорость головы меняется плавно", sharpest <= backdrop.max_turn_speed_deg * 0.3, "не больше %.1f°/с за кадр" % sharpest)
+	_check("Меню: дальше предела голова не идёт", farthest <= backdrop.max_gaze_deg.x + 0.1, "%.1f°" % farthest)
+
+
+## Фонарь-маятник: наведение, щелчок, удержание, взмах, предел, затухание, скрип и курсоры.
+func _check_lantern(menu: Control) -> void:
+	var backdrop: Node3D = menu.backdrop
+	var lantern: Node3D = backdrop.lantern
+	var calm := func() -> void:
+		lantern.angle = 0.0
+		lantern.angular_velocity = 0.0
+	var on_screen := func() -> Vector2: return backdrop.camera.unproject_position(lantern.get_node("GrabZone/Shape").global_position)
+	calm.call()
+	_check("Курсор: стрелка, раскачка и захват заданы, рабочая точка внутри", _settings.CURSORS.size() == 3 and _settings.CURSORS.keys().all(func(shape: int) -> bool: return _settings.CURSORS[shape].get_size() == Vector2(32, 32) and Rect2(0, 0, 32, 32).has_point(_settings.CURSOR_HOTSPOTS[shape])))
+	await _mouse(Vector2(900, 100))
+	_check("Курсор: вне фонаря обычный", menu.mouse_default_cursor_shape == Control.CURSOR_ARROW)
+	var at: Vector2 = on_screen.call()
+	await _mouse(at)
+	_check("Курсор: на фонаре — раскачка", menu.mouse_default_cursor_shape == Control.CURSOR_MOVE, str(at))
+	# Щелчок левее и правее середины толкает в разные стороны
+	for side: float in [-1.0, 1.0]:
+		calm.call()
+		await _frames(1)
+		at = on_screen.call() + Vector2(side * 14.0, 0.0)
+		await _mouse(at)
+		await _mouse_button(at, true)
+		await _mouse_button(at, false)
+		var peak := 0.0
+		for i: int in 60:
+			await process_frame
+			peak = maxf(peak, lantern.angle * -side)
+		_check("Фонарь: щелчок %s толкает %s" % [["слева", "справа"][int(side > 0.0)], ["вправо", "влево"][int(side > 0.0)]], rad_to_deg(peak) > 10.0, "%.0f°" % rad_to_deg(peak))
+	# Удержание: фонарь мягко идёт за курсором, за предел не выходит, после отпускания качается сам
+	calm.call()
+	await _frames(1)
+	at = on_screen.call()
+	await _mouse(at)
+	await _mouse_button(at, true)
+	_check("Курсор: фонарь зажат — захват", lantern.is_held and menu.mouse_default_cursor_shape == Control.CURSOR_DRAG)
+	var jump := 0.0
+	var before: float = lantern.angle
+	for i: int in 60:
+		await _mouse(at + Vector2(minf(i * 14.0, 700.0), 0.0), true)
+		jump = maxf(jump, absf(lantern.angle - before))
+		before = lantern.angle
+	_check("Фонарь: идёт за курсором без скачков, предел %.0f°" % lantern.max_angle_deg, rad_to_deg(lantern.angle) > 20.0 and rad_to_deg(lantern.angle) <= lantern.max_angle_deg + 0.01 and rad_to_deg(jump) < 5.0, "%.1f°, за кадр не больше %.1f°" % [rad_to_deg(lantern.angle), rad_to_deg(jump)])
+	await _mouse_button(at + Vector2(700, 0), false)
+	var far_left := 0.0
+	for i: int in 120:
 		await process_frame
-		if menu.look_position > 0.0:
-			time += 1.0 / 60.0
-	_check("Меню: от края до края 1.8–2.2 с", time >= 1.8 and time <= 2.2, "%.2f с" % time)
+		far_left = minf(far_left, lantern.angle)
+	_check("Фонарь: отпустили — качнулся в другую сторону", not lantern.is_held and rad_to_deg(far_left) < -8.0, "%.0f°" % rad_to_deg(far_left))
+	_check("Фонарь: предел 35–42°", lantern.max_angle_deg >= 35.0 and lantern.max_angle_deg <= 42.0)
+	# Самый сильный толчок: за предел и за кадр фонарь не уходит, скрипит не чаще паузы, потом затихает
+	var creaks := {"count": 0}
+	var count_creak := func(_strength: float) -> void: creaks.count += 1
+	lantern.creaked.connect(count_creak)
+	var widest := 0.0
+	var screen := Rect2(Vector2.ZERO, menu.size)
+	var is_in_frame := true
+	for i: int in 300:
+		if i % 20 == 0 and i < 200:
+			lantern.push(9.0 if i % 40 == 0 else -9.0)
+		await process_frame
+		widest = maxf(widest, absf(lantern.angle))
+		is_in_frame = is_in_frame and screen.has_point(on_screen.call())
+	lantern.creaked.disconnect(count_creak)
+	_check("Фонарь: толчки изо всех сил — в пределах и в кадре", rad_to_deg(widest) <= lantern.max_angle_deg + 0.01 and is_in_frame, "%.1f°" % rad_to_deg(widest))
+	_check("Фонарь: скрип с паузами", creaks.count >= 2 and creaks.count <= 5, "%d за 5 с" % creaks.count)
+	_check("Фонарь: скрип идёт в шину SFX", (_audio._events[&"MenuChain"] as AudioStreamPlayer).bus == &"SFX")
+	await _wait(12.0)
+	var rest := 0.0
+	for i: int in 120:
+		await process_frame
+		rest = maxf(rest, absf(lantern.angle))
+	_check("Фонарь: сам затихает, остаётся сквозняк", rad_to_deg(rest) < 5.0, "%.1f°" % rad_to_deg(rest))
+	# Взмах с зажатой кнопкой через фонарь
+	calm.call()
+	at = on_screen.call()
+	for i: int in 8:
+		await _mouse(at + Vector2(-140.0 + i * 40.0, 0.0), true)
+	_check("Фонарь: взмах слева направо толкает вправо", lantern.angular_velocity > 0.5 or lantern.angle > 0.1, "%.2f рад/с" % lantern.angular_velocity)
+	# Пункт меню фонарь не перехватывает
+	calm.call()
+	var button: Button = menu.get_node("%SettingsButton")
+	var middle := button.get_global_rect().get_center()
+	await _mouse(middle)
+	await _mouse_button(middle, true)
+	_check("Меню: щелчок по пункту до фонаря не доходит", not lantern.is_held)
+	await _mouse_button(middle, false)
+	_check("Меню: пункт под курсором срабатывает", (menu.get_node("SettingsPanel") as Control).visible)
+	(menu.get_node("SettingsPanel") as Control).close()
+	await _frames(2)
+
+
+## Демо: акт за дверью закрыт, сохранение готово для полной версии, прощальный экран ведёт в меню, «Продолжить» — в Акт II.
+func _check_demo() -> void:
+	_check("Демо: без тега demo игра полная", not _chapters.is_demo and _chapters.is_act_open(Acts.Id.COURTYARD))
+	_chapters.is_demo = true
+	_check("Демо: открыты только Акты I и II", [1, 2, 3, 4, 5].map(func(act: int) -> bool: return _chapters.is_act_open(act)) == [true, true, false, false, false])
+	_chapters.launch_standalone(Acts.Id.NAVE)
+	await scene_changed
+	_shell = current_scene
+	await _wait(1.0)
+	_chapters.novice_fate = _chapters.NoviceFate.SAVED
+	_chapters.has_journal = true
+	_chapters.preload_act(Acts.Id.TRANSEPT)
+	_chapters.change_act(Acts.Id.TRANSEPT)
+	var farewell: Control = _shell.get_node("MenuLayer/DemoEndScreen")
+	# Сначала затемнение и шаги в темноте, как на любом переходе
+	for i: int in 900:
+		if farewell.visible:
+			break
+		await process_frame
+	# Экран ещё проявляется, а игрок уже нажимает: щелчок не теряется
+	await _frames(5)
+	_check("Демо: вместо Акта III прощальный экран", farewell.visible and _shell.act_level == null and _chapters.current_act == Acts.Id.NAVE and farewell.get_node("%WishlistButton").has_focus() and not _shell.hud.hud_root.visible)
+	_check("Демо: адрес Steam пока пустой, кнопка ничего не открывает", farewell.steam_store_url.is_empty())
+	farewell.get_node("%WishlistButton").pressed.emit()
+	await _key(KEY_ESCAPE)
+	_check("Демо: Esc паузу здесь не открывает", farewell.visible and not paused)
+	var file := ConfigFile.new()
+	file.load(_chapters._save_path)
+	_check("Демо: сохранение с пройденным Актом II, судьбой Послушника и записями", file.get_value("progress", "completed_act") == 2 and file.get_value("progress", "current_act") == 2 and file.get_value("progress", "novice_fate") == _chapters.NoviceFate.SAVED and file.get_value("progress", "has_journal") == true)
+	farewell.get_node("%MainMenuButton").pressed.emit()
+	farewell.get_node("%MainMenuButton").pressed.emit()
+	await scene_changed
+	await _wait(0.5)
+	_shell = current_scene
+	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
+	_chapters._read_save()
+	_check("Демо: снова меню, под заголовком DEMO", menu.visible and menu.get_node("%DemoLabel").is_visible_in_tree() and menu.get_node("%DemoLabel").text == "MENU_DEMO")
+	_check("Демо: «Продолжить» ведёт в Акт II", _chapters.saved_act == Acts.Id.NAVE and tr(menu.get_node("%ContinueButton").text).contains("Акт II)"), menu.get_node("%ContinueButton").text)
+	_chapters.continue_game()
+	await scene_changed
+	await _wait(0.5)
+	_check("Демо: Акт II начат заново, судьба Послушника не решена", _chapters.current_act == Acts.Id.NAVE and _chapters.novice_fate == _chapters.NoviceFate.UNDECIDED)
+	# То же сохранение открывает полная версия
+	_chapters.is_demo = false
+	_chapters._read_save()
+	_check("Полная версия: сохранение из демо продолжает с Акта III", _chapters.saved_act == Acts.Id.TRANSEPT and _chapters._saved_fate == _chapters.NoviceFate.SAVED and _chapters._saved_has_journal)
+	# А демо не портит сохранение, которое ушло дальше
+	file.set_value("progress", "current_act", Acts.Id.BELLTOWER)
+	file.set_value("progress", "completed_act", Acts.Id.TRANSEPT)
+	file.save(_chapters._save_path)
+	var bytes := FileAccess.get_file_as_bytes(_chapters._save_path)
+	_chapters.is_demo = true
+	_chapters._read_save()
+	_chapters._write_save(Acts.Id.CRYPT)
+	_check("Демо: сохранение полной версии из Акта IV не перезаписано", _chapters.saved_act == Acts.Id.NAVE and FileAccess.get_file_as_bytes(_chapters._save_path) == bytes)
+	_chapters.is_demo = false
+	_check_demo_files()
+
+
+## Из сборки демо выброшены файлы поздних актов. Ни один из них не нужен оболочке и Актам I–II.
+func _check_demo_files() -> void:
+	var presets := ConfigFile.new()
+	presets.load("res://export_presets.cfg")
+	_check("Экспорт: пресет Windows Steam Demo с тегом demo", presets.get_value("preset.1", "name") == "Windows Steam Demo" and presets.get_value("preset.1", "custom_features") == "demo" and presets.get_value("preset.0", "custom_features") == "")
+	_check("Экспорт: иконка в обоих пресетах", ["preset.0.options", "preset.1.options"].all(func(section: String) -> bool: return presets.get_value(section, "application/icon") == "res://assets/ui/app_icon.ico"))
+	var masks: PackedStringArray = str(presets.get_value("preset.1", "exclude_filter")).split(",")
+	var needed: Dictionary[String, bool] = {}
+	var queue: Array[String] = ["res://scenes/Game.tscn", "res://scenes/AudioManager.tscn", "res://scripts/autoload/game_settings.gd", "res://scripts/autoload/chapter_manager.gd", Acts.SCENES[Acts.Id.CRYPT], Acts.SCENES[Acts.Id.NAVE]]
+	while not queue.is_empty():
+		var path: String = queue.pop_back()
+		if needed.has(path):
+			continue
+		needed[path] = true
+		for line: String in ResourceLoader.get_dependencies(path):
+			queue.append(line.get_slice("::", 2) if line.contains("::") else line)
+	var lost := needed.keys().filter(func(path: String) -> bool: return Array(masks).any(func(mask: String) -> bool: return path.trim_prefix("res://").match(mask.strip_edges())))
+	_check("Экспорт: демо не теряет ни одного нужного файла", needed.size() > 300 and lost.is_empty(), "нужно %d, потеряно %s" % [needed.size(), lost])
 
 
 ## Запись на диск и чтение, как после перезапуска игры. Файл игрока при этом цел.
@@ -1092,6 +1255,30 @@ func _move_mouse(ratio: float) -> void:
 	motion.position = Vector2(root.size.x * ratio, root.size.y * 0.5)
 	motion.global_position = motion.position
 	root.push_input(motion)
+
+
+func _mouse(point: Vector2, is_pressed: bool = false) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	motion.relative = point - _mouse_point
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT if is_pressed else 0 as MouseButtonMask
+	_mouse_point = point
+	root.push_input(motion, true)
+	await process_frame
+	await process_frame
+
+
+func _mouse_button(point: Vector2, is_pressed: bool) -> void:
+	var button := InputEventMouseButton.new()
+	button.position = point
+	button.global_position = point
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.button_mask = MOUSE_BUTTON_MASK_LEFT if is_pressed else 0 as MouseButtonMask
+	button.pressed = is_pressed
+	root.push_input(button, true)
+	await process_frame
+	await process_frame
 
 
 func _tap(action: String, pressed: bool = true) -> void:

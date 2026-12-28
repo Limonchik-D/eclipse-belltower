@@ -289,7 +289,7 @@ rings = 1
 [sub_resource type="QuadMesh" id="Quad_novice_light"]
 material = ExtResource("mat_novice_light")
 
-[node name="Act4_Belltower_Roof" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+[node name="Act4_Belltower_Roof" type="Node3D" node_paths=PackedStringArray("entry_point", "checkpoint_point")]
 editor_description = "Акт IV. Ноль — ось башни на полу яруса 1. Запад +Z, восток -Z, север -X, юг +X. Полы ярусов: 0, 7, 14, 21 м. План: docs/architecture/04_STAGE3_ACT4_PLAN.md."
 script = ExtResource("act4_belltower_roof")
 lowered_navmesh = ExtResource("act4_belltower_navmesh")

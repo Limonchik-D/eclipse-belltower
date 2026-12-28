@@ -25,6 +25,7 @@ var _fade_tween: Tween
 @onready var _main_menu: InteractiveMenu = $MenuLayer/InteractiveMenu
 @onready var _pause_menu: PauseMenu = $MenuLayer/PauseMenu
 @onready var _credits: CreditsScreen = $MenuLayer/CreditsScreen
+@onready var _demo_end: DemoEndScreen = $MenuLayer/DemoEndScreen
 @onready var _fade_rect: ColorRect = $TransitionLayer/FadeRect
 
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 	player.hold_progress_changed.connect(hud.set_hold_progress)
 	player.stamina_changed.connect(hud.set_stamina)
 	lightning.intensity_changed.connect(_manga_post.set_lightning_flash)
+	lightning.intensity_changed.connect(_main_menu.backdrop.set_lightning_intensity)
 	lightning.flashed.connect(AudioManager.thunder.play_after_flash)
 	_kill_sequence.struck.connect(_on_kill_struck)
 	ChapterManager.begin(self)
@@ -102,8 +104,9 @@ func show_title() -> void:
 	state = State.TITLE
 	player.set_controls_enabled(false)
 	player.set_lantern_viewmodel_visible(false)
-	# Под меню готовый кадр: рисовать под ним крипту незачем
-	get_viewport().disable_3d = true
+	# После титров 3D выключено. Фон меню стоит в том же мире, что и акт, но далеко над ним
+	get_viewport().disable_3d = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_main_menu.open(ChapterManager.saved_act)
 
 
@@ -141,6 +144,20 @@ func cover(duration: float = fade_out_duration) -> void:
 func uncover() -> void:
 	await _fade_to(0.0, fade_in_duration)
 	_fade_rect.visible = false
+
+
+## Конец демо: прощальный экран на 4 языках. Дождётся, пока игрок нажмёт «В главное меню».
+func show_demo_end() -> void:
+	await unmount_act()
+	hud.hud_root.hide()
+	player.set_lantern_viewmodel_visible(false)
+	get_viewport().disable_3d = true
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_demo_end.open()
+	# Без await: игрок может уйти в меню, пока экран ещё проявляется
+	uncover()
+	await _demo_end.menu_requested
+	await cover()
 
 
 ## Конец игры на чёрном экране: финальный текст, титры, последнее слово. Мир под ними больше не нужен. Ветер и дыхание доигрывает AudioManager.

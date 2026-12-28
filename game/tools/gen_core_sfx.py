@@ -1,4 +1,4 @@
-"""Базовые звуки: заслонка фонаря, рычаг лебёдки, капли в Крипте, пульс, удар под кадром-вспышкой, лопнувшая цепь Печати, створы Ворот Средокрестия. Чистый синтез, своя работа.
+"""Базовые звуки: заслонка фонаря, капли в Крипте, пульс, удар под кадром-вспышкой, лопнувшая цепь Печати, створы Ворот Средокрестия. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
     python game/tools/gen_core_sfx.py                       все звуки
@@ -12,8 +12,7 @@ import gen_duel_sfx as duel
 from gen_act5_sfx import after, creak, iron
 from gen_duel_sfx import SR, cracks, noise, save, tail, time
 
-# Частоты и сила призвуков: тонкая жесть заслонки, кованая собачка лебёдки, звено толстой цепи
-TIN = ((1730, 0.7), (2890, 1.0), (4310, 0.7), (6120, 0.35))
+# Частоты и сила призвуков: кованая собачка, звено толстой цепи
 PAWL = ((268, 0.7), (611, 1.0), (1090, 0.7), (1975, 0.4), (3320, 0.2))
 LINK = ((1480, 0.6), (2610, 1.0), (4170, 0.8), (6890, 0.55), (9750, 0.3))
 
@@ -31,38 +30,32 @@ def click(t, at, tones, decay, low, high):
     return on * (iron(late, tones, decay) / len(tones) + 0.5 * noise(t, low, high) * np.exp(-late * 190))
 
 
+def tick(t, at, low, high, decay):
+    """Сухой щелчок: полоса шума без тона, фронт полмиллисекунды."""
+    late, on = after(t, at)
+    return on * noise(t, low, high) * np.exp(-late * decay) * np.clip(late / 0.0005, 0, 1)
+
+
+def scrape(t, start, end, low, high):
+    """Жесть шоркает по пазу: шероховатый шум, который цепляется рывками."""
+    grain = np.maximum(noise(t, 60, 260), 0.0) ** 0.7
+    return noise(t, low, high) * grain * np.clip((t - start) / 0.008, 0, 1) * np.clip((end - t) / 0.015, 0, 1)
+
+
 def lantern_open():
-    # Защёлка отпускает, жесть скользит по пазу, заслонка упирается в ограничитель
+    # Защёлка отпускает, заслонка легко проходит по пазу и щёлкает об упор
     duel.rng = np.random.default_rng(701)
-    t = time(0.75)
-    slide = noise(t, 2300, 6400) * np.clip((t - 0.045) / 0.03, 0, 1) * np.clip((0.20 - t) / 0.03, 0, 1)
-    slide *= 0.6 + 0.4 * np.sin(2 * np.pi * (70 + 210 * t) * t)
-    out = 1.0 * click(t, 0.012, TIN, 21, 1800, 6800) + 0.24 * slide
-    out += 0.8 * click(t, 0.205, tuple((f * 0.82, g) for f, g in TIN), 14, 1200, 5200) + 0.22 * knock(t, 0.205, 240, 60, 48)
-    return tail(out, (0.043, 0.081), (0.14, 0.08))
+    t = time(0.20)
+    out = 0.55 * tick(t, 0.006, 2600, 9500, 420) + 0.34 * scrape(t, 0.018, 0.112, 2600, 8200)
+    return out + tick(t, 0.112, 1900, 8800, 230) + 0.45 * tick(t, 0.112, 850, 1900, 150)
 
 
 def lantern_close():
-    # Заслонка падает в паз разом: глухой хлопок, звон сразу задавлен
+    # Короткий ход и глухой удар в паз, защёлка садится следом
     duel.rng = np.random.default_rng(702)
-    t = time(0.60)
-    rush = noise(t, 1600, 4200) * np.clip(t / 0.045, 0, 1) ** 2 * (t < 0.045)
-    out = 0.22 * rush + 0.55 * knock(t, 0.045, 225, 70, 38) + 0.95 * noise(t, 420, 2100) * np.exp(-after(t, 0.045)[0] * 60) * (t >= 0.045)
-    out += 1.25 * click(t, 0.047, tuple((f * 0.46, g) for f, g in TIN), 30, 700, 3000)
-    out += 0.28 * click(t, 0.105, tuple((f * 0.52, g) for f, g in TIN), 38, 900, 3600)
-    return tail(out, (0.043, 0.081), (0.13, 0.07))
-
-
-def lever_pull():
-    # Рычаг идёт вниз со стоном, собачка перескакивает по зубьям всё реже, последний зуб держит груз
-    duel.rng = np.random.default_rng(703)
-    t = time(1.45)
-    out = np.zeros(len(t))
-    for at, gain in ((0.05, 0.75), (0.19, 0.6), (0.34, 0.7), (0.51, 0.62), (0.72, 1.0)):
-        out += gain * (2.4 * click(t, at, PAWL, 14, 900, 6200) + 0.30 * knock(t, at, 128, 40, 28))
-    groan = creak(t, 27 - 11 * np.clip(t / 0.8, 0, 1), ((330, 1.0), (585, 0.8), (1240, 0.45), (2050, 0.22)), 95)
-    groan = groan / np.max(np.abs(groan)) * np.sin(np.pi * np.clip(t / 0.82, 0, 1)) ** 0.7
-    return tail(out + 0.48 * groan + 0.10 * noise(t, 500, 2400) * np.clip((0.8 - t) / 0.2, 0, 1), (0.061, 0.137, 0.229), (0.20, 0.13, 0.08))
+    t = time(0.16)
+    out = 0.26 * scrape(t, 0.0, 0.040, 1300, 4200) + tick(t, 0.040, 750, 3600, 250)
+    return out + 0.75 * tick(t, 0.040, 280, 900, 130) + 0.34 * tick(t, 0.072, 1500, 5200, 380)
 
 
 def water_drip():
@@ -139,9 +132,8 @@ def belltower_door_open():
 
 # Имя: генератор, громкость пика, гасить ли конец. У петли конец не гасят.
 SOUNDS = {
-    "lantern_open": (lantern_open, 0.66, True),
-    "lantern_close": (lantern_close, 0.62, True),
-    "lever_pull": (lever_pull, 0.70, True),
+    "lantern_open": (lantern_open, 0.88, True),
+    "lantern_close": (lantern_close, 0.88, True),
     "water_drip": (water_drip, 0.80, True),
     "heartbeat_pulse": (heartbeat_pulse, 0.70, False),
     "flash_pulse": (flash_pulse, 0.74, True),

@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_backdrop.gd" id="backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/lantern_pendulum.gd" id="pendulum"]
+[ext_resource type="Script" path="res://scripts/chain_run.gd" id="chain_run"]
+[ext_resource type="PackedScene" path="res://assets/models/menu_belfry.glb" id="belfry"]
+[ext_resource type="PackedScene" path="res://scenes/BellringerModel.tscn" id="bellringer"]
+[ext_resource type="PackedScene" path="res://assets/models/gothic_lantern.glb" id="lantern"]
+[ext_resource type="ArrayMesh" path="res://assets/models/chain_link.res" id="chain_link"]
+[ext_resource type="Material" path="res://assets/shaders/mat_iron.tres" id="iron"]
+[ext_resource type="Material" path="res://assets/shaders/mat_emissive_white.tres" id="flame"]
+[ext_resource type="Shader" path="res://assets/shaders/storm_sky.gdshader" id="storm_sky"]
+[ext_resource type="Shader" path="res://assets/shaders/rain_sheet.gdshader" id="rain_sheet"]
+
+[sub_resource type="ShaderMaterial" id="Mat_sky"]
+shader = ExtResource("storm_sky")
+shader_parameter/eclipse_direction = Vector3(0, 0.1, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Mat_sky")
+process_mode = 1
+radiance_size = 0
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.0
+
+[sub_resource type="Curve3D" id="Curve_chain"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.64, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="MultiMesh" id="MM_chain"]
+transform_format = 1
+mesh = ExtResource("chain_link")
+
+[sub_resource type="BoxShape3D" id="Box_grab"]
+size = Vector3(0.24, 0.56, 0.24)
+
+[sub_resource type="ShaderMaterial" id="Mat_rain_near"]
+render_priority = 1
+shader = ExtResource("rain_sheet")
+shader_parameter/columns = 420.0
+shader_parameter/spacing = 3.4
+shader_parameter/fall_speed = 17.0
+shader_parameter/streak_length = Vector2(0.12, 0.5)
+shader_parameter/thread = 0.05
+shader_parameter/density = 0.42
+shader_parameter/opacity = 0.6
+
+[sub_resource type="CylinderMesh" id="Mesh_rain_near"]
+material = SubResource("Mat_rain_near")
+top_radius = 6.5
+bottom_radius = 6.5
+height = 14.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="Mat_rain_far"]
+render_priority = 1
+shader = ExtResource("rain_sheet")
+shader_parameter/columns = 760.0
+shader_parameter/spacing = 4.6
+shader_parameter/fall_speed = 20.0
+shader_parameter/streak_length = Vector2(0.1, 0.38)
+shader_parameter/thread = 0.075
+shader_parameter/density = 0.5
+shader_parameter/opacity = 0.35
+
+[sub_resource type="CylinderMesh" id="Mesh_rain_far"]
+material = SubResource("Mat_rain_far")
+top_radius = 14.0
+bottom_radius = 14.0
+height = 26.0
+radial_segments = 32
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="MenuBackdrop3D" type="Node3D"]
+editor_description = "Фон главного меню. Двигать можно всё: камеру, Звонаря, фонарь, лампы. Небо задано в Camera3D → Environment, а не узлом WorldEnvironment: он спорил бы с небом акта. Проверять вид — кнопкой «Просмотр» у камеры или запуском игры."
+script = ExtResource("backdrop")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.11, 2.6)
+environment = SubResource("Env")
+fov = 40.0
+far = 40.0
+
+[node name="Belfry" parent="." instance=ExtResource("belfry")]
+
+[node name="BellringerModel" parent="." instance=ExtResource("bellringer")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="LanternPivot" type="Node3D" parent="."]
+editor_description = "Ось подвеса на кованом кронштейне. Числа маятника, мыши и скрипа — в полях скрипта."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29, 2.74, 1.05)
+script = ExtResource("pendulum")
+
+[node name="Chain" type="Path3D" parent="LanternPivot"]
+curve = SubResource("Curve_chain")
+script = ExtResource("chain_run")
+pitch = 0.044
+link_scale = 0.33
+
+[node name="Links" type="MultiMeshInstance3D" parent="LanternPivot/Chain"]
+cast_shadow = 0
+multimesh = SubResource("MM_chain")
+
+[node name="Lantern" parent="LanternPivot" instance=ExtResource("lantern")]
+transform = Transform3D(-0.3420, 0, -0.9397, 0, 1, 0, 0.9397, 0, -0.3420, 0, -0.69, 0)
+
+[node name="LanternBody" parent="LanternPivot/Lantern/LanternRoot"]
+material_override = ExtResource("iron")
+cast_shadow = 0
+
+[node name="LanternChain" parent="LanternPivot/Lantern/LanternRoot"]
+visible = false
+
+[node name="LanternCore" parent="LanternPivot/Lantern/LanternRoot"]
+material_override = ExtResource("flame")
+cast_shadow = 0
+
+[node name="ShutterPivot" parent="LanternPivot/Lantern/LanternRoot"]
+transform = Transform3D(-0.2756, 0, -0.9613, 0, 1, 0, 0.9613, 0, -0.2756, -0.068, -0.225, 0.039)
+
+[node name="LanternShutter" parent="LanternPivot/Lantern/LanternRoot/ShutterPivot"]
+material_override = ExtResource("iron")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="LanternPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.87, 0)
+light_energy = 0.4
+omni_range = 6.0
+omni_attenuation = 1.0
+
+[node name="GrabZone" type="Area3D" parent="LanternPivot"]
+editor_description = "Где курсор берёт фонарь. Физика не нужна: LanternPendulum сам пересекает луч курсора с этой коробкой."
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="LanternPivot/GrabZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0)
+shape = SubResource("Box_grab")
+
+[node name="StormLight" type="SpotLight3D" parent="."]
+editor_description = "Холодный свет грозы из-за спины Звонаря: рисует край арки и плаща. Молния делает его ярче."
+transform = Transform3D(-0.9956, -0.02517, 0.08988, 0, 0.963, 0.2696, -0.09334, 0.2685, -0.9588, 0.3, 3, -2.6)
+light_energy = 3.0
+spot_range = 7.0
+spot_angle = 55.0
+
+[node name="RainNear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.11, 2.6)
+cast_shadow = 0
+mesh = SubResource("Mesh_rain_near")
+
+[node name="RainFar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.11, 2.6)
+cast_shadow = 0
+mesh = SubResource("Mesh_rain_far")
+
+[editable path="LanternPivot/Lantern"]

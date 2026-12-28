@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/DevPanel.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/CreditsScreen.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/ui/JournalOverlay.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DemoEndScreen.tscn" id="19"]
 
 [node name="Game" type="Node"]
 process_mode = 3
@@ -47,6 +48,9 @@ visible = false
 visible = false
 
 [node name="CreditsScreen" parent="MenuLayer" instance=ExtResource("17")]
+visible = false
+
+[node name="DemoEndScreen" parent="MenuLayer" instance=ExtResource("19")]
 visible = false
 
 [node name="TransitionLayer" type="CanvasLayer" parent="."]

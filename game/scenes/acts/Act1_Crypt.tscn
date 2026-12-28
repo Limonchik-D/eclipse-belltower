@@ -180,7 +180,7 @@ size = Vector3(4.2, 3, 1.2)
 [sub_resource type="BoxShape3D" id="BoxShape_lantern_hint"]
 size = Vector3(1.6, 3, 3.6)
 
-[node name="Act1_Crypt" type="Node3D" unique_id=1285413554 node_paths=PackedStringArray("entry_point", "checkpoint_point") groups=["pf_scene"]]
+[node name="Act1_Crypt" type="Node3D" unique_id=1285413554 node_paths=PackedStringArray("entry_point", "checkpoint_point")]
 script = ExtResource("act")
 landing_line = "CRYPT_THOUGHT_LANDING"
 act = 1
@@ -344,7 +344,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, 2.95, -4.5)
 
 [node name="Props" type="Node3D" parent="." unique_id=1465028358]
 
-[node name="ColumnL1" type="StaticBody3D" parent="Props" unique_id=651787664 groups=["pf_entity"]]
+[node name="ColumnL1" type="StaticBody3D" parent="Props" unique_id=651787664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 7.2)
 
 [node name="Model" parent="Props/ColumnL1" unique_id=2057796441 instance=ExtResource("6")]
@@ -353,7 +353,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 7.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnL2" type="StaticBody3D" parent="Props" unique_id=1683699370 groups=["pf_entity"]]
+[node name="ColumnL2" type="StaticBody3D" parent="Props" unique_id=1683699370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 2.4)
 
 [node name="Model" parent="Props/ColumnL2" unique_id=1993084175 instance=ExtResource("6")]
@@ -362,7 +362,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnL3" type="StaticBody3D" parent="Props" unique_id=894789493 groups=["pf_entity"]]
+[node name="ColumnL3" type="StaticBody3D" parent="Props" unique_id=894789493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -2.4)
 
 [node name="Model" parent="Props/ColumnL3" unique_id=1843673258 instance=ExtResource("6")]
@@ -371,7 +371,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnL4" type="StaticBody3D" parent="Props" unique_id=1520025617 groups=["pf_entity"]]
+[node name="ColumnL4" type="StaticBody3D" parent="Props" unique_id=1520025617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -7.2)
 
 [node name="Model" parent="Props/ColumnL4" unique_id=1356092332 instance=ExtResource("6")]
@@ -380,7 +380,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -7.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnR1" type="StaticBody3D" parent="Props" unique_id=294075523 groups=["pf_entity"]]
+[node name="ColumnR1" type="StaticBody3D" parent="Props" unique_id=294075523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 7.2)
 
 [node name="Model" parent="Props/ColumnR1" unique_id=1711962981 instance=ExtResource("6")]
@@ -389,7 +389,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 7.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnR2" type="StaticBody3D" parent="Props" unique_id=1663389887 groups=["pf_entity"]]
+[node name="ColumnR2" type="StaticBody3D" parent="Props" unique_id=1663389887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 2.4)
 
 [node name="Model" parent="Props/ColumnR2" unique_id=2064021552 instance=ExtResource("6")]
@@ -398,7 +398,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnR3" type="StaticBody3D" parent="Props" unique_id=236853526 groups=["pf_entity"]]
+[node name="ColumnR3" type="StaticBody3D" parent="Props" unique_id=236853526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -2.4)
 
 [node name="Model" parent="Props/ColumnR3" unique_id=1269618897 instance=ExtResource("6")]
@@ -407,7 +407,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -2.4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="ColumnR4" type="StaticBody3D" parent="Props" unique_id=328223047 groups=["pf_entity"]]
+[node name="ColumnR4" type="StaticBody3D" parent="Props" unique_id=328223047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -7.2)
 
 [node name="Model" parent="Props/ColumnR4" unique_id=466404599 instance=ExtResource("6")]
@@ -416,7 +416,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -7.2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("BoxShape_col")
 
-[node name="TombL1" type="StaticBody3D" parent="Props" unique_id=1726803466 groups=["pf_entity"]]
+[node name="TombL1" type="StaticBody3D" parent="Props" unique_id=1726803466]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.15, 0, 4.8)
 collision_layer = 16
 collision_mask = 0
@@ -427,7 +427,7 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 shape = SubResource("BoxShape_tomb")
 
-[node name="TombL2" type="StaticBody3D" parent="Props" unique_id=726714883 groups=["pf_entity"]]
+[node name="TombL2" type="StaticBody3D" parent="Props" unique_id=726714883]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.15, 0, -4.8)
 collision_layer = 16
 collision_mask = 0
@@ -438,7 +438,7 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 shape = SubResource("BoxShape_tomb")
 
-[node name="TombR1" type="StaticBody3D" parent="Props" unique_id=184374630 groups=["pf_entity"]]
+[node name="TombR1" type="StaticBody3D" parent="Props" unique_id=184374630]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.15, 0, 4.8)
 collision_layer = 16
 collision_mask = 0
@@ -449,7 +449,7 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
 shape = SubResource("BoxShape_tomb")
 
-[node name="TombR2" type="StaticBody3D" parent="Props" unique_id=1225445642 groups=["pf_entity"]]
+[node name="TombR2" type="StaticBody3D" parent="Props" unique_id=1225445642]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.15, 0, -4.8)
 collision_layer = 16
 collision_mask = 0

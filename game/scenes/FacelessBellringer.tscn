@@ -11,7 +11,7 @@
 radius = 0.34
 height = 2.55
 
-[node name="FacelessBellringer" type="CharacterBody3D" unique_id=508419869 groups=["pf_entity"]]
+[node name="FacelessBellringer" type="CharacterBody3D" unique_id=508419869]
 collision_layer = 8
 collision_mask = 17
 wall_min_slide_angle = 0.0

@@ -21,11 +21,18 @@ const SAVE_PATH: String = "user://savegame.cfg"
 const SAVE_SECTION: String = "progress"
 ## Запуск сразу с нужного акта, только в отладочной сборке: godot --path game -- --act=3
 const ACT_ARGUMENT: String = "--act="
+## Сборка для Steam Demo: тег demo в export_presets.cfg. В отладочной сборке демо включает аргумент: godot --path game -- --demo
+const DEMO_FEATURE: String = "demo"
+const DEMO_ARGUMENT: String = "--demo"
+## На этом акте демо заканчивается.
+const DEMO_LAST_ACT: Acts.Id = Acts.Id.NAVE
 ## Панорама рассвета гаснет не спеша.
 const FINAL_COVER_SEC: float = 2.6
 
 var current_act: Acts.Id = Acts.Id.NONE
 var is_changing_act: bool = false
+## Игра идёт как демо: дальше DEMO_LAST_ACT акты закрыты.
+var is_demo: bool = false
 ## Решается в Акте II и живёт до новой игры.
 var novice_fate: NoviceFate = NoviceFate.UNDECIDED
 ## Записи паломника взяты. Флаг живёт до новой игры; сами улики и заметки хранит сам JournalOverlay, и только в пределах акта.
@@ -70,6 +77,8 @@ var dawn_amber_intensity: float = 0.0:
 var saved_act: Acts.Id = Acts.Id.NONE
 var _saved_fate: NoviceFate = NoviceFate.UNDECIDED
 var _saved_has_journal: bool = false
+## Сохранение из полной версии ушло дальше демо: демо его не перезаписывает.
+var _is_save_beyond_demo: bool = false
 var _save_path: String = SAVE_PATH
 var _is_test_run: bool = false
 
@@ -84,6 +93,7 @@ func _ready() -> void:
 	_is_test_run = get_tree().get_script() != null
 	if _is_test_run:
 		_save_path = "user://savegame_test_%d.cfg" % OS.get_process_id()
+	is_demo = OS.has_feature(DEMO_FEATURE) or (OS.is_debug_build() and DEMO_ARGUMENT in OS.get_cmdline_args() + OS.get_cmdline_user_args())
 	_read_save()
 	_direct_act = _read_act_argument()
 	is_debug_launch = _direct_act != Acts.Id.NONE
@@ -170,16 +180,24 @@ func return_to_title() -> void:
 
 ## Начать загрузку акта в фоне заранее. Повторный вызов безопасен.
 func preload_act(act: Acts.Id) -> void:
-	if not Acts.SCENES.has(act):
+	if not is_act_open(act):
 		return
 	var path := Acts.SCENES[act]
 	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		ResourceLoader.load_threaded_request(path)
 
 
-## Плавный переход: затемнение, смена сцены акта, выход из затемнения.
+## Есть ли этот акт в игре. В демо закрыты акты после DEMO_LAST_ACT.
+func is_act_open(act: Acts.Id) -> bool:
+	return Acts.SCENES.has(act) and not (is_demo and act > DEMO_LAST_ACT)
+
+
+## Плавный переход: затемнение, смена сцены акта, выход из затемнения. В демо дверь за последним актом ведёт на прощальный экран.
 func change_act(act: Acts.Id) -> void:
 	if is_changing_act or _shell == null:
+		return
+	if is_demo and act > DEMO_LAST_ACT:
+		_finish_demo()
 		return
 	if not Acts.SCENES.has(act):
 		push_warning("ChapterManager: сцены акта %d ещё нет" % act)
@@ -228,6 +246,17 @@ func complete_act() -> void:
 	return_to_title()
 
 
+## Демо пройдено. Запись такая же, как после последнего готового акта: полная версия по ней продолжит со следующего.
+func _finish_demo() -> void:
+	is_changing_act = true
+	await _shell.cover()
+	await _shell.act_level.finish_in_darkness()
+	_write_save(current_act)
+	_read_save()
+	await _shell.show_demo_end()
+	return_to_title()
+
+
 ## Запомнить точку возрождения в текущем акте.
 func save_checkpoint(marker: Marker3D) -> void:
 	_checkpoint_marker = _shell.act_level.get_path_to(marker)
@@ -264,7 +293,7 @@ func _finish_loading(act: Acts.Id) -> PackedScene:
 
 ## completed_act — последний пройденный акт. Если он совпал с текущим, следующего акта ещё нет в игре: «Продолжить» перейдёт в него, когда он появится.
 func _write_save(completed_act: Acts.Id) -> void:
-	if is_debug_launch:
+	if is_debug_launch or _is_save_beyond_demo:
 		return
 	saved_act = current_act
 	_saved_fate = novice_fate
@@ -284,6 +313,7 @@ func _read_save() -> void:
 	saved_act = Acts.Id.NONE
 	_saved_fate = NoviceFate.UNDECIDED
 	_saved_has_journal = false
+	_is_save_beyond_demo = false
 	var file := ConfigFile.new()
 	if file.load(_save_path) != OK:
 		return
@@ -295,11 +325,17 @@ func _read_save() -> void:
 	saved_act = act as Acts.Id
 	_saved_fate = fate as NoviceFate
 	# Рубеж акта записан, когда следующего ещё не было в игре. Теперь он есть: продолжаем с него
-	if file.get_value(SAVE_SECTION, "completed_act", Acts.Id.NONE) == act and Acts.SCENES.has(act + 1):
+	if file.get_value(SAVE_SECTION, "completed_act", Acts.Id.NONE) == act and is_act_open(act + 1):
 		saved_act = (act + 1) as Acts.Id
 	# В сохранениях до фазы 4В.1 ключа нет: книжка ждёт у входа в Акт III, а дальше взять её негде, и она уже при игроке
 	var journal: Variant = file.get_value(SAVE_SECTION, "has_journal", saved_act >= Acts.Id.BELLTOWER)
 	_saved_has_journal = journal is bool and journal
+	if not is_act_open(saved_act):
+		_is_save_beyond_demo = true
+		saved_act = DEMO_LAST_ACT
+	# Послушника встречают в Акте II, а демо всегда продолжает с начала акта: там его судьба ещё не решена
+	if is_demo:
+		_saved_fate = NoviceFate.UNDECIDED
 
 
 func _read_act_argument() -> Acts.Id:

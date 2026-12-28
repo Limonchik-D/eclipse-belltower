@@ -13,7 +13,7 @@ height = 1.72
 radius = 0.12
 height = 0.56
 
-[node name="Player" type="CharacterBody3D" unique_id=2015677945 node_paths=PackedStringArray("sight_points") groups=["pf_entity"]]
+[node name="Player" type="CharacterBody3D" unique_id=2015677945 node_paths=PackedStringArray("sight_points")]
 collision_layer = 2
 collision_mask = 17
 floor_max_angle = 0.95

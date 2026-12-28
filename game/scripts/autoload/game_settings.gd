@@ -27,6 +27,14 @@ const REBINDABLE: Dictionary[StringName, String] = {
 const RESERVED_KEYS: Array[Key] = [KEY_ESCAPE, KEY_TAB, KEY_F9, KEY_F12, KEY_PRINT, KEY_META, KEY_MENU]
 const KEY_NAMES: Dictionary[Key, String] = {KEY_SPACE: "KEY_SPACE", KEY_ENTER: "Enter", KEY_KP_ENTER: "Num Enter", KEY_BACKSPACE: "Backspace", KEY_CAPSLOCK: "Caps Lock", KEY_UP: "KEY_UP", KEY_DOWN: "KEY_DOWN", KEY_LEFT: "KEY_LEFT", KEY_RIGHT: "KEY_RIGHT"}
 
+## Курсоры на всю игру: форма курсора движка → картинка и её рабочая точка. MOVE и DRAG заняты фонарём главного меню.
+const CURSORS: Dictionary[Input.CursorShape, Texture2D] = {
+	Input.CURSOR_ARROW: preload("res://assets/ui/cursors/cursor_default.svg"),
+	Input.CURSOR_MOVE: preload("res://assets/ui/cursors/cursor_pendulum.svg"),
+	Input.CURSOR_DRAG: preload("res://assets/ui/cursors/cursor_pendulum_grab.svg"),
+}
+const CURSOR_HOTSPOTS: Dictionary[Input.CursorShape, Vector2] = {Input.CURSOR_ARROW: Vector2(1, 1), Input.CURSOR_MOVE: Vector2(16, 16), Input.CURSOR_DRAG: Vector2(16, 16)}
+
 ## Разрешения на выбор. Родное разрешение монитора стоит в списке отдельно и записано нулём.
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 ## Во сколько раз крупные субтитры больше обычных.
@@ -102,6 +110,8 @@ func _ready() -> void:
 	if _is_test_run:
 		_path = "user://settings_test_%d.cfg" % OS.get_process_id()
 	get_tree().root.title = "GAME_TITLE"
+	for shape: Input.CursorShape in CURSORS:
+		Input.set_custom_mouse_cursor(CURSORS[shape], shape, CURSOR_HOTSPOTS[shape])
 	for action: StringName in REBINDABLE:
 		_default_keys[action] = get_key(action)
 	# Автотесты сверяют русские тексты, на каком бы языке ни работала система

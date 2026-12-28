@@ -4,6 +4,7 @@
 # Файлы *.import и *.gd.uid / *.gdshader.uid НЕ игнорируются:
 # в Godot 4 это настройки импорта и идентификаторы ресурсов, они должны быть в Git.
 *.tmp
+*.bak
 # Ключи и пароли экспорта. Сами пресеты, game/export_presets.cfg, лежат в Git: секретов в них Godot 4 не хранит.
 export_credentials.cfg
 

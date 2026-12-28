@@ -1,37 +1,30 @@
 class_name InteractiveMenu
 extends Control
-## Главное меню. Фон — ролик Veo с Звонарём, разобранный на кадры: положение курсора или стика по X поворачивает его
-## голову. Кадры и маски неба готовит tools/build_menu_veo.py, живой дождь льёт menu_rain.gdshader.
+## Главное меню. Фон — живая 3D-сцена MenuBackdrop3D: Звонарь следит за курсором или стиком, фонарь на цепи можно толкнуть и потянуть мышью.
+## Щелчки по пунктам забирают сами кнопки, сюда доходит только то, что мимо них.
 
 signal continue_requested
 signal start_requested
 signal quit_requested
 
-## Кадры поворота слева направо, на равных углах.
-@export var frames: SpriteFrames
-@export var animation: StringName = &"default"
-## Столько секунд Звонарь не замечает, что курсор ушёл: голова тяжёлая и трогается не сразу.
-@export var gaze_delay_sec: float = 0.22
-## Доля полного поворота в секунду. Быстрее голова не идёт, как ни дёргай мышь.
-@export var max_turn_speed: float = 0.50
-## Разгон и торможение, доля полного поворота в секунду за секунду. От края до края выходит около 2.2 с.
-@export var turn_acceleration: float = 3.0
-@export_range(0.0, 1.0) var stick_deadzone: float = 0.15
+## Курсоры рисует GameSettings.CURSORS: эти две формы отданы фонарю.
+const HOVER_SHAPE: Control.CursorShape = Control.CURSOR_MOVE
+const GRAB_SHAPE: Control.CursorShape = Control.CURSOR_DRAG
 
+@export_range(0.0, 1.0) var stick_deadzone: float = 0.15
+## Скрип цепи: событие AudioManager и громкость слабого скрипа относительно сильного.
+@export var creak_event: StringName = &"MenuChain"
+@export var creak_quiet_db: float = -10.0
 ## Первый пункт, когда есть сохранение. %s — номер акта.
 @export var continue_text: String = "MENU_CONTINUE"
 
-## Куда смотрит герой: 0 — левый край, 1 — правый.
-var look_position: float = 0.5
-## Скорость поворота, со знаком.
-var turn_speed: float = 0.0
-
-var _look_target: float = 0.5
-var _gaze_wait: float = 0.0
-var _shown_position: float = -1.0
 var _saved_act: Acts.Id = Acts.Id.NONE
+## Где курсор: по нему решается, на фонаре ли он.
+var _mouse_point: Vector2 = Vector2.INF
+## Когда мышь двигалась в прошлый раз, мс: из этого считается скорость взмаха.
+var _last_motion_msec: int = 0
 
-@onready var _picture: TextureRect = $Picture
+@onready var backdrop: MenuBackdrop = $MenuBackdrop3D
 @onready var _menu: Control = $Menu
 @onready var _continue_button: Button = %ContinueButton
 @onready var _start_button: Button = %StartButton
@@ -44,33 +37,67 @@ func _ready() -> void:
 	_start_button.pressed.connect(start_requested.emit)
 	_settings_button.pressed.connect(_open_settings)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
+	(%DemoLabel as Label).visible = ChapterManager.is_demo
 	_settings.closed.connect(_on_settings_closed)
+	backdrop.lantern.creaked.connect(_on_lantern_creaked)
 	GameSettings.language_changed.connect(_update_continue_text)
 	set_process(false)
-	_show_frame()
 
 
+## Взгляд ведёт любое движение мыши, даже над кнопками.
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if event is InputEventMouseMotion:
-		_look_target = clampf((event as InputEventMouseMotion).position.x / size.x, 0.0, 1.0)
+		_mouse_point = (event as InputEventMouseMotion).position
+		backdrop.look_at_screen(_mouse_point / size * 2.0 - Vector2.ONE)
 	elif event is InputEventJoypadMotion:
 		var motion := event as InputEventJoypadMotion
 		if motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_RIGHT_X:
 			var value := motion.axis_value if absf(motion.axis_value) > stick_deadzone else 0.0
-			_look_target = (value + 1.0) * 0.5
+			backdrop.look_at_screen(Vector2(value, 0.0))
 
 
-func _process(delta: float) -> void:
-	_turn_head(delta)
-	_show_frame()
+## Мимо кнопок: щелчок, удержание и взмах достаются фонарю, если курсор на нём.
+func _gui_input(event: InputEvent) -> void:
+	var lantern := backdrop.lantern
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		_last_motion_msec = Time.get_ticks_msec()
+		if button.pressed and lantern.is_under(backdrop.camera, button.position):
+			lantern.grab(backdrop.camera, button.position)
+			accept_event()
+		elif not button.pressed and lantern.is_held:
+			lantern.release()
+			accept_event()
+	var motion := event as InputEventMouseMotion
+	if motion == null:
+		return
+	var now := Time.get_ticks_msec()
+	var seconds := (now - _last_motion_msec) / 1000.0
+	_last_motion_msec = now
+	if lantern.is_held:
+		lantern.drag(backdrop.camera, motion.position, seconds)
+	elif motion.button_mask & MOUSE_BUTTON_MASK_LEFT and lantern.is_under(backdrop.camera, motion.position) and not lantern.is_under(backdrop.camera, motion.position - motion.relative):
+		lantern.swipe(lantern.get_hand_speed(backdrop.camera, motion.position - motion.relative, motion.position, seconds))
+
+
+## Фонарь качается и сам уходит из-под курсора, поэтому форма курсора проверяется каждый кадр.
+func _process(_delta: float) -> void:
+	var lantern := backdrop.lantern
+	if lantern.is_held:
+		mouse_default_cursor_shape = GRAB_SHAPE
+	elif _menu.visible and _mouse_point.is_finite() and lantern.is_under(backdrop.camera, _mouse_point):
+		mouse_default_cursor_shape = HOVER_SHAPE
+	else:
+		mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 
 ## saved_act — акт из сохранения. NONE — его нет, и пункта «Продолжить» тоже.
 func open(saved_act: Acts.Id) -> void:
 	show()
 	set_process(true)
+	backdrop.set_active(true)
 	_menu.show()
 	_continue_button.visible = saved_act != Acts.Id.NONE
 	_saved_act = saved_act
@@ -81,47 +108,16 @@ func open(saved_act: Acts.Id) -> void:
 func close() -> void:
 	hide()
 	set_process(false)
+	mouse_default_cursor_shape = Control.CURSOR_ARROW
+	backdrop.set_active(false)
 
 
 func _update_continue_text() -> void:
 	_continue_button.text = tr(continue_text) % Acts.NUMERALS[_saved_act]
 
 
-func _turn_head(delta: float) -> void:
-	# Цель — всегда целый кадр: в покое картинка резкая, без следа соседнего
-	var last := frames.get_frame_count(animation) - 1
-	var target := roundf(_look_target * last) / last
-	var way := target - look_position
-	if is_zero_approx(turn_speed):
-		if is_zero_approx(way):
-			_gaze_wait = 0.0
-			return
-		_gaze_wait += delta
-		if _gaze_wait < gaze_delay_sec:
-			return
-	# Скорость, с которой ещё можно плавно встать точно на цели
-	var wanted := signf(way) * minf(max_turn_speed, sqrt(2.0 * turn_acceleration * absf(way)))
-	turn_speed = move_toward(turn_speed, wanted, turn_acceleration * delta)
-	if absf(way) <= absf(turn_speed) * delta and absf(turn_speed) <= 3.0 * turn_acceleration * delta:
-		look_position = target
-		turn_speed = 0.0
-		_gaze_wait = 0.0
-		return
-	look_position = clampf(look_position + turn_speed * delta, 0.0, 1.0)
-
-
-## Между двумя кадрами ролика шейдер показывает их смесь, поэтому поворот не щёлкает.
-func _show_frame() -> void:
-	if look_position == _shown_position:
-		return
-	_shown_position = look_position
-	var last := frames.get_frame_count(animation) - 1
-	var index := mini(floori(look_position * last + 0.001), last - 1)
-	_picture.texture = frames.get_frame_texture(animation, index)
-	var rain := _picture.material as ShaderMaterial
-	rain.set_shader_parameter(&"next_picture", frames.get_frame_texture(animation, index + 1))
-	rain.set_shader_parameter(&"frame", index)
-	rain.set_shader_parameter(&"blend", clampf(look_position * last - index, 0.0, 1.0))
+func _on_lantern_creaked(strength: float) -> void:
+	AudioManager.play(creak_event, lerpf(creak_quiet_db, 0.0, strength))
 
 
 func _open_settings() -> void:

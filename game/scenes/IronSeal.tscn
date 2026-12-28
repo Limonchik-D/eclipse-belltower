@@ -34,7 +34,7 @@ billboard_mode = 1
 material = SubResource("StdMat_spark_white")
 size = Vector2(0.048, 0.048)
 
-[node name="IronSeal" type="StaticBody3D" unique_id=2071429415 groups=["pf_entity"]]
+[node name="IronSeal" type="StaticBody3D" unique_id=2071429415]
 collision_mask = 0
 script = ExtResource("1")
 intact_rune_material = ExtResource("4")

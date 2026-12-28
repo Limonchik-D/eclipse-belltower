@@ -3,12 +3,9 @@
 [ext_resource type="Script" path="res://scripts/ui/interactive_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/manga_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsPanel.tscn" id="3"]
-[ext_resource type="SpriteFrames" path="res://assets/ui/menu/menu_veo.tres" id="4"]
-[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_16.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_17.png" id="next"]
-[ext_resource type="Shader" path="res://assets/shaders/menu_rain.gdshader" id="rain"]
-[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_sky_matte.png" id="mattes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MenuBackdrop3D.tscn" id="backdrop"]
+[ext_resource type="FontVariation" path="res://assets/fonts/gothic_bold.tres" id="font_bold"]
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
 offsets = PackedFloat32Array(0, 0.3, 0.55, 0.78, 1)
@@ -19,22 +16,9 @@ gradient = SubResource("Gradient_scrim")
 width = 256
 height = 4
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rain"]
-shader = ExtResource("rain")
-shader_parameter/next_picture = ExtResource("next")
-shader_parameter/blend = 0.0
-shader_parameter/sky_mattes = ExtResource("mattes")
-shader_parameter/matte_grid = Vector2(6, 6)
-shader_parameter/frame = 15
-shader_parameter/fall_speed = 1.5
-shader_parameter/slant = 0.13
-shader_parameter/gust = 0.07
-shader_parameter/gust_pace = Vector2(0.43, 1.13)
-shader_parameter/density = 0.5
-shader_parameter/ink = 0.8
-shader_parameter/flash_period = 17.0
-shader_parameter/flash_chance = 0.6
-shader_parameter/flash_ink = 0.15
+[sub_resource type="FontVariation" id="wide"]
+base_font = ExtResource("font_bold")
+spacing_glyph = 9
 
 [node name="InteractiveMenu" type="Control"]
 process_mode = 3
@@ -46,21 +30,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
-frames = ExtResource("4")
 
-[node name="Picture" type="TextureRect" parent="."]
-editor_description = "Кадр Veo и живой дождь за спиной Звонаря: menu_rain.gdshader рисует его поверх кадра, только по маске неба."
-material = SubResource("ShaderMaterial_rain")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("5")
-expand_mode = 1
-stretch_mode = 6
+[node name="MenuBackdrop3D" parent="." instance=ExtResource("backdrop")]
+editor_description = "Поднят на 200 м: под меню ждёт первый акт, его свет и стены сюда не достают."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 200, 0)
 
 [node name="Scrim" type="TextureRect" parent="."]
 layout_mode = 1
@@ -92,6 +65,16 @@ theme_type_variation = &"Heading"
 theme_override_constants/line_spacing = -8
 theme_override_font_sizes/font_size = 54
 text = "MENU_TITLE"
+
+[node name="DemoLabel" type="Label" parent="Menu"]
+unique_name_in_owner = true
+editor_description = "Видна только в сборке с тегом demo."
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("wide")
+theme_override_font_sizes/font_size = 20
+text = "MENU_DEMO"
 
 [node name="Spacer" type="Control" parent="Menu"]
 custom_minimum_size = Vector2(0, 22)

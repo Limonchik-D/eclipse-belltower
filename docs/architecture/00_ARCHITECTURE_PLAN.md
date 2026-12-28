@@ -43,7 +43,7 @@
 | 2 | `ChapterManager`, разбор сцены на акты | 1 | — |
 | 3 | `MangaPostProcess` с алым каналом | 1 | переход на Forward+ |
 | 4 | `AudioManager` | 2 | сэмплы `.ogg` |
-| 5 | `InteractiveMenu` | 2 | кадры из Veo |
+| 5 | `InteractiveMenu` | 2 | кадры из Veo, с фазы 7В.2 — живая 3D-сцена |
 | 6 | Чистка HUD и подсказки | 2 | `InteractiveMenu` (меню паузы и настроек) |
 
 ---

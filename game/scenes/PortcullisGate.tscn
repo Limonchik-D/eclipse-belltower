@@ -7,7 +7,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
 size = Vector3(4.1, 4.2, 0.4)
 
-[node name="PortcullisGate" type="StaticBody3D" unique_id=1171718428 groups=["pf_entity"]]
+[node name="PortcullisGate" type="StaticBody3D" unique_id=1171718428]
 collision_mask = 0
 script = ExtResource("1")
 

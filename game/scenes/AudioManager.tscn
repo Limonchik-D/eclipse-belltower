@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/LanternOpen.tres" id="LanternOpen"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/LanternClose.tres" id="LanternClose"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/JournalRustle.tres" id="JournalRustle"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/MenuChain.tres" id="MenuChain"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PlayerBreath.tres" id="PlayerBreath"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/Heartbeat.tres" id="Heartbeat"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellringerCatch.tres" id="BellringerCatch"]
@@ -97,6 +98,13 @@ bus = &"SFX"
 [node name="JournalRustle" type="AudioStreamPlayer" parent="Events"]
 stream = ExtResource("JournalRustle")
 volume_db = -14.0
+max_polyphony = 2
+bus = &"SFX"
+
+[node name="MenuChain" type="AudioStreamPlayer" parent="Events"]
+editor_description = "Цепь фонаря в главном меню: тихий скрип при толчке и на сильном размахе."
+stream = ExtResource("MenuChain")
+volume_db = -8.0
 max_polyphony = 2
 bus = &"SFX"
 

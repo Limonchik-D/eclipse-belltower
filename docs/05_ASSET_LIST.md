@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 28.12.2026, фаза 7В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7В.2. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -11,12 +11,13 @@
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Автор указан в титрах (`CreditsScreen.tscn`), текст ниже. Не убирать |
 | 3 | 🟠 8 исходников `.mp3` из `assets_raw/audio/` (на них построен 21 файл `.ogg`), среди них ливень `storm_rain.mp3` | Источник — Pixabay, подтвердил Режиссёр. Перед загрузкой в Steam положить список ссылок на страницы файлов в `assets_raw/licenses/pixabay_sources.txt` |
 | 7 | 🟠 Звонарь, его колокол, два паломника, Послушник, скелет Крипты `crypt_skeleton.glb` и «Плачущая Заступница» `weeping_statue.glb`, Большой колокол `tower_great_bell.glb`, горгулья `broken_gargoyle.glb` и Предшественник `tower_predecessor.glb`, их карты нормалей: Hi3D Pro | Коммерческие права на тарифе Pro подтверждены Режиссёром 24.12.2026 (Terms of Use §4.3 и FAQ Hi3D). `Created with Hi3D` стоит в титрах (`CreditsScreen.tscn`). Осталось сохранить копию условий |
-| 8 | 🟠 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png` | Gemini (Google), генерация по заданию Режиссёра. По Условиям использования Google компания не заявляет прав на созданный контент; копия условий сохранена в `assets_raw/licenses/`. Обязательно указать в Steam AI Disclosure |
-| 9 | 🟠 Фон главного меню `menu_veo_01…31.png` | Veo (Google), ролик сделан Режиссёром. Условия те же, что в строке 8. Обязательно указать в Steam AI Disclosure |
+| 8 | 🟠 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png`, иконка игры `app_icon.png` и `app_icon.ico` | Gemini (Google), генерация по заданию Режиссёра. По Условиям использования Google компания не заявляет прав на созданный контент; копия условий сохранена в `assets_raw/licenses/`. Обязательно указать в Steam AI Disclosure |
 
 Закрыто в фазе 7В: № 1 (звуки ElevenLabs), № 5 (фон крипты), № 6 (`game/LICENSES.txt`).
 
-Закрыто в фазе 7В.1: № 4. Модели, звуки и шейдеры прототипа Pillowfort удалены вместе с генераторами и заменены своей работой ✅. Из файлов прототипа остались два неиспользуемых скрипта веб-сборки, `game/pillowfort/gamepad.gd` и `storage.gd`: решение об их удалении за Режиссёром.
+Закрыто в фазе 7В.1: № 4. Модели, звуки и шейдеры прототипа Pillowfort удалены вместе с генераторами и заменены своей работой ✅.
+
+Закрыто в фазе 7В.2: № 9 (фон меню Veo). Кадры удалены, меню — живая 3D-сцена из своих моделей и Звонаря. Папка `game/pillowfort/` удалена: от прототипа в проекте ничего не осталось.
 
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
@@ -26,7 +27,7 @@
 
 **Лицензии в поставке.** `game/LICENSES.txt` — Godot, шрифты, гром, Hi3D. `game/LICENSES_GODOT.txt` — компоненты самого движка, список выдал сам Godot. Оба файла попадают в `.pck`; в папку билда для Steam их положить ещё и рядом с `.exe`, чтобы игрок мог открыть.
 
-**Что указать в Steam AI Disclosure:** звуки ElevenLabs, 3D-модели Hi3D, картинки Gemini (гравюра и кадры-вспышки), фон меню Veo.
+**Что указать в Steam AI Disclosure:** звуки ElevenLabs, 3D-модели Hi3D, картинки Gemini (гравюра, кадры-вспышки и иконка игры).
 
 ## 3D-модели
 
@@ -34,6 +35,7 @@
 
 | Файл | Что это | Треуг. | Источник | Steam |
 |---|---|---|---|---|
+| `assets/models/menu_belfry.glb` | Главное меню: проём колокольни со стрельчатой аркой, сводом, парапетом и кронштейном под фонарь | 5 732 | Blender, `tools/build_menu_belfry.py` | ✅ Своя работа |
 | `assets/models/candelabra.glb` | Напольный кованый канделябр, Акты I–III | 5 932 | Blender MCP, `tools/build_candelabra.py` | ✅ Своя работа |
 | `assets/models/winch_lever.glb` | Лебёдка с рычагом и барабаном, Акт I | 3 980 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
 | `assets/models/pulley_bracket.glb` | Каменный кронштейн со шкивом | 672 | Blender MCP, `tools/build_winch_rigging.py` | ✅ Своя работа |
@@ -354,6 +356,8 @@
 | `rose_wheel_lock.ogg` | Штурвалы встали на верные знаки | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `gate_lock_jam.ogg` | Засов Врат заклинило: код неверный | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `prybar_take.ogg` | Прут снят с камня: короткий лязг | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `lever_pull.ogg` | Рычаг лебёдки Крипты: сухое трение железа и щелчок храповика | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `menu_chain_1…3.ogg` | Скрип цепи фонаря в главном меню | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `gate_lock_open.ogg` | Засов Врат отошёл | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `novice_call_out.ogg` | Ветка Б: зов Послушника сверху | `novice_plea_chains.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `winch_slip.ogg` | Барабан лебёдки сорвался | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
@@ -377,9 +381,8 @@
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
-| `ogg/lantern_open.ogg` | Фонарь открыт: щелчок защёлки, короткий ход жести | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
-| `ogg/lantern_close.ogg` | Фонарь закрыт: глухой хлопок заслонки | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
-| `ogg/lever_pull.ogg` | Рычаг лебёдки: стон железа и щелчки собачки | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/lantern_open.ogg` | Фонарь открыт: шорох жести по пазу и сухой щелчок об упор, 0,20 с, без тона | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/lantern_close.ogg` | Фонарь закрыт: короткий глухой удар заслонки и защёлка, 0,16 с, без тона | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 | `ogg/water_drip.ogg` | Капли воды с эхом Крипты | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 | `journal_rustle.wav` | Шорох листа: «Записи паломника» взяты, открыты, закрыты | Синтез, `tools/gen_journal_sfx.py` | ✅ Своя работа |
 | `ogg/hook_scrape.ogg` | Скрежет железа перед замахом Звонаря | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
@@ -466,10 +469,11 @@
 | `blood_decal.gdshader` | Кровь на полу: рваный контур, зерно, перекрёстная штриховка. Без алого канала она чёрная | Claude Code | ✅ Своя работа |
 | `blood_smear.gdshader` | Кровь на цоколе и пиках: сплошной алый с той же штриховкой, что у пятен на полу | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
-| `menu_rain.gdshader` | Живой дождь за аркой в главном меню: штрихи с порывами и редкий отсвет молнии, под текстом. Он же смешивает два соседних кадра, пока голова поворачивается | Claude Code | ✅ Своя работа |
-| `ink_calibration.gdshaderinc` | Настройка «Яркость»: изгибает средние тона, чёрное и белое не трогает. Подключён в `manga_post`, `menu_rain` и `ui_calibration_mark` | Claude Code | ✅ Своя работа |
+| `ink_calibration.gdshaderinc` | Настройка «Яркость»: изгибает средние тона, чёрное и белое не трогает. Подключён в `manga_post` и `ui_calibration_mark` | Claude Code | ✅ Своя работа |
 | `ui_calibration_mark.gdshader` | Едва видимый знак затмения рядом с ползунком «Яркость» | Claude Code | ✅ Своя работа |
 | `ui_ink_paper.gdshader` | Чёрный лист титров с зерном и волокном бумаги | Claude Code | ✅ Своя работа |
+
+`mat_menu_stone.tres` — кладка арки главного меню на `manga_surface`.
 
 Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_bark_fallen` (кора поваленных стволов), `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
 
@@ -478,8 +482,8 @@
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
 | `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска, знак затмения для калибровки `eclipse_mark.svg`, стрелка списка `option_arrow.svg`: 10 файлов | Claude Code | ✅ Своя работа |
-| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8, нарисованный дождь вычищен | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟠 Google не заявляет прав на результат (строка 9). Указать в Steam AI Disclosure |
-| `assets/ui/menu/menu_sky_matte.png` | Маска неба за аркой по кадрам меню: где идёт живой дождь | `tools/build_menu_veo.py` по тому же ролику | 🟠 Как у кадров меню |
+| `assets/ui/cursors/cursor_default.svg`, `cursor_pendulum.svg`, `cursor_pendulum_grab.svg` | Курсор игры: ланцет, раскачка фонаря, захват. 32 × 32, белый с чёрной обводкой, без сжатия | Claude Code | ✅ Своя работа |
+| `assets/ui/app_icon.png`, `app_icon.ico` | Иконка игры: фонарь на фоне затмения. Слои 16, 32, 48, 64, 128, 256; два мелких кадрированы | Gemini (Google), `assets_raw/ui/app_icon_src.jpeg`, обработка `tools/build_app_icon.py` | 🟠 Как в строке 8 |
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/ui/items/iron_prybar.svg` | Иконка прута в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/winch_pin.svg` | Иконка клина в плашке взятого предмета | Claude Code | ✅ Своя работа |

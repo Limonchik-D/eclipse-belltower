@@ -1,11 +1,14 @@
 """Нарезка живых исходников из assets_raw/audio/ в готовые .ogg для игры.
 
 Офлайн-инструмент, в рантайм не входит. Нужны ffmpeg в PATH и numpy.
-Запуск из любой папки: python game/tools/cut_audio.py
+Запуск из любой папки:
+    python game/tools/cut_audio.py                 все звуки
+    python game/tools/cut_audio.py lever_pull      только названные
 Точки реза заданы в секундах исходника. Громкость выравнивается по самым громким 100 мс (one-shot)
 или по средней громкости (петли), чтобы новые звуки встали на место прежних без правки баланса.
 """
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -101,6 +104,10 @@ ONE_SHOTS = [
     ("gate_lock_jam", CHAIN_STRAIN, 1, 2.795, 3.400, 3, 160, -10.0),
     # Прут снят с камня: одиночный лязг из начала той же записи
     ("prybar_take", CHAIN_STRAIN, 1, 1.06, 1.46, 3, 160, -13.0),
+    # Цепь фонаря в главном меню: три коротких перебора звеньев
+    ("menu_chain_1", CHAIN_STRAIN, 1, 0.50, 0.98, 25, 200, -16.0),
+    ("menu_chain_2", CHAIN_STRAIN, 1, 1.83, 2.24, 25, 180, -16.0),
+    ("menu_chain_3", CHAIN_STRAIN, 1, 3.06, 3.54, 25, 200, -16.0),
     # Всхлип под репликами Послушника: два вдоха из его же дыхания
     ("novice_gasp_1", NOVICE_BREATH, 1, 0.78, 1.48, 12, 250, -15.0),
     ("novice_gasp_2", NOVICE_BREATH, 1, 8.60, 9.30, 12, 250, -15.0),
@@ -115,6 +122,8 @@ ONE_SHOTS = [
 # Звуки под длину действия в игре, склеенные из кусков одной записи.
 # имя, исходник, куски (начало, конец), кроссфейд с, вход мс, выход мс, громкость дБ
 JOINED = [
+    # Рычаг лебёдки: железо трётся в гнезде, собачка храповика встаёт на зуб
+    ("lever_pull", PORTCULLIS, [(5.36, 5.86), (4.13, 4.46)], 0.03, 25, 150, -9.0),
     # Лебёдка Крипты без клина: барабан провернулся и через 0.3 с сорвался назад
     ("winch_slip", PORTCULLIS, [(1.40, 1.72), (4.13, 4.48)], 0.05, 4, 160, -9.0),
     # Брус засова ползёт и бьёт в упор
@@ -262,15 +271,20 @@ def cut_through_stone(name: str, source: str, lowpass_hz: float, tail_sec: float
     save(name, gain_to(x, target_db, loudest_db(x)))
 
 
+# Звук из готового звука режется последним. Засов башни: один рычаг сдвинул его на ступень, три верных сняли совсем
+DERIVED = {
+    "stair_door_wind": cut_door_wind,
+    "funeral_bell_far": cut_far_bell,
+    "tower_bolt_shift": lambda: cut_through_stone("tower_bolt_shift", "gate_lock_open", 520.0, 1.2, -9.0),
+    "tower_bolt_release": lambda: cut_through_stone("tower_bolt_release", "portcullis_raise", 620.0, 1.8, -7.0),
+}
+
 if __name__ == "__main__":
-    for item in ONE_SHOTS:
-        cut_one_shot(*item)
-    for item in LOOPS:
-        cut_loop(*item)
-    for item in JOINED:
-        cut_joined(*item)
-    cut_door_wind()
-    cut_far_bell()
-    # Засов башни: один рычаг сдвинул его на ступень, три верных сняли совсем
-    cut_through_stone("tower_bolt_shift", "gate_lock_open", 520.0, 1.2, -9.0)
-    cut_through_stone("tower_bolt_release", "portcullis_raise", 620.0, 1.8, -7.0)
+    wanted = sys.argv[1:]
+    for items, cut in ((ONE_SHOTS, cut_one_shot), (LOOPS, cut_loop), (JOINED, cut_joined)):
+        for item in items:
+            if not wanted or item[0] in wanted:
+                cut(*item)
+    for name, cut in DERIVED.items():
+        if not wanted or name in wanted:
+            cut()

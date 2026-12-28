@@ -8,10 +8,10 @@ const TABLE: String = "res://assets/localization/translations.csv"
 const LANGUAGES: Array[String] = ["ru", "en", "zh_CN", "ja"]
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900)]
 const FIRST_GLYPH: int = 0x2E80
-## Строки, которые по-русски и по-английски совпадают законно.
-const SAME_IN_ENGLISH: Array[String] = ["SETTINGS_VSYNC"]
+## Строки, которые во всех языках пишут одинаково.
+const SAME_IN_ENGLISH: Array[String] = ["SETTINGS_VSYNC", "MENU_DEMO"]
 ## Подписи, которые не переводят: названия клавиш и кнопок, подпись автора, лицензии, язык на самом себе.
-const PLAIN_TEXT: String = "^([0-9 %/.+…×]*|V-Sync|[A-Z]|Esc|Back|Start|Shift|Limonchik.*|D\\.M\\..*|Godot Engine.*|3D Assets|Created with Hi3D|Thunder Audio|«Thunder-FP33.*|Fonts|Spectral.*|ECLIPSE BELLTOWER|I|II|III|IV|V|WASD|Русский|English|简体中文|日本語)$"
+const PLAIN_TEXT: String = "^([0-9 %/.+…×]*|V-Sync|[A-Z]|Esc|Back|Start|Shift|Limonchik.*|D\\.M\\..*|Godot Engine.*|3D Assets|Created with Hi3D|Thunder Audio|«Thunder-FP33.*|Fonts|Spectral.*|ECLIPSE BELLTOWER|DEMO|I|II|III|IV|V|WASD|Русский|English|简体中文|日本語)$"
 const TEXTURES: Array[String] = ["stair_door_scratches", "clue_guard_scratches", "crypt_plinth_scratches", "crypt_epitaph_scratches", "statue_epitaph_scratches", "tower_plaque_scratches", "tower_plaque_card", "novice_note", "lodge_record"]
 ## Действующие лица и знаки Розы по языкам — основы слов: по-русски они склоняются.
 const ROLES: Dictionary[String, Array] = {"ru": ["Страж", "Судь", "Свидетел"], "en": ["Guard", "Judge", "Witness"], "zh_CN": ["守卫", "审判者", "见证者"], "ja": ["番人", "裁き人", "証人"]}
@@ -126,7 +126,7 @@ func _check_table() -> void:
 				raw.append(key + "/" + LANGUAGES[i])
 			if i > 0 and not _find(said, "[А-Яа-яЁё]").is_empty():
 				cyrillic.append(key + "/" + LANGUAGES[i])
-			if i > 1 and not _has_glyphs(said):
+			if i > 1 and not _has_glyphs(said) and key != "MENU_DEMO":
 				no_glyphs.append(key + "/" + LANGUAGES[i])
 			# Порядок %s и %d важен, порядок клавиш — нет
 			var keys_here := Array(_find(said, "\\{\\w+\\}"))
@@ -519,7 +519,15 @@ func _look_at_menus(language: String) -> void:
 	menu.open(Acts.Id.TRANSEPT)
 	await _frames(3)
 	var items: Control = menu.get_node("Menu")
-	_report("Главное меню", language, _look(items, language))
+	(menu.get_node("%DemoLabel") as Control).show()
+	await _frames(1)
+	_report("Главное меню с подписью DEMO", language, _look(items, language))
+	(menu.get_node("%DemoLabel") as Control).hide()
+	var farewell: Control = current_scene.get_node("MenuLayer/DemoEndScreen")
+	farewell.open()
+	await _frames(3)
+	_report("Конец демо", language, _look(farewell.get_node("CenterBox/Panel"), language))
+	farewell.hide()
 	menu.get_node("%SettingsButton").pressed.emit()
 	await _frames(3)
 	var panel: Control = menu.get_node("SettingsPanel")
@@ -705,6 +713,7 @@ func _check_color() -> void:
 	await _open_game()
 	var menu: Control = current_scene.get_node("MenuLayer/InteractiveMenu")
 	var credits: Control = current_scene.get_node("MenuLayer/CreditsScreen")
+	var farewell: Control = current_scene.get_node("MenuLayer/DemoEndScreen")
 	var card: Node = (load("res://scenes/ui/EngravingCard.tscn") as PackedScene).instantiate()
 	card.texture = load("res://assets/textures/novice_note.png")
 	card.title = "FAREWELL_TITLE"
@@ -728,7 +737,10 @@ func _check_color() -> void:
 		(credits.get_node("Roll") as Control).show()
 		found.append(await _count_colored())
 		credits.hide()
-		_check("Цвет, %s: меню, настройки, записка, титры — чужих пикселей 0" % language, found == [0, 0, 0, 0], str(found))
+		farewell.open()
+		found.append(await _count_colored())
+		farewell.hide()
+		_check("Цвет, %s: меню, настройки, записка, титры, конец демо — чужих пикселей 0" % language, found == [0, 0, 0, 0, 0], str(found))
 
 
 func _count_colored() -> int:
