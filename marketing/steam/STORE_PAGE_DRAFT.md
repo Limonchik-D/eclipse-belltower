@@ -200,15 +200,12 @@ Steam выбирает похожие игры в основном по перв
 > — Sound effects: part of the sound effects was generated with ElevenLabs (paid Starter plan), then cut, filtered and mixed by the developers.
 > — 3D models: the characters, the bells, the gargoyle, the skeleton and the statue were generated with Hi3D Pro, then rebuilt, simplified, rigged and re-textured in Blender.
 > — 2D images: one engraving, five short flash frames and the game icon were generated with Gemini and adjusted to the game's ink style.
+> — Text: in-game text and its translations were drafted with AI assistants and reviewed by the developers.
 > The cathedral, puzzles, levels, shaders and the rest of the sounds were made by the developers. The game does not generate any content while it is running.
 
 **RU (для себя и пресс-кита)**
 
-> Часть материалов создана при разработке с помощью генеративного ИИ и доработана вручную: некоторые звуковые эффекты — ElevenLabs (платный тариф Starter); персонажи, колокола, горгулья, скелет и статуя — Hi3D Pro, затем пересобраны в Blender; одна гравюра, пять кадров-вспышек и иконка — Gemini. Собор, головоломки, уровни и шейдеры сделаны разработчиками. Во время игры ничего не генерируется.
-
-**🟠 Решить до отправки анкеты.** Инструментов в тексте три, как в задании. Но код, шейдеры, генераторы моделей собора, тексты и переводы игры писались с помощью ИИ-ассистентов (Claude, Gemini). По обзорам правил Valve от января 2026 помощь в коде анкету не интересует, а тексты и перевод, которые видит игрок, указывать нужно. Тогда фраза «were made by the developers» неточна, и честнее добавить строку:
-
-> — Text: in-game text and its translations were drafted with AI assistants and reviewed by the developers.
+> Часть материалов создана при разработке с помощью генеративного ИИ и доработана вручную: некоторые звуковые эффекты — ElevenLabs (платный тариф Starter); персонажи, колокола, горгулья, скелет и статуя — Hi3D Pro, затем пересобраны в Blender; одна гравюра, пять кадров-вспышек и иконка — Gemini; тексты игры и их переводы — черновики ИИ-ассистентов, проверенные разработчиками. Собор, головоломки, уровни и шейдеры сделаны разработчиками. Во время игры ничего не генерируется.
 
 Точную формулировку вопроса сверить в самой анкете Steamworks: официальный текст здесь не проверялся.
 

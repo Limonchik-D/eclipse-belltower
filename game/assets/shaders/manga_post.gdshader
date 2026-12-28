@@ -172,13 +172,9 @@ void fragment() {
 	float grain = ink_random(FRAGCOORD.xy) - 0.5;
 	float fiber = 0.5 * sin(FRAGCOORD.y * 0.55 + TAU * ink_random(vec2(floor(FRAGCOORD.x * 0.25), 3.0)));
 	float paper_tex = mix(fiber, grain, 0.6) * paper_grain_strength * ink_density * smoothstep(0.04, 0.35, mono);
-	// Rare specks: ink dust on clean paper, bare paper in solid ink
-	float speck = ink_random(FRAGCOORD.xy + vec2(91.0, 47.0));
-	float dust = ink_fleck_strength * ink_density;
-	if (mono > 0.80 && speck < dust * 0.06) {
+	// Rare specks of ink on clean paper. Solid ink gets none: light dots in the dark read as stars.
+	if (mono > 0.80 && ink_random(FRAGCOORD.xy + vec2(91.0, 47.0)) < ink_fleck_strength * ink_density * 0.06) {
 		mono = 0.72;
-	} else if (mono < 0.05 && speck > 1.0 - dust * 0.012) {
-		mono = 0.42;
 	}
 
 	// The sheet darkens towards its corners

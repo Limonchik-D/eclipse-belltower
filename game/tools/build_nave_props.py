@@ -44,8 +44,8 @@ def corners(half_x, half_y):
 # ---------------------------------------------------------------- саркофаг 2.3 × 1.2 × 1.15
 def build_tomb(collection):
     chest, detail, lid = bmesh.new(), bmesh.new(), bmesh.new()
-    slab(chest, chamfered(-1.15, 1.15, 0.60, 0.07), [(0.0, 0.0), (0.0, 0.12), (-0.04, 0.17), (-0.04, 0.20), (-0.09, 0.26)], 0, top=True, bottom=False)
-    slab(chest, chamfered(-1.02, 1.02, 0.47, 0.05), [(0.0, 0.24), (0.0, 0.76), (0.05, 0.82), (0.07, 0.86), (0.07, 0.90)], 0, top=False, bottom=False)
+    slab(chest, chamfered(-1.15, 1.15, 0.60, 0.07), [(0.0, 0.0), (0.0, 0.12), (-0.09, 0.26)], 0)
+    slab(chest, chamfered(-1.02, 1.02, 0.47, 0.05), [(0.0, 0.24), (0.0, 0.76), (0.12, 0.82), (0.12, 0.865), (0.07, 0.90)], 0, top=False)
     # Борт и тёмное нутро: крышку можно сдвинуть
     rim, hollow = chamfered(-1.09, 1.09, 0.54, 0.05), chamfered(-0.90, 0.90, 0.36, 0.05)
     for k in range(8):
@@ -62,9 +62,9 @@ def build_tomb(collection):
             blind_lancet(detail, (i - (count - 1) / 2) * step, step / 2 - 0.05, 0.32, 0.52, 0.17, place, 0.055, 0.045, steps=4)
     for x, y, angle in corners(1.0, 0.45):
         shaft(detail, x, y, angle, [(0.075, 0.26), (0.075, 0.32), (0.045, 0.37), (0.045, 0.68), (0.08, 0.76), (0.08, 0.80)], 0, 6, 280.0)
-    # Крышка двускатная, с выпуклым крестом
-    outline = chamfered(-1.13, 1.13, 0.58, 0.07)
-    slab(lid, outline, [(-0.05, 0.90), (0.0, 0.94), (0.0, 1.00), (-0.06, 1.03)], 0, top=False)
+    # Крышка двускатная, с выпуклым крестом. Низ врезан в скат борта: в одной плоскости с ним край рябил бы
+    outline = chamfered(-1.10, 1.10, 0.55, 0.06)
+    slab(lid, outline, [(0.0, 0.885), (0.0, 1.00), (-0.06, 1.03)], 0, top=False)
     top, ridge = [Vector((p[0] - math.copysign(0.06, p[0]), p[1] - math.copysign(0.06, p[1]), 1.03)) for p in outline], 1.13
     a, b = Vector((-0.86, 0, ridge)), Vector((0.86, 0, ridge))
     add_face(lid, [top[0], top[1], b, a], Vector((0, -1, 1)), 0)
@@ -73,9 +73,10 @@ def build_tomb(collection):
     add_face(lid, [top[5], top[6], top[7], top[0], a], Vector((-1, 0, 1)), 0)
     block(lid, (0.0, 0, 1.125), (1.70, 0.11, 0.07), 0.02)
     block(lid, (0.40, 0, 1.095), (0.11, 0.74, 0.07), 0.02)
-    finish(collection, "TombChest", chest, [STONE, SHADE])
+    finish(collection, "TombChest", chest, [STONE, SHADE], 15.0)
     finish(collection, "TombDetail", detail, [TRIM, SHADE])
-    finish(collection, "TombLid", lid, [TRIM])
+    # Грани плоские: на сглаженных скатах белая кромка рвётся в ползущие крапины
+    finish(collection, "TombLid", lid, [TRIM], 8.0)
 
 
 # ---------------------------------------------------------------- скамья 2.4 × 0.65

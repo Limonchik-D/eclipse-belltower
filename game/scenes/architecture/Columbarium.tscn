@@ -22,6 +22,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/GrateStep.tres" id="GrateStep"]
 [ext_resource type="Script" path="res://scripts/localized_mask.gd" id="localized_mask"]
 [ext_resource type="Texture2D" path="res://assets/textures/crypt_epitaph_scratches.png" id="mask_ru"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
+[ext_resource type="PackedScene" path="res://assets/models/nave_respond.glb" id="nave_respond"]
+[ext_resource type="Material" path="res://assets/shaders/mat_stone.tres" id="stone"]
 
 [sub_resource type="BoxMesh" id="floor_mesh"]
 size = Vector3(12.9, 0.4, 5)
@@ -82,13 +85,13 @@ gravity = Vector3(0, -2.2, 0)
 scale_min = 0.5
 scale_max = 1.5
 
-[sub_resource type="StandardMaterial3D" id="dust_white"]
-shading_mode = 0
-billboard_mode = 1
-
 [sub_resource type="QuadMesh" id="dust"]
-material = SubResource("dust_white")
+material = ExtResource("ash_mote")
 size = Vector2(0.026, 0.026)
+
+[sub_resource type="QuadMesh" id="nave_end"]
+material = ExtResource("stone")
+size = Vector2(6.9, 11.8)
 
 [node name="Columbarium" type="Node3D"]
 editor_description = "Крыло-колумбарий Крипты: ниши с прахом, продух с решёткой и клин лебёдки в глубине. Тянется вдоль +X, ноль — внутренняя грань стены Крипты. Модель на слое рендера 2: лампы молнии Крипты её не светят, иначе вспышка прошла бы сквозь стену."
@@ -317,15 +320,13 @@ spot_attenuation = 0.8
 spot_angle = 27.0
 spot_angle_attenuation = 0.6
 
-[node name="BackdropLight" type="SpotLight3D" parent="Lighting"]
-editor_description = "Свет на стене Нефа за решёткой: на его фоне читается силуэт Звонаря. Освещает только слой 3 и смотрит прочь от крыла: так его конус не удорожает проход."
-transform = Transform3D(0.05121, 0.0765, 0.99575, 0, 0.99706, -0.0766, -0.99869, 0.00392, 0.05106, 9.5, 7, 0.4)
-light_energy = 14.0
+[node name="BackdropLight" type="OmniLight3D" parent="Lighting"]
+editor_description = "Приглушённый свет бокового нефа над решёткой: ровный полутон на сводах и стенах, на его фоне читается силуэт Звонаря. Освещает только слой 3."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 8.2, 0)
+light_energy = 0.4
 light_cull_mask = 4
-spot_range = 12.0
-spot_attenuation = 0.9
-spot_angle = 38.0
-spot_angle_attenuation = 0.5
+omni_range = 22.0
+omni_attenuation = 0.35
 
 [node name="CandleGlow" type="OmniLight3D" parent="Lighting"]
 editor_description = "Свечи у старой гробницы: видно, где лежит клин."
@@ -335,73 +336,153 @@ omni_range = 3.4
 omni_attenuation = 1.2
 
 [node name="NaveBackdrop" type="Node3D" parent="."]
-editor_description = "Кусок Нефа над решёткой: стена бокового нефа между двух окон и своды над ней. Виден только снизу сквозь прутья. Слой рендера 3."
+editor_description = "Боковой неф над решёткой: две травеи вдоль крыла со сводами, обе стены и глухие торцы. Снизу сквозь прутья в любую сторону виден камень, пустоты нет. Слой освещения 3."
 
-[node name="WallNorth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, -4)
+[node name="WallNorthWest" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 4.19, -3.25)
 
-[node name="VaultNorth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, -4)
+[node name="WallSouthWest" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.6, 4.19, 3.25)
 
-[node name="Glass" parent="NaveBackdrop/WallNorth"]
+[node name="VaultWest" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 4.19, -3.25)
+
+[node name="WallNorthEast" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 4.19, -3.25)
+
+[node name="WallSouthEast" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 13.6, 4.19, 3.25)
+
+[node name="VaultEast" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 4.19, -3.25)
+
+[node name="RespondNorth" parent="NaveBackdrop" instance=ExtResource("nave_respond")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.6, 4.19, -3.25)
+
+[node name="RespondSouth" parent="NaveBackdrop" instance=ExtResource("nave_respond")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 4.19, 3.25)
+
+[node name="EndWest" type="MeshInstance3D" parent="NaveBackdrop"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.6, 9.99, 0)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("nave_end")
+
+[node name="EndEast" type="MeshInstance3D" parent="NaveBackdrop"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.6, 9.99, 0)
+layers = 4
+cast_shadow = 0
+mesh = SubResource("nave_end")
+
+[node name="Glass" parent="NaveBackdrop/WallNorthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Reveal" parent="NaveBackdrop/WallNorth"]
+[node name="Reveal" parent="NaveBackdrop/WallNorthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Tracery" parent="NaveBackdrop/WallNorth"]
+[node name="Tracery" parent="NaveBackdrop/WallNorthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Wall" parent="NaveBackdrop/WallNorth"]
+[node name="Wall" parent="NaveBackdrop/WallNorthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="WallDetail" parent="NaveBackdrop/WallNorth"]
+[node name="WallDetail" parent="NaveBackdrop/WallNorthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="AisleRibs" parent="NaveBackdrop/VaultNorth"]
+[node name="Glass" parent="NaveBackdrop/WallSouthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="AisleWeb" parent="NaveBackdrop/VaultNorth"]
+[node name="Reveal" parent="NaveBackdrop/WallSouthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="WallSouth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, 4)
-
-[node name="VaultSouth" parent="NaveBackdrop" instance=ExtResource("nave_aisle_vault")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 4.19, 4)
-
-[node name="Glass" parent="NaveBackdrop/WallSouth"]
+[node name="Tracery" parent="NaveBackdrop/WallSouthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Reveal" parent="NaveBackdrop/WallSouth"]
+[node name="Wall" parent="NaveBackdrop/WallSouthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Tracery" parent="NaveBackdrop/WallSouth"]
+[node name="WallDetail" parent="NaveBackdrop/WallSouthWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="Wall" parent="NaveBackdrop/WallSouth"]
+[node name="AisleRibs" parent="NaveBackdrop/VaultWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="WallDetail" parent="NaveBackdrop/WallSouth"]
+[node name="AisleWeb" parent="NaveBackdrop/VaultWest"]
 layers = 4
 cast_shadow = 0
 
-[node name="AisleRibs" parent="NaveBackdrop/VaultSouth"]
+[node name="Glass" parent="NaveBackdrop/WallNorthEast"]
 layers = 4
 cast_shadow = 0
 
-[node name="AisleWeb" parent="NaveBackdrop/VaultSouth"]
+[node name="Reveal" parent="NaveBackdrop/WallNorthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Tracery" parent="NaveBackdrop/WallNorthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Wall" parent="NaveBackdrop/WallNorthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="WallDetail" parent="NaveBackdrop/WallNorthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Glass" parent="NaveBackdrop/WallSouthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Reveal" parent="NaveBackdrop/WallSouthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Tracery" parent="NaveBackdrop/WallSouthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="Wall" parent="NaveBackdrop/WallSouthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="WallDetail" parent="NaveBackdrop/WallSouthEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleRibs" parent="NaveBackdrop/VaultEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="AisleWeb" parent="NaveBackdrop/VaultEast"]
+layers = 4
+cast_shadow = 0
+
+[node name="RespondCore" parent="NaveBackdrop/RespondNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="RespondShafts" parent="NaveBackdrop/RespondNorth"]
+layers = 4
+cast_shadow = 0
+
+[node name="RespondCore" parent="NaveBackdrop/RespondSouth"]
+layers = 4
+cast_shadow = 0
+
+[node name="RespondShafts" parent="NaveBackdrop/RespondSouth"]
 layers = 4
 cast_shadow = 0
 
@@ -501,13 +582,17 @@ bus = &"Bellringer"
 attenuation_filter_cutoff_hz = 20500.0
 
 [editable path="Props/OldTomb/Model"]
+[editable path="NaveBackdrop/WallNorthWest"]
+[editable path="NaveBackdrop/WallSouthWest"]
+[editable path="NaveBackdrop/VaultWest"]
+[editable path="NaveBackdrop/WallNorthEast"]
+[editable path="NaveBackdrop/WallSouthEast"]
+[editable path="NaveBackdrop/VaultEast"]
+[editable path="NaveBackdrop/RespondNorth"]
+[editable path="NaveBackdrop/RespondSouth"]
 [editable path="GrateOmen/Walker/BellringerModel"]
 [editable path="GrateOmen/Walker/BellringerModel/Model"]
 [editable path="GrateOmen/Walker/BellringerModel/Model/Armature/Skeleton3D/RightHandAttachment/BellSocket/Handbell"]
-[editable path="NaveBackdrop/WallNorth"]
-[editable path="NaveBackdrop/WallSouth"]
-[editable path="NaveBackdrop/VaultNorth"]
-[editable path="NaveBackdrop/VaultSouth"]
 
 [node name="LocalizedMask" type="Node" parent="."]
 script = ExtResource("localized_mask")

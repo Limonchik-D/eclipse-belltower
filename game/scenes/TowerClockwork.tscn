@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateLockJam.tres" id="GateLockJam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PortcullisGrind.tres" id="PortcullisGrind"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateSlam.tres" id="GateSlam"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
 
 [sub_resource type="BoxShape3D" id="Box_7p42_0p3_1p8"]
 size = Vector3(7.42, 0.3, 1.8)
@@ -75,13 +76,8 @@ damping_max = 1.2
 scale_min = 0.5
 scale_max = 1.8
 
-[sub_resource type="StandardMaterial3D" id="StdMat_dust"]
-shading_mode = 0
-albedo_color = Color(0.72, 0.72, 0.72, 1)
-billboard_mode = 1
-
 [sub_resource type="QuadMesh" id="QuadMesh_dust"]
-material = SubResource("StdMat_dust")
+material = ExtResource("ash_mote")
 size = Vector2(0.03, 0.03)
 
 [node name="TowerClockwork" type="Node3D"]

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GateCodeLock.tscn" id="lock_ui"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateLockJam.tres" id="lock_jam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/GateLockOpen.tres" id="lock_open"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_frame_post"]
 size = Vector3(0.75, 6.8, 1.05)
@@ -30,12 +31,8 @@ gravity = Vector3(0, -1.6, 0)
 scale_min = 0.8
 scale_max = 1.8
 
-[sub_resource type="StandardMaterial3D" id="StdMat_door_dust"]
-shading_mode = 0
-billboard_mode = 1
-
 [sub_resource type="QuadMesh" id="QuadMesh_door_dust"]
-material = SubResource("StdMat_door_dust")
+material = ExtResource("ash_mote")
 size = Vector2(0.04, 0.04)
 
 [sub_resource type="Curve3D" id="Curve_chain1"]

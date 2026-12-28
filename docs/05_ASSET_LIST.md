@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 28.12.2026, фаза 7Г. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7Г.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -16,7 +16,7 @@
 
 Закрыто в фазе 7В.1: № 4. Модели, звуки и шейдеры прототипа Pillowfort удалены вместе с генераторами и заменены своей работой ✅.
 
-Закрыто в фазе 7Г: № 3 (Pixabay) ✅. Подтверждено Terms of Service в `assets_raw/licenses/Terms of Service - Pixabay.html`, редакция от 20.10.2026, проверено 28.12.2026. Раздел 5 разрешает бесплатно использовать и менять звуки в коммерческой игре, раздел 6 не требует указывать автора. Это 8 исходников `.mp3` из `assets_raw/audio/`, на них построен 21 файл `.ogg`. **Ограничение:** продавать и раздавать эти звуки отдельно от игры нельзя, поэтому в саундтрек Supporter Pack DLC их не класть.
+Закрыто в фазе 7Г: № 3 (Pixabay) ✅. Подтверждено Terms of Service в `assets_raw/licenses/Terms of Service - Pixabay.html`, редакция от 20.10.2026, проверено 28.12.2026. Раздел 5 разрешает бесплатно использовать и менять звуки в коммерческой игре, раздел 6 не требует указывать автора. По решению Режиссёра в титрах стоит благодарность: «Additional sound effects via Pixabay». Это 8 исходников `.mp3` из `assets_raw/audio/`, на них построен 21 файл `.ogg`. **Ограничение:** продавать и раздавать эти звуки отдельно от игры нельзя, поэтому в саундтрек Supporter Pack DLC их не класть.
 
 Закрыто в фазе 7В.2: № 9 (фон меню Veo). Кадры удалены, меню — живая 3D-сцена из своих моделей и Звонаря. Папка `game/pillowfort/` удалена: от прототипа в проекте ничего не осталось.
 
@@ -78,7 +78,7 @@
 | `assets/models/east_triforium.glb` | Восточный трифорий над Вратами: проход, колонки, парапет | 8 733 | Blender, `tools/build_nave_gallery.py` | ✅ Своя работа |
 | `assets/models/tower_stair_n.glb` | Северо-западная винтовая лестница, из них 2 608 — невидимая коллизия | 11 276 | Blender, `tools/build_nave_towers.py` | ✅ Своя работа |
 | `assets/models/tower_stair_s.glb` | Юго-западная винтовая лестница, из них 2 608 — невидимая коллизия | 11 276 | Blender, `tools/build_nave_towers.py` | ✅ Своя работа |
-| `assets/models/nave_tomb.glb` | Саркофаг с аркатурой и сдвинутой крышкой | 1 530 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
+| `assets/models/nave_tomb.glb` | Саркофаг с аркатурой, крышку можно сдвинуть | 1 550 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
 | `assets/models/nave_bench.glb` | Дубовая скамья | 868 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
 | `assets/models/nave_bench_broken.glb` | Дубовая скамья, сломанная | 768 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
 | `assets/models/nave_altar.glb` | Престол на подиуме, плита расколота | 2 880 | Blender MCP, `tools/build_nave_props.py` | ✅ Своя работа |
@@ -121,7 +121,7 @@
 | `assets/models/winch_pin.glb` | Железный клин храповика с кольцом | 332 | Blender, `tools/build_columbarium.py` | ✅ Своя работа |
 | `assets/models/journal_pickup.glb` | «Записи паломника»: раскрытая книжка в потёртой коже, ремешки и обломок угля | 512 | Blender, `tools/build_journal_pickup.py` | ✅ Своя работа |
 | `assets/models/crypt_skeleton.glb` | Скелет в капюшоне у надгробия, Акт I. Карта нормалей 1024², материал `mat_crypt_skeleton.tres` | 3 945 | Hi3D Pro. Сборка: `tools/build_pilgrims.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/models/crypt_memorial.glb` | Саркофаг с местом под надпись, Акт I: замкнутый короб и крышка с рельефным крестом | 896 | Blender, `tools/build_crypt_memorial.py` | ✅ Своя работа |
+| `assets/models/crypt_memorial.glb` | Саркофаг с местом под надпись, Акт I: замкнутый короб и крышка с рельефным крестом | 936 | Blender, `tools/build_crypt_memorial.py` | ✅ Своя работа |
 | `assets/models/crypt_pit.glb` | «Яма Сомневающихся»: колодец грубой кладки 2 × 2 × 2.2 м, обвязка проёма, дно | 2 198 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
 | `assets/models/crypt_pit_grate.glb` | Кованая напольная решётка ямы с наружным запором: засов, скобы, висячий замок | 3 859 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
 | `assets/models/crypt_pit_lantern.glb` | Разбитый готический фонарь без огня, в яме три штуки | 852 | Blender, `tools/build_crypt_pit.py` | ✅ Своя работа |
@@ -302,7 +302,7 @@
 | `assets/models/hanging_chain.glb` | Висячая цепь с крюком. Без тени | 860 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
 | `assets/models/vault_rib_arch.glb` | Стрельчатая арка свода с боковыми арками к стенам | 748 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
 | `assets/models/gothic_column.glb` | Пучковая колонна с капителью. Листья капители без тени | 1 208 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
-| `assets/models/stone_tomb.glb` | Саркофаг с аркадой, памятной доской и крестом на крышке. Резьба без тени | 1 188 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/stone_tomb.glb` | Саркофаг с аркадой, памятной доской и крестом на крышке. Резьба без тени | 996 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
 | `assets/models/stone_debris.glb` | Обломки кладки. Без тени | 196 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
 
 Цепь Послушника — `chain_link.res` в масштабе 0.42, звено 8 см. Модель Послушника для авторига готовил `tools/prepare_novice_mixamo.py`.
@@ -462,6 +462,7 @@
 | `rose_beam.gdshader` | Лучи Окна-Розы | Claude Code | ✅ Своя работа |
 | `sigil_glow.gdshader` | Вспышка плиты: белый камень, чёрный знак, гаснет штрихами | Claude Code | ✅ Своя работа |
 | `storm_sky.gdshader` | Небо Актов IV и V: рваные тучи, Чёрное Затмение, ветвистая молния, светлый разрыв над горгульей | Claude Code | ✅ Своя работа |
+| `ash_mote.gdshader` | Пепел и пыль во всех актах: видны только на свету, у глаз исчезают. Материал `mat_ash_mote.tres` | Claude Code | ✅ Своя работа |
 | `rain_ink.gdshaderinc`, `rain_sheet.gdshader`, `rain_drop.gdshader` | Ливень: косые слои с порывами и ближние капли, под кровлей пусто | Claude Code | ✅ Своя работа |
 | `manga_halo.gdshader` | Светлый контур вокруг горгульи: силуэт не тонет в резьбе шпиля, на время ложного чуда и вблизи гаснет. Он же — белый отблеск на штифте, `mat_pin_glint.tres` | Claude Code | ✅ Своя работа |
 | `storm_shaft.gdshader` | Столб света за горгульей: семь ч/б лучей со штриховкой, без источника света | Claude Code | ✅ Своя работа |

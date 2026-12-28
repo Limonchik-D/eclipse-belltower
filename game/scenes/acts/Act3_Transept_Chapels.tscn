@@ -69,6 +69,7 @@
 [ext_resource type="PackedScene" path="res://scenes/clues/EpitaphChapel5.tscn" id="Epitaph5"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PanicFlashOverlay.tscn" id="PanicFlashOverlay"]
 [ext_resource type="Texture2D" path="res://assets/textures/flash_03_eclipse_ritual.png" id="flash_03"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -106,12 +107,8 @@ gravity = Vector3(0, -0.035, 0)
 scale_min = 0.6
 scale_max = 1.65
 
-[sub_resource type="StandardMaterial3D" id="StdMat_ash"]
-shading_mode = 0
-billboard_mode = 1
-
 [sub_resource type="QuadMesh" id="QuadMesh_ash"]
-material = SubResource("StdMat_ash")
+material = ExtResource("ash_mote")
 size = Vector2(0.032, 0.032)
 
 [node name="Act3_Transept_Chapels" type="Node3D" unique_id=1344836615 node_paths=PackedStringArray("epitaphs", "emerge_points", "journal_pickup", "entry_point", "checkpoint_point")]

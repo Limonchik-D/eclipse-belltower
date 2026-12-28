@@ -26,7 +26,9 @@ script = ExtResource("2")
 heading = "Thunder Audio"
 body = "«Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic
 (https://freesound.org/s/97757/), CC BY 4.0
-creativecommons.org/licenses/by/4.0 · trimmed and levelled in volume"
+creativecommons.org/licenses/by/4.0 · trimmed and levelled in volume
+
+Additional sound effects via Pixabay"
 body_size = 22
 
 [sub_resource type="Resource" id="fonts"]

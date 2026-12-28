@@ -32,7 +32,7 @@ def build_memorial(collection):
     stone, trim = bmesh.new(), bmesh.new()
     slab(stone, [(-0.95, 0.0), (0.95, 0.0), (0.95, DEPTH), (-0.95, DEPTH)], [(0.07, 0.0), (0.07, 0.10), (0.02, 0.15), (0.0, 0.17), (0.0, 0.72)], 0)
     lid = [(x, y + DEPTH / 2) for x, y in chamfered(-0.95, 0.95, DEPTH / 2, 0.05)]
-    slab(stone, lid, [(-0.02, 0.69), (0.05, 0.75), (0.07, 0.79), (0.07, 0.85), (0.03, LID_TOP)], 0)
+    slab(stone, lid, [(0.04, 0.70), (0.07, 0.71), (0.07, 0.72), (0.02, 0.755), (0.02, 0.875), (-0.01, LID_TOP)], 0)
     # На крышке рельефный крест во всю длину: стрельчатые концы, как на плитах колумбария
     flat = lambda u, w, t: Vector((u, DEPTH / 2 + w, LID_TOP + t))
     bar(trim, [(-0.80, 0.0), (0.80, 0.0)], 0.075, -0.004, 0.022, flat, 0)
@@ -56,7 +56,8 @@ def build_memorial(collection):
     bmesh.ops.recalc_face_normals(stone, faces=stone.faces)
     assert all(edge.is_manifold for edge in stone.edges), "саркофаг не замкнут"
     assert stone.calc_volume(signed=True) > 0.0, "нормали смотрят внутрь"
-    finish(collection, "MemorialStone", stone, [MOULD])
+    # Грани плоские: на сглаженном скосе крышки белая кромка рвётся в ползущие крапины
+    finish(collection, "MemorialStone", stone, [MOULD], 15.0)
     finish(collection, "MemorialTrim", trim, [MOULD, SHADE])
 
 

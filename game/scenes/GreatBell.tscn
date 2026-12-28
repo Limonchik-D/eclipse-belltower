@@ -30,6 +30,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellHum.tres" id="BellHum"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/BellImpact.tres" id="BellImpact"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/PortcullisGrind.tres" id="PortcullisGrind"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
 
 [sub_resource type="Curve3D" id="Curve_WeightEast_Chain"]
 _data = {
@@ -115,14 +116,8 @@ damping_max = 1.2
 scale_min = 0.6
 scale_max = 2.4
 
-[sub_resource type="StandardMaterial3D" id="StdMat_dust"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
-billboard_mode = 3
-billboard_keep_scale = true
-
 [sub_resource type="QuadMesh" id="QuadMesh_dust"]
-material = SubResource("StdMat_dust")
+material = ExtResource("ash_mote")
 size = Vector2(0.03, 0.09)
 
 [node name="GreatBell" type="Node3D"]

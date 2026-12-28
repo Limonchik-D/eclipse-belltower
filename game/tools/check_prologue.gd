@@ -4,7 +4,7 @@ extends SceneTree
 ## автосохранение при входе в акт и «Продолжить».
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_prologue.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- wall, -- pit, -- restart, -- save и -- assets в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- walk, -- closed, -- edges, -- wall, -- pit, -- restart, -- save, -- dark и -- assets в конце команды.
 
 const COLUMBARIUM: String = "Columbarium"
 ## Где игрок стоит у клина и где видно Звонаря, в координатах акта.
@@ -54,6 +54,10 @@ func _run() -> void:
 		await _check_restart_from_act2()
 	if parts.is_empty() or "save" in parts:
 		await _check_save()
+	if parts.is_empty() or "dark" in parts:
+		await _check_grate_depth()
+		await _check_ash()
+		await _check_darkness()
 	if parts.is_empty() or "assets" in parts:
 		await _check_assets()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -722,6 +726,67 @@ func _check_assets() -> void:
 			shadow_lights.append(light.name)
 	_check("Теневых ламп в колумбарии не больше одной", shadow_lights.size() <= 1, str(shadow_lights))
 	_check("Стена между залом и крылом перекрывает вид", _act.get_node(COLUMBARIUM + "/Occluders").find_children("*", "OccluderInstance3D", true, false).size() >= 3)
+
+
+## Над решёткой камень: луч из глаз игрока сквозь любую точку проёма упирается в кладку, а не уходит в пустоту.
+func _check_grate_depth() -> void:
+	await _new_game(true, true)
+	var faces := PackedVector3Array()
+	var place := _act.get_node(COLUMBARIUM)
+	for mesh: MeshInstance3D in place.get_node("NaveBackdrop").find_children("*", "MeshInstance3D", true, false) + place.get_node("Model").find_children("Vault*", "MeshInstance3D", true, false):
+		faces.append_array(mesh.global_transform * mesh.mesh.get_faces())
+	var stone := TriangleMesh.new()
+	stone.create_from_faces(faces)
+	var rays := 0
+	var lost: Array[Vector3] = []
+	for i: int in 18:
+		for j: int in 5:
+			var eye := Vector3(7.0 + 0.6 * i, 1.6, -1.4 + 0.7 * j)
+			for k: int in 11:
+				for m: int in 7:
+					var target := GRATE + Vector3(-1.45 + 0.29 * k, 0.0, -0.8 + 0.8 / 3.0 * m)
+					rays += 1
+					if stone.intersect_ray(eye, eye.direction_to(target)).is_empty():
+						lost.append(eye)
+	_check("Над решёткой нет пустоты", lost.is_empty(), "лучей %d, мимо камня %d %s" % [rays, lost.size(), str(lost.slice(0, 3))])
+
+
+## Пепел и пыль видны только на свету: своего свечения у них нет, у самых глаз они гаснут.
+func _check_ash() -> void:
+	var count := 0
+	var wrong: Array[String] = []
+	for path: String in ["acts/Act1_Crypt", "acts/Act2_Nave_Emporia", "acts/Act3_Transept_Chapels", "acts/Act4_Belltower_Roof", "architecture/Columbarium", "CrossingGates", "GreatBell", "TowerClockwork"]:
+		var scene: Node = load("res://scenes/%s.tscn" % path).instantiate()
+		for dust: GPUParticles3D in scene.find_children("*", "GPUParticles3D", true, false):
+			if not (dust.name.contains("Ash") or dust.name.contains("Dust")):
+				continue
+			count += 1
+			var material := dust.draw_pass_1.surface_get_material(0) as ShaderMaterial
+			if material == null or material.shader.resource_path != "res://assets/shaders/ash_mote.gdshader":
+				wrong.append("%s/%s" % [path, dust.name])
+		scene.free()
+	_check("Пепел и пыль освещаются лампами, сами не светят", count >= 9 and wrong.is_empty(), "%d %s" % [count, str(wrong)])
+
+
+## Закрытый фонарь, света нет: чёрная тушь без белых точек. Бледные контуры ближних предметов остаются.
+func _check_darkness() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("ПРОПУСК  Чистая темнота: headless не рисует, нужен запуск с окном")
+		return
+	await _new_game(true, true)
+	_shell.lightning.hold(self)
+	_hud.hide()
+	_player.set_lantern_open(false)
+	var brightest := 0.0
+	for view: Array in [[Vector3(0, 0.05, 6), Vector3(0, 1.6, -5)], [Vector3(0, 0.05, 0), Vector3(0, 4, -8)], [Vector3(2.5, 0.05, -3), Vector3(-4, 1.8, 3)]]:
+		await _stand(view[0], view[1])
+		await _wait(1.0)
+		await RenderingServer.frame_post_draw
+		var frame := root.get_texture().get_image()
+		for y: int in frame.get_height():
+			for x: int in frame.get_width():
+				brightest = maxf(brightest, frame.get_pixel(x, y).r)
+	_check("Темнота чистая: ничего ярче бледного контура", brightest < 0.3, "самый светлый пиксель %.2f" % brightest)
 
 
 func _head_height() -> float:

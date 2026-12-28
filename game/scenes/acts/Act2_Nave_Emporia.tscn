@@ -66,6 +66,7 @@
 [ext_resource type="Script" path="res://scripts/rose_puzzle.gd" id="rose_puzzle"]
 [ext_resource type="Material" path="res://assets/shaders/mat_rose_beam.tres" id="rose_beam"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/FuneralBell.tres" id="funeral_bell"]
+[ext_resource type="Material" path="res://assets/shaders/mat_ash_mote.tres" id="ash_mote"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_rose_beam"]
 material = ExtResource("rose_beam")
@@ -92,12 +93,8 @@ size = Vector3(1.5, 8.7, 1.5)
 [sub_resource type="BoxShape3D" id="BoxShape_gallery_pier_east"]
 size = Vector3(1.5, 8.7, 1.35)
 
-[sub_resource type="StandardMaterial3D" id="StdMat_ash_white"]
-shading_mode = 0
-billboard_mode = 1
-
 [sub_resource type="QuadMesh" id="QuadMesh_ash"]
-material = SubResource("StdMat_ash_white")
+material = ExtResource("ash_mote")
 size = Vector2(0.032, 0.032)
 
 [sub_resource type="ParticleProcessMaterial" id="PPM_nave_ash"]
