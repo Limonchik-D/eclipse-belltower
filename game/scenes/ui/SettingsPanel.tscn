@@ -8,6 +8,26 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
 [ext_resource type="PackedScene" path="res://scenes/ui/KeyBindButton.tscn" id="key"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LanguageButton.tscn" id="language"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GothicTab.tscn" id="tab"]
+[ext_resource type="PackedScene" path="res://scenes/ui/OptionSelector.tscn" id="option"]
+[ext_resource type="Shader" path="res://assets/shaders/ui_calibration_mark.gdshader" id="mark_shader"]
+[ext_resource type="Texture2D" path="res://assets/ui/ornaments/eclipse_mark.svg" id="mark"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mark"]
+shader = ExtResource("mark_shader")
+shader_parameter/mark_tone = 0.10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plate"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.45, 0.45, 1)
 
 [node name="SettingsPanel" type="Control"]
 process_mode = 3
@@ -38,7 +58,7 @@ layout_mode = 2
 [node name="Margin" type="MarginContainer" parent="CenterBox/Panel"]
 layout_mode = 2
 theme_override_constants/margin_left = 58
-theme_override_constants/margin_top = 26
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 58
 theme_override_constants/margin_bottom = 18
 
@@ -61,98 +81,105 @@ mouse_filter = 2
 texture = ExtResource("title_rule")
 expand_mode = 1
 
-[node name="Columns" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox"]
+[node name="Tabs" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 24
 
-[node name="Left" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Columns"]
+[node name="ScreenTab" parent="CenterBox/Panel/Margin/VBox/Tabs" instance=ExtResource("tab")]
+layout_mode = 2
+text = "SETTINGS_SCREEN_SOUND"
+
+[node name="ControlsTab" parent="CenterBox/Panel/Margin/VBox/Tabs" instance=ExtResource("tab")]
+layout_mode = 2
+text = "SETTINGS_CONTROLS"
+
+[node name="TextTab" parent="CenterBox/Panel/Margin/VBox/Tabs" instance=ExtResource("tab")]
+layout_mode = 2
+text = "SETTINGS_TEXT"
+
+[node name="TabsRule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
+modulate = Color(1, 1, 1, 0.38)
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("rule")
+expand_mode = 1
+
+[node name="Pages" type="MarginContainer" parent="CenterBox/Panel/Margin/VBox"]
+unique_name_in_owner = true
+editor_description = "Страницы вкладок. Наименьший размер общий, чтобы панель не прыгала при смене вкладки."
+custom_minimum_size = Vector2(1090, 446)
+layout_mode = 2
+theme_override_constants/margin_top = 8
+
+[node name="ScreenPage" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages"]
+layout_mode = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Left" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage"]
+custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="HeadSliders" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+[node name="HeadScreen" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "SETTINGS_LOOK"
+text = "SETTINGS_SCREEN"
 
-[node name="Sliders" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+[node name="Rows" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left"]
 layout_mode = 2
 theme_override_constants/h_separation = 18
-theme_override_constants/v_separation = 16
-columns = 3
+theme_override_constants/v_separation = 14
+columns = 2
 
-[node name="MouseLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="WindowLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
-text = "SETTINGS_MOUSE"
+text = "SETTINGS_WINDOW"
 
-[node name="MouseSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="WindowOption" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows" instance=ExtResource("option")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 26)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-min_value = 0.2
-max_value = 2.5
-step = 0.05
-value = 1.0
+text = "SETTINGS_FULLSCREEN"
+options = PackedStringArray("SETTINGS_FULLSCREEN", "SETTINGS_BORDERLESS", "SETTINGS_WINDOWED")
 
-[node name="MouseValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
+[node name="ResolutionLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
-text = "100 %"
-horizontal_alignment = 2
+text = "SETTINGS_RESOLUTION"
 
-[node name="StickLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
-layout_mode = 2
-text = "SETTINGS_STICK"
-
-[node name="StickSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="ResolutionOption" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows" instance=ExtResource("option")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 26)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-min_value = 0.2
-max_value = 2.5
-step = 0.05
-value = 1.0
+text = "1280 × 720"
+options = PackedStringArray("1280 × 720")
 
-[node name="StickValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
+[node name="VsyncLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
-text = "100 %"
-horizontal_alignment = 2
+text = "SETTINGS_VSYNC"
 
-[node name="VolumeLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
-layout_mode = 2
-text = "SETTINGS_VOLUME"
-
-[node name="VolumeSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="VsyncOption" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows" instance=ExtResource("option")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 26)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
-max_value = 1.0
-step = 0.05
-value = 1.0
+text = "SETTINGS_OFF"
+options = PackedStringArray("SETTINGS_OFF", "SETTINGS_ON")
 
-[node name="VolumeValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
-layout_mode = 2
-text = "100 %"
-horizontal_alignment = 2
-
-[node name="RenderLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="RenderLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
 text = "SETTINGS_RENDER"
 
-[node name="RenderSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="RenderRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="RenderSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/RenderRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 26)
+custom_minimum_size = Vector2(186, 30)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -161,20 +188,25 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="RenderValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="RenderValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/RenderRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100 %"
 horizontal_alignment = 2
 
-[node name="InkLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="InkLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
 text = "SETTINGS_INK"
 
-[node name="InkSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="InkRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="InkSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/InkRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 26)
+custom_minimum_size = Vector2(186, 30)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -183,252 +215,472 @@ max_value = 1.25
 step = 0.05
 value = 1.0
 
-[node name="InkValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Sliders"]
+[node name="InkValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/InkRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100 %"
 horizontal_alignment = 2
 
-[node name="HeadLanguage" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+[node name="BrightnessLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_font_sizes/font_size = 14
-text = "SETTINGS_LANGUAGE"
+text = "SETTINGS_BRIGHTNESS"
 
-[node name="Languages" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Columns/Left"]
+[node name="BrightnessRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="BrightnessSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/BrightnessRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 8
-columns = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.85
+max_value = 1.25
+step = 0.05
+value = 1.0
 
-[node name="Russian" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
+[node name="BrightnessValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Left/Rows/BrightnessRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-text = "Русский"
-language = "ru"
-code = "ru"
+text = "100 %"
+horizontal_alignment = 2
 
-[node name="English" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
-layout_mode = 2
-text = "English"
-language = "en"
-code = "en"
-
-[node name="Chinese" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
-layout_mode = 2
-text = "简体中文"
-language = "zh_CN"
-code = "zh_CN"
-
-[node name="Japanese" parent="CenterBox/Panel/Margin/VBox/Columns/Left/Languages" instance=ExtResource("language")]
-layout_mode = 2
-text = "日本語"
-language = "ja"
-code = "ja"
-
-[node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Columns"]
+[node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0.22)
 
-[node name="Right" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Columns"]
+[node name="Right" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage"]
+custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 14
 
-[node name="Controls" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Columns/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 22
-theme_override_constants/v_separation = 4
-columns = 3
-
-[node name="HeadAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="HeadSound" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
-text = "SETTINGS_CONTROLS"
+text = "SETTINGS_SOUND"
 
-[node name="HeadKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="Rows" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="VolumeLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+text = "SETTINGS_VOLUME"
+
+[node name="VolumeRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="VolumeSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="VolumeValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/VolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+text = "SETTINGS_SFX"
+
+[node name="SfxRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="SfxSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="SfxValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="AmbienceLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+text = "SETTINGS_AMBIENCE"
+
+[node name="AmbienceRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="AmbienceSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/AmbienceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="AmbienceValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Rows/AmbienceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="Calibration" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right"]
+editor_description = "Проверка яркости: знак затмения на чистом чёрном меняется вместе с ползунком «Яркость»."
+layout_mode = 2
+size_flags_vertical = 6
+theme_override_constants/separation = 20
+
+[node name="Plate" type="PanelContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Calibration"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_plate")
+
+[node name="Mark" type="TextureRect" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Calibration/Plate"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_mark")
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Note" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ScreenPage/Right/Calibration"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "SETTINGS_BRIGHTNESS_NOTE"
+autowrap_mode = 3
+
+[node name="ControlsPage" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Left" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeadLook" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_LOOK"
+
+[node name="Rows" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="MouseLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+text = "SETTINGS_MOUSE"
+
+[node name="MouseRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="MouseSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows/MouseRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.2
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="MouseValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows/MouseRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="StickLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+text = "SETTINGS_STICK"
+
+[node name="StickRow" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="StickSlider" type="HSlider" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows/StickRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(186, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.2
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="StickValue" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows/StickRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "100 %"
+horizontal_alignment = 2
+
+[node name="InvertLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+text = "SETTINGS_INVERT_Y"
+
+[node name="InvertOption" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows" instance=ExtResource("option")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_OFF"
+options = PackedStringArray("SETTINGS_OFF", "SETTINGS_ON")
+
+[node name="SwayLabel" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows"]
+layout_mode = 2
+text = "SETTINGS_SWAY"
+
+[node name="SwayOption" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left/Rows" instance=ExtResource("option")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_SWAY_FULL"
+options = PackedStringArray("SETTINGS_SWAY_FULL", "SETTINGS_SWAY_REDUCED")
+
+[node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.22)
+
+[node name="Right" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Controls" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 2
+columns = 3
+
+[node name="HeadAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_ACTION"
+
+[node name="HeadKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
 text = "SETTINGS_KEYBOARD"
 
-[node name="HeadPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="HeadPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
 theme_override_font_sizes/font_size = 14
 text = "SETTINGS_GAMEPAD"
 
-[node name="ForwardAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="ForwardAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_FORWARD"
 
-[node name="ForwardKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="ForwardKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"move_forward"
 
-[node name="ForwardPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="ForwardPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_LEFT_STICK"
 
-[node name="BackAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="BackAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_BACK"
 
-[node name="BackKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="BackKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"move_back"
 
-[node name="BackPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="BackPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_LEFT_STICK"
 
-[node name="LeftAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LeftAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_LEFT"
 
-[node name="LeftKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="LeftKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"move_left"
 
-[node name="LeftPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LeftPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_LEFT_STICK"
 
-[node name="RightAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="RightAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_RIGHT"
 
-[node name="RightKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="RightKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"move_right"
 
-[node name="RightPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="RightPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_LEFT_STICK"
 
-[node name="SprintAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="SprintAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_SPRINT"
 
-[node name="SprintKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="SprintKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"sprint"
 
-[node name="SprintPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="SprintPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_LEFT_STICK_PRESS"
 
-[node name="LanternAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LanternAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "LANTERN"
 
-[node name="LanternKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="LanternKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"toggle_lantern"
 
-[node name="LanternPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LanternPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "X"
 
-[node name="ActAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="ActAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_INTERACT"
 
-[node name="ActKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="ActKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"interact"
 
-[node name="ActPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="ActPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "A"
 
-[node name="JournalAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="JournalAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "JOURNAL"
 
-[node name="JournalKey" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls" instance=ExtResource("key")]
+[node name="JournalKey" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls" instance=ExtResource("key")]
 layout_mode = 2
 action = &"journal"
 
-[node name="JournalPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="JournalPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "Back"
 
-[node name="LookAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LookAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "ACTION_LOOK"
 
-[node name="LookKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LookKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 text = "MOUSE"
 
-[node name="LookPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="LookPad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAD_RIGHT_STICK"
 
-[node name="PauseAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="PauseAction" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "PAUSE_TITLE"
 
-[node name="PauseKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="PauseKeys" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 text = "Esc"
 
-[node name="PausePad" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right/Controls"]
+[node name="PausePad" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right/Controls"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "Start"
 
-[node name="KeysMessage" type="Label" parent="CenterBox/Panel/Margin/VBox/Columns/Right"]
+[node name="KeysMessage" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
@@ -437,13 +689,95 @@ theme_override_font_sizes/font_size = 15
 text = "SETTINGS_KEYS_NOTE"
 horizontal_alignment = 1
 
-[node name="ResetButton" parent="CenterBox/Panel/Margin/VBox/Columns/Right" instance=ExtResource("item")]
+[node name="ResetButton" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right" instance=ExtResource("item")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 38)
+custom_minimum_size = Vector2(300, 32)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 19
 text = "SETTINGS_RESET"
+
+[node name="TextPage" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="Left" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeadLanguage" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_LANGUAGE"
+
+[node name="Languages" type="GridContainer" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Russian" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "Русский"
+language = "ru"
+code = "ru"
+
+[node name="English" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "English"
+language = "en"
+code = "en"
+
+[node name="Chinese" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "简体中文"
+language = "zh_CN"
+code = "zh_CN"
+
+[node name="Japanese" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Left/Languages" instance=ExtResource("language")]
+layout_mode = 2
+text = "日本語"
+language = "ja"
+code = "ja"
+
+[node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.22)
+
+[node name="Right" type="VBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeadSubtitles" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_SUBTITLES"
+
+[node name="SubtitleOption" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Right" instance=ExtResource("option")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SETTINGS_SUBTITLES_NORMAL"
+options = PackedStringArray("SETTINGS_SUBTITLES_NORMAL", "SETTINGS_SUBTITLES_LARGE")
+
+[node name="SubtitleSample" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/TextPage/Right"]
+unique_name_in_owner = true
+editor_description = "Живой пример: так мысль героя будет выглядеть в игре."
+custom_minimum_size = Vector2(500, 170)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "CRYPT_THOUGHT_DARK"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Rule" type="TextureRect" parent="CenterBox/Panel/Margin/VBox"]
 modulate = Color(1, 1, 1, 0.38)

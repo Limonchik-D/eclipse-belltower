@@ -29,6 +29,7 @@ uniform float ink_fleck_strength : hint_range(0.0, 0.2) = 0.014;
 
 // The player's "hatching density", the same number manga_ink.gdshaderinc reads.
 global uniform float ink_density;
+#include "res://assets/shaders/ink_calibration.gdshaderinc"
 
 group_uniforms accents;
 uniform float red_accent_intensity : hint_range(0.0, 1.0) = 0.0;
@@ -192,7 +193,7 @@ void fragment() {
 	float vignette = clamp(1.0 - dot(centered, centered) * 0.42, 0.28, 1.0);
 
 	float ink = clamp(mono + paper_tex, 0.0, 1.0) * vignette;
-	ink = clamp(ink + lightning_flash * 0.12 * ink, 0.0, 1.0);
+	ink = calibrate(clamp(ink + lightning_flash * 0.12 * ink, 0.0, 1.0));
 
 	// --- Colour accents. At 0.0 both leave the frame strictly grey ---
 	vec3 color = vec3(grey_to_linear(ink));

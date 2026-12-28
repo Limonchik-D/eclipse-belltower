@@ -778,7 +778,12 @@ func _check_finale() -> void:
 	_tap_key(KEY_ESCAPE)
 	await _frames(3)
 	_check("Esc на финальном тексте ничего не ломает", credits.phase == 1 and not paused)
+	await _until(func() -> bool: return not audio._events[&"CalmBreath"].playing, 12.0)
+	_check("Дыхание стихло ещё под текстом, до титров", credits.phase == 1 and not audio._events[&"CalmBreath"].playing and not audio._events[&"CreditsTheme"].playing)
 	await _until(func() -> bool: return credits.phase == 2, 25.0)
+	await _frames(3)
+	var theme: AudioStreamPlayer = audio._events[&"CreditsTheme"]
+	_check("Титры: тема началась с тишины, дыхания нет", theme.playing and theme.volume_db < -20.0 and not audio._events[&"CalmBreath"].playing, "%.0f дБ" % theme.volume_db)
 	var lines := ""
 	for label: Label in credits.get_node("Roll").find_children("*", "Label", true, false):
 		lines += tr(label.text) + "\n"
@@ -797,6 +802,7 @@ func _check_finale() -> void:
 	_check("Пробел ускоряет титры в 3 раза", absf(speeds[1] / speeds[0] - 3.0) < 0.15, str(speeds))
 	_press_key(KEY_SPACE, false)
 	await _wait(2.4)
+	_check("Титры: тема в полный голос, ветер рассвета уступил ей", is_equal_approx(theme.volume_db, audio._base_volumes[&"CreditsTheme"]) and not audio.find_child("DawnWind", true, false).playing and not audio._events[&"CalmBreath"].playing, "%.1f дБ" % theme.volume_db)
 	_check("Через 3 с в углу пометка", credits._hint.modulate.a > 0.9 and tr(credits._hint.text).contains("Esc"), tr(credits._hint.text))
 	_press_key(KEY_SPACE, true)
 	await _until(func() -> bool: return credits._note_left < credits.note_hold_sec, 60.0)

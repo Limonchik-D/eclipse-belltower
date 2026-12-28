@@ -13,7 +13,7 @@ PAUSE_LEAVE,Уйти?,Leave?,要离开吗？,立ち去るのか？
 PAUSE_WARNING,"Всё, что сделано в этом акте, пропадёт. Его придётся пройти сначала.",Everything done in this act will be lost. You will have to walk it again from the start.,这一幕中所做的一切都将失去。你必须从头再走一遍。,この幕で成したことは失われる。\n初めから歩き直すことになる。
 PAUSE_STAY,Остаться,Stay,留下,とどまる
 SETTINGS_LANGUAGE,Язык · Language,Language,语言 · Language,言語 · Language
-SETTINGS_LOOK,"Обзор, звук и рисунок","View, sound and ink",视角、声音与画面,視点・音・描線
+SETTINGS_LOOK,Обзор,View,视角,視点
 SETTINGS_MOUSE,Обзор мышью,Mouse look,鼠标灵敏度,マウス感度
 SETTINGS_STICK,Обзор стиком,Stick look,摇杆灵敏度,スティック感度
 SETTINGS_VOLUME,Общая громкость,Master volume,主音量,全体の音量
@@ -23,11 +23,36 @@ SETTINGS_CONTROLS,Управление,Controls,操作,操作
 SETTINGS_KEYBOARD,Клавиатура,Keyboard,键盘,キーボード
 SETTINGS_GAMEPAD,Геймпад,Gamepad,手柄,ゲームパッド
 SETTINGS_RESET,Сбросить по умолчанию,Reset to Defaults,恢复默认,初期設定に戻す
-SETTINGS_KEYS_NOTE,"Стрелки тоже ведут героя, ЛКМ — фонарь","Arrow keys also walk, LMB — lantern",方向键也可移动，鼠标左键 — 提灯,矢印キーでも移動、左クリック — 角灯
+SETTINGS_KEYS_NOTE,"Нажмите на кнопку, чтобы переназначить · Esc — отмена",Press a button to rebind · Esc — cancel,按下按钮可重新绑定 · Esc — 取消,ボタンを押して変更 · Esc — 取消
 SETTINGS_KEYS_WAITING,%s: новая клавиша. Esc — отмена,%s: press a new key. Esc — cancel,%s：请按新按键。Esc — 取消,%s：新しいキーを押す。Esc — 取消
 SETTINGS_KEY_PRESS,Нажмите…,Press a key…,请按键…,キー入力…
 SETTINGS_KEY_RESERVED,Клавиша «%s» занята системой,The “%s” key is reserved by the system,“%s”键被系统占用,「%s」キーはシステムが使用中
 SETTINGS_KEY_TAKEN,Клавиша «%s» уже занята: %s,The “%s” key is already taken: %s,“%s”键已被占用：%s,「%s」キーは使用中：%s
+SETTINGS_SCREEN_SOUND,Экран и звук,Display & Audio,画面与声音,画面と音声
+SETTINGS_TEXT,Язык и текст,Language & Text,语言与文字,言語と文字
+SETTINGS_SCREEN,Экран,Display,画面,画面
+SETTINGS_SOUND,Звук,Sound,声音,音声
+SETTINGS_WINDOW,Режим экрана,Display mode,显示模式,画面モード
+SETTINGS_FULLSCREEN,Полноэкранный,Fullscreen,全屏,フルスクリーン
+SETTINGS_BORDERLESS,Без рамок,Borderless,无边框,ボーダーレス
+SETTINGS_WINDOWED,Оконный,Windowed,窗口,ウィンドウ
+SETTINGS_RESOLUTION,Разрешение,Resolution,分辨率,解像度
+SETTINGS_NATIVE,"Родное, %s","Native, %s",原生 %s,ネイティブ %s
+SETTINGS_VSYNC,V-Sync,V-Sync,垂直同步,垂直同期
+SETTINGS_ON,Вкл,On,开,オン
+SETTINGS_OFF,Выкл,Off,关,オフ
+SETTINGS_BRIGHTNESS,Яркость,Brightness,亮度,明るさ
+SETTINGS_BRIGHTNESS_NOTE,Символ должен быть едва различим,The symbol should be barely visible,标记应当勉强可见,印がかろうじて見える明るさに
+SETTINGS_SFX,Звуковые эффекты (SFX),Sound effects (SFX),音效 (SFX),効果音 (SFX)
+SETTINGS_AMBIENCE,Окружение и ветер,Ambience and wind,环境与风声,環境音と風
+SETTINGS_INVERT_Y,Инверсия оси Y,Invert Y axis,反转 Y 轴,Y軸の反転
+SETTINGS_SWAY,Покачивание камеры,Camera sway,镜头晃动,カメラの揺れ
+SETTINGS_SWAY_FULL,Полное,Full,完整,標準
+SETTINGS_SWAY_REDUCED,Сниженное,Reduced,减弱,控えめ
+SETTINGS_SUBTITLES,Размер субтитров,Subtitle size,字幕大小,字幕の大きさ
+SETTINGS_SUBTITLES_NORMAL,Обычный,Normal,标准,標準
+SETTINGS_SUBTITLES_LARGE,Крупный,Large,大,大
+SETTINGS_ACTION,Действие,Action,动作,動作
 ACTION_FORWARD,Вперёд,Forward,前进,前進
 ACTION_BACK,Назад,Back,后退,後退
 ACTION_LEFT,Влево,Left,向左,左へ

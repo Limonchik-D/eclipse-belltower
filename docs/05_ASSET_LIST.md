@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 28.12.2026, фаза 7Б. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7В. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -8,21 +8,24 @@
 
 | № | Что | Что сделать |
 |---|---|---|
-| 1 | 🔴 26 файлов `.ogg` из записей ElevenLabs: колокол Звонаря, решётка, срыв лебёдки, печать, удар смерти, восемь звуков Послушника, штурвалы Розы, засов Врат, лязг прута, срыв рычагов капелл и засов башни | требует коммерческой лицензии или замены на CC0 до релиза Steam |
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Автор указан в титрах (`CreditsScreen.tscn`), текст ниже. Не убирать |
 | 3 | 🟡 8 исходников `.mp3` из `assets_raw/audio/` (на них построен 21 файл `.ogg`), среди них ливень `storm_rain.mp3` | Источник не записан. Подтвердить и сохранить ссылки на страницы |
 | 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
-| 5 | 🟡 `crypt_ambience.mp3` | В метаданных стоит `Google`: похоже на генерацию через сервис Google. Уточнить условия или заменить |
-| 6 | 🟡 `game/LICENSES.txt` | Перечислены Phaser, Three.js и Rapier, которых в игре нет. Перед релизом оставить Godot, добавить шрифты и гром |
 | 7 | 🟠 Звонарь, его колокол, два паломника, Послушник, скелет Крипты `crypt_skeleton.glb` и «Плачущая Заступница» `weeping_statue.glb`, Большой колокол `tower_great_bell.glb`, горгулья `broken_gargoyle.glb` и Предшественник `tower_predecessor.glb`, их карты нормалей: Hi3D Pro | Коммерческие права на тарифе Pro подтверждены Режиссёром 24.12.2026 (Terms of Use §4.3 и FAQ Hi3D). `Created with Hi3D` стоит в титрах (`CreditsScreen.tscn`). Осталось сохранить копию условий |
 | 8 | 🟡 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png` | Gemini (Google), генерация по заданию Режиссёра. Перед релизом сверить условия Google для Steam |
 | 9 | 🟡 Фон главного меню `menu_veo_01…31.png` | Veo (Google), ролик сделан Режиссёром. Сверить условия Google для коммерческого использования и указать в Steam AI Disclosure |
 
+Закрыто в фазе 7В: № 1 (звуки ElevenLabs), № 5 (фон крипты), № 6 (`game/LICENSES.txt`).
+
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
-**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs и Pixabay названы режиссёром как источники проекта, но по отдельным файлам записей нет: здесь они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs: 13 исходников в `assets_raw/audio/elevenlabs_commercial/` созданы 28.12.2026, внутри оплаченного периода Starter (квитанция от 27.12.2026 в `assets_raw/licenses/`). Pixabay назван режиссёром как источник проекта, но по отдельным файлам записей нет: они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
 
 **Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости. С фазы 6В он стоит в титрах: `assets/ui/credits_content.tres`.
+
+**Лицензии в поставке.** `game/LICENSES.txt` — Godot, шрифты, гром, Hi3D. `game/LICENSES_GODOT.txt` — компоненты самого движка, список выдал сам Godot. Оба файла попадают в `.pck`; в папку билда для Steam их положить ещё и рядом с `.exe`, чтобы игрок мог открыть.
+
+**Что указать в Steam AI Disclosure:** звуки ElevenLabs, 3D-модели Hi3D, картинки Gemini (гравюра и кадры-вспышки), фон меню Veo.
 
 ## 3D-модели
 
@@ -332,28 +335,28 @@
 | Файл | Что это | Исходник | Источник | Steam |
 |---|---|---|---|---|
 | `thunder_1…4.ogg` | Гром, 4 раската | `97757__duophonic__thunder-fp33….flac` | Freesound #97757, Duophonic | 🟠 CC BY 4.0: автор в титрах |
-| `bellringer_bell_1…3.ogg` | Колокол Звонаря, патруль | `Single_heavy_rusted__#1…3.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `bellringer_bell_alert.ogg` | Колокол Звонаря, тревога | `Loud_harsh_aggressiv_#4.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `bellringer_bell_soft.ogg` | Тихий звон при ходьбе. Сейчас не используется | `Soft_muffled_metalli_#2.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `kill_bell_strike.ogg` | Удар в сцене смерти | `kill_bell_strike.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `portcullis_raise.ogg` | Подъём решётки | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `seal_chain_strain.ogg` | Натяжение цепи печати | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_breath.ogg` | Дыхание Послушника, петля | `novice_breath_loop.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_gasp_1…2.ogg` | Всхлип под репликами Послушника | `novice_breath_loop.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_chain_break.ogg` | Замок сбит, цепь сорвана | `novice_chain_break.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_plea_chains.ogg` | Ветка Б: крик и лязг сверху | `novice_plea_chains.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_death_cry.ogg` | Ветка Б: оборванный крик | `novice_death_cry.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_grille_break.ogg` | Ветка Б: треск и срыв решётки | `novice_grille_break.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `chapel_levers_reset.ogg` | Венец Капелл: цепи сорвались, рычаги бьют вверх | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `tower_bolt_shift.ogg` | Засов башни сдвинулся на ступень, сквозь камень, из `gate_lock_open.ogg` | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `tower_bolt_release.ogg` | Засов башни снят, сквозь камень, из `portcullis_raise.ogg` | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `rose_wheel_turn_1…2.ogg` | Штурвал Розы поворачивается | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `rose_wheel_lock.ogg` | Штурвалы встали на верные знаки | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `gate_lock_jam.ogg` | Засов Врат заклинило: код неверный | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `prybar_take.ogg` | Прут снят с камня: короткий лязг | `seal_chain_strain.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `gate_lock_open.ogg` | Засов Врат отошёл | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `novice_call_out.ogg` | Ветка Б: зов Послушника сверху | `novice_plea_chains.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
-| `winch_slip.ogg` | Барабан лебёдки сорвался | `portcullis_raise.wav` | ElevenLabs | 🔴 требует коммерческой лицензии или замены на CC0 до релиза Steam |
+| `bellringer_bell_1…3.ogg` | Колокол Звонаря, патруль | `bellringer_bell_patrol_1…3.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `bellringer_bell_alert.ogg` | Колокол Звонаря, тревога | `bellringer_bell_alert.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `kill_bell_strike.ogg` | Удар в сцене смерти | `kill_bell_strike.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `portcullis_raise.ogg` | Подъём решётки | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `seal_chain_strain.ogg` | Натяжение цепи печати | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_breath.ogg` | Дыхание Послушника, петля | `novice_breath_loop.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_gasp_1…2.ogg` | Всхлип под репликами Послушника | `novice_breath_loop.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_chain_break.ogg` | Замок сбит, цепь сорвана | `novice_chain_break.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_plea_chains.ogg` | Ветка Б: крик и лязг сверху | `novice_plea_chains.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_death_cry.ogg` | Ветка Б: оборванный крик | `novice_death_cry.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_grille_break.ogg` | Ветка Б: треск и срыв решётки | `novice_grille_break.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `chapel_levers_reset.ogg` | Венец Капелл: цепи сорвались, рычаги бьют вверх | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `tower_bolt_shift.ogg` | Засов башни сдвинулся на ступень, сквозь камень, из `gate_lock_open.ogg` | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `tower_bolt_release.ogg` | Засов башни снят, сквозь камень, из `portcullis_raise.ogg` | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `rose_wheel_turn_1…2.ogg` | Штурвал Розы поворачивается | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `rose_wheel_lock.ogg` | Штурвалы встали на верные знаки | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `gate_lock_jam.ogg` | Засов Врат заклинило: код неверный | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `prybar_take.ogg` | Прут снят с камня: короткий лязг | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `gate_lock_open.ogg` | Засов Врат отошёл | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `novice_call_out.ogg` | Ветка Б: зов Послушника сверху | `novice_plea_chains.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `winch_slip.ogg` | Барабан лебёдки сорвался | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `crypt_ambience.ogg` | Фон крипты, петля 15 с без шва, стерео | `crypt_ambience.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `wake_breath.ogg` | Вдох героя при пробуждении | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `funeral_bell_far.ogg` | Погребальный колокол сквозь камень, из `funeral_bell.ogg` | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
 | `flash_pulse.ogg` | Удар сердца под кадром-вспышкой, из `heartbeat_pulse.wav` | — | Pillowfort | 🟡 Проверить условия Pillowfort |
@@ -401,10 +404,10 @@
 | `ogg/shoulder_pain.ogg` | Акт V. Рана в плече при срыве лома: резкий хрип, вдох и тяжёлый выдох | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/dawn_wind.ogg` | Акт V. Мягкий рассветный ветер в траве, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/calm_breath.ogg` | Акт V. Ровный спокойный выдох на рассвете, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
+| `ogg/credits_theme.ogg` | Титры. Рассветный ветер, далёкий орган и виолончель, три глухих удара колокола за круг. Петля 52 с без шва, стерео | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `chain_snap.wav` | Срыв цепи печати | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
 | `belltower_door_open.wav` | Открываются врата средокрестия | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
-| `crypt_ambience.mp3` | Фон крипты | Pillowfort, генератор не сохранился; в метаданных `Google` | 🟡 Уточнить условия сервиса или заменить |
 
 `assets/audio/events/*.tres` — настройки проигрывания этих файлов, своих записей в них нет.
 
@@ -461,7 +464,9 @@
 | `blood_decal.gdshader` | Кровь на полу: рваный контур, зерно, перекрёстная штриховка. Без алого канала она чёрная | Claude Code | ✅ Своя работа |
 | `blood_smear.gdshader` | Кровь на цоколе и пиках: сплошной алый с той же штриховкой, что у пятен на полу | Claude Code | ✅ Своя работа |
 | `ui_wound_vignette.gdshader` | Алые штрихи по краям кадра после ранения | Claude Code | ✅ Своя работа |
-| `menu_rain.gdshader` | Живой дождь за аркой в главном меню: штрихи с порывами и редкий отсвет молнии, под текстом | Claude Code | ✅ Своя работа |
+| `menu_rain.gdshader` | Живой дождь за аркой в главном меню: штрихи с порывами и редкий отсвет молнии, под текстом. Он же смешивает два соседних кадра, пока голова поворачивается | Claude Code | ✅ Своя работа |
+| `ink_calibration.gdshaderinc` | Настройка «Яркость»: изгибает средние тона, чёрное и белое не трогает. Подключён в `manga_post`, `menu_rain` и `ui_calibration_mark` | Claude Code | ✅ Своя работа |
+| `ui_calibration_mark.gdshader` | Едва видимый знак затмения рядом с ползунком «Яркость» | Claude Code | ✅ Своя работа |
 | `ui_ink_paper.gdshader` | Чёрный лист титров с зерном и волокном бумаги | Claude Code | ✅ Своя работа |
 
 Материалы двора Акта V — `mat_mud`, `mat_puddle`, `mat_bark`, `mat_bark_fallen` (кора поваленных стволов), `mat_dead_grass`, `mat_far_hills`, `mat_grave_earth.tres`, все на `manga_surface.gdshader`.
@@ -470,7 +475,7 @@
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
-| `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска: 8 файлов | Claude Code | ✅ Своя работа |
+| `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска, знак затмения для калибровки `eclipse_mark.svg`, стрелка списка `option_arrow.svg`: 10 файлов | Claude Code | ✅ Своя работа |
 | `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8, нарисованный дождь вычищен | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟡 Сверить условия Google для коммерческого использования на тарифе, где снят ролик. Указать в Steam AI Disclosure |
 | `assets/ui/menu/menu_sky_matte.png` | Маска неба за аркой по кадрам меню: где идёт живой дождь | `tools/build_menu_veo.py` по тому же ролику | 🟡 Как у кадров меню |
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |

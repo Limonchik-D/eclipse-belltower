@@ -1,4 +1,4 @@
-"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого, лёгкая дверь башенки, лом у решётки, хрип боли, рассветный ветер и ровное дыхание. Чистый синтез, своя работа.
+"""Звуки Акта V: шаги по мокрой грязи, лязг запертой решётки, скрежет и удар надгробной плиты, срыв с ограды, падение в грязь, хриплый выдох раненого, лёгкая дверь башенки, лом у решётки, хрип боли, рассветный ветер, ровное дыхание и тема титров. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
     python game/tools/gen_act5_sfx.py                      все звуки
@@ -234,6 +234,62 @@ def shoulder_pain():
     return (1.0 * cry * rasp + 0.40 * noise(t, 700, 3200) * rasp) * shape + 0.38 * gasp + 0.55 * sigh * out
 
 
+def ring_time(t, at, seconds):
+    """Время от удара at по кругу петли: хвост удара за её концом продолжается в начале."""
+    return (t - at) % seconds
+
+
+def credits_theme():
+    # Петля титров, 52 с, стерео. Всё в ней периодично на длине петли, поэтому шва нет: тоны укладываются в неё целое число раз,
+    # шум и эхо считаются по кругу. Орган и виолончель за стеной держат сдержанный ре минор, к концу терция уходит и остаётся открытая квинта
+    seconds = 52.0
+    t = time(seconds)
+    turn = 2 * np.pi * t / seconds
+
+    def swell(centre, half):
+        # Голос приходит и уходит за half секунд по обе стороны от centre
+        away = np.abs((t - centre + seconds / 2) % seconds - seconds / 2)
+        return np.cos(np.clip(away / half, 0, 1) * np.pi / 2) ** 2
+
+    # Нота, громкость, огибающая: басы стоят всегда, ре-минор дышит в начале, соль-минорная тень в середине, просветление в конце
+    dawn = swell(42.0, 15.0)
+    voices = (
+        (73.42, 1.00, 0.86 + 0.14 * np.cos(turn)), (110.00, 0.62, 1.0 - 0.75 * swell(22.0, 9.0)), (146.83, 0.50, 0.80 + 0.20 * np.sin(turn)),
+        (174.61, 0.40, swell(8.0, 13.0)), (220.00, 0.20, swell(6.0, 14.0)),
+        (98.00, 0.55, swell(22.0, 10.0)), (233.08, 0.24, swell(22.0, 9.0)),
+        (220.00, 0.34, dawn), (293.66, 0.26, dawn), (440.00, 0.10, swell(43.0, 11.0)),
+    )
+
+    channels = []
+    for side in (0, 1):
+        duel.rng = np.random.default_rng(131 + side)
+        drone = np.zeros(len(t))
+        for pitch, gain, shape in voices:
+            voice_sum = np.zeros(len(t))
+            for k in range(1, 9):
+                for detune in (-0.0021, 0.0, 0.0017):
+                    cycles = round(pitch * k * (1 + detune * (1 if side == 0 else -1)) * seconds)
+                    voice_sum += np.sin(2 * np.pi * cycles / seconds * t + duel.rng.uniform(0, 2 * np.pi)) * np.exp(-pitch * k / 520) / k ** 0.9
+            drone += gain * shape * voice_sum
+        # Далёкий колокол: редкие обертоны, удар мягкий, басовой ноты почти нет
+        bells = np.zeros(len(t))
+        for at, gain in ((13.0, 0.8), (30.5, 0.6), (44.0, 1.0)):
+            late = ring_time(t, at + 0.012 * side, seconds)
+            for ratio, part, decay in ((1.0, 0.7, 0.30), (2.0, 1.0, 0.42), (2.4, 0.45, 0.60), (3.0, 0.40, 0.75), (4.0, 0.28, 1.1)):
+                bells += gain * part * np.sin(2 * np.pi * 146.83 * ratio * late + ratio) * np.exp(-late * decay) * np.clip(late / 0.05, 0, 1)
+        # noise() считает шум через спектр: его конец и так переходит в начало
+        gust = 0.6 + 0.4 * noise(t, 0.08, 0.35)
+        wind = noise(t, 150, 620) * gust + 0.25 * noise(t, 600, 1500) * gust ** 2
+        # Свод: эхо по кругу, высокие гаснут первыми
+        echo = duel.rng.standard_normal(len(t)) * np.exp(-t * 1.5)
+        freq = np.fft.rfftfreq(len(t), 1 / SR)
+        hall = np.fft.rfft(echo) * np.exp(-freq / 900)
+        dry = drone / np.max(np.abs(drone)) + 0.17 * bells
+        wet = np.fft.irfft(np.fft.rfft(dry) * hall, len(t))
+        channels.append(0.62 * dry + 0.55 * wet / np.max(np.abs(wet)) + 0.20 * wind)
+    return np.stack(channels, axis=1)
+
+
 # Имя: генератор, громкость пика, гасить ли конец. У петель конец не гасят.
 SOUNDS = {
     **{f"mud_step_{k}": (lambda k=k: mud_step(k), 0.80, True) for k in range(1, 5)},
@@ -246,6 +302,7 @@ SOUNDS = {
     "turret_door_open": (turret_door_open, 0.74, True),
     "dawn_wind": (dawn_wind, 0.70, False),
     "calm_breath": (calm_breath, 0.60, True),
+    "credits_theme": (credits_theme, 0.62, False),
     "crowbar_take": (crowbar_take, 0.72, True),
     "crowbar_strain": (crowbar_strain, 0.82, True),
     "crowbar_slip": (crowbar_slip, 0.92, True),

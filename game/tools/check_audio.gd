@@ -4,7 +4,9 @@ extends SceneTree
 ## Проходит игру от Акта II до смерти, возрождения и новой игры. Код выхода 1, если есть провал.
 
 const EVENTS_DIR: String = "res://assets/audio/events/"
-const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind", "NoviceBreath", "StormRain", "SlabDrag"]
+const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind", "NoviceBreath", "StormRain", "SlabDrag", "DawnWind", "CalmBreath", "CreditsTheme"]
+## Звуки ElevenLabs из коммерческой папки. Нарезает их tools/cut_audio.py.
+const CUT_COMMERCIALLY: Array[String] = ["bellringer_bell_1", "bellringer_bell_2", "bellringer_bell_3", "bellringer_bell_alert", "chapel_levers_reset", "gate_lock_jam", "gate_lock_open", "kill_bell_strike", "novice_breath", "novice_call_out", "novice_chain_break", "novice_death_cry", "novice_gasp_1", "novice_gasp_2", "novice_grille_break", "novice_plea_chains", "portcullis_raise", "prybar_take", "rose_wheel_lock", "rose_wheel_turn_1", "rose_wheel_turn_2", "seal_chain_strain", "tower_bolt_release", "tower_bolt_shift", "winch_slip", "crypt_ambience"]
 
 var _failed: int = 0
 var _audio: Node
@@ -24,6 +26,8 @@ func _run() -> void:
 	_steps_filter = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"BellringerSteps"), 0)
 	_check_buses()
 	_check_slots()
+	_check_commercial_cut()
+	_check_player_volumes()
 	_check_scripts("res://scripts")
 	await _check_game()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -59,6 +63,32 @@ func _check_slots() -> void:
 			if ok and file.get_basename() in LOOPED:
 				ok = stream.get("loop") == true or stream.get("loop_mode") == AudioStreamWAV.LOOP_FORWARD
 		_check("Слот " + file.get_basename(), ok, "%d вариант(ов)" % (slot.streams_count if slot != null else 0))
+
+
+## Ни одного звука со старой бесплатной лицензии: рецепты нарезки берут ElevenLabs только из коммерческой папки, снятых файлов нет.
+func _check_commercial_cut() -> void:
+	var missing := CUT_COMMERCIALLY.filter(func(file: String) -> bool: return not ResourceLoader.exists("res://assets/audio/ogg/%s.ogg" % file))
+	_check("ElevenLabs Starter: 26 файлов на месте", CUT_COMMERCIALLY.size() == 26 and missing.is_empty(), str(missing))
+	_check("Снятых bellringer_bell_soft.ogg и crypt_ambience.mp3 нет", not ResourceLoader.exists("res://assets/audio/ogg/bellringer_bell_soft.ogg") and not ResourceLoader.exists("res://assets/audio/crypt_ambience.mp3"))
+	var recipe := FileAccess.get_file_as_string("res://tools/cut_audio.py")
+	var old_sources := RegEx.create_from_string("\"(elevenlabs/|ElevenLabs_)[^\"]*\"").search_all(recipe).map(func(found: RegExMatch) -> String: return found.get_string())
+	_check("Рецепты нарезки: ElevenLabs только из elevenlabs_commercial", recipe.contains("elevenlabs_commercial/") and old_sources.is_empty(), str(old_sources))
+
+
+## Ползунки игрока: каждая группа меняет свои шины. Ливень слушается «Окружения», но не заслонки фонаря.
+func _check_player_volumes() -> void:
+	var settings: Node = root.get_node("GameSettings")
+	settings.sfx_volume = 0.5
+	var sfx := [&"Footsteps", &"SFX", &"Bellringer", &"UI"].all(func(bus: StringName) -> bool: return absf(_bus_db(bus) - _audio._bus_volumes[bus] + 6.02) < 0.01)
+	_check("Ползунок SFX: шаги, механизмы, Звонарь, интерфейс −6 дБ, ветер и ливень прежние", sfx and is_zero_approx(_bus_db(&"Ambience")) and is_zero_approx(_bus_db(&"Rain")))
+	settings.sfx_volume = 1.0
+	settings.ambience_volume = 0.5
+	_audio._apply_muffle(1.0)
+	_check("Ползунок окружения: заслонка глушит ветер, но не ливень", absf(_bus_db(&"Rain") + 6.02) < 0.01 and absf(_bus_db(&"Ambience") + 6.02 - _audio.muffle_volume_db) < 0.01, "Rain %.1f, Ambience %.1f дБ" % [_bus_db(&"Rain"), _bus_db(&"Ambience")])
+	_audio._apply_muffle(0.0)
+	settings.ambience_volume = 0.0
+	_check("Ползунок окружения на нуле: тишина", _bus_db(&"Ambience") <= -80.0 and _bus_db(&"Rain") <= -80.0)
+	settings.ambience_volume = 1.0
 
 
 func _check_scripts(dir: String) -> void:

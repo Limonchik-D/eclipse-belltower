@@ -2,6 +2,11 @@ shader_type canvas_item;
 // The main menu picture with live rain. The Veo frames stand still when the cursor does, the rain never does.
 // It falls only where menu_sky_matte.png shows night sky behind the Bellringer. White ink over the grey frame, nothing else.
 
+#include "res://assets/shaders/ink_calibration.gdshaderinc"
+
+// The head turns between two neighbouring frames: TEXTURE and next_picture, mixed by blend.
+uniform sampler2D next_picture : repeat_disable, filter_linear;
+uniform float blend : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D sky_mattes : repeat_disable, filter_linear;
 // Mattes lie on one sheet, one cell per frame. The frame is set by interactive_menu.gd.
 uniform vec2 matte_grid = vec2(6.0, 6.0);
@@ -18,6 +23,11 @@ uniform float ink : hint_range(0.0, 1.0) = 0.8;
 uniform float flash_period = 17.0;
 uniform float flash_chance : hint_range(0.0, 1.0) = 0.6;
 uniform float flash_ink : hint_range(0.0, 1.0) = 0.15;
+
+float matte(vec2 uv, int index) {
+	vec2 cell = vec2(float(index % int(matte_grid.x)), float(index / int(matte_grid.x)));
+	return texture(sky_mattes, (cell + uv) / matte_grid).r;
+}
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -48,9 +58,8 @@ float flash() {
 }
 
 void fragment() {
-	float tone = texture(TEXTURE, UV).r;
-	vec2 cell = vec2(float(frame % int(matte_grid.x)), float(frame / int(matte_grid.x)));
-	float sky = smoothstep(0.35, 0.65, texture(sky_mattes, (cell + UV) / matte_grid).r) * (1.0 - smoothstep(0.18, 0.30, tone));
+	float tone = mix(texture(TEXTURE, UV).r, texture(next_picture, UV).r, blend);
+	float sky = smoothstep(0.35, 0.65, mix(matte(UV, frame), matte(UV, frame + 1), blend)) * (1.0 - smoothstep(0.18, 0.30, tone));
 	if (sky > 0.0) {
 		float pull = sin(TIME * gust_pace.x) * 0.65 + sin(TIME * gust_pace.y + 1.7) * 0.35;
 		// Counted from the top of the arch: a gust turns the streaks instead of dragging them sideways
@@ -61,5 +70,5 @@ void fragment() {
 		float drops = max(close, far * 0.5) * (0.85 + 0.15 * pull) * ink;
 		tone = mix(tone, 1.0, max(drops, flash() * flash_ink * (0.6 + 4.0 * tone)) * sky);
 	}
-	COLOR = vec4(vec3(tone), 1.0);
+	COLOR = vec4(vec3(calibrate(tone)), 1.0);
 }

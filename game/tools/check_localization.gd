@@ -1,17 +1,17 @@
 extends SceneTree
 ## Автопроверка перевода: русский, английский, упрощённый китайский, японский. Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_localization.gd
-## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- table, -- fonts, -- puzzles, -- textures, -- switch и -- layout в конце команды.
+## Код выхода 1, если есть провал. Части можно гонять порознь и одновременно: -- table, -- fonts, -- puzzles, -- textures, -- switch, -- layout и -- large (крупные субтитры) в конце команды.
 ## Цвет кадра headless не рисует: часть color гоняют с окном, той же командой без --headless.
 
 const TABLE: String = "res://assets/localization/translations.csv"
 const LANGUAGES: Array[String] = ["ru", "en", "zh_CN", "ja"]
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900)]
 const FIRST_GLYPH: int = 0x2E80
-## Строки, которые по-русски и по-английски совпали бы законно. Сейчас таких нет.
-const SAME_IN_ENGLISH: Array[String] = []
+## Строки, которые по-русски и по-английски совпадают законно.
+const SAME_IN_ENGLISH: Array[String] = ["SETTINGS_VSYNC"]
 ## Подписи, которые не переводят: названия клавиш и кнопок, подпись автора, лицензии, язык на самом себе.
-const PLAIN_TEXT: String = "^([0-9 %/.+…]*|[A-Z]|Esc|Back|Start|Shift|Limonchik.*|D\\.M\\..*|Godot Engine.*|3D Assets|Created with Hi3D|Thunder Audio|«Thunder-FP33.*|Fonts|Spectral.*|ECLIPSE BELLTOWER|I|II|III|IV|V|WASD|Русский|English|简体中文|日本語)$"
+const PLAIN_TEXT: String = "^([0-9 %/.+…×]*|V-Sync|[A-Z]|Esc|Back|Start|Shift|Limonchik.*|D\\.M\\..*|Godot Engine.*|3D Assets|Created with Hi3D|Thunder Audio|«Thunder-FP33.*|Fonts|Spectral.*|ECLIPSE BELLTOWER|I|II|III|IV|V|WASD|Русский|English|简体中文|日本語)$"
 const TEXTURES: Array[String] = ["stair_door_scratches", "clue_guard_scratches", "crypt_plinth_scratches", "crypt_epitaph_scratches", "statue_epitaph_scratches", "tower_plaque_scratches", "tower_plaque_card", "novice_note", "lodge_record"]
 ## Действующие лица и знаки Розы по языкам — основы слов: по-русски они склоняются.
 const ROLES: Dictionary[String, Array] = {"ru": ["Страж", "Судь", "Свидетел"], "en": ["Guard", "Judge", "Witness"], "zh_CN": ["守卫", "审判者", "见证者"], "ja": ["番人", "裁き人", "証人"]}
@@ -63,6 +63,8 @@ func _run() -> void:
 		await _check_masks()
 	if parts.is_empty() or "layout" in parts:
 		await _check_layout()
+	if parts.is_empty() or "large" in parts:
+		await _check_large_text()
 	if "color" in parts:
 		await _check_color()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -496,6 +498,22 @@ func _check_layout() -> void:
 	_settings.language = "ru"
 
 
+## Крупные субтитры: мысли, реплики и подписи всех карточек, на всех языках.
+func _check_large_text() -> void:
+	_settings.large_subtitles = true
+	for size: Vector2i in SIZES:
+		root.size = size
+		await _open_game()
+		for language: String in LANGUAGES:
+			_settings.language = language
+			await _look_at_hud(language)
+			await _look_at_cards(language)
+	_check("Крупные субтитры: в 1.3 раза больше обычных", current_scene.hud.line_label.get_theme_font_size(&"font_size") == 27)
+	_settings.large_subtitles = false
+	_check("Обычные субтитры возвращаются", current_scene.hud.line_label.get_theme_font_size(&"font_size") == 21)
+	_settings.language = "ru"
+
+
 func _look_at_menus(language: String) -> void:
 	var menu: Control = current_scene.get_node("MenuLayer/InteractiveMenu")
 	menu.open(Acts.Id.TRANSEPT)
@@ -505,7 +523,22 @@ func _look_at_menus(language: String) -> void:
 	menu.get_node("%SettingsButton").pressed.emit()
 	await _frames(3)
 	var panel: Control = menu.get_node("SettingsPanel")
-	var troubles: Array[String] = _look(panel.get_node("CenterBox/Panel"), language)
+	var troubles: Array[String] = []
+	for tab: int in 3:
+		panel.show_tab(tab)
+		await _frames(2)
+		troubles.append_array(_look(panel.get_node("CenterBox/Panel"), language))
+		for option: OptionSelector in panel.get_node("%Pages").get_child(tab).find_children("*", "OptionSelector"):
+			for i: int in option.options.size():
+				option.selected = i
+				# По бокам от текста стоят стрелки
+				if option.get_theme_font(&"font").get_string_size(option.atr(option.text), HORIZONTAL_ALIGNMENT_LEFT, -1, option.get_theme_font_size(&"font_size")).x > option.size.x - 56.0:
+					troubles.append("текст под стрелками: %s" % option.atr(option.text))
+				troubles.append_array(_look(option, language))
+	_report("Настройки, три вкладки", language, troubles)
+	panel.show_tab(1)
+	await _frames(2)
+	troubles = []
 	var width := (panel.get_node("CenterBox/Panel") as Control).size.x
 	# Самые длинные сообщения под клавишами не должны растолкать панель
 	for button: Button in panel.get_node("%Controls").find_children("*", "KeyBindButton"):
@@ -517,7 +550,7 @@ func _look_at_menus(language: String) -> void:
 		await _frames(1)
 		troubles.append_array(_look(panel.get_node("CenterBox/Panel"), language))
 		panel._stop_waiting(panel.keys_note)
-	_report("Настройки, ширина %d" % width, language, troubles)
+	_report("Настройки, сообщения о клавишах, ширина %d" % width, language, troubles)
 	panel.close()
 	menu.close()
 	var pause: Control = current_scene.get_node("MenuLayer/PauseMenu")
@@ -682,7 +715,11 @@ func _check_color() -> void:
 		menu.open(Acts.Id.NONE)
 		var found: Array[int] = [await _count_colored()]
 		menu.get_node("%SettingsButton").pressed.emit()
-		found.append(await _count_colored())
+		var on_tabs := 0
+		for tab: int in 3:
+			menu.get_node("SettingsPanel").show_tab(tab)
+			on_tabs += await _count_colored()
+		found.append(on_tabs)
 		(menu.get_node("SettingsPanel") as Control).close()
 		card.show()
 		found.append(await _count_colored())

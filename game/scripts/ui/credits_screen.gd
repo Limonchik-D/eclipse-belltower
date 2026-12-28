@@ -15,7 +15,14 @@ enum Phase { NONE, FINAL_TEXT, ROLL, LAST_WORD }
 @export var paragraph_pause: float = 4.2
 @export var text_hold_sec: float = 5.5
 @export var text_out_sec: float = 2.2
+## Дыхание с рассвета слышно ещё один-два выдоха, затем стихает: к титрам его уже нет.
+@export var breath_event: StringName = &"CalmBreath"
+@export var breath_text_sec: float = 7.0
+@export var breath_out_sec: float = 1.5
 @export_group("Титры")
+@export var theme_event: StringName = &"CreditsTheme"
+## Рассветный ветер переходит в тему титров за столько секунд.
+@export var theme_in_sec: float = 4.0
 ## Пикселей в секунду при высоте экрана 720.
 @export var roll_speed: float = 58.0
 @export var hurry_factor: float = 3.0
@@ -96,6 +103,9 @@ func play() -> void:
 	_hint.modulate.a = 0.0
 	_last_word.modulate.a = 0.0
 	phase = Phase.FINAL_TEXT
+	# Герой мог дойти с закрытым фонарём, а титры глушить нечему
+	AudioManager.set_lantern_open(true)
+	create_tween().tween_callback(AudioManager.fade_out.bind(breath_event, breath_out_sec)).set_delay(breath_text_sec)
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
 	for i: int in _paragraphs.size():
 		_paragraphs[i].modulate.a = 0.0
@@ -110,6 +120,7 @@ func _start_roll() -> void:
 	_roll.show()
 	_note_left = note_hold_sec
 	_content.position.y = size.y
+	AudioManager.play_ambience(theme_event, theme_in_sec)
 	set_process(true)
 	create_tween().tween_property(_hint, "modulate:a", 1.0, hint_fade_sec).set_delay(hint_delay)
 

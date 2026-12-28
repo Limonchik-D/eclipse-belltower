@@ -54,7 +54,7 @@ def save(name, signal, peak, fade_out=True):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "s.wav"
         with wave.open(str(path), "wb") as file:
-            file.setnchannels(1)
+            file.setnchannels(1 if signal.ndim == 1 else signal.shape[1])
             file.setsampwidth(2)
             file.setframerate(SR)
             file.writeframes((signal * 32767).astype(np.int16).tobytes())

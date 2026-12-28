@@ -26,6 +26,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/events/TurretDoorOpen.tres" id="TurretDoorOpen"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/DawnWind.tres" id="DawnWind"]
 [ext_resource type="AudioStream" path="res://assets/audio/events/CalmBreath.tres" id="CalmBreath"]
+[ext_resource type="AudioStream" path="res://assets/audio/events/CreditsTheme.tres" id="CreditsTheme"]
 
 [node name="AudioManager" type="Node"]
 process_mode = 3
@@ -47,6 +48,12 @@ bus = &"Ambience"
 editor_description = "Мягкий ветер в траве: рассвет и финальный текст Акта V."
 stream = ExtResource("DawnWind")
 volume_db = -7.0
+bus = &"Ambience"
+
+[node name="CreditsTheme" type="AudioStreamPlayer" parent="Ambience"]
+editor_description = "Тема титров: рассветный ветер, далёкий орган и редкий колокол. Запускает CreditsScreen."
+stream = ExtResource("CreditsTheme")
+volume_db = -6.0
 bus = &"Ambience"
 
 [node name="Events" type="Node" parent="."]

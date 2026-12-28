@@ -376,9 +376,8 @@ pause_game={
 
 [internationalization]
 
-locale/include_text_server_data=true
 locale/translations=PackedStringArray("res://assets/localization/translations.ru.translation", "res://assets/localization/translations.en.translation", "res://assets/localization/translations.zh_CN.translation", "res://assets/localization/translations.ja.translation")
-locale/fallback="en"
+locale/include_text_server_data=true
 
 [navigation]
 
@@ -391,6 +390,7 @@ godot_version="4.5.2-stable"
 
 [rendering]
 
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 textures/canvas_textures/default_texture_filter=2
 lights_and_shadows/directional_shadow/size=1024
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
@@ -400,6 +400,10 @@ lights_and_shadows/positional_shadow/atlas_size=1024
 
 [shader_globals]
 
+ink_brightness={
+"type": "float",
+"value": 1.0
+}
 ink_density={
 "type": "float",
 "value": 1.0

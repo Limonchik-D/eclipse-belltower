@@ -5,6 +5,10 @@ extends Node
 signal keys_changed
 ## Язык сменился. Обычные подписи движок переводит сам, сигнал нужен текстурам с надписями и собранным строкам.
 signal language_changed
+## Размер субтитров сменился.
+signal subtitles_changed
+
+enum WindowMode { FULLSCREEN, BORDERLESS, WINDOWED }
 
 const PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
@@ -23,24 +27,56 @@ const REBINDABLE: Dictionary[StringName, String] = {
 const RESERVED_KEYS: Array[Key] = [KEY_ESCAPE, KEY_TAB, KEY_F9, KEY_F12, KEY_PRINT, KEY_META, KEY_MENU]
 const KEY_NAMES: Dictionary[Key, String] = {KEY_SPACE: "KEY_SPACE", KEY_ENTER: "Enter", KEY_KP_ENTER: "Num Enter", KEY_BACKSPACE: "Backspace", KEY_CAPSLOCK: "Caps Lock", KEY_UP: "KEY_UP", KEY_DOWN: "KEY_DOWN", KEY_LEFT: "KEY_LEFT", KEY_RIGHT: "KEY_RIGHT"}
 
+## Разрешения на выбор. Родное разрешение монитора стоит в списке отдельно и записано нулём.
+const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+## Во сколько раз крупные субтитры больше обычных.
+const LARGE_SUBTITLE_SCALE: float = 1.3
+
 ## Множители к чувствительности, заданной в Player.tscn.
 var mouse_look: float = 1.0
 var stick_look: float = 1.0
+## Мышь и правый стик: вверх — смотреть вниз.
+var invert_y: bool = false
+## Меньше качать головой на ходу и при хромоте.
+var is_sway_reduced: bool = false
 ## Общая громкость от 0 до 1.
 var master_volume: float = 1.0:
 	set(value):
 		master_volume = clampf(value, 0.0, 1.0)
 		AudioServer.set_bus_volume_linear(0, master_volume)
+## Шаги, механизмы, Звонарь, удары и меню. Отдельно — ветер и ливень.
+var sfx_volume: float = 1.0:
+	set(value):
+		sfx_volume = clampf(value, 0.0, 1.0)
+		AudioManager.update_player_volumes()
+var ambience_volume: float = 1.0:
+	set(value):
+		ambience_volume = clampf(value, 0.0, 1.0)
+		AudioManager.update_player_volumes()
+## Режим окна, разрешение и V-Sync вступают в силу после apply_window(). При отладке игра открывается в окне.
+var window_mode: WindowMode = WindowMode.WINDOWED if OS.is_debug_build() else WindowMode.FULLSCREEN
+var resolution: Vector2i = RESOLUTIONS[0] if OS.is_debug_build() else Vector2i.ZERO
+var is_vsync_on: bool = true
 ## Масштаб рендера 3D от 0.75 до 1: меньше пикселей — выше FPS на слабой видеокарте. Интерфейс остаётся чётким.
 var render_scale: float = 1.0:
 	set(value):
 		render_scale = clampf(value, 0.75, 1.0)
-		(Engine.get_main_loop() as SceneTree).root.scaling_3d_scale = render_scale
+		_apply_render_scale()
 ## Плотность штриховки, зерна бумаги и чернильных точек от 0.5 до 1.25. Единица — рисунок, как он задуман.
 var ink_density: float = 1.0:
 	set(value):
 		ink_density = clampf(value, 0.5, 1.25)
 		RenderingServer.global_shader_parameter_set(&"ink_density", ink_density)
+## Яркость от 0.85 до 1.25: средние тона туши и бумаги. Чёрное и белое остаются на месте, см. ink_calibration.gdshaderinc.
+var brightness: float = 1.0:
+	set(value):
+		brightness = clampf(value, 0.85, 1.25)
+		RenderingServer.global_shader_parameter_set(&"ink_brightness", brightness)
+## Мысли, реплики и подписи карточек крупнее.
+var large_subtitles: bool = false:
+	set(value):
+		large_subtitles = value
+		subtitles_changed.emit()
 ## Язык всей игры, действует сразу.
 var language: String = SOURCE_LANGUAGE:
 	set(value):
@@ -49,6 +85,9 @@ var language: String = SOURCE_LANGUAGE:
 		_order_fonts()
 		_update_key_labels()
 		language_changed.emit()
+
+## Окном распоряжаются настройки. Автотесты, headless и игра внутри редактора оставляют его как есть.
+var is_window_managed: bool = false
 
 var _path: String = PATH
 var _is_test_run: bool = false
@@ -67,7 +106,9 @@ func _ready() -> void:
 		_default_keys[action] = get_key(action)
 	# Автотесты сверяют русские тексты, на каком бы языке ни работала система
 	language = SOURCE_LANGUAGE if _is_test_run else pick_language(OS.get_locale())
+	is_window_managed = not _is_test_run and DisplayServer.get_name() != "headless" and not Engine.is_embedded_in_editor()
 	load_settings()
+	apply_window()
 
 
 func _exit_tree() -> void:
@@ -85,6 +126,16 @@ func load_settings() -> void:
 	master_volume = _read_number(file, "master_volume", master_volume)
 	render_scale = _read_number(file, "render_scale", render_scale)
 	ink_density = _read_number(file, "ink_density", ink_density)
+	brightness = _read_number(file, "brightness", brightness)
+	sfx_volume = _read_number(file, "sfx_volume", sfx_volume)
+	ambience_volume = _read_number(file, "ambience_volume", ambience_volume)
+	invert_y = _read_flag(file, "invert_y", invert_y)
+	is_sway_reduced = _read_flag(file, "reduced_sway", is_sway_reduced)
+	large_subtitles = _read_flag(file, "large_subtitles", large_subtitles)
+	is_vsync_on = _read_flag(file, "vsync", is_vsync_on)
+	window_mode = clampi(int(_read_number(file, "window_mode", window_mode)), 0, WindowMode.size() - 1) as WindowMode
+	var saved: Variant = file.get_value(SECTION, "resolution", resolution)
+	resolution = saved if saved is Vector2i and (saved in RESOLUTIONS or saved == Vector2i.ZERO) else resolution
 	language = str(file.get_value(SECTION, "language", language))
 	_load_keys(file)
 
@@ -96,12 +147,66 @@ func save_settings() -> void:
 	file.set_value(SECTION, "master_volume", master_volume)
 	file.set_value(SECTION, "render_scale", render_scale)
 	file.set_value(SECTION, "ink_density", ink_density)
+	file.set_value(SECTION, "brightness", brightness)
+	file.set_value(SECTION, "sfx_volume", sfx_volume)
+	file.set_value(SECTION, "ambience_volume", ambience_volume)
+	file.set_value(SECTION, "invert_y", invert_y)
+	file.set_value(SECTION, "reduced_sway", is_sway_reduced)
+	file.set_value(SECTION, "large_subtitles", large_subtitles)
+	file.set_value(SECTION, "vsync", is_vsync_on)
+	file.set_value(SECTION, "window_mode", int(window_mode))
+	file.set_value(SECTION, "resolution", resolution)
 	file.set_value(SECTION, "language", language)
 	for action: StringName in REBINDABLE:
 		file.set_value(KEYS_SECTION, action, int(get_key(action)))
 	var error := file.save(_path)
 	if error != OK:
 		push_error("GameSettings: не удалось сохранить %s: %s" % [_path, error_string(error)])
+
+
+## Поставить окно по настройкам. Окно всегда целиком на экране: слишком большое ужимается с сохранением пропорций.
+func apply_window() -> void:
+	_apply_render_scale()
+	if not is_window_managed:
+		return
+	apply_vsync()
+	var window := get_window()
+	match window_mode:
+		WindowMode.FULLSCREEN:
+			window.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
+		WindowMode.BORDERLESS:
+			window.mode = Window.MODE_FULLSCREEN
+		WindowMode.WINDOWED:
+			window.mode = Window.MODE_WINDOWED
+			var free := DisplayServer.screen_get_usable_rect(window.current_screen)
+			var border := window.get_size_with_decorations() - window.size
+			var wanted := Vector2(get_native_resolution() if resolution == Vector2i.ZERO else resolution)
+			var room := Vector2(free.size - border)
+			window.size = Vector2i(wanted * minf(1.0, minf(room.x / wanted.x, room.y / wanted.y)))
+			window.position = free.position + (free.size - window.size - border) / 2 + window.position - window.get_position_with_decorations()
+
+
+func apply_vsync() -> void:
+	if is_window_managed:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_vsync_on else DisplayServer.VSYNC_DISABLED)
+
+
+## Разрешение монитора, на котором стоит окно. Без окна — ноль.
+func get_native_resolution() -> Vector2i:
+	return Vector2i.ZERO if DisplayServer.get_name() == "headless" else DisplayServer.screen_get_size(get_window().current_screen)
+
+
+## Во сколько раз увеличить субтитры.
+func get_subtitle_scale() -> float:
+	return LARGE_SUBTITLE_SCALE if large_subtitles else 1.0
+
+
+## Во весь экран картинка всегда выходит в родном разрешении монитора. Выбранное меньшее получает 3D, а текст остаётся резким.
+func _apply_render_scale() -> void:
+	var by_resolution := 1.0
+	if is_window_managed and window_mode != WindowMode.WINDOWED and resolution != Vector2i.ZERO:
+		by_resolution = minf(1.0, float(resolution.y) / get_native_resolution().y)
+	(Engine.get_main_loop() as SceneTree).root.scaling_3d_scale = render_scale * by_resolution
 
 
 ## Язык первого запуска по языку системы: «zh_TW» и «zh_Hans_CN» — китайский, незнакомый — английский.
@@ -218,3 +323,8 @@ func _load_keys(file: ConfigFile) -> void:
 func _read_number(file: ConfigFile, key: String, fallback: float) -> float:
 	var value: Variant = file.get_value(SECTION, key, fallback)
 	return value if value is float or value is int else fallback
+
+
+func _read_flag(file: ConfigFile, key: String, fallback: bool) -> bool:
+	var value: Variant = file.get_value(SECTION, key, fallback)
+	return value if value is bool else fallback

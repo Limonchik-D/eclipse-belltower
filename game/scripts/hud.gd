@@ -74,8 +74,10 @@ var _caught_tween: Tween
 @onready var stamina_fill: ColorRect = $HudRoot/StaminaLine/Fill
 @onready var line_panel: Control = $HudRoot/LinePanel
 @onready var line_label: Label = $HudRoot/LinePanel/Content/Label
+@onready var _line_font_size: int = line_label.get_theme_font_size(&"font_size")
 ## Панель стоит на якорях, всплывает её содержимое.
 @onready var _line_content: Control = $HudRoot/LinePanel/Content
+@onready var _line_width: float = _line_content.size.x - 2.0 * line_label.offset_left
 @onready var act_title: Control = $ActTitle
 @onready var act_title_label: Label = %ActTitleLabel
 @onready var caught_overlay: Control = $CaughtOverlay
@@ -91,7 +93,9 @@ var _caught_tween: Tween
 func _ready() -> void:
 	retry_button.pressed.connect(retry_requested.emit)
 	GameSettings.keys_changed.connect(_update_texts)
+	GameSettings.subtitles_changed.connect(_fit_line)
 	_update_texts()
+	_fit_line()
 	hud_root.hide()
 	new_clue_indicator.hide()
 	clear()
@@ -271,6 +275,15 @@ func _show_line(text: String, line_format: String) -> void:
 	_line_tween.tween_callback(line_panel.hide)
 	if _are_lines_held:
 		_line_tween.pause()
+
+
+## Крупным буквам — и строка шире: слова переносятся там же, где у обычных.
+func _fit_line() -> void:
+	var text_scale := GameSettings.get_subtitle_scale()
+	line_label.add_theme_font_size_override(&"font_size", roundi(_line_font_size * text_scale))
+	var margin := (_line_content.size.x - _line_width * text_scale) * 0.5
+	line_label.offset_left = margin
+	line_label.offset_right = -margin
 
 
 func show_act_title(text: String) -> void:

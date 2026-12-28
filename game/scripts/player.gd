@@ -74,6 +74,8 @@ signal sprint_refused
 @export var gravity: float = 16.0
 @export var bob_frequency: float = 7.8
 @export var bob_amplitude: float = 0.048
+## Настройка «Покачивание камеры: сниженное»: доля обычного размаха головы и крена хромоты.
+@export_range(0.0, 1.0) var reduced_sway: float = 0.4
 @export var lantern_max_sway_deg: float = 6.5
 @export var lantern_max_tilt_deg: float = 4.5
 @export var lantern_sway_damping: float = 7.0
@@ -398,7 +400,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var mm := event as InputEventMouseMotion
 		var yaw_delta := -mm.relative.x * mouse_sensitivity * GameSettings.mouse_look * _look_scale
-		var pitch_delta := -mm.relative.y * mouse_sensitivity * GameSettings.mouse_look * _look_scale
+		var pitch_delta := -mm.relative.y * mouse_sensitivity * GameSettings.mouse_look * _look_scale * _get_pitch_sign()
 		_fight_steering(absf(yaw_delta) + absf(pitch_delta))
 		rotate_y(yaw_delta)
 		var prev_pitch := _pitch
@@ -429,6 +431,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 
+## Инверсия оси Y переворачивает и мышь, и стик.
+func _get_pitch_sign() -> float:
+	return -1.0 if GameSettings.invert_y else 1.0
+
+
 func _physics_process(delta: float) -> void:
 	var is_guided := guided_way != Vector3.ZERO
 	if not controls_enabled and not is_guided:
@@ -448,7 +455,7 @@ func _physics_process(delta: float) -> void:
 	if absf(look_y) > 0.18 and not is_reading:
 		var prev_pitch := _pitch
 		_fight_steering(absf(look_y * stick_speed * delta))
-		_pitch = clampf(_pitch - look_y * stick_speed * delta, deg_to_rad(-78.0), deg_to_rad(78.0))
+		_pitch = clampf(_pitch - look_y * stick_speed * delta * _get_pitch_sign(), deg_to_rad(-78.0), deg_to_rad(78.0))
 		head.rotation.x = _pitch
 		_turn_lag_target.y = clampf(_turn_lag_target.y + (_pitch - prev_pitch) * 0.30, -max_tilt_x, max_tilt_x)
 
@@ -507,6 +514,9 @@ func _physics_process(delta: float) -> void:
 				noise_made.emit(global_position, sprint_noise_radius)
 		_last_step_sin = sin_bob
 
+	if GameSettings.is_sway_reduced:
+		cam_target_pos *= reduced_sway
+		roll *= reduced_sway
 	var cam_damp := 1.0 - exp(-9.0 * delta)
 	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
 	if ChapterManager.player_wounded:

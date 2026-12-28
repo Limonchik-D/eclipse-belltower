@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/crypt_ambience.mp3" id="1_lxigx"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/crypt_ambience.ogg" id="1_lxigx"]
 
 [resource]
 streams_count = 1

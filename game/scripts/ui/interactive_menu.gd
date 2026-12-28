@@ -10,8 +10,12 @@ signal quit_requested
 ## Кадры поворота слева направо, на равных углах.
 @export var frames: SpriteFrames
 @export var animation: StringName = &"default"
-## Чем больше, тем быстрее взгляд догоняет курсор.
-@export var follow_response: float = 4.0
+## Столько секунд Звонарь не замечает, что курсор ушёл: голова тяжёлая и трогается не сразу.
+@export var gaze_delay_sec: float = 0.22
+## Доля полного поворота в секунду. Быстрее голова не идёт, как ни дёргай мышь.
+@export var max_turn_speed: float = 0.50
+## Разгон и торможение, доля полного поворота в секунду за секунду. От края до края выходит около 2.2 с.
+@export var turn_acceleration: float = 3.0
 @export_range(0.0, 1.0) var stick_deadzone: float = 0.15
 
 ## Первый пункт, когда есть сохранение. %s — номер акта.
@@ -19,9 +23,12 @@ signal quit_requested
 
 ## Куда смотрит герой: 0 — левый край, 1 — правый.
 var look_position: float = 0.5
-var frame_index: int = -1
+## Скорость поворота, со знаком.
+var turn_speed: float = 0.0
 
 var _look_target: float = 0.5
+var _gaze_wait: float = 0.0
+var _shown_position: float = -1.0
 var _saved_act: Acts.Id = Acts.Id.NONE
 
 @onready var _picture: TextureRect = $Picture
@@ -56,7 +63,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	look_position = lerpf(look_position, _look_target, 1.0 - exp(-follow_response * delta))
+	_turn_head(delta)
 	_show_frame()
 
 
@@ -80,13 +87,41 @@ func _update_continue_text() -> void:
 	_continue_button.text = tr(continue_text) % Acts.NUMERALS[_saved_act]
 
 
-func _show_frame() -> void:
-	var index := roundi(look_position * (frames.get_frame_count(animation) - 1))
-	if index == frame_index:
+func _turn_head(delta: float) -> void:
+	# Цель — всегда целый кадр: в покое картинка резкая, без следа соседнего
+	var last := frames.get_frame_count(animation) - 1
+	var target := roundf(_look_target * last) / last
+	var way := target - look_position
+	if is_zero_approx(turn_speed):
+		if is_zero_approx(way):
+			_gaze_wait = 0.0
+			return
+		_gaze_wait += delta
+		if _gaze_wait < gaze_delay_sec:
+			return
+	# Скорость, с которой ещё можно плавно встать точно на цели
+	var wanted := signf(way) * minf(max_turn_speed, sqrt(2.0 * turn_acceleration * absf(way)))
+	turn_speed = move_toward(turn_speed, wanted, turn_acceleration * delta)
+	if absf(way) <= absf(turn_speed) * delta and absf(turn_speed) <= 3.0 * turn_acceleration * delta:
+		look_position = target
+		turn_speed = 0.0
+		_gaze_wait = 0.0
 		return
-	frame_index = index
+	look_position = clampf(look_position + turn_speed * delta, 0.0, 1.0)
+
+
+## Между двумя кадрами ролика шейдер показывает их смесь, поэтому поворот не щёлкает.
+func _show_frame() -> void:
+	if look_position == _shown_position:
+		return
+	_shown_position = look_position
+	var last := frames.get_frame_count(animation) - 1
+	var index := mini(floori(look_position * last + 0.001), last - 1)
 	_picture.texture = frames.get_frame_texture(animation, index)
-	(_picture.material as ShaderMaterial).set_shader_parameter(&"frame", index)
+	var rain := _picture.material as ShaderMaterial
+	rain.set_shader_parameter(&"next_picture", frames.get_frame_texture(animation, index + 1))
+	rain.set_shader_parameter(&"frame", index)
+	rain.set_shader_parameter(&"blend", clampf(look_position * last - index, 0.0, 1.0))
 
 
 func _open_settings() -> void:

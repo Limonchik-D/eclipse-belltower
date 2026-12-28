@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsPanel.tscn" id="3"]
 [ext_resource type="SpriteFrames" path="res://assets/ui/menu/menu_veo.tres" id="4"]
 [ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_16.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu/menu_veo_17.png" id="next"]
 [ext_resource type="Shader" path="res://assets/shaders/menu_rain.gdshader" id="rain"]
 [ext_resource type="Texture2D" path="res://assets/ui/menu/menu_sky_matte.png" id="mattes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GothicMenuButton.tscn" id="item"]
@@ -20,6 +21,8 @@ height = 4
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rain"]
 shader = ExtResource("rain")
+shader_parameter/next_picture = ExtResource("next")
+shader_parameter/blend = 0.0
 shader_parameter/sky_mattes = ExtResource("mattes")
 shader_parameter/matte_grid = Vector2(6, 6)
 shader_parameter/frame = 15

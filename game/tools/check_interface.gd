@@ -2,7 +2,7 @@ extends SceneTree
 ## Автопроверка интерфейса: меню, настройки, пауза, чистый HUD, подсказки, гравюра, мысли, дверь между актами и удержание E.
 ## Запуск из корня репозитория:
 ## godot --headless --path game --fixed-fps 60 -s res://tools/check_interface.gd
-## Настройки игрока в user://settings.cfg автотест не трогает: у него свой файл. Части можно гонять порознь и одновременно: -- menu, -- play, -- exits, -- journal, -- ink в конце команды. Часть ink нужна ещё раз с окном, без --headless. Код выхода 1, если есть провал.
+## Настройки игрока в user://settings.cfg автотест не трогает: у него свой файл. Части можно гонять порознь и одновременно: -- menu, -- play, -- exits, -- journal, -- ink в конце команды. Часть ink нужна ещё раз с окном, без --headless; часть window — только с окном, она меняет режим экрана. Код выхода 1, если есть провал.
 
 const HOLD_PART: float = 1.0
 
@@ -28,12 +28,14 @@ func _run() -> void:
 		await _open_game()
 		await _check_menu()
 		_check_settings()
+		await _check_tabs()
 		await _check_keys()
 	if parts.is_empty() or "play" in parts:
 		await _open_game()
 		await _check_act1()
 		await _check_engraving()
 		await _check_lines()
+		await _check_camera_settings()
 		await _check_pause()
 		await _check_door(true, 0.0)
 		await _check_seals()
@@ -44,6 +46,8 @@ func _run() -> void:
 	if parts.is_empty() or "journal" in parts:
 		await _check_journal()
 		_check_old_name()
+	if "window" in parts:
+		await _check_window()
 	if parts.is_empty() or "ink" in parts:
 		await _check_ink()
 	print("ИТОГ: %s" % ("все проверки пройдены" if _failed == 0 else "провалов: %d" % _failed))
@@ -76,20 +80,65 @@ func _check_menu() -> void:
 			_check("Меню: кадр %d серый, 1280×720" % (i + 1), false)
 	for step: Array in [[0.0, 0], [1.0, 30], [0.5, 15]]:
 		_move_mouse(step[0])
-		await _frames(2)
-		var first: int = menu.frame_index
-		await _wait(2.0)
-		_check("Меню: курсор X=%.0f%%, плавно до кадра %d" % [step[0] * 100.0, step[1] + 1], menu.frame_index == step[1] and first != step[1])
+		var start: float = menu.look_position
+		await _wait(menu.gaze_delay_sec - 0.05)
+		var waited: float = menu.look_position
+		await _wait(0.25)
+		var moved: float = menu.look_position
+		await _wait(2.2)
+		_check("Меню: курсор X=%.0f%%, взгляд ждёт %.2f с, потом идёт до кадра %d" % [step[0] * 100.0, menu.gaze_delay_sec, step[1] + 1], waited == start and moved != start and _get_menu_frame(menu) == step[1])
+	await _check_gaze(menu)
 	for step: Array in [[-1.0, 0], [0.0, 15], [1.0, 30]]:
 		var stick := InputEventJoypadMotion.new()
 		stick.axis = JOY_AXIS_LEFT_X
 		stick.axis_value = step[0]
 		root.push_input(stick)
-		await _wait(2.0)
-		_check("Меню: стик %.0f" % step[0], absi(menu.frame_index - step[1]) <= 1, "кадр %d" % (menu.frame_index + 1))
+		await _wait(2.6)
+		_check("Меню: стик %.0f" % step[0], _get_menu_frame(menu) == step[1], "кадр %d" % (_get_menu_frame(menu) + 1))
 	menu.get_node("%SettingsButton").pressed.emit()
 	var panel: Control = menu.get_node("SettingsPanel")
 	_check("Меню: настройки открываются поверх", panel.visible and not menu.get_node("Menu").visible)
+
+
+## Кадр, на котором голова стоит. Между кадрами — минус один.
+func _get_menu_frame(menu: Control) -> int:
+	var place: float = menu.look_position * (menu.frames.get_frame_count(menu.animation) - 1)
+	var blend: float = (menu.get_node("Picture").material as ShaderMaterial).get_shader_parameter(&"blend")
+	return roundi(place) if is_equal_approx(place, roundf(place)) and (is_zero_approx(blend) or is_equal_approx(blend, 1.0)) else -1
+
+
+## Мышь дёргают от края к краю каждые три кадра — голова идёт не быстрее предела и без рывков. Затем полный проход от края до края.
+func _check_gaze(menu: Control) -> void:
+	var fastest := 0.0
+	var sharpest := 0.0
+	var mixed := 0
+	var last_speed := 0.0
+	var place: float = menu.look_position
+	var rain := menu.get_node("Picture").material as ShaderMaterial
+	for i: int in 240:
+		if i % 3 == 0:
+			_move_mouse(1.0 if i % 60 < 40 else 0.0)
+		await process_frame
+		var speed: float = (menu.look_position - place) * 60.0
+		place = menu.look_position
+		fastest = maxf(fastest, absf(speed))
+		sharpest = maxf(sharpest, absf(speed - last_speed) * 60.0)
+		last_speed = speed
+		var blend: float = rain.get_shader_parameter(&"blend")
+		mixed += int(blend > 0.05 and blend < 0.95)
+	_check("Меню: рывки мыши не ускоряют голову", fastest > 0.4 and fastest <= menu.max_turn_speed + 0.01, "%.2f полного поворота в секунду" % fastest)
+	# У самой цели голова встаёт за один кадр с хода в несколько сотых поворота в секунду: глазу это не видно
+	_check("Меню: разгон и торможение плавные", sharpest <= menu.turn_acceleration * 3.0, "%.1f" % sharpest)
+	_check("Меню: между кадрами видна их смесь", mixed > 60, "%d кадров игры из 240" % mixed)
+	_move_mouse(0.0)
+	await _wait(3.0)
+	_move_mouse(1.0)
+	var time := 0.0
+	while menu.look_position < 1.0 and time < 4.0:
+		await process_frame
+		if menu.look_position > 0.0:
+			time += 1.0 / 60.0
+	_check("Меню: от края до края 1.8–2.2 с", time >= 1.8 and time <= 2.2, "%.2f с" % time)
 
 
 ## Запись на диск и чтение, как после перезапуска игры. Файл игрока при этом цел.
@@ -97,29 +146,183 @@ func _check_settings() -> void:
 	_check("Настройки: автотест пишет в свой файл", _settings._path != _settings.PATH and _settings._path.contains("test"))
 	var player_file := FileAccess.get_file_as_bytes(_settings.PATH)
 	var panel: Control = _shell.get_node("MenuLayer/InteractiveMenu/SettingsPanel")
-	var names: Array[String] = ["mouse_look", "stick_look", "master_volume", "render_scale", "ink_density"]
-	var values: Array[float] = [1.5, 0.7, 0.4, 0.8, 1.25]
+	var names: Array[String] = ["mouse_look", "stick_look", "master_volume", "render_scale", "ink_density", "brightness", "sfx_volume", "ambience_volume"]
+	var values: Array[float] = [1.5, 0.7, 0.4, 0.8, 1.25, 0.85, 0.5, 0.0]
 	for i: int in names.size():
-		panel.get_node("%" + ["MouseSlider", "StickSlider", "VolumeSlider", "RenderSlider", "InkSlider"][i]).value = values[i]
+		panel.get_node("%" + ["MouseSlider", "StickSlider", "VolumeSlider", "RenderSlider", "InkSlider", "BrightnessSlider", "SfxSlider", "AmbienceSlider"][i]).value = values[i]
 	_check("Настройки: громкость слышна сразу", is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.4))
 	_check("Настройки: масштаб рендера 3D действует сразу", is_equal_approx(root.scaling_3d_scale, 0.8) and tr(panel.get_node("%RenderValue").text) == "80 %", tr(panel.get_node("%RenderValue").text))
 	var ink: HSlider = panel.get_node("%InkSlider")
 	_check("Штриховка: ползунок 50–125 %, подпись меняется", ink.min_value == 0.5 and ink.max_value == 1.25 and tr(panel.get_node("%InkValue").text) == "125 %", tr(panel.get_node("%InkValue").text))
+	var bright: HSlider = panel.get_node("%BrightnessSlider")
+	_check("Яркость: ползунок 85–125 %, исходно 100 %", bright.min_value == 0.85 and bright.max_value == 1.25)
+	_check("Громкость: SFX — шаги, механизмы, Звонарь, интерфейс", [&"Footsteps", &"SFX", &"Bellringer", &"UI"].all(func(bus: StringName) -> bool: return is_equal_approx(_get_bus_db(bus) - _audio._bus_volumes[bus], linear_to_db(0.5))))
+	_check("Громкость: окружение и ливень на нуле молчат", _get_bus_db(&"Ambience") <= -80.0 and _get_bus_db(&"Rain") <= -80.0)
+	# Списки: щелчок по правой половине, по левой, клавиши вправо и влево, круг
+	for option_name: String in ["%WindowOption", "%ResolutionOption", "%VsyncOption", "%InvertOption", "%SwayOption", "%SubtitleOption"]:
+		var option: OptionSelector = panel.get_node(option_name)
+		var first := option.selected
+		var seen: Array[int] = []
+		for way: Array in [[true, 0.8], [true, 0.2], [false, KEY_RIGHT], [false, KEY_LEFT]]:
+			option._gui_input(_make_click(option, way[1]) if way[0] else _make_key(way[1]))
+			seen.append(option.selected)
+		var next := (first + 1) % option.options.size()
+		_check("Список %s: мышь и клавиши, по кругу" % option.name, seen == [next, first, next, first], str(seen))
+		for i: int in option.options.size() - 1:
+			option._gui_input(_make_key(KEY_RIGHT))
+	var chosen: Array = _get_choices()
 	panel.close()
 	for value_name: String in names:
 		_settings.set(value_name, 1.0)
+	_set_choices([0, Vector2i(1600, 900), true, false, false, false])
 	_settings.load_settings()
+	_check("Настройки: окно, V-Sync, инверсия, покачивание, субтитры читаются с диска", _get_choices() == chosen and chosen.slice(3) == [true, true, true], str(chosen))
 	_check("Настройки: читаются с диска", range(names.size()).all(func(i: int) -> bool: return is_equal_approx(_settings.get(names[i]), values[i])), str(names.map(func(value_name: String) -> float: return _settings.get(value_name))))
 	var broken := ConfigFile.new()
 	broken.set_value("settings", "mouse_look", "много")
 	broken.set_value("settings", "ink_density", 9.0)
+	broken.set_value("settings", "brightness", 0.0)
+	broken.set_value("settings", "window_mode", 77)
+	broken.set_value("settings", "resolution", Vector2i(3, 3))
+	broken.set_value("settings", "invert_y", "да")
 	broken.save(_settings._path)
 	_settings.load_settings()
-	_check("Настройки: испорченное число не читается, лишнее ограничено", is_equal_approx(_settings.mouse_look, 1.5) and is_equal_approx(_settings.ink_density, 1.25))
+	_check("Настройки: испорченное число не читается, лишнее ограничено", is_equal_approx(_settings.mouse_look, 1.5) and is_equal_approx(_settings.ink_density, 1.25) and is_equal_approx(_settings.brightness, 0.85) and _get_choices().slice(0, 4) == [2, chosen[1], chosen[2], chosen[3]], str(_get_choices()))
+	_set_choices([2, Vector2i(1280, 720), true, false, false, false])
 	for value_name: String in names:
 		_settings.set(value_name, 1.0)
 	_settings.save_settings()
 	_check("Настройки: файл игрока не изменился", FileAccess.get_file_as_bytes(_settings.PATH) == player_file)
+
+
+func _get_bus_db(bus: StringName) -> float:
+	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
+
+
+func _get_choices() -> Array:
+	return [_settings.window_mode, _settings.resolution, _settings.is_vsync_on, _settings.invert_y, _settings.is_sway_reduced, _settings.large_subtitles]
+
+
+func _set_choices(values: Array) -> void:
+	for i: int in 6:
+		_settings.set(["window_mode", "resolution", "is_vsync_on", "invert_y", "is_sway_reduced", "large_subtitles"][i], values[i])
+
+
+func _make_click(option: Control, ratio: float) -> InputEventMouseButton:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = option.size * Vector2(ratio, 0.5)
+	return click
+
+
+func _make_key(key: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	return event
+
+
+## Вкладки: мышь, Page Up и Page Down, LB и RB. Панель при этом не меняет размер и целиком на экране.
+func _check_tabs() -> void:
+	var menu: Control = _shell.get_node("MenuLayer/InteractiveMenu")
+	menu.get_node("%SettingsButton").pressed.emit()
+	await _frames(2)
+	var panel: Control = menu.get_node("SettingsPanel")
+	var pages: Array[Node] = panel.get_node("%Pages").get_children()
+	var tabs: Array[Node] = panel.get_node("%Tabs").get_children()
+	var get_shown := func() -> int: return pages.find_custom(func(page: Control) -> bool: return page.visible) if pages.filter(func(page: Control) -> bool: return page.visible).size() == 1 else -1
+	_check("Вкладки: открыта первая, фокус на ней", tabs.size() == 3 and get_shown.call() == 0 and tabs[0].has_focus() and tabs[0].is_active)
+	var sizes: Array[Vector2] = []
+	for i: int in [1, 2, 0]:
+		tabs[i].pressed.emit()
+		await _wait(0.2)
+		sizes.append((panel.get_node("CenterBox/Panel") as Control).size)
+		_check("Вкладки: «%s» — указатели только у неё" % tr(tabs[i].text), get_shown.call() == i and tabs.map(func(tab: Control) -> bool: return tab.get_node("Pointers").modulate.a > 0.99) == [i == 0, i == 1, i == 2])
+	_check("Панель настроек целиком на экране 1280×720 и не прыгает", sizes[0] == sizes[1] and sizes[1] == sizes[2] and sizes[0].y <= 716.0 and sizes[0].x <= 1276.0, str(sizes))
+	await _key(KEY_PAGEDOWN)
+	var by_key: int = get_shown.call()
+	await _key(KEY_PAGEUP)
+	await _key(KEY_PAGEUP)
+	_check("Вкладки: Page Down и Page Up, по кругу", by_key == 1 and get_shown.call() == 2)
+	for case: Array in [[JOY_BUTTON_RIGHT_SHOULDER, 0], [JOY_BUTTON_LEFT_SHOULDER, 2]]:
+		for pressed: bool in [true, false]:
+			var button := InputEventJoypadButton.new()
+			button.button_index = case[0]
+			button.pressed = pressed
+			Input.parse_input_event(button)
+			await _frames(2)
+		_check("Вкладки: %s" % ("RB" if case[0] == JOY_BUTTON_RIGHT_SHOULDER else "LB"), get_shown.call() == case[1])
+	# С вкладки вниз — к её настройкам, а не мимо
+	for i: int in 3:
+		panel.show_tab(i)
+		await _frames(2)
+		await _key(KEY_DOWN)
+		_check("Вкладки: вниз с «%s» — к её настройкам" % tr(tabs[i].text), pages[i].is_ancestor_of(root.gui_get_focus_owner()), str(root.gui_get_focus_owner()))
+	panel.close()
+
+
+## Инверсия оси Y и сниженное покачивание — на живом герое.
+func _check_camera_settings() -> void:
+	await _stand(Vector3(0.0, 0.05, 0.0), Vector3(0.0, 1.5, -8.0))
+	var turns: Array[float] = []
+	for is_inverted: bool in [false, true]:
+		_settings.invert_y = is_inverted
+		_player._pitch = 0.0
+		for value: float in [0.8, 0.0]:
+			var stick := InputEventJoypadMotion.new()
+			stick.axis = JOY_AXIS_RIGHT_Y
+			stick.axis_value = value
+			Input.parse_input_event(stick)
+			await _frames(12)
+		turns.append(_player._pitch)
+		turns.append(_player._get_pitch_sign())
+	_settings.invert_y = false
+	_check("Инверсия оси Y: стик вниз смотрит вверх, мышь переворачивает тот же знак", turns[0] < -0.02 and is_equal_approx(turns[0], -turns[2]) and turns[1] == 1.0 and turns[3] == -1.0, str(turns))
+	var sways: Array[float] = []
+	for is_reduced: bool in [false, true]:
+		_settings.is_sway_reduced = is_reduced
+		await _stand(Vector3(0.0, 0.05, 4.0), Vector3(0.0, 1.5, -8.0))
+		_player._bob_phase = 0.0
+		_player.camera.position = Vector3.ZERO
+		Input.action_press("move_forward")
+		var sway := 0.0
+		for i: int in 90:
+			await physics_frame
+			sway = maxf(sway, absf(_player.camera.position.y))
+		Input.action_release("move_forward")
+		sways.append(sway)
+	_settings.is_sway_reduced = false
+	_check("Покачивание камеры: сниженное в 2.5 раза меньше", sways[0] > 0.02 and absf(sways[0] / sways[1] - 2.5) < 0.1, "%.4f и %.4f м" % [sways[0], sways[1]])
+
+
+## Только с окном: режимы окна по-настоящему. Слишком большое окно ужимается, а не вылезает за экран.
+func _check_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var screen := DisplayServer.screen_get_size(root.current_screen)
+	_settings.is_window_managed = true
+	for case: Array in [[2, Vector2i(1280, 720)], [2, Vector2i(2560, 1440)], [1, Vector2i(1280, 720)], [0, Vector2i.ZERO], [0, Vector2i(1280, 720)], [2, Vector2i(1280, 720)]]:
+		_settings.window_mode = case[0]
+		_settings.resolution = case[1]
+		_settings.apply_window()
+		await create_timer(0.7).timeout
+		var free := DisplayServer.screen_get_usable_rect(root.current_screen)
+		var window := Rect2i(root.position, root.size)
+		var scale := root.scaling_3d_scale
+		var details := "окно %s, экран %s, 3D %.2f" % [window, screen, scale]
+		if case[0] == 2:
+			var is_whole: bool = window.size == case[1] or (case[1].y > free.size.y and absf(window.size.aspect() - 16.0 / 9.0) < 0.01)
+			_check("Окно %s: целиком на экране, рамка видна" % case[1], root.mode == Window.MODE_WINDOWED and free.encloses(window) and root.get_position_with_decorations().y >= free.position.y and is_whole and scale == 1.0, details)
+		else:
+			var wanted := 1.0 if case[1] == Vector2i.ZERO else minf(1.0, float(case[1].y) / screen.y)
+			_check("%s, %s: во весь экран, 3D в выбранном разрешении" % [["Полноэкранный", "Без рамок"][case[0]], case[1]], root.mode == [Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_FULLSCREEN][case[0]] and absi(window.size.y - screen.y) <= 2 and is_equal_approx(scale, wanted), details)
+	for is_on: bool in [false, true]:
+		_settings.is_vsync_on = is_on
+		_settings.apply_vsync()
+		_check("V-Sync: %s" % is_on, (DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_ENABLED) == is_on)
+	_settings.is_window_managed = false
 
 
 ## Переназначение клавиш из панели: ввод, Esc, повтор, запрет, запись, испорченный файл, сброс.
@@ -132,7 +335,6 @@ func _check_keys() -> void:
 	for button: Button in panel.get_node("%Controls").find_children("*", "KeyBindButton", true, false):
 		buttons[button.action] = button
 	_check("Клавиши: восемь действий, исходные W S A D Shift F E J", buttons.size() == 8 and ["move_forward", "move_back", "move_left", "move_right", "sprint", "toggle_lantern", "interact", "journal"].map(func(action: String) -> String: return tr(buttons[action].text)) == ["W", "S", "A", "D", "Shift", "F", "E", "J"], str(buttons.values().map(func(button: Button) -> String: return tr(button.text))))
-	_check("Панель настроек целиком на экране 1280×720", panel.get_node("CenterBox/Panel").size.y <= 716.0 and panel.get_node("CenterBox/Panel").size.x <= 1276.0, str(panel.get_node("CenterBox/Panel").size))
 	var message: Label = panel.get_node("%KeysMessage")
 	var use := buttons[&"interact"]
 	use.pressed.emit()

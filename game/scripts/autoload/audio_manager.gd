@@ -7,6 +7,13 @@ const OPEN_CUTOFF_HZ: float = 20500.0
 ## Шины игры, которые глохнут на паузе. BellringerSteps идёт через Bellringer. Rain от фонаря, темноты и колокольчика не зависит: ливень глушат только место игрока, пауза и ложное чудо. UI сюда не входит: меню звучит чисто.
 const PAUSED_BUSES: Array[StringName] = [&"Ambience", &"Footsteps", &"SFX", &"Bellringer", &"Rain"]
 const PAUSE_EFFECT_NAME: String = "PauseMuffle"
+## Каким ползунком настроек слушается шина. BellringerSteps идёт через Bellringer.
+const VOLUME_SETTINGS: Dictionary[StringName, StringName] = {
+	&"Footsteps": &"sfx_volume", &"SFX": &"sfx_volume", &"Bellringer": &"sfx_volume", &"UI": &"sfx_volume",
+	&"Ambience": &"ambience_volume", &"Rain": &"ambience_volume",
+}
+## Ползунок на нуле: шина молчит.
+const OFF_DB: float = -80.0
 
 @export_group("Смена эмбиента")
 @export var ambience_fade_duration: float = 1.5
@@ -58,7 +65,7 @@ var _pause_tween: Tween
 var _muffle_amount: float = 0.0
 var _hush_amount: float = 0.0
 var _pause_amount: float = 0.0
-## Громкость шин PAUSED_BUSES вне паузы, как в default_bus_layout.tres.
+## Громкость шин без приглушений и настроек игрока, как в default_bus_layout.tres.
 var _bus_volumes: Dictionary[StringName, float] = {}
 var _lantern_open: bool = true
 var _has_threat: bool = false
@@ -81,7 +88,7 @@ func _ready() -> void:
 		for player: AudioStreamPlayer in group.get_children():
 			_events[player.name] = player
 			_base_volumes[player.name] = player.volume_db
-	for bus: StringName in PAUSED_BUSES:
+	for bus: StringName in VOLUME_SETTINGS:
 		_bus_volumes[bus] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 
 
@@ -100,7 +107,7 @@ func play(event: StringName, boost_db: float = 0.0) -> void:
 
 
 ## Плавно сменить фоновую петлю. Повторный вызов с той же петлёй ничего не меняет.
-func play_ambience(event: StringName) -> void:
+func play_ambience(event: StringName, seconds: float = ambience_fade_duration) -> void:
 	if event == _current_ambience:
 		return
 	var old_player: AudioStreamPlayer = _events.get(_current_ambience)
@@ -110,9 +117,9 @@ func play_ambience(event: StringName) -> void:
 	_ambience_tween = create_tween().set_parallel()
 	new_player.volume_db = SILENT_DB
 	new_player.play()
-	_ambience_tween.tween_property(new_player, "volume_db", _base_volumes[event], ambience_fade_duration)
+	_ambience_tween.tween_property(new_player, "volume_db", _base_volumes[event], seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if old_player != null:
-		_ambience_tween.tween_property(old_player, "volume_db", SILENT_DB, ambience_fade_duration)
+		_ambience_tween.tween_property(old_player, "volume_db", SILENT_DB, seconds)
 		_ambience_tween.chain().tween_callback(old_player.stop)
 
 
@@ -124,16 +131,21 @@ func fade_in(event: StringName, seconds: float) -> void:
 	create_tween().tween_property(player, "volume_db", _base_volumes[event], seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+## Петля уходит в тишину и останавливается.
+func fade_out(event: StringName, seconds: float) -> void:
+	var player := _events[event]
+	var tween := create_tween()
+	tween.tween_property(player, "volume_db", SILENT_DB, seconds)
+	tween.tween_callback(player.stop)
+
+
 ## Всё, что ещё звучит, стихает до полной тишины.
 func fall_silent(seconds: float) -> void:
 	_kill(_ambience_tween)
 	_current_ambience = &""
 	for event: StringName in _events:
-		var player := _events[event]
-		if player.playing:
-			var tween := create_tween()
-			tween.tween_property(player, "volume_db", SILENT_DB, seconds)
-			tween.tween_callback(player.stop)
+		if _events[event].playing:
+			fade_out(event, seconds)
 
 
 func set_footstep_reverb(room_size: float, wet: float) -> void:
@@ -197,6 +209,12 @@ func reset_effects() -> void:
 	set_bellringer_behind_stone(false)
 
 
+## Игрок двинул ползунок «Звуковые эффекты» или «Окружение и ветер».
+func update_player_volumes() -> void:
+	for bus: StringName in VOLUME_SETTINGS:
+		_update_bus_volume(bus)
+
+
 ## Новая игра: AudioManager переживает смену сцены, поэтому возвращается к исходному состоянию сам.
 func reset() -> void:
 	reset_effects()
@@ -233,9 +251,12 @@ func _apply_pause_muffle(amount: float) -> void:
 		_update_bus_volume(bus)
 
 
-## Громкость шины — исходная плюс всё, что её сейчас глушит.
+## Громкость шины — исходная, ползунок игрока и всё, что её сейчас глушит.
 func _update_bus_volume(bus: StringName) -> void:
-	var volume := _bus_volumes[bus] + pause_volume_db * _pause_amount
+	var by_player: float = GameSettings.get(VOLUME_SETTINGS[bus])
+	var volume := _bus_volumes[bus] + maxf(linear_to_db(by_player), OFF_DB)
+	if bus in PAUSED_BUSES:
+		volume += pause_volume_db * _pause_amount
 	if bus == &"Ambience":
 		volume += muffle_volume_db * _muffle_amount + hush_volume_db * _hush_amount
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), volume)

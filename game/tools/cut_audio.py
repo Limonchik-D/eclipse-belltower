@@ -22,15 +22,21 @@ WIND = "ветер глухой гул.mp3"
 RAIN = "storm_rain.mp3"
 HEAVY_STEPS = "Медленые глухие шаги для большого существа.mp3"
 DOOR_OPEN = "Открытие двери.mp3"
-BELL = "bellringer_bell/"
-BELL_PATROL_1 = BELL + "для патруля Звонаря/Single_heavy_rusted__#1-1798042044461.wav"
-BELL_PATROL_2 = BELL + "для патруля Звонаря/Single_heavy_rusted__#2-1798042044463.wav"
-BELL_PATROL_3 = BELL + "для патруля Звонаря/Single_heavy_rusted__#3-1798042044464.wav"
-BELL_SOFT = BELL + "Тихий приглушённый звонлязг при ходьбе/Soft_muffled_metalli_#2-1798042187322.wav"
-BELL_ALERT = BELL + "Loud_harsh_aggressiv_#4-1798042325291.wav"
-PORTCULLIS = "portcullis_raise.wav"
-KILL_STRIKE = "kill_bell_strike.wav"
-CHAIN_STRAIN = "seal_chain_strain.wav"
+# Записи ElevenLabs, тариф Starter: коммерческие права, квитанция в assets_raw/licenses/. Всё, что сделано из ElevenLabs, режется только отсюда
+COMMERCIAL = "elevenlabs_commercial/"
+BELL_PATROL_1 = COMMERCIAL + "bellringer_bell_patrol_1.wav"
+BELL_PATROL_2 = COMMERCIAL + "bellringer_bell_patrol_2.wav"
+BELL_PATROL_3 = COMMERCIAL + "bellringer_bell_patrol_3.wav"
+BELL_ALERT = COMMERCIAL + "bellringer_bell_alert.wav"
+KILL_STRIKE = COMMERCIAL + "kill_bell_strike.wav"
+PORTCULLIS = COMMERCIAL + "portcullis_raise.wav"
+CHAIN_STRAIN = COMMERCIAL + "seal_chain_strain.wav"
+CHAIN_BREAK = COMMERCIAL + "novice_chain_break.wav"
+PLEA = COMMERCIAL + "novice_plea_chains.wav"
+DEATH_CRY = COMMERCIAL + "novice_death_cry.wav"
+GRILLE_BREAK = COMMERCIAL + "novice_grille_break.wav"
+NOVICE_BREATH = COMMERCIAL + "novice_breath_loop.wav"
+CRYPT = COMMERCIAL + "crypt_ambience.wav"
 BREATH = "мужское дыхание.mp3"
 
 # Шаги Звонаря и ветер — почти чистый саб-бас ниже 150 Гц: на обычных колонках их не слышно, а фильтру
@@ -39,7 +45,9 @@ FILTERS = {
     HEAVY_STEPS: "bass=f=120:g=-34:t=q:w=0.6,treble=f=350:g=28:t=q:w=0.5",
     WIND: "bass=f=90:g=-8,treble=f=400:g=16:t=q:w=0.6",
     # Острые щелчки удара не давали поднять его до громкости прежнего звука смерти
-    KILL_STRIKE: "alimiter=level_in=11dB:limit=0.88:attack=1:release=60:level=disabled",
+    KILL_STRIKE: "alimiter=level_in=12dB:limit=0.88:attack=1:release=60:level=disabled",
+    # Гул крипты лежит ниже 150 Гц и гуляет на 15 дБ: поднята середина, перепады сжаты
+    CRYPT: "bass=f=70:g=-5,treble=f=300:g=12:t=q:w=0.6,acompressor=threshold=-42dB:ratio=2.5:attack=300:release=1500",
     # Первые звенья тише рывка на 20–30 дБ: компрессор делает их слышными с начала удержания
     CHAIN_STRAIN: "acompressor=threshold=-42dB:ratio=2.2:attack=5:release=150",
 }
@@ -65,57 +73,56 @@ ONE_SHOTS = [
     ("bellringer_step_3", HEAVY_STEPS, 1, 2.100, 3.060, 5, 300, -8.0),
     ("bellringer_step_4", HEAVY_STEPS, 1, 3.105, 4.060, 5, 300, -8.0),
     ("bellringer_step_5", HEAVY_STEPS, 1, 4.105, 5.060, 5, 300, -8.0),
-    # Рез по главному удару: до него в исходниках слышна возня с колоколом.
-    # Тише прежних синтезированных звонов: энергия новых в 4–6 кГц, где слух острее
-    ("bellringer_bell_1", BELL_PATROL_1, 1, 1.590, 2.870, 3, 350, -12.0),
-    ("bellringer_bell_2", BELL_PATROL_2, 1, 1.450, 2.870, 3, 350, -12.0),
-    ("bellringer_bell_3", BELL_PATROL_3, 1, 1.710, 2.870, 3, 350, -12.0),
-    ("bellringer_bell_soft", BELL_SOFT, 1, 1.640, 2.870, 5, 350, -18.0),
-    # В исходнике два удара. Взят второй, громкий: тревога должна звучать одним ударом
-    ("bellringer_bell_alert", BELL_ALERT, 1, 1.895, 2.870, 2, 250, -8.0),
-    # Сцена смерти: до 0.94 с в исходнике только гул, удар обязан прийтись в кадр удара
-    ("kill_bell_strike", KILL_STRIKE, 2, 0.940, 2.880, 2, 600, -4.0),
-    # Послушник. До 1.48 с в исходнике только шум, рывок цепи обязан прийтись в кадр срыва замка
-    ("novice_chain_break", "novice_chain_break.wav", 1, 1.480, 4.950, 2, 500, -8.0),
-    # Крик и лязг: два всплеска, третий в исходнике обрезан концом файла
-    ("novice_plea_chains", "novice_plea_chains.wav", 1, 1.470, 4.440, 8, 160, -12.0),
+    # Рез по главному удару: до него в исходниках тишина и возня с колоколом.
+    # Тише синтезированных звонов прототипа: энергия в 4–6 кГц, где слух острее
+    ("bellringer_bell_1", BELL_PATROL_1, 1, 3.755, 5.200, 3, 450, -12.0),
+    ("bellringer_bell_2", BELL_PATROL_2, 1, 1.825, 3.250, 3, 400, -12.0),
+    ("bellringer_bell_3", BELL_PATROL_3, 1, 1.248, 2.700, 3, 400, -12.0),
+    # В исходнике серия ударов. Взят последний, с чистым хвостом: тревога должна звучать одним ударом
+    ("bellringer_bell_alert", BELL_ALERT, 1, 2.895, 4.150, 2, 350, -8.0),
+    # Сцена смерти: до 1.30 с в исходнике тишина, удар обязан прийтись в кадр удара
+    ("kill_bell_strike", KILL_STRIKE, 2, 1.303, 3.250, 2, 600, -4.0),
+    # Послушник. Рывок цепи обязан прийтись в кадр срыва замка
+    ("novice_chain_break", CHAIN_BREAK, 1, 0.803, 4.270, 2, 500, -8.0),
+    # Четыре крика, последний самый громкий: на нём срывается решётка
+    ("novice_plea_chains", PLEA, 1, 1.262, 4.460, 8, 160, -12.0),
     # Крик обрывается на полной громкости: дальше его накрывает удар чугуна
-    ("novice_death_cry", "novice_death_cry.wav", 1, 2.080, 3.560, 6, 45, -10.0),
-    # Железо рвётся сразу: до 2.00 с в исходнике только шорох, хвост — осыпающиеся прутья
-    ("novice_grille_break", "novice_grille_break.wav", 1, 1.990, 3.600, 3, 450, -9.0),
-    # Штурвал Розы: два разных скрежета из подъёма решётки, оба короче секунды
-    ("rose_wheel_turn_1", PORTCULLIS, 1, 0.02, 0.72, 5, 180, -13.0),
-    ("rose_wheel_turn_2", PORTCULLIS, 1, 1.15, 1.80, 5, 180, -13.0),
-    # Штурвалы заклинены: последний лязг той же решётки
-    ("rose_wheel_lock", PORTCULLIS, 1, 2.55, 2.88, 2, 120, -8.0),
+    ("novice_death_cry", DEATH_CRY, 1, 1.300, 2.780, 6, 45, -10.0),
+    # Железо рвётся сразу: до 2.01 с в исходнике только шорох, хвост — осыпающиеся прутья
+    ("novice_grille_break", GRILLE_BREAK, 1, 2.012, 3.700, 3, 450, -9.0),
+    # Решётка идёт вверх 3.6 с: последний громкий перебор храповика кончается вместе с подъёмом
+    ("portcullis_raise", PORTCULLIS, 1, 2.220, 6.350, 40, 420, -12.5),
+    # Штурвал Розы: мерный храповик и сплошной скрежет, оба короче секунды
+    ("rose_wheel_turn_1", PORTCULLIS, 1, 1.00, 1.70, 5, 180, -13.0),
+    ("rose_wheel_turn_2", PORTCULLIS, 1, 2.95, 3.60, 5, 180, -13.0),
+    # Штурвалы заклинены: одиночный лязг той же решётки
+    ("rose_wheel_lock", PORTCULLIS, 1, 4.13, 4.46, 2, 120, -8.0),
     # Засов упёрся: рывок натянутой цепи
-    ("gate_lock_jam", CHAIN_STRAIN, 1, 1.36, 1.95, 3, 160, -10.0),
-    # Прут снят с камня: одиночный лязг из середины той же записи
-    ("prybar_take", CHAIN_STRAIN, 1, 0.77, 1.18, 3, 160, -13.0),
+    ("gate_lock_jam", CHAIN_STRAIN, 1, 2.795, 3.400, 3, 160, -10.0),
+    # Прут снят с камня: одиночный лязг из начала той же записи
+    ("prybar_take", CHAIN_STRAIN, 1, 1.06, 1.46, 3, 160, -13.0),
     # Всхлип под репликами Послушника: два вдоха из его же дыхания
-    ("novice_gasp_1", "novice_breath_loop.wav", 1, 0.05, 0.98, 12, 300, -15.0),
-    ("novice_gasp_2", "novice_breath_loop.wav", 1, 3.62, 4.70, 12, 300, -15.0),
+    ("novice_gasp_1", NOVICE_BREATH, 1, 0.78, 1.48, 12, 250, -15.0),
+    ("novice_gasp_2", NOVICE_BREATH, 1, 8.60, 9.30, 12, 250, -15.0),
     # Мысль ГГ: один выдох
     ("thought_breath", BREATH, 1, 3.180, 4.150, 60, 350, -24.0),
     # Пробуждение в Крипте: самый тяжёлый вдох записи
     ("wake_breath", BREATH, 1, 8.550, 9.450, 25, 260, -16.0),
-    # Крик Послушника вслед: первый всплеск, до лязга цепи
-    ("novice_call_out", "novice_plea_chains.wav", 1, 1.480, 2.620, 6, 220, -11.0),
+    # Зов Послушника вслед: два первых крика
+    ("novice_call_out", PLEA, 1, 1.262, 2.720, 6, 220, -11.0),
 ]
 
 # Звуки под длину действия в игре, склеенные из кусков одной записи.
 # имя, исходник, куски (начало, конец), кроссфейд с, вход мс, выход мс, громкость дБ
 JOINED = [
-    # Решётка идёт вверх 3.6 с, исходник короче. Громкий лязг с 2.64 с приходится на упор решётки
-    ("portcullis_raise", PORTCULLIS, [(0.00, 2.30), (1.04, 2.88)], 0.30, 40, 220, -12.5),
-    # Лебёдка Крипты без клина: барабан провернулся и сорвался назад
-    ("winch_slip", PORTCULLIS, [(1.04, 1.36), (2.50, 2.88)], 0.05, 4, 160, -9.0),
+    # Лебёдка Крипты без клина: барабан провернулся и через 0.3 с сорвался назад
+    ("winch_slip", PORTCULLIS, [(1.40, 1.72), (4.13, 4.48)], 0.05, 4, 160, -9.0),
     # Брус засова ползёт и бьёт в упор
-    ("gate_lock_open", PORTCULLIS, [(0.04, 0.60), (2.52, 2.88)], 0.05, 5, 140, -9.0),
+    ("gate_lock_open", PORTCULLIS, [(2.50, 3.06), (4.13, 4.48)], 0.05, 5, 140, -9.0),
     # «Венец Капелл»: цепи сорвались, рычаги разом бьют вверх. Последний лязг — упор рукоятей
-    ("chapel_levers_reset", PORTCULLIS, [(1.04, 1.80), (2.50, 2.88)], 0.05, 4, 200, -7.0),
-    # Печать держат 2.2 с. Первым звякает хвост записи, рывок с 1.77 с приходится на срыв печати
-    ("seal_chain_strain", CHAIN_STRAIN, [(2.26, 2.72), (0.00, 2.00)], 0.06, 5, 120, -14.0),
+    ("chapel_levers_reset", PORTCULLIS, [(4.50, 5.24), (4.13, 4.50)], 0.05, 4, 200, -7.0),
+    # Печать держат 2.2 с. Первым звякает лязг с конца записи, паузы вырезаны, самый сильный рывок приходится на срыв печати
+    ("seal_chain_strain", CHAIN_STRAIN, [(3.59, 3.80), (0.18, 1.22), (1.66, 2.28), (2.40, 3.04)], 0.06, 5, 120, -14.0),
 ]
 
 # имя, исходник, каналы, начало, длина петли, кроссфейд с, громкость дБ, "mean" или "peak"
@@ -126,7 +133,9 @@ LOOPS = [
     # Стык приходится на паузу между выдохом и вдохом, внутри четыре полных цикла
     ("player_breath", BREATH, 1, 2.20, 11.10, 0.12, -20.0, "peak"),
     # Стык на тишине между вдохами
-    ("novice_breath", "novice_breath_loop.wav", 1, 0.02, 4.85, 0.10, -20.0, "peak"),
+    ("novice_breath", NOVICE_BREATH, 1, 2.36, 4.84, 0.10, -20.0, "peak"),
+    # Гул крипты. Хвост записи затихает, кроссфейд прячет его под начало
+    ("crypt_ambience", CRYPT, 2, 0.30, 15.0, 4.0, -20.0, "mean"),
 ]
 
 # Ветер за закрытой дверью: та же петля нефа, у которой толстый дуб срезал всё выше этой частоты
