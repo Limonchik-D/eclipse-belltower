@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 28.12.2026, фаза 7В.2. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7Г. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -9,7 +9,6 @@
 | № | Что | Что сделать |
 |---|---|---|
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Автор указан в титрах (`CreditsScreen.tscn`), текст ниже. Не убирать |
-| 3 | 🟠 8 исходников `.mp3` из `assets_raw/audio/` (на них построен 21 файл `.ogg`), среди них ливень `storm_rain.mp3` | Источник — Pixabay, подтвердил Режиссёр. Перед загрузкой в Steam положить список ссылок на страницы файлов в `assets_raw/licenses/pixabay_sources.txt` |
 | 7 | 🟠 Звонарь, его колокол, два паломника, Послушник, скелет Крипты `crypt_skeleton.glb` и «Плачущая Заступница» `weeping_statue.glb`, Большой колокол `tower_great_bell.glb`, горгулья `broken_gargoyle.glb` и Предшественник `tower_predecessor.glb`, их карты нормалей: Hi3D Pro | Коммерческие права на тарифе Pro подтверждены Режиссёром 24.12.2026 (Terms of Use §4.3 и FAQ Hi3D). `Created with Hi3D` стоит в титрах (`CreditsScreen.tscn`). Осталось сохранить копию условий |
 | 8 | 🟠 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png`, иконка игры `app_icon.png` и `app_icon.ico` | Gemini (Google), генерация по заданию Режиссёра. По Условиям использования Google компания не заявляет прав на созданный контент; копия условий сохранена в `assets_raw/licenses/`. Обязательно указать в Steam AI Disclosure |
 
@@ -17,11 +16,13 @@
 
 Закрыто в фазе 7В.1: № 4. Модели, звуки и шейдеры прототипа Pillowfort удалены вместе с генераторами и заменены своей работой ✅.
 
+Закрыто в фазе 7Г: № 3 (Pixabay) ✅. Подтверждено Terms of Service в `assets_raw/licenses/Terms of Service - Pixabay.html`, редакция от 20.10.2026, проверено 28.12.2026. Раздел 5 разрешает бесплатно использовать и менять звуки в коммерческой игре, раздел 6 не требует указывать автора. Это 8 исходников `.mp3` из `assets_raw/audio/`, на них построен 21 файл `.ogg`. **Ограничение:** продавать и раздавать эти звуки отдельно от игры нельзя, поэтому в саундтрек Supporter Pack DLC их не класть.
+
 Закрыто в фазе 7В.2: № 9 (фон меню Veo). Кадры удалены, меню — живая 3D-сцена из своих моделей и Звонаря. Папка `game/pillowfort/` удалена: от прототипа в проекте ничего не осталось.
 
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
-**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs: 13 исходников в `assets_raw/audio/elevenlabs_commercial/` созданы 28.12.2026, внутри оплаченного периода Starter (квитанция от 27.12.2026 в `assets_raw/licenses/`). Pixabay как источник `.mp3` подтвердил Режиссёр; ссылок на страницы отдельных файлов пока нет.
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs: 14 исходников в `assets_raw/audio/elevenlabs_commercial/` созданы 28.12.2026, внутри оплаченного периода Starter (квитанция от 27.12.2026 в `assets_raw/licenses/`). Pixabay как источник `.mp3` подтвердил Режиссёр, условия сверены по сохранённой странице Terms of Service.
 
 **Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости. С фазы 6В он стоит в титрах: `assets/ui/credits_content.tres`.
 
@@ -358,22 +359,24 @@
 | `prybar_take.ogg` | Прут снят с камня: короткий лязг | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `lever_pull.ogg` | Рычаг лебёдки Крипты: сухое трение железа и щелчок храповика | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `menu_chain_1…3.ogg` | Скрип цепи фонаря в главном меню | `seal_chain_strain.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `lantern_open.ogg` | Шторка фонаря открывается: жесть по пазу и упор. Верх срезан, пик на 5 кГц убран | `lantern_shutter.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
+| `lantern_close.ogg` | Шторка фонаря закрывается: глухой хлопок заслонки | `lantern_shutter.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `gate_lock_open.ogg` | Засов Врат отошёл | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `novice_call_out.ogg` | Ветка Б: зов Послушника сверху | `novice_plea_chains.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `winch_slip.ogg` | Барабан лебёдки сорвался | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `crypt_ambience.ogg` | Фон крипты, петля 15 с без шва, стерео | `crypt_ambience.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
-| `wake_breath.ogg` | Вдох героя при пробуждении | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `funeral_bell_far.ogg` | Погребальный колокол сквозь камень, из `funeral_bell.ogg` | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `thought_breath.ogg` | Выдох героя при мысли | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `nave_wind.ogg` | Ветер в нефе, петля | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `stair_door_wind.ogg` | Ветер за дверью, из `nave_wind.ogg` | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
-| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Во дворе Акта V тише, −5 дБ | `storm_rain.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `wake_breath.ogg` | Вдох героя при пробуждении | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `funeral_bell_far.ogg` | Погребальный колокол сквозь камень, из `funeral_bell.ogg` | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `thought_breath.ogg` | Выдох героя при мысли | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `nave_wind.ogg` | Ветер в нефе, петля | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `stair_door_wind.ogg` | Ветер за дверью, из `nave_wind.ogg` | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
+| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Во дворе Акта V тише, −5 дБ | `storm_rain.mp3` | Pixabay, подтвердил Режиссёр | ✅ Лицензия Pixabay: коммерция без указания автора (Terms of Service в `assets_raw/licenses/`) |
 
 ## Свой синтез
 
@@ -381,8 +384,6 @@
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
-| `ogg/lantern_open.ogg` | Фонарь открыт: шорох жести по пазу и сухой щелчок об упор, 0,20 с, без тона | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
-| `ogg/lantern_close.ogg` | Фонарь закрыт: короткий глухой удар заслонки и защёлка, 0,16 с, без тона | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 | `ogg/water_drip.ogg` | Капли воды с эхом Крипты | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 | `journal_rustle.wav` | Шорох листа: «Записи паломника» взяты, открыты, закрыты | Синтез, `tools/gen_journal_sfx.py` | ✅ Своя работа |
 | `ogg/hook_scrape.ogg` | Скрежет железа перед замахом Звонаря | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
@@ -519,3 +520,14 @@
 | `assets/textures/tower_predecessor_normal.png` | Карта нормалей Предшественника, 1024² | Запечена с модели Hi3D Pro, `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/novice_face_normal.png` | Карта нормалей лица под повязкой | `tools/build_novice_model.py`, по модели Hi3D Pro | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/crypt_engraving.png` | Гравюра в крипте и на карточке, 1296 × 1728, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/crypt_engraving.jpeg` | 🟠 Google не заявляет прав на результат (строка 8). Указать в Steam AI Disclosure |
+
+## Маркетинг
+
+Папка `marketing/` в сборку не входит. Сделана из самой игры: `game/tools/capture_marketing.gd` и `build_marketing.py`.
+
+| Файл | Что это | Источник | Steam |
+|---|---|---|---|
+| `marketing/steam/*.png` | 8 скриншотов 1920×1080 и меню на русском | Кадры игры | ✅ Своя работа |
+| `marketing/steam/gifs/*.gif` | 4 GIF, ширина 616 | Кадры игры | ✅ Своя работа |
+| `marketing/steam/eclipse_belltower_trailer_1080p.mp4` | Трейлер. Не в Git | Кадры и звуки игры, без грома CC BY. Шрифт Spectral | ✅ В звуке есть ElevenLabs Starter и Pixabay |
+| `marketing/tiktok/before_after_*.mp4` | «До / После». Не в Git | То же | ✅ То же |

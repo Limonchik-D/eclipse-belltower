@@ -43,6 +43,8 @@ var player_wounded: bool = false
 var bellringer_defeated: bool = false
 ## Послушник погиб, пока игрок уходил в эту дверь: на затемнении, загрузке или в темноте. Не сохраняется: после «Продолжить» и смерти Звонарь ходит как обычно.
 var is_novice_just_lost: bool = false
+## Сколько раз Звонарь поймал игрока с начала этой игры. −1 — неизвестно: запуск отдельного акта или сохранение, сделанное до появления счётчика.
+var deaths: int = -1
 ## Отладочный запуск акта (F9, F6, --act): прогресс не пишется, сохранение игрока цело. Снимает его выход в главное меню.
 var is_debug_launch: bool = false
 ## Отладка: Звонарь не видит игрока и не ловит. Снимает выход в главное меню.
@@ -77,6 +79,7 @@ var dawn_amber_intensity: float = 0.0:
 var saved_act: Acts.Id = Acts.Id.NONE
 var _saved_fate: NoviceFate = NoviceFate.UNDECIDED
 var _saved_has_journal: bool = false
+var _saved_deaths: int = -1
 ## Сохранение из полной версии ушло дальше демо: демо его не перезаписывает.
 var _is_save_beyond_demo: bool = false
 var _save_path: String = SAVE_PATH
@@ -113,6 +116,8 @@ func begin(shell: GameShell) -> void:
 	var skip_title := _direct_act != Acts.Id.NONE
 	var first_act: Acts.Id = _direct_act if skip_title else Acts.FIRST
 	_direct_act = Acts.Id.NONE
+	if not skip_title:
+		deaths = 0
 	# Рана получена в Акте IV: с него всё начинается заново, а Акт V её помнит
 	current_act = first_act
 	player_wounded = first_act >= Acts.Id.COURTYARD
@@ -133,6 +138,7 @@ func launch_standalone(act: Acts.Id) -> void:
 	_direct_act = act
 	is_debug_launch = not _is_test_run
 	novice_fate = NoviceFate.UNDECIDED
+	deaths = -1
 	has_journal = act >= Acts.Id.BELLTOWER
 	get_tree().change_scene_to_file(SHELL_SCENE)
 
@@ -145,6 +151,7 @@ func launch_debug(act: Acts.Id, fate: NoviceFate, spot: DebugSpot = DebugSpot.ST
 	is_debug_launch = true
 	_direct_act = act
 	novice_fate = fate
+	deaths = -1
 	has_journal = act >= Acts.Id.TRANSEPT
 	debug_spot = spot
 	get_tree().change_scene_to_file(SHELL_SCENE)
@@ -162,6 +169,7 @@ func continue_game() -> void:
 	_direct_act = saved_act
 	novice_fate = _saved_fate
 	has_journal = _saved_has_journal
+	deaths = _saved_deaths
 	get_tree().change_scene_to_file(SHELL_SCENE)
 	# Пока scene жива, begin() возьмёт акт из памяти, а не с диска
 	await get_tree().scene_changed
@@ -230,6 +238,8 @@ func change_act(act: Acts.Id) -> void:
 	_shell.start_act()
 	await _shell.uncover()
 	is_changing_act = false
+	if completed == Acts.Id.CRYPT:
+		AchievementManager.unlock(AchievementManager.Id.ACT1_CRYPT)
 	act_changed.emit(act)
 
 
@@ -239,11 +249,20 @@ func complete_act() -> void:
 	if is_changing_act or _shell == null:
 		return
 	is_changing_act = true
+	_unlock_ending()
 	await _shell.cover(FINAL_COVER_SEC)
 	await _shell.act_level.finish_in_darkness()
 	_write_save(current_act)
 	await _shell.show_credits()
 	return_to_title()
+
+
+func _unlock_ending() -> void:
+	AchievementManager.unlock(AchievementManager.Id.ACT5_DAWN)
+	if novice_fate != NoviceFate.SAVED:
+		AchievementManager.unlock(AchievementManager.Id.ALONE)
+	if deaths == 0:
+		AchievementManager.unlock(AchievementManager.Id.UNTOUCHED)
 
 
 ## Демо пройдено. Запись такая же, как после последнего готового акта: полная версия по ней продолжит со следующего.
@@ -255,6 +274,21 @@ func _finish_demo() -> void:
 	_read_save()
 	await _shell.show_demo_end()
 	return_to_title()
+
+
+## Звонарь поймал игрока. Счёт сразу уходит в сохранение: выйти и продолжить, чтобы смерть забылась, нельзя.
+func count_death() -> void:
+	if deaths < 0:
+		return
+	deaths += 1
+	# В Акте I своего сохранения у этой игры ещё нет, а в файле может лежать прежняя
+	if saved_act != current_act or is_debug_launch or _is_save_beyond_demo:
+		return
+	_saved_deaths = deaths
+	var file := ConfigFile.new()
+	if file.load(_save_path) == OK:
+		file.set_value(SAVE_SECTION, "deaths", deaths)
+		file.save(_save_path)
 
 
 ## Запомнить точку возрождения в текущем акте.
@@ -298,11 +332,13 @@ func _write_save(completed_act: Acts.Id) -> void:
 	saved_act = current_act
 	_saved_fate = novice_fate
 	_saved_has_journal = has_journal
+	_saved_deaths = deaths
 	var file := ConfigFile.new()
 	file.set_value(SAVE_SECTION, "current_act", saved_act)
 	file.set_value(SAVE_SECTION, "novice_fate", _saved_fate)
 	file.set_value(SAVE_SECTION, "has_journal", _saved_has_journal)
 	file.set_value(SAVE_SECTION, "completed_act", completed_act)
+	file.set_value(SAVE_SECTION, "deaths", _saved_deaths)
 	var error := file.save(_save_path)
 	if error != OK:
 		push_error("ChapterManager: не удалось сохранить %s: %s" % [_save_path, error_string(error)])
@@ -313,6 +349,7 @@ func _read_save() -> void:
 	saved_act = Acts.Id.NONE
 	_saved_fate = NoviceFate.UNDECIDED
 	_saved_has_journal = false
+	_saved_deaths = -1
 	_is_save_beyond_demo = false
 	var file := ConfigFile.new()
 	if file.load(_save_path) != OK:
@@ -330,6 +367,8 @@ func _read_save() -> void:
 	# В сохранениях до фазы 4В.1 ключа нет: книжка ждёт у входа в Акт III, а дальше взять её негде, и она уже при игроке
 	var journal: Variant = file.get_value(SAVE_SECTION, "has_journal", saved_act >= Acts.Id.BELLTOWER)
 	_saved_has_journal = journal is bool and journal
+	var death_count: Variant = file.get_value(SAVE_SECTION, "deaths", -1)
+	_saved_deaths = death_count if death_count is int else -1
 	if not is_act_open(saved_act):
 		_is_save_beyond_demo = true
 		saved_act = DEMO_LAST_ACT

@@ -6,7 +6,7 @@ extends SceneTree
 const EVENTS_DIR: String = "res://assets/audio/events/"
 const LOOPED: Array[String] = ["NaveWind", "CryptAmbience", "PlayerBreath", "Heartbeat", "StairDoorWind", "NoviceBreath", "StormRain", "SlabDrag", "DawnWind", "CalmBreath", "CreditsTheme"]
 ## Звуки ElevenLabs из коммерческой папки. Нарезает их tools/cut_audio.py.
-const CUT_COMMERCIALLY: Array[String] = ["bellringer_bell_1", "bellringer_bell_2", "bellringer_bell_3", "bellringer_bell_alert", "chapel_levers_reset", "gate_lock_jam", "gate_lock_open", "kill_bell_strike", "novice_breath", "novice_call_out", "novice_chain_break", "novice_death_cry", "novice_gasp_1", "novice_gasp_2", "novice_grille_break", "novice_plea_chains", "portcullis_raise", "prybar_take", "rose_wheel_lock", "rose_wheel_turn_1", "rose_wheel_turn_2", "seal_chain_strain", "tower_bolt_release", "tower_bolt_shift", "winch_slip", "crypt_ambience", "lever_pull", "menu_chain_1", "menu_chain_2", "menu_chain_3"]
+const CUT_COMMERCIALLY: Array[String] = ["bellringer_bell_1", "bellringer_bell_2", "bellringer_bell_3", "bellringer_bell_alert", "chapel_levers_reset", "gate_lock_jam", "gate_lock_open", "kill_bell_strike", "novice_breath", "novice_call_out", "novice_chain_break", "novice_death_cry", "novice_gasp_1", "novice_gasp_2", "novice_grille_break", "novice_plea_chains", "portcullis_raise", "prybar_take", "rose_wheel_lock", "rose_wheel_turn_1", "rose_wheel_turn_2", "seal_chain_strain", "tower_bolt_release", "tower_bolt_shift", "winch_slip", "crypt_ambience", "lever_pull", "menu_chain_1", "menu_chain_2", "menu_chain_3", "lantern_open", "lantern_close"]
 
 var _failed: int = 0
 var _audio: Node
@@ -68,7 +68,7 @@ func _check_slots() -> void:
 ## Ни одного звука со старой бесплатной лицензии: рецепты нарезки берут ElevenLabs только из коммерческой папки, снятых файлов нет.
 func _check_commercial_cut() -> void:
 	var missing := CUT_COMMERCIALLY.filter(func(file: String) -> bool: return not ResourceLoader.exists("res://assets/audio/ogg/%s.ogg" % file))
-	_check("ElevenLabs Starter: 30 файлов на месте", CUT_COMMERCIALLY.size() == 30 and missing.is_empty(), str(missing))
+	_check("ElevenLabs Starter: 32 файла на месте", CUT_COMMERCIALLY.size() == 32 and missing.is_empty(), str(missing))
 	_check("Снятых bellringer_bell_soft.ogg и crypt_ambience.mp3 нет", not ResourceLoader.exists("res://assets/audio/ogg/bellringer_bell_soft.ogg") and not ResourceLoader.exists("res://assets/audio/crypt_ambience.mp3"))
 	var recipe := FileAccess.get_file_as_string("res://tools/cut_audio.py")
 	var old_sources := RegEx.create_from_string("\"(elevenlabs/|ElevenLabs_)[^\"]*\"").search_all(recipe).map(func(found: RegExMatch) -> String: return found.get_string())

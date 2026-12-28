@@ -94,6 +94,7 @@ func begin(player: PlayerController) -> void:
 		return
 	_player = player
 	_walker.global_transform = _start_point.global_transform
+	_walker.reset_physics_interpolation()
 	_walker.show()
 	_visual.process_mode = Node.PROCESS_MODE_INHERIT
 	_visual.set_state(BellringerVisual.State.PATROL)

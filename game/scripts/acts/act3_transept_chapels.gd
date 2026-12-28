@@ -252,6 +252,7 @@ func _on_series_failed() -> void:
 
 func _on_chapels_solved() -> void:
 	_tower_door.release_bolt()
+	AchievementManager.unlock(AchievementManager.Id.ACT3_CHAPELS)
 	ChapterManager.preload_act(Acts.Id.BELLTOWER)
 	hud.show_thought(solved_thought)
 

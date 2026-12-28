@@ -79,6 +79,7 @@ var _previous_far: float = 0.0
 @onready var _roof: Node3D = $Roof
 @onready var _blood_trail: Node3D = $Roof/BloodTrail
 @onready var _miracle: FalseMiracle = $Roof/FalseMiracle
+@onready var _mason_mark: DiscoverySpot = $Roof/MasonMark/Discovery
 @onready var _roof_storm: RoofStorm = $Roof/RoofStorm
 @onready var _novice_light: NoviceLight = $Roof/Courtyard/NoviceLight
 @onready var _wounded: WoundedState = $Wounded
@@ -96,6 +97,8 @@ func _ready() -> void:
 	_descent.finished.connect(_on_descent)
 	_duel.player_wounded.connect(func() -> void: _wounded.setup(player, 0.0))
 	_duel.started.connect(func() -> void: _emerge_left = -1.0)
+	_duel.bellringer_fallen.connect(AchievementManager.unlock.bind(AchievementManager.Id.ACT4_BELL))
+	_mason_mark.found.connect(AchievementManager.unlock.bind(AchievementManager.Id.MASON_MARK))
 	set_physics_process(false)
 
 

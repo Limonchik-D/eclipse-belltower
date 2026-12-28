@@ -1,4 +1,4 @@
-"""Базовые звуки: заслонка фонаря, капли в Крипте, пульс, удар под кадром-вспышкой, лопнувшая цепь Печати, створы Ворот Средокрестия. Чистый синтез, своя работа.
+"""Базовые звуки: капли в Крипте, пульс, удар под кадром-вспышкой, лопнувшая цепь Печати, створы Ворот Средокрестия. Чистый синтез, своя работа.
 
 Офлайн-инструмент, в рантайм не входит. Нужны numpy и ffmpeg в PATH:
     python game/tools/gen_core_sfx.py                       все звуки
@@ -28,34 +28,6 @@ def click(t, at, tones, decay, low, high):
     """Металл о металл: щелчок касания и короткий звон."""
     late, on = after(t, at)
     return on * (iron(late, tones, decay) / len(tones) + 0.5 * noise(t, low, high) * np.exp(-late * 190))
-
-
-def tick(t, at, low, high, decay):
-    """Сухой щелчок: полоса шума без тона, фронт полмиллисекунды."""
-    late, on = after(t, at)
-    return on * noise(t, low, high) * np.exp(-late * decay) * np.clip(late / 0.0005, 0, 1)
-
-
-def scrape(t, start, end, low, high):
-    """Жесть шоркает по пазу: шероховатый шум, который цепляется рывками."""
-    grain = np.maximum(noise(t, 60, 260), 0.0) ** 0.7
-    return noise(t, low, high) * grain * np.clip((t - start) / 0.008, 0, 1) * np.clip((end - t) / 0.015, 0, 1)
-
-
-def lantern_open():
-    # Защёлка отпускает, заслонка легко проходит по пазу и щёлкает об упор
-    duel.rng = np.random.default_rng(701)
-    t = time(0.20)
-    out = 0.55 * tick(t, 0.006, 2600, 9500, 420) + 0.34 * scrape(t, 0.018, 0.112, 2600, 8200)
-    return out + tick(t, 0.112, 1900, 8800, 230) + 0.45 * tick(t, 0.112, 850, 1900, 150)
-
-
-def lantern_close():
-    # Короткий ход и глухой удар в паз, защёлка садится следом
-    duel.rng = np.random.default_rng(702)
-    t = time(0.16)
-    out = 0.26 * scrape(t, 0.0, 0.040, 1300, 4200) + tick(t, 0.040, 750, 3600, 250)
-    return out + 0.75 * tick(t, 0.040, 280, 900, 130) + 0.34 * tick(t, 0.072, 1500, 5200, 380)
 
 
 def water_drip():
@@ -132,8 +104,6 @@ def belltower_door_open():
 
 # Имя: генератор, громкость пика, гасить ли конец. У петли конец не гасят.
 SOUNDS = {
-    "lantern_open": (lantern_open, 0.88, True),
-    "lantern_close": (lantern_close, 0.88, True),
     "water_drip": (water_drip, 0.80, True),
     "heartbeat_pulse": (heartbeat_pulse, 0.70, False),
     "flash_pulse": (flash_pulse, 0.74, True),

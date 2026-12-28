@@ -110,6 +110,8 @@ script = ExtResource("5")
 visual = NodePath("../../../..")
 
 [node name="RightHandAttachment" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D" index="2"]
+editor_description = "Рука движется по кадрам вместе с анимацией: сглаживать её между шагами физики нельзя, колокол отстанет от ладони."
+physics_interpolation_mode = 2
 bone_name = "BellSocket"
 
 [node name="BellSocket" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttachment" index="0"]

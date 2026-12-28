@@ -58,9 +58,9 @@ layout_mode = 2
 [node name="Margin" type="MarginContainer" parent="CenterBox/Panel"]
 layout_mode = 2
 theme_override_constants/margin_left = 58
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 26
 theme_override_constants/margin_right = 58
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="CenterBox/Panel/Margin"]
 layout_mode = 2
@@ -109,7 +109,7 @@ expand_mode = 1
 [node name="Pages" type="MarginContainer" parent="CenterBox/Panel/Margin/VBox"]
 unique_name_in_owner = true
 editor_description = "Страницы вкладок. Наименьший размер общий, чтобы панель не прыгала при смене вкладки."
-custom_minimum_size = Vector2(1090, 446)
+custom_minimum_size = Vector2(1090, 372)
 layout_mode = 2
 theme_override_constants/margin_top = 8
 
@@ -479,6 +479,24 @@ size_flags_horizontal = 3
 text = "SETTINGS_SWAY_FULL"
 options = PackedStringArray("SETTINGS_SWAY_FULL", "SETTINGS_SWAY_REDUCED")
 
+[node name="KeysMessage" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "SETTINGS_KEYS_NOTE"
+horizontal_alignment = 1
+
+[node name="ResetButton" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Left" instance=ExtResource("item")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 19
+text = "SETTINGS_RESET"
+
 [node name="Divider" type="ColorRect" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage"]
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
@@ -679,23 +697,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
 theme_override_font_sizes/font_size = 16
 text = "Start"
-
-[node name="KeysMessage" type="Label" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
-theme_override_font_sizes/font_size = 15
-text = "SETTINGS_KEYS_NOTE"
-horizontal_alignment = 1
-
-[node name="ResetButton" parent="CenterBox/Panel/Margin/VBox/Pages/ControlsPage/Right" instance=ExtResource("item")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 32)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 19
-text = "SETTINGS_RESET"
 
 [node name="TextPage" type="HBoxContainer" parent="CenterBox/Panel/Margin/VBox/Pages"]
 visible = false

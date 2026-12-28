@@ -209,6 +209,7 @@ func _on_lock_broken() -> void:
 	state = State.FREED
 	abandonment.reset()
 	ChapterManager.novice_fate = ChapterManager.NoviceFate.SAVED
+	AchievementManager.unlock(AchievementManager.Id.MERCY)
 	_player.add_camera_shake(break_shake)
 	_breath_sfx.stop()
 	_drop_beam_and_chain(beam_slide_duration)

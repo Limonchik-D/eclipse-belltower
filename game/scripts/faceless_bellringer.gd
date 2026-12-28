@@ -191,6 +191,7 @@ func set_active(enabled: bool) -> void:
 func emerge_at(point: Transform3D) -> void:
 	set_active(true)
 	global_transform = point
+	reset_physics_interpolation()
 	last_known_pos = global_position
 	_go_to_patrol_point(_find_nearest_patrol_index())
 
@@ -198,6 +199,7 @@ func emerge_at(point: Transform3D) -> void:
 ## Звонаря ещё нет в зале, но его колокольчик уже слышен из точки.
 func chime_from_afar(point: Vector3) -> void:
 	global_position = point
+	reset_physics_interpolation()
 	chime_3d.volume_db = _chime_volume_db + afar_chime_boost_db
 	chime_3d.max_distance = afar_chime_distance
 	_play_chime()
@@ -228,7 +230,8 @@ func start_kill_strike_animation(target_pos: Vector3, target_yaw: float) -> void
 	# Свет сцены смерти: Звонаря видно, даже если фонарь закрыт
 	_kill_light.visible = true
 	_kill_light.light_energy = 0.0
-	_kill_tween = create_tween().set_parallel()
+	# Между шагами физики Звонаря сглаживает движок, поэтому и двигать его можно только в них
+	_kill_tween = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_kill_tween.tween_property(self, "global_position", target_pos, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(self, "rotation:y", target_yaw, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_kill_tween.tween_property(_kill_light, "light_energy", _kill_light_energy, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -244,6 +247,7 @@ func reset_patrol() -> void:
 	chime_3d.volume_db = _chime_volume_db
 	chime_3d.max_distance = _chime_distance
 	global_transform = _start_transform
+	reset_physics_interpolation()
 	velocity = Vector3.ZERO
 	perception.reset()
 	last_known_pos = global_position

@@ -85,6 +85,7 @@ func finish_in_darkness() -> void:
 		if _call_out_sfx.playing:
 			await _call_out_sfx.finished
 		_bellringer.global_position = global_position
+		_bellringer.reset_physics_interpolation()
 		_rattle_sfx.play()
 		await get_tree().create_timer(dark_call_delay, false).timeout
 		(_plea_sfx if _has_called_out else _call_out_sfx).play()

@@ -258,6 +258,7 @@ func _on_player_caught() -> void:
 
 
 func _on_crossing_gates_opening() -> void:
+	AchievementManager.unlock(AchievementManager.Id.ACT2_NAVE)
 	player.add_camera_shake(0.75)
 	lightning.strike()
 	# Пока игрок идёт по проходу, Акт III успевает загрузиться в фоне

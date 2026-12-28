@@ -108,10 +108,19 @@ func setup(p_player: PlayerController, p_hud: GameHud, p_lightning: LightningCon
 	_arch_pry.bled.connect(_blood_trail.spill_at)
 	_well_handle.prompt = prompt_well
 	_well_handle.struck.connect(hud.show_speech.bind(well_line))
+	_well_handle.struck.connect(_on_well_watch_seen)
 	_lodge.setup(is_saved)
 	_lodge.line_ready.connect(hud.show_speech)
 	_lodge.crowbar_taken.connect(_on_crowbar_taken)
 	_lodge.reading_changed.connect(_on_reading_changed.bind(_lodge.record))
+	_lodge.line_ready.connect(_on_well_watch_seen.unbind(1))
+	_lodge.crowbar_taken.connect(_on_well_watch_seen.unbind(1))
+	_lodge.reading_changed.connect(_on_well_watch_seen.unbind(1))
+
+
+## Осмотрен колодец или то, что лежит в сторожке.
+func _on_well_watch_seen() -> void:
+	AchievementManager.unlock(AchievementManager.Id.WELL_WATCH)
 
 
 func start() -> void:

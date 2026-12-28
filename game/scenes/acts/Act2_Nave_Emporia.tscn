@@ -249,6 +249,7 @@ mesh = SubResource("BoxMesh_nave_floor")
 shape = SubResource("BoxShape_nave_floor")
 
 [node name="EclipseBell" type="Node3D" parent="CathedralNave" unique_id=149874720]
+physics_interpolation_mode = 1
 transform = Transform3D(1.85, 0, 0, 0, 1.85, 0, 0, 0, 1.85, 0, 21, -41)
 script = ExtResource("bell_script")
 

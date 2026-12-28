@@ -81,7 +81,7 @@ func _check_menu() -> void:
 	var lantern: Node3D = backdrop.lantern
 	_check("Меню: видно, за ним живая 3D-сцена, HUD скрыт", menu.visible and backdrop.visible and not root.disable_3d and root.get_camera_3d() == backdrop.camera and not _hud.hud_root.visible)
 	var autoloads := ProjectSettings.get_property_list().map(func(item: Dictionary) -> String: return item.name).filter(func(name: String) -> bool: return name.begins_with("autoload/"))
-	_check("Автозагрузка: только три своих узла, Pillowfort нет", autoloads.size() == 3 and not autoloads.any(func(name: String) -> bool: return name.containsn("pillowfort")) and not DirAccess.dir_exists_absolute("res://pillowfort"), str(autoloads))
+	_check("Автозагрузка: только четыре своих узла, Pillowfort нет", autoloads.size() == 4 and not autoloads.any(func(name: String) -> bool: return name.containsn("pillowfort")) and not DirAccess.dir_exists_absolute("res://pillowfort"), str(autoloads))
 	_check("Меню: кадров Veo нет", not DirAccess.dir_exists_absolute("res://assets/ui/menu") and not ResourceLoader.exists("res://assets/shaders/menu_rain.gdshader"))
 	var lights := backdrop.find_children("*", "Light3D", true, false)
 	var shadows := lantern.find_children("*", "GeometryInstance3D", true, false).filter(func(mesh: GeometryInstance3D) -> bool: return mesh.visible and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
@@ -289,6 +289,15 @@ func _check_demo_files() -> void:
 	var presets := ConfigFile.new()
 	presets.load("res://export_presets.cfg")
 	_check("Экспорт: пресет Windows Steam Demo с тегом demo", presets.get_value("preset.1", "name") == "Windows Steam Demo" and presets.get_value("preset.1", "custom_features") == "demo" and presets.get_value("preset.0", "custom_features") == "")
+	_check("Экспорт: tools/, tests/, docs/ и marketing/ не попадают ни в один пресет", ["preset.0", "preset.1"].all(func(section: String) -> bool: return ["tools/*", "tests/*", "docs/*", "marketing/*"].all(func(mask: String) -> bool: return mask in str(presets.get_value(section, "exclude_filter")))))
+	# С литералом [] у Packed-массива экспорт Godot 4.8 теряет значения, заданные на экземплярах сцены
+	var literal := RegEx.create_from_string("@export var \\w+: Packed\\w+Array = \\[")
+	var risky: Array[String] = []
+	_find_scripts("res://scripts", func(path: String) -> void:
+		if literal.search(FileAccess.get_file_as_string(path)) != null:
+			risky.append(path)
+	)
+	_check("Экспорт: у Packed-массивов нет начального значения []", risky.is_empty(), str(risky))
 	_check("Экспорт: иконка в обоих пресетах", ["preset.0.options", "preset.1.options"].all(func(section: String) -> bool: return presets.get_value(section, "application/icon") == "res://assets/ui/app_icon.ico"))
 	var masks: PackedStringArray = str(presets.get_value("preset.1", "exclude_filter")).split(",")
 	var needed: Dictionary[String, bool] = {}
@@ -302,6 +311,14 @@ func _check_demo_files() -> void:
 			queue.append(line.get_slice("::", 2) if line.contains("::") else line)
 	var lost := needed.keys().filter(func(path: String) -> bool: return Array(masks).any(func(mask: String) -> bool: return path.trim_prefix("res://").match(mask.strip_edges())))
 	_check("Экспорт: демо не теряет ни одного нужного файла", needed.size() > 300 and lost.is_empty(), "нужно %d, потеряно %s" % [needed.size(), lost])
+
+
+func _find_scripts(folder: String, visit: Callable) -> void:
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			visit.call(folder.path_join(file))
+	for subfolder: String in DirAccess.get_directories_at(folder):
+		_find_scripts(folder.path_join(subfolder), visit)
 
 
 ## Запись на диск и чтение, как после перезапуска игры. Файл игрока при этом цел.

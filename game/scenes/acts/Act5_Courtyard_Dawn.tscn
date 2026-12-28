@@ -1250,6 +1250,7 @@ script = ExtResource("fence_breach_gd")
 [node name="Debris" parent="Yard/Breach" instance=ExtResource("act5_breach_debris")]
 
 [node name="GraveSlab" type="AnimatableBody3D" parent="Yard/Breach"]
+physics_interpolation_mode = 1
 editor_description = "Обломок надгробия: сколотый край лежит на пне. Его тащат к бреши. Слой 5 «мебель» и слой 3 «E»."
 transform = Transform3D(0.23157, -0.11799, 0.96564, 0.45399, 0.89101, 0, -0.86039, 0.43839, 0.2599, -3.05, 0.34549, -4.8)
 collision_layer = 20

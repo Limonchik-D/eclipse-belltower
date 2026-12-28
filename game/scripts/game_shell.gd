@@ -244,6 +244,7 @@ func _on_player_caught(killer: FacelessBellringer) -> void:
 	if state != State.PLAYING:
 		return
 	state = State.CAUGHT
+	ChapterManager.count_death()
 	_journal.close_by_threat()
 	AudioManager.reset_effects()
 	hud.hide_for_kill_sequence()

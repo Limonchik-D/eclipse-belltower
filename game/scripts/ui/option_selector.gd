@@ -6,7 +6,8 @@ extends Button
 signal option_selected(index: int)
 
 ## Ключи перевода или готовый текст.
-@export var options: PackedStringArray = []:
+## Начальное значение — именно PackedStringArray(): с литералом [] экспорт Godot 4.8 выбрасывает из .pck всё, что задано на экземплярах, и список в .exe пуст.
+@export var options: PackedStringArray = PackedStringArray():
 	set(value):
 		options = value
 		_show_option()

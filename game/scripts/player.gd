@@ -76,6 +76,8 @@ signal sprint_refused
 @export var bob_amplitude: float = 0.048
 ## Настройка «Покачивание камеры: сниженное»: доля обычного размаха головы и крена хромоты.
 @export_range(0.0, 1.0) var reduced_sway: float = 0.4
+## Физика идёт 60 раз в секунду, кадры — чаще: между шагами камера плывёт сама. Если герой за шаг ушёл дальше, это перенос, и камера встаёт на место сразу.
+@export var glide_max_distance: float = 0.5
 @export var lantern_max_sway_deg: float = 6.5
 @export var lantern_max_tilt_deg: float = 4.5
 @export var lantern_sway_damping: float = 7.0
@@ -130,6 +132,13 @@ var _recovery_delay_left: float = 0.0
 var _is_exhausted: bool = false
 var _pitch: float = 0.0
 var _bob_phase: float = 0.0
+## Куда шаг качнул голову и где она сейчас: камера без сглаживания и дрожи.
+var _bob_target: Vector3
+var _bob_position: Vector3
+var _roll_target: float = 0.0
+## Где герой стоял на прошлом и на последнем шаге физики.
+var _glide_from: Vector3
+var _glide_to: Vector3
 var _last_step_sin: float = 0.0
 var _flicker_time: float = 0.0
 var _breath_time: float = 0.0
@@ -307,7 +316,24 @@ func place_at(point: Transform3D) -> void:
 	lantern_rig.visible = has_lantern
 	lantern_rig.position = _rig_base_pos
 	lantern_rig.rotation = _rig_base_rot
+	_reset_glide()
+	reset_physics_interpolation()
 	_set_prompt("")
+
+
+## Штатная интерполяция движка сгладила бы и поворот, а он идёт от мыши каждый кадр: взгляд стал бы вязким и рваным.
+## Поэтому на Player она выключена, а место камеры между шагами физики считаем сами. Поворот остаётся мгновенным.
+func _get_glide() -> Vector3:
+	var behind := _glide_from.lerp(_glide_to, Engine.get_physics_interpolation_fraction()) - global_position
+	return Vector3.ZERO if behind.length() > glide_max_distance else head.global_basis.inverse() * behind
+
+
+func _reset_glide() -> void:
+	_bob_target = Vector3.ZERO
+	_bob_position = Vector3.ZERO
+	_roll_target = 0.0
+	_glide_from = global_position
+	_glide_to = global_position
 
 
 ## Мгновенно и без звука, в отличие от toggle_lantern().
@@ -438,8 +464,12 @@ func _get_pitch_sign() -> float:
 
 func _physics_process(delta: float) -> void:
 	var is_guided := guided_way != Vector3.ZERO
+	_glide_from = _glide_to
+	_glide_to = global_position
 	if not controls_enabled and not is_guided:
 		return
+	# Луч взаимодействия считает от настоящего места камеры
+	camera.position = _bob_position
 
 	# Optional gamepad right-stick look
 	var stick_speed := gamepad_look_speed * GameSettings.stick_look * _look_scale if controls_enabled else 0.0
@@ -484,6 +514,7 @@ func _physics_process(delta: float) -> void:
 	if _shove.length_squared() > 0.01:
 		move_and_collide(_shove * delta)
 		_shove *= exp(-shove_damping * delta)
+	_glide_to = global_position
 
 	# Smooth head bob and heavy leather boot footsteps
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
@@ -517,10 +548,8 @@ func _physics_process(delta: float) -> void:
 	if GameSettings.is_sway_reduced:
 		cam_target_pos *= reduced_sway
 		roll *= reduced_sway
-	var cam_damp := 1.0 - exp(-9.0 * delta)
-	camera.position = camera.position.lerp(cam_target_pos, cam_damp)
-	if ChapterManager.player_wounded:
-		camera.rotation.z = lerpf(camera.rotation.z, roll, cam_damp)
+	_bob_target = cam_target_pos
+	_roll_target = roll
 
 	if not is_reading and controls_enabled:
 		_set_look_target(_find_interactable())
@@ -530,6 +559,12 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_flicker_time += delta
 	_breath_time += delta
+
+	if controls_enabled or guided_way != Vector3.ZERO:
+		var cam_damp := 1.0 - exp(-9.0 * delta)
+		_bob_position = _bob_position.lerp(_bob_target, cam_damp)
+		if ChapterManager.player_wounded:
+			camera.rotation.z = lerpf(camera.rotation.z, _roll_target, cam_damp)
 
 	# Camera trauma shake & kill-sequence throat-grab trembling (active even when controls are locked)
 	if not controls_enabled and guided_way == Vector3.ZERO:
@@ -542,12 +577,14 @@ func _process(delta: float) -> void:
 			offset.x += _rng.randf_range(-s, s)
 			offset.y += _rng.randf_range(-s, s)
 			_shake_trauma = maxf(0.0, _shake_trauma - delta * 1.1)
-		camera.position = offset
+		_bob_target = Vector3.ZERO
+		_bob_position = offset
 	elif _shake_trauma > 0.001:
 		var s := _shake_trauma * _shake_trauma * 0.055
-		camera.position.x += _rng.randf_range(-s, s)
-		camera.position.y += _rng.randf_range(-s, s)
+		_bob_position.x += _rng.randf_range(-s, s)
+		_bob_position.y += _rng.randf_range(-s, s)
 		_shake_trauma = maxf(0.0, _shake_trauma - delta * 0.9)
+	camera.position = _bob_position + _get_glide()
 
 	# --- Clean, steady hanging lantern motion (updated per render frame for zero jitter) ---
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()

@@ -34,6 +34,7 @@ BELL_ALERT = COMMERCIAL + "bellringer_bell_alert.wav"
 KILL_STRIKE = COMMERCIAL + "kill_bell_strike.wav"
 PORTCULLIS = COMMERCIAL + "portcullis_raise.wav"
 CHAIN_STRAIN = COMMERCIAL + "seal_chain_strain.wav"
+SHUTTER = COMMERCIAL + "lantern_shutter.wav"
 CHAIN_BREAK = COMMERCIAL + "novice_chain_break.wav"
 PLEA = COMMERCIAL + "novice_plea_chains.wav"
 DEATH_CRY = COMMERCIAL + "novice_death_cry.wav"
@@ -51,6 +52,8 @@ FILTERS = {
     KILL_STRIKE: "alimiter=level_in=12dB:limit=0.88:attack=1:release=60:level=disabled",
     # Гул крипты лежит ниже 150 Гц и гуляет на 15 дБ: поднята середина, перепады сжаты
     CRYPT: "bass=f=70:g=-5,treble=f=300:g=12:t=q:w=0.6,acompressor=threshold=-42dB:ratio=2.5:attack=300:release=1500",
+    # Жестяная заслонка масляного фонаря. Выше 5 кГц в записи шипение, которое и звучало бы электричеством: срезано, тело жести поднято
+    SHUTTER: "lowpass=f=5200,lowpass=f=7500,equalizer=f=420:t=q:w=0.8:g=4",
     # Первые звенья тише рывка на 20–30 дБ: компрессор делает их слышными с начала удержания
     CHAIN_STRAIN: "acompressor=threshold=-42dB:ratio=2.2:attack=5:release=150",
 }
@@ -102,6 +105,10 @@ ONE_SHOTS = [
     ("rose_wheel_lock", PORTCULLIS, 1, 4.13, 4.46, 2, 120, -8.0),
     # Засов упёрся: рывок натянутой цепи
     ("gate_lock_jam", CHAIN_STRAIN, 1, 2.795, 3.400, 3, 160, -10.0),
+    # Заслонка фонаря: крючок отпустил, жесть повернулась на петлях и щёлкнула об упор
+    ("lantern_open", SHUTTER, 1, 2.880, 3.240, 2, 130, -18.5),
+    # Заслонка захлопнулась: глухой хлопок жести, крючок сел на место
+    ("lantern_close", SHUTTER, 1, 3.500, 3.800, 2, 110, -17.5),
     # Прут снят с камня: одиночный лязг из начала той же записи
     ("prybar_take", CHAIN_STRAIN, 1, 1.06, 1.46, 3, 160, -13.0),
     # Цепь фонаря в главном меню: три коротких перебора звеньев

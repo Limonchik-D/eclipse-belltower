@@ -82,6 +82,7 @@
 [ext_resource type="Script" path="res://scripts/roof_storm.gd" id="roof_storm"]
 [ext_resource type="Material" path="res://assets/shaders/mat_storm_shaft.tres" id="mat_storm_shaft"]
 [ext_resource type="Material" path="res://assets/shaders/mat_novice_light.tres" id="mat_novice_light"]
+[ext_resource type="Script" path="res://scripts/discovery_spot.gd" id="discovery_spot"]
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("storm_sky")
@@ -742,6 +743,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.25, 2.12, -6.93)
 layers = 4
 cast_shadow = 0
 mesh = SubResource("Quad_mason_mark")
+
+[node name="Discovery" type="Marker3D" parent="Roof/MasonMark"]
+editor_description = "Находка клейма: достижение открывается, когда игрок подошёл и посмотрел на него. Ось Z смотрит от стены."
+script = ExtResource("discovery_spot")
 
 [node name="GargoyleBanner" parent="Roof" instance=ExtResource("act4_gargoyle_banner")]
 editor_description = "Обрывок стяга на древке за спиной горгульи. Издали он кажется второй раскинутой рукой. Ткань качает шейдер."
