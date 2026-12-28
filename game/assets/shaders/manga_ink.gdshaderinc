@@ -8,54 +8,36 @@ varying vec2 v_paper;
 // The player's "hatching density": 1 is the drawing as intended, below it strokes thin out, above it they crowd.
 global uniform float ink_density;
 
-float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float noise2d(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
+#include "res://assets/shaders/ink_noise.gdshaderinc"
 
 // normal is the smooth mesh normal in view space: the rim must follow the silhouette, not the relief.
 vec2 paper_response(float tone, float rim, float density, vec2 pixel, vec3 normal, vec3 view) {
-	// Screen-space coordinates for crisp, consistent manga nib hatching
+	// The nib works in screen space: strokes keep their width at any distance
 	vec2 sp = pixel * density;
 	// A trembling hand. Sines instead of noise: this runs on every pixel of the frame.
-	float jitter = 0.4 * sin(sp.x * 0.17 + 1.9 * sin(sp.y * 0.13));
-	// Two diagonals and tight horizontal shadow strokes
-	float h1 = sin((sp.x + sp.y) * 0.78 + jitter);
-	float h2 = sin((sp.x - sp.y) * 0.78 - jitter);
-	float h3 = sin(sp.y * 1.12 + jitter * 0.65);
-	// From clean white paper down to pure black ink: how much light this pixel needs to stay paper.
-	// Tones nest: thin diagonal strokes, then cross hatching, then dense triple hatching.
-	float needed = 0.50;
-	if (h1 >= 0.22 && h2 >= 0.26 && h3 >= 0.32) {
-		needed = 0.038;
-	} else if (h1 >= -0.24 && h2 >= -0.20) {
-		needed = 0.13;
-	} else if (h1 >= -0.62) {
+	float tremble = 0.4 * sin(sp.x * 0.17 + 1.9 * sin(sp.y * 0.13));
+	// x and y are the two diagonals, z the tight horizontal strokes of deep shadow. Minus one is the middle of a stroke, one the paper between them.
+	vec3 stroke = sin(vec3((sp.x + sp.y) * 0.78 + tremble, (sp.x - sp.y) * 0.78 - tremble, sp.y * 1.12 + tremble * 0.65));
+	// How much light this pixel needs to stay paper. The darker the tone, the more strokes lie on it, and each layer covers the previous one.
+	float needed = 0.038;
+	if (stroke.x < -0.62) {
+		needed = 0.50;
+	} else if (stroke.x < -0.24 || stroke.y < -0.20) {
 		needed = 0.28;
+	} else if (any(lessThan(stroke, vec3(0.22, 0.26, 0.32)))) {
+		needed = 0.13;
 	}
 	// The cross-hatch step stays put, the others spread away from it or draw closer
 	needed = 0.13 * pow(needed / 0.13, ink_density);
 	// Tone includes albedo, so mortar seams stay dark ink
 	vec2 paper = vec2(tone / needed, 0.0);
-	// Seinen manga white rim highlight on silhouettes, a slightly broken hand-inked line.
+	// White line along the silhouette, slightly broken, as if the hand lifted the pen.
 	// Flat faces get it unbroken: on a floor seen at a grazing angle the gaps turn into black specks that crawl as the player moves.
 	float fresnel = pow(1.0 - max(dot(normal, view), 0.0), 3.0);
 	bool is_curved = dot(fwidth(normal), vec3(1.0)) > 0.0005;
 	paper.y = fresnel * rim / 0.20;
 	if (is_curved) {
-		paper.y *= step(0.18, noise2d(sp * 0.12));
+		paper.y *= step(0.18, ink_cloud(sp * 0.12));
 	}
 	return paper;
 }

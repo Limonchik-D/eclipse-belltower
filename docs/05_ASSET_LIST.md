@@ -1,6 +1,6 @@
 # Реестр ассетов
 
-Состояние на 28.12.2026, фаза 7В. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
+Состояние на 28.12.2026, фаза 7В.1. Пути даны от `game/`, то есть от `res://`. Исходники лежат в `assets_raw/`, в Git их нет.
 
 Новый или заменённый ассет вносить сюда в том же коммите.
 
@@ -9,17 +9,18 @@
 | № | Что | Что сделать |
 |---|---|---|
 | 2 | 🟠 Гром, 4 файла: Freesound #97757, лицензия CC BY 4.0 | Автор указан в титрах (`CreditsScreen.tscn`), текст ниже. Не убирать |
-| 3 | 🟡 8 исходников `.mp3` из `assets_raw/audio/` (на них построен 21 файл `.ogg`), среди них ливень `storm_rain.mp3` | Источник не записан. Подтвердить и сохранить ссылки на страницы |
-| 4 | 🟡 Модели и звуки прототипа | Проверить, что условия Pillowfort разрешают продажу игры |
+| 3 | 🟠 8 исходников `.mp3` из `assets_raw/audio/` (на них построен 21 файл `.ogg`), среди них ливень `storm_rain.mp3` | Источник — Pixabay, подтвердил Режиссёр. Перед загрузкой в Steam положить список ссылок на страницы файлов в `assets_raw/licenses/pixabay_sources.txt` |
 | 7 | 🟠 Звонарь, его колокол, два паломника, Послушник, скелет Крипты `crypt_skeleton.glb` и «Плачущая Заступница» `weeping_statue.glb`, Большой колокол `tower_great_bell.glb`, горгулья `broken_gargoyle.glb` и Предшественник `tower_predecessor.glb`, их карты нормалей: Hi3D Pro | Коммерческие права на тарифе Pro подтверждены Режиссёром 24.12.2026 (Terms of Use §4.3 и FAQ Hi3D). `Created with Hi3D` стоит в титрах (`CreditsScreen.tscn`). Осталось сохранить копию условий |
-| 8 | 🟡 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png` | Gemini (Google), генерация по заданию Режиссёра. Перед релизом сверить условия Google для Steam |
-| 9 | 🟡 Фон главного меню `menu_veo_01…31.png` | Veo (Google), ролик сделан Режиссёром. Сверить условия Google для коммерческого использования и указать в Steam AI Disclosure |
+| 8 | 🟠 Гравюра крипты `crypt_engraving.png` и кадры-вспышки `flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png`, `flash_03_eclipse_ritual.png`, `flash_04_wound_crimson.png` | Gemini (Google), генерация по заданию Режиссёра. По Условиям использования Google компания не заявляет прав на созданный контент; копия условий сохранена в `assets_raw/licenses/`. Обязательно указать в Steam AI Disclosure |
+| 9 | 🟠 Фон главного меню `menu_veo_01…31.png` | Veo (Google), ролик сделан Режиссёром. Условия те же, что в строке 8. Обязательно указать в Steam AI Disclosure |
 
 Закрыто в фазе 7В: № 1 (звуки ElevenLabs), № 5 (фон крипты), № 6 (`game/LICENSES.txt`).
 
+Закрыто в фазе 7В.1: № 4. Модели, звуки и шейдеры прототипа Pillowfort удалены вместе с генераторами и заменены своей работой ✅. Из файлов прототипа остались два неиспользуемых скрипта веб-сборки, `game/pillowfort/gamepad.gd` и `storage.gd`: решение об их удалении за Режиссёром.
+
 **Обозначения:** ✅ можно выпускать · 🟠 можно при выполнении условия · 🟡 нужно подтверждение · 🔴 нельзя без лицензии или замены.
 
-**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs: 13 исходников в `assets_raw/audio/elevenlabs_commercial/` созданы 28.12.2026, внутри оплаченного периода Starter (квитанция от 27.12.2026 в `assets_raw/licenses/`). Pixabay назван режиссёром как источник проекта, но по отдельным файлам записей нет: они разнесены по именам и формату исходников, поэтому разбивку нужно подтвердить.
+**Откуда известен источник.** Модели — по генераторам в `tools/`. Звонарь, его колокол и анимации — по заданию режиссёра на фазу 2В.2, паломники и Послушник — на фазу 3А.2, права Hi3D Pro подтвердил Режиссёр, условия Adobe на сайте не сверялись. Гром — по странице Freesound, проверена 23.12.2026. ElevenLabs: 13 исходников в `assets_raw/audio/elevenlabs_commercial/` созданы 28.12.2026, внутри оплаченного периода Starter (квитанция от 27.12.2026 в `assets_raw/licenses/`). Pixabay как источник `.mp3` подтвердил Режиссёр; ссылок на страницы отдельных файлов пока нет.
 
 **Текст для титров:** «Thunder-FP33-2XB3-STEREO_25-05-2010» by Duophonic, https://freesound.org/s/97757/, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Нарезано и выровнено по громкости. С фазы 6В он стоит в титрах: `assets/ui/credits_content.tres`.
 
@@ -293,13 +294,13 @@
 | `assets/models/tower_great_bell.glb` | Акт IV. Большой Погребальный колокол. Материал `mat_tower_great_bell.tres` | 4 800 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/broken_gargoyle.glb` | Акт IV. Расколотая горгулья на коньке: фигура 4 800 и готический пьедестал отдельным мешем. Родной постамент срезан. Материал `mat_broken_gargoyle.tres` | 8 151 | Фигура — Hi3D Pro, пьедестал свой: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/models/tower_predecessor.glb` | Акт IV. Мёртвый Предшественник на подмостях, тень выключена. Материал `mat_tower_predecessor.tres` | 3 888 | Hi3D Pro, облегчение и карта: `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/models/gothic_lantern.glb` | Фонарь в руке игрока и на полу Крипты | 1 376 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/portcullis_gate.glb` | Решётка ворот | 816 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/hanging_chain.glb` | Висячая цепь | 700 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/vault_rib_arch.glb` | Ребро свода | 512 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/gothic_column.glb` | Пучковая колонна | 448 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/stone_tomb.glb` | Саркофаг | 156 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
-| `assets/models/stone_debris.glb` | Обломки камня | 60 | Pillowfort, `tools/build_models.py` | 🟡 Проверить условия Pillowfort |
+| `assets/models/gothic_lantern.glb` | Фонарь в руке игрока и на полу Крипты: кованая клеть, заслонка на петлях, кольцо и цепь | 2 032 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/portcullis_gate.glb` | Решётка ворот: клёпаные полосы, пики, рым под цепь. Заклёпки и накладки без тени | 1 650 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/hanging_chain.glb` | Висячая цепь с крюком. Без тени | 860 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/vault_rib_arch.glb` | Стрельчатая арка свода с боковыми арками к стенам | 748 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/gothic_column.glb` | Пучковая колонна с капителью. Листья капители без тени | 1 208 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/stone_tomb.glb` | Саркофаг с аркадой, памятной доской и крестом на крышке. Резьба без тени | 1 188 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
+| `assets/models/stone_debris.glb` | Обломки кладки. Без тени | 196 | Blender, `tools/build_core_props.py` | ✅ Своя работа |
 
 Цепь Послушника — `chain_link.res` в масштабе 0.42, звено 8 см. Модель Послушника для авторига готовил `tools/prepare_novice_mixamo.py`.
 
@@ -357,30 +358,29 @@
 | `novice_call_out.ogg` | Ветка Б: зов Послушника сверху | `novice_plea_chains.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `winch_slip.ogg` | Барабан лебёдки сорвался | `portcullis_raise.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
 | `crypt_ambience.ogg` | Фон крипты, петля 15 с без шва, стерео | `crypt_ambience.wav` | ElevenLabs, платный тариф Starter | ✅ Коммерческая лицензия ElevenLabs Starter (квитанция в `assets_raw/licenses/`, указать в Steam AI Disclosure) |
-| `wake_breath.ogg` | Вдох героя при пробуждении | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `funeral_bell_far.ogg` | Погребальный колокол сквозь камень, из `funeral_bell.ogg` | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `flash_pulse.ogg` | Удар сердца под кадром-вспышкой, из `heartbeat_pulse.wav` | — | Pillowfort | 🟡 Проверить условия Pillowfort |
-| `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `thought_breath.ogg` | Выдох героя при мысли | `мужское дыхание.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `nave_wind.ogg` | Ветер в нефе, петля | `ветер глухой гул.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `stair_door_wind.ogg` | Ветер за дверью, из `nave_wind.ogg` | `ветер глухой гул.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay (подтвердить) | 🟡 Вероятно Pixabay: найти страницу файла и сохранить ссылку |
-| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Во дворе Акта V тише, −5 дБ | `storm_rain.mp3` | Pixabay | 🟡 Подтвердить/сохранить ссылку на страницу Pixabay |
+| `wake_breath.ogg` | Вдох героя при пробуждении | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `funeral_bell_far.ogg` | Погребальный колокол сквозь камень, из `funeral_bell.ogg` | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `player_step_1…6.ogg` | Шаги игрока | `бетонные шаги.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `bellringer_step_1…5.ogg` | Шаги Звонаря | `Медленые глухие шаги для большого существа.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `player_breath.ogg` | Дыхание игрока, петля | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `thought_breath.ogg` | Выдох героя при мысли | `мужское дыхание.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `nave_wind.ogg` | Ветер в нефе, петля | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `stair_door_wind.ogg` | Ветер за дверью, из `nave_wind.ogg` | `ветер глухой гул.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `stair_door_open.ogg` | Дверь открывается | `Открытие двери.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `stair_door_close.ogg` | Дверь закрывается | `Закрытие двери с 02сек.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `funeral_bell.ogg` | Погребальный колокол | `Далекий глубокий резонанс церковного колокола.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
+| `storm_rain.ogg` | Ливень на крыше и в башне, петля 52 с без шва. Шина `Rain` идёт сразу в `Master`, громкость и фильтр ведёт `rain_sound.gd`. Во дворе Акта V тише, −5 дБ | `storm_rain.mp3` | Pixabay, подтвердил Режиссёр | 🟠 Перед релизом добавить ссылку в `pixabay_sources.txt` |
 
-## Звуки прототипа
+## Свой синтез
 
 Все файлы лежат в `assets/audio/`.
 
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
-| `lantern_open.wav` | Фонарь открыт | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
-| `lantern_close.wav` | Фонарь закрыт | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
-| `lever_pull.wav` | Рычаг лебёдки | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
-| `water_drip.wav` | Капли воды | Pillowfort, синтез в `tools/gen_sfx.py` | 🟡 Проверить условия Pillowfort |
+| `ogg/lantern_open.ogg` | Фонарь открыт: щелчок защёлки, короткий ход жести | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/lantern_close.ogg` | Фонарь закрыт: глухой хлопок заслонки | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/lever_pull.ogg` | Рычаг лебёдки: стон железа и щелчки собачки | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/water_drip.ogg` | Капли воды с эхом Крипты | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 | `journal_rustle.wav` | Шорох листа: «Записи паломника» взяты, открыты, закрыты | Синтез, `tools/gen_journal_sfx.py` | ✅ Своя работа |
 | `ogg/hook_scrape.ogg` | Скрежет железа перед замахом Звонаря | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
 | `ogg/wound_slash.ogg` | Удар ранения | Синтез, `tools/gen_duel_sfx.py` | ✅ Своя работа |
@@ -405,9 +405,10 @@
 | `ogg/dawn_wind.ogg` | Акт V. Мягкий рассветный ветер в траве, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/calm_breath.ogg` | Акт V. Ровный спокойный выдох на рассвете, петля | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
 | `ogg/credits_theme.ogg` | Титры. Рассветный ветер, далёкий орган и виолончель, три глухих удара колокола за круг. Петля 52 с без шва, стерео | Синтез, `tools/gen_act5_sfx.py` | ✅ Своя работа |
-| `heartbeat_pulse.wav` | Сердцебиение | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
-| `chain_snap.wav` | Срыв цепи печати | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
-| `belltower_door_open.wav` | Открываются врата средокрестия | Pillowfort, генератор не сохранился | 🟡 Проверить условия Pillowfort |
+| `ogg/heartbeat_pulse.ogg` | Сердцебиение, петля 1,2 с | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/flash_pulse.ogg` | Удар сердца под кадром-вспышкой | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/chain_snap.ogg` | Срыв цепи печати | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
+| `ogg/belltower_door_open.ogg` | Открываются Врата Средокрестия | Синтез, `tools/gen_core_sfx.py` | ✅ Своя работа |
 
 `assets/audio/events/*.tres` — настройки проигрывания этих файлов, своих записей в них нет.
 
@@ -439,17 +440,18 @@
 
 | Файл | Для чего | Источник | Steam |
 |---|---|---|---|
-| `manga_surface.gdshader` | Камень, железо, дерево: тушь и штриховка | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
-| `manga_ink.gdshaderinc` | Общая штриховка для `manga_surface` и `manga_relief` | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_surface.gdshader` | Камень, железо, дерево: тушь и штриховка | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `manga_ink.gdshaderinc` | Общая штриховка для `manga_surface` и `manga_relief` | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `ink_noise.gdshaderinc` | Общий шум: зерно бумаги, разрывы штрихов, кривизна швов. Подключён в `manga_ink`, `manga_bellringer`, `manga_post` | Claude Code | ✅ Своя работа |
 | `engraving_print.gdshader` | Печатный лист гравюры в раме | Claude Code | ✅ Своя работа |
-| `manga_relief.gdshader` | Останки паломников и Послушник: та же тушь по карте нормалей | Claude Code поверх `manga_ink.gdshaderinc` | 🟡 Проверить условия Pillowfort |
-| `manga_bellringer.gdshader` | Роба Звонаря | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
+| `manga_relief.gdshader` | Останки паломников и Послушник: та же тушь по карте нормалей | Claude Code | ✅ Своя работа |
+| `manga_bellringer.gdshader` | Роба Звонаря | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
 | `manga_void.gdshader` | Чёрная пустота в капюшоне Звонаря, без света и бликов | Claude Code | ✅ Своя работа |
-| `manga_post.gdshader` | Контуры, зерно, алый канал на весь экран | Pillowfort, доработан в проекте | 🟡 Проверить условия Pillowfort |
-| `manga_viewmodel.gdshader` | Рука и фонарь игрока | Pillowfort | 🟡 Проверить условия Pillowfort |
-| `manga_viewmodel_flame.gdshader` | Пламя фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
-| `manga_viewmodel_outline.gdshader` | Контур руки и фонаря | Pillowfort | 🟡 Проверить условия Pillowfort |
-| `ui_vignette.gdshader` | Виньетка HUD | Pillowfort | 🟡 Проверить условия Pillowfort |
+| `manga_post.gdshader` | Контуры, зерно, алый канал на весь экран | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `manga_viewmodel.gdshader` | Рука и фонарь игрока | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `manga_viewmodel_flame.gdshader` | Пламя фонаря | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `manga_viewmodel_outline.gdshader` | Контур руки и фонаря | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
+| `ui_vignette.gdshader` | Виньетка HUD | Claude Code, переписан в фазе 7В.1 | ✅ Своя работа |
 | `manga_scratches.gdshader` | Надписи на камне и дереве: дверь, стена эмпоры, плиты Крипты, постамент статуи | Claude Code | ✅ Своя работа |
 | `ui_eyelids.gdshader` | Веки при пробуждении | Claude Code | ✅ Своя работа |
 | `ui_panic_flash.gdshader` | Кадр-вспышка: негатив, серая печать и алый без искажений | Claude Code | ✅ Своя работа |
@@ -476,8 +478,8 @@
 | Файл | Что это | Источник | Steam |
 |---|---|---|---|
 | `assets/ui/ornaments/*.svg`, `fading_rule.tres` | Рамка, трилистники, указатели, ползунок, стрелка диска, знак затмения для калибровки `eclipse_mark.svg`, стрелка списка `option_arrow.svg`: 10 файлов | Claude Code | ✅ Своя работа |
-| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8, нарисованный дождь вычищен | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟡 Сверить условия Google для коммерческого использования на тарифе, где снят ролик. Указать в Steam AI Disclosure |
-| `assets/ui/menu/menu_sky_matte.png` | Маска неба за аркой по кадрам меню: где идёт живой дождь | `tools/build_menu_veo.py` по тому же ролику | 🟡 Как у кадров меню |
+| `assets/ui/menu/menu_veo_01…31.png`, `menu_veo.tres` | Фон главного меню: Звонарь под аркой поворачивает голову за курсором. 1280×720, серый L8, нарисованный дождь вычищен | Veo (Google), ролик `assets_raw/menu/menu_veo.mp4`, обработка `tools/build_menu_veo.py` | 🟠 Google не заявляет прав на результат (строка 9). Указать в Steam AI Disclosure |
+| `assets/ui/menu/menu_sky_matte.png` | Маска неба за аркой по кадрам меню: где идёт живой дождь | `tools/build_menu_veo.py` по тому же ролику | 🟠 Как у кадров меню |
 | `assets/ui/sigils/sigil_*.svg` | Белые иконки шести знаков в окне засова | `tools/sigils.py` | ✅ Своя работа |
 | `assets/ui/items/iron_prybar.svg` | Иконка прута в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/winch_pin.svg` | Иконка клина в плашке взятого предмета | Claude Code | ✅ Своя работа |
@@ -485,9 +487,9 @@
 | `assets/ui/items/wedge_axe.svg` | Иконка топора в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/items/crowbar.svg` | Иконка лома в плашке взятого предмета | Claude Code | ✅ Своя работа |
 | `assets/ui/credits_content.tres` | Финальный текст, титры, заметка автора и «Живи.»: правится в инспекторе | Текст ТЗ и Claude Code | ✅ Своя работа |
-| `assets/textures/flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png` | Кадры-вспышки пробуждения: дорога к собору, двор и врата, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходники: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
-| `assets/textures/flash_03_eclipse_ritual.png` | Кадр-вспышка хроники, Акт III: ритуал Затмения, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google перед релизом |
-| `assets/textures/flash_04_wound_crimson.png` | Кадр-вспышка ранения, Акт IV: 1920 × 1080, `RGB8` без потерь. Все точки серые или алые, вычищено в `tools/clean_flash_04.py`. В Фазе 5В переимпортировано с каноничного исходника | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟡 Сверить условия Google для Steam |
+| `assets/textures/flash_01_road.png`, `flash_02_courtyard.png`, `flash_02_gates.png` | Кадры-вспышки пробуждения: дорога к собору, двор и врата, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходники: `assets_raw/textures/` | 🟠 Google не заявляет прав на результат (строка 8). Указать в Steam AI Disclosure |
+| `assets/textures/flash_03_eclipse_ritual.png` | Кадр-вспышка хроники, Акт III: ритуал Затмения, 1920 × 1080, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟠 Google не заявляет прав на результат (строка 8). Указать в Steam AI Disclosure |
+| `assets/textures/flash_04_wound_crimson.png` | Кадр-вспышка ранения, Акт IV: 1920 × 1080, `RGB8` без потерь. Все точки серые или алые, вычищено в `tools/clean_flash_04.py`. В Фазе 5В переимпортировано с каноничного исходника | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/` | 🟠 Google не заявляет прав на результат (строка 8). Указать в Steam AI Disclosure |
 | `assets/textures/crypt_plinth_scratches.png`, `crypt_epitaph_scratches.png` | Надпись на надгробии Крипты и эпитафия колумбария | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/stair_door_scratches.png` | Царапины надписи на двери | `tools/draw_door_scratches.py` | ✅ Своя работа |
 | `assets/textures/clue_guard_scratches.png` | Надпись о Страже на стене эмпоры | `tools/draw_door_scratches.py` | ✅ Своя работа |
@@ -512,4 +514,4 @@
 | `assets/textures/tower_great_bell_normal.png`, `broken_gargoyle_normal.png` | Карты нормалей Большого колокола и горгульи, 2048² | Запечены с моделей Hi3D Pro, `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/tower_predecessor_normal.png` | Карта нормалей Предшественника, 1024² | Запечена с модели Hi3D Pro, `tools/build_act4_hi3d.py` | 🟠 Коммерция разрешена, в титрах указать Hi3D |
 | `assets/textures/novice_face_normal.png` | Карта нормалей лица под повязкой | `tools/build_novice_model.py`, по модели Hi3D Pro | 🟠 Коммерция разрешена, в титрах указать Hi3D |
-| `assets/textures/crypt_engraving.png` | Гравюра в крипте и на карточке, 1296 × 1728, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/crypt_engraving.jpeg` | 🟡 Сверить условия Google перед релизом в Steam |
+| `assets/textures/crypt_engraving.png` | Гравюра в крипте и на карточке, 1296 × 1728, честный серый `L8` | Gemini (Google), генерация по заданию Режиссёра. Исходник: `assets_raw/textures/crypt_engraving.jpeg` | 🟠 Google не заявляет прав на результат (строка 8). Указать в Steam AI Disclosure |

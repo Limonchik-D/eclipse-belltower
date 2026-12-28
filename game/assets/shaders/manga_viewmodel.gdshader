@@ -1,4 +1,5 @@
 shader_type spatial;
+// Iron and leather in the hands of the hero: dark hatched metal with a white edge.
 render_mode unshaded, cull_back, depth_draw_opaque;
 
 uniform float base_darkness : hint_range(0.0, 0.3) = 0.04;
@@ -75,37 +76,28 @@ void vertex() {
 
 void fragment() {
 	vec3 n = normalize(NORMAL);
-	vec3 v = normalize(VIEW);
+	float openness = clamp(lantern_open_factor, 0.0, 1.0);
 
-	// Soft key direction from the lantern's internal flame & upper-left silhouette
-	vec3 key_dir = normalize(vec3(-0.35, 0.55, 0.75));
-	float ndotl = max(dot(n, key_dir), 0.0);
-
-	// Fine screen-space diagonal hatching for dark wrought-iron / leather charcoal shading
-	vec2 sp = FRAGCOORD.xy * hatch_density;
-	float h1 = sin((sp.x + sp.y) * 0.85);
-	float h2 = sin((sp.x - sp.y) * 0.85);
-
-	// Dark charcoal/black base that NEVER blows out to white regardless of scene lights
+	// The lantern hangs in front of the camera, so the light on its iron is drawn, not calculated: always from the upper left.
+	// Scene lamps never touch it and cannot burn it out to white.
+	float lit = dot(n, normalize(vec3(-0.35, 0.55, 0.75)));
+	vec2 stroke = sin(vec2(FRAGCOORD.x + FRAGCOORD.y, FRAGCOORD.x - FRAGCOORD.y) * hatch_density * 0.85);
 	float tone = base_darkness;
-	if (ndotl > 0.48) {
-		float hatch = step(-0.35, h1);
-		tone = mix(base_darkness, bevel_tone, hatch * 0.75 * clamp(lantern_open_factor, 0.25, 1.0));
-	} else if (ndotl > 0.22) {
-		float cross_hatch = step(0.15, h1) * step(0.15, h2);
-		tone = mix(base_darkness, bevel_tone * 0.75, cross_hatch * clamp(lantern_open_factor, 0.2, 1.0));
+	if (lit > 0.48) {
+		// Lit planes: wide strokes one way
+		tone = mix(tone, bevel_tone, step(-0.35, stroke.x) * 0.75 * max(openness, 0.25));
+	} else if (lit > 0.22) {
+		// Planes turning away: only dots are left where two directions of strokes cross
+		tone = mix(tone, bevel_tone * 0.75, step(0.15, min(stroke.x, stroke.y)) * max(openness, 0.2));
 	}
 
-	// Crisp white manga rim highlight on edges catching the flame light
-	float fresnel = pow(1.0 - max(dot(n, v), 0.0), rim_power);
-	float rim_mask = smoothstep(rim_threshold, rim_threshold + 0.14, fresnel * rim_strength);
-	// When shutter is open: stark crisp white rim; when closed: very faint dim iron edge
-	float rim_brightness = mix(0.28, 1.0, clamp(lantern_open_factor, 0.0, 1.0));
-	float final_tone = mix(tone, rim_brightness, rim_mask);
+	// The flame outlines the silhouette: stark white with the shutter open, a dim iron edge when it is closed
+	float rim = rim_strength * pow(1.0 - max(dot(n, normalize(VIEW)), 0.0), rim_power);
+	tone = mix(tone, mix(0.28, 1.0, openness), smoothstep(rim_threshold, rim_threshold + 0.14, rim));
 
-	vec3 color = vec3(clamp(final_tone, 0.0, 1.0));
+	vec3 color = vec3(min(tone, 1.0));
 	if (blood > 0.0 && is_stainable > 0.5 && stain(local_at) < blood) {
-		color = blood_pigment * (h1 > 0.72 ? 0.55 : 1.0);
+		color = blood_pigment * (stroke.x > 0.72 ? 0.55 : 1.0);
 	}
 	ALBEDO = color;
 }

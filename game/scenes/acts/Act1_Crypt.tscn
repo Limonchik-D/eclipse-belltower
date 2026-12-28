@@ -476,16 +476,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.39, 0, -3.56)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.72, 0, -8.95)
 
 [node name="HangingChain1" parent="Props" unique_id=987397227 instance=ExtResource("10")]
-transform = Transform3D(1, 0, 0, 0, 1.12, 0, 0, 0, 1, -1.9, 6.48, 4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 6.48, 4.2)
 
 [node name="HangingChain2" parent="Props" unique_id=400037185 instance=ExtResource("10")]
-transform = Transform3D(1, 0, 0, 0, 1.14, 0, 0, 0, 1, 2.1, 6.36, 1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 6.36, 1.2)
 
 [node name="HangingChain3" parent="Props" unique_id=1690816212 instance=ExtResource("10")]
-transform = Transform3D(1, 0, 0, 0, 1.14, 0, 0, 0, 1, -1.6, 6.65, -4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 6.65, -4.4)
 
 [node name="HangingChain4" parent="Props" unique_id=1044587156 instance=ExtResource("10")]
-transform = Transform3D(1, 0, 0, 0, 1.15, 0, 0, 0, 1, -1.85, 6.5, -7.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 6.5, -7.8)
 
 [node name="StoneDebris1" parent="Props" unique_id=1156858274 instance=ExtResource("11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 3.6)

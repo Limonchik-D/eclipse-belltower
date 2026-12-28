@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/lantern_close.wav" id="1_wq73s"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/lantern_close.ogg" id="1_wq73s"]
 
 [resource]
 random_pitch = 1.05

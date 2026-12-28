@@ -42,10 +42,25 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"TombStone": {
+"CarvedStone": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
 "use_external/path": "uid://x1mjug2g0vbj"
+},
+"Moulding": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
+"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
+},
+"StoneShade": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/shaders/mat_stone_recess.tres",
+"use_external/path": "res://assets/shaders/mat_stone_recess.tres"
+}
+},
+"nodes": {
+"PATH:TombDetail": {
+"mesh_instance/cast_shadow": 0
 }
 }
 }

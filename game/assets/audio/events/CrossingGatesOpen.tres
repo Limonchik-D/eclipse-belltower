@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/belltower_door_open.wav" id="1_lnvys"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/belltower_door_open.ogg" id="1_lnvys"]
 
 [resource]
 streams_count = 1

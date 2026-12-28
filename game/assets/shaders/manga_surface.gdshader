@@ -17,42 +17,42 @@ uniform float emissive_white : hint_range(0.0, 2.0) = 0.0;
 // White for everything except blood: MangaPostProcess is what decides whether red reaches the screen.
 uniform vec3 ink_tint : source_color = vec3(1.0);
 
+// Where on the endless map of clods the churchyard lies. Chosen so that the ground between the cobbles of the Act V road stays dark and the road reads.
+const vec2 SOIL_ORIGIN = vec2(188.7, 7.4);
+
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
 varying vec2 v_soil_at;
 #include "manga_ink.gdshaderinc"
 
-// Triplanar stone block seams & distressed ink cracks
-float stone_ink_pattern(vec3 wp, vec3 wn) {
-	vec3 an = abs(wn);
-	vec2 uv;
-	if (an.y > an.x && an.y > an.z) {
-		uv = wp.xz;
-	} else if (an.x > an.z) {
-		uv = wp.zy;
-	} else {
-		uv = wp.xy;
+// Which two axes of the world lie in the plane of this wall.
+vec2 wall_plane(vec3 at, vec3 facing) {
+	vec3 side = abs(facing);
+	if (side.y > max(side.x, side.z)) {
+		return at.xz;
 	}
-	vec2 p = uv * block_scale;
+	return side.x > side.z ? at.zy : at.xy;
+}
+
+// Ashlar masonry: courses shifted by half a block, ink in the joints, every block a shade of its own.
+float masonry(vec3 at, vec3 facing) {
+	vec2 wall = wall_plane(at, facing) * block_scale;
 	// Up close the joint keeps a crisp ink edge instead of a wide grey blur. From afar it is as soft as before.
-	vec2 soft = clamp(fwidth(p) * 1.5, 0.006, 0.032);
-	// Brick-like staggered stone courses
-	float row = floor(p.y);
-	p.x += mod(row, 2.0) * 0.5;
-	vec2 f = fract(p);
-	// Hand-drawn subtle wobble, at most 0.02 of a block: only pixels next to a seam have to pay for it
-	vec2 to_seam = min(f, 1.0 - f);
-	if (min(to_seam.x, to_seam.y) < 0.06) {
-		// The wobble comes from the world position, not from p: p jumps between courses and projections and would tear the joint
-		f = fract(p + (noise2d((wp.xy + wp.z * vec2(1.0, 0.7)) * block_scale * 3.2) - 0.5) * 0.04);
+	vec2 soft = clamp(fwidth(wall) * 1.5, 0.006, 0.032);
+	wall.x += 0.5 * mod(floor(wall.y), 2.0);
+	vec2 inside = fract(wall);
+	vec2 to_joint = min(inside, 1.0 - inside);
+	// A hand-cut edge wanders, at most 0.02 of a block: only pixels next to a joint have to pay for it
+	if (min(to_joint.x, to_joint.y) < 0.06) {
+		// The wobble comes from the world position, not from wall: wall jumps between courses and projections and would tear the joint
+		float wander = ink_cloud((at.xy + at.z * vec2(1.0, 0.7)) * block_scale * 3.2) - 0.5;
+		inside = fract(wall + wander * 0.04);
+		to_joint = min(inside, 1.0 - inside);
 	}
-	vec2 edge = min(f, 1.0 - f);
-	float mortar_x = smoothstep(0.016 - soft.x * 0.5, 0.016 + soft.x * 0.5, edge.x);
-	float mortar_y = smoothstep(0.019 - soft.y * 0.5, 0.019 + soft.y * 0.5, edge.y);
-	float mortar = mortar_x * mortar_y;
-	// Subtle per-block tone variation without coarse noisy dark blotches on bright faces
-	float blk_tone = 0.92 + 0.08 * hash21(floor(p));
-	return mix(0.12, blk_tone, mortar);
+	// Upright joints are a little thinner than the beds
+	const vec2 joint = vec2(0.016, 0.019);
+	vec2 stone = smoothstep(joint - soft * 0.5, joint + soft * 0.5, to_joint);
+	return mix(0.12, 0.92 + 0.08 * ink_random(floor(wall)), stone.x * stone.y);
 }
 
 void vertex() {
@@ -64,16 +64,15 @@ void vertex() {
 void fragment() {
 	float tone = base_tone;
 	if (stone_blocks > 0.01) {
-		float sp = stone_ink_pattern(v_world_pos, v_world_normal);
-		tone *= mix(1.0, sp, stone_blocks);
+		tone *= mix(1.0, masonry(v_world_pos, v_world_normal), stone_blocks);
 	}
 	if (iron_grain > 0.01) {
-		float scratch = noise2d(v_world_pos.xy * 18.0 + v_world_pos.z * 11.0);
-		tone *= mix(1.0, 0.78 + 0.25 * scratch, iron_grain);
+		// Hammer marks of the smith
+		tone *= mix(1.0, 0.78 + 0.25 * ink_cloud(v_world_pos.xy * 18.0 + v_world_pos.z * 11.0), iron_grain);
 	}
 	if (soil > 0.01) {
-		vec2 at = v_soil_at * soil_scale;
-		float clod = 0.46 * noise2d(at * 0.55) + 0.38 * noise2d(mat2(vec2(1.7, 1.2), vec2(-1.2, 1.7)) * at + 7.3) + 0.16 * noise2d(mat2(vec2(4.1, -6.3), vec2(6.3, 4.1)) * at);
+		vec2 at = v_soil_at * soil_scale + SOIL_ORIGIN;
+		float clod = 0.46 * ink_cloud(at * 0.55) + 0.38 * ink_cloud(mat2(vec2(1.7, 1.2), vec2(-1.2, 1.7)) * at + 7.3) + 0.16 * ink_cloud(mat2(vec2(4.1, -6.3), vec2(6.3, 4.1)) * at);
 		tone *= mix(1.0, 0.02 + 0.98 * smoothstep(0.42, 0.72, clod), soil);
 	}
 	ALBEDO = tone * ink_tint;

@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/water_drip.wav" id="1_nb3kb"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/water_drip.ogg" id="1_nb3kb"]
 
 [resource]
 streams_count = 1

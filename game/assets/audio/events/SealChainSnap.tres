@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/chain_snap.wav" id="1_8xmx6"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/chain_snap.ogg" id="1_8xmx6"]
 
 [resource]
 random_pitch = 1.06

@@ -1,6 +1,6 @@
 [gd_resource type="AudioStreamRandomizer" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/heartbeat_pulse.wav" id="1_7r7gs"]
+[ext_resource type="AudioStream" path="res://assets/audio/ogg/heartbeat_pulse.ogg" id="1_7r7gs"]
 
 [resource]
 streams_count = 1

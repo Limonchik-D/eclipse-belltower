@@ -146,10 +146,6 @@ DOOR_WIND_DB = -20.0
 FAR_BELL_CUTOFF_HZ = 600
 FAR_BELL_DB = -15.0
 
-# Удар сердца под кадром-вспышкой: один такт петли пульса
-FLASH_PULSE_SEC = 0.72
-FLASH_PULSE_DB = -9.0
-
 
 def load(name: str, channels: int) -> np.ndarray:
     raw = subprocess.run(
@@ -266,17 +262,6 @@ def cut_through_stone(name: str, source: str, lowpass_hz: float, tail_sec: float
     save(name, gain_to(x, target_db, loudest_db(x)))
 
 
-def cut_flash_pulse() -> None:
-    raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(OUT.parent / "heartbeat_pulse.wav"),
-         "-af", f"highpass=f=28,lowpass=f=240,atrim=0:{FLASH_PULSE_SEC}",
-         "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
-        capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).reshape(-1, 1).astype(np.float64)
-    shape_ends(x, 3, 260)
-    save("flash_pulse", gain_to(x, FLASH_PULSE_DB, loudest_db(x)))
-
-
 if __name__ == "__main__":
     for item in ONE_SHOTS:
         cut_one_shot(*item)
@@ -286,7 +271,6 @@ if __name__ == "__main__":
         cut_joined(*item)
     cut_door_wind()
     cut_far_bell()
-    cut_flash_pulse()
     # Засов башни: один рычаг сдвинул его на ступень, три верных сняли совсем
     cut_through_stone("tower_bolt_shift", "gate_lock_open", 520.0, 1.2, -9.0)
     cut_through_stone("tower_bolt_release", "portcullis_raise", 620.0, 1.8, -7.0)

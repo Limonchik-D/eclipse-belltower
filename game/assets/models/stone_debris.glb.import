@@ -42,14 +42,15 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"DebrisStone": {
+"Moulding": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/shaders/mat_carved_stone.tres",
-"use_external/path": "uid://x1mjug2g0vbj"
+"use_external/fallback_path": "res://assets/shaders/mat_door_moulding.tres",
+"use_external/path": "res://assets/shaders/mat_door_moulding.tres"
 }
 },
 "nodes": {
 "PATH:StoneDebris": {
+"mesh_instance/cast_shadow": 0,
 "mesh_instance/visibility_range_end": 32.0,
 "mesh_instance/visibility_range_end_margin": 2.0
 }
